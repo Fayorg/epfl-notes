@@ -1,0 +1,168 @@
+% Shapes and shorthands used for the circuits, timing diagrams and code of this class
+
+\usetikzlibrary{positioning, calc, arrows.meta, decorations.pathreplacing, decorations.markings, shapes.gates.logic.US}
+
+% +++++ LOGIC GATES +++++
+% \node[andgate] (g) at (0,0) {}; then use (g.input 1), (g.input 2) and (g.output)
+% For more inputs: \node[andgate, logic gate inputs=nnn] ... and i for an inverted input
+\tikzset{
+    gate/.style={draw=primary, thick, logic gate inputs=nn, minimum height=0.8cm, minimum width=0.9cm},
+    andgate/.style={and gate US, gate},
+    orgate/.style={or gate US, gate},
+    xorgate/.style={xor gate US, gate},
+    nandgate/.style={nand gate US, gate},
+    norgate/.style={nor gate US, gate},
+    xnorgate/.style={xnor gate US, gate},
+    notgate/.style={not gate US, gate, logic gate inputs=n, minimum height=0.55cm, minimum width=0.55cm},
+    bufgate/.style={buffer gate US, gate, logic gate inputs=n, minimum height=0.55cm, minimum width=0.55cm},
+    % Generic parts
+    block/.style={draw=primary, thick, align=center, minimum width=1.4cm, minimum height=1cm},
+    junction/.style={circle, fill, inner sep=0pt, minimum size=3.5pt},
+    state/.style={circle, draw=primary, thick, align=center, minimum size=1.2cm},
+    bus/.style={very thick},
+    slash/.style={postaction={decorate, decoration={markings, mark=at position 0.5 with {\draw[thin, -] (-2pt,-3pt) -- (2pt,3pt);}}}}
+}
+
+% D flip-flop: \dff{name}{(x,y)}{label}
+% Defines (name-D), (name-Q), (name-Qn), (name-clk), (name-top) and (name-bottom)
+\newcommand{\dff}[3]{
+    \begin{scope}[shift={#2}]
+        \draw[primary, thick] (-0.6, -0.8) rectangle (0.6, 0.8);
+        \node[right] at (-0.62, 0.45) {\small $D$};
+        \node[left] at (0.62, 0.45) {\small $Q$};
+        \node[left] at (0.62, -0.45) {\small $\overline{Q}$};
+        \draw[thick] (-0.6, -0.6) -- (-0.35, -0.45) -- (-0.6, -0.3);
+        \node[above] at (0, 0.8) {\small #3};
+        \coordinate (#1-D) at (-0.6, 0.45);
+        \coordinate (#1-Q) at (0.6, 0.45);
+        \coordinate (#1-Qn) at (0.6, -0.45);
+        \coordinate (#1-clk) at (-0.6, -0.45);
+        \coordinate (#1-top) at (0, 0.8);
+        \coordinate (#1-bottom) at (0, -0.8);
+    \end{scope}
+}
+
+% Multiplexer: \mux{name}{(x,y)}{n}{list of n input labels}
+% Defines (name-0), (name-1), ..., (name-out), (name-sel) at the bottom and (name-seltop)
+\newcommand{\mux}[4]{
+    \begin{scope}[shift={#2}]
+        \pgfmathsetmacro{\muxh}{0.3*#3 + 0.2}
+        \draw[primary, thick] (-0.35, -\muxh) -- (-0.35, \muxh) -- (0.35, \muxh-0.3) -- (0.35, -\muxh+0.3) -- cycle;
+        \foreach \muxl [count=\muxi from 0] in {#4} {
+            \coordinate (#1-\muxi) at (-0.35, {0.3*#3 - 0.3 - 0.6*\muxi});
+            \node[right, inner sep=1.5pt] at (#1-\muxi) {\scriptsize \muxl};
+        }
+        \coordinate (#1-out) at (0.35, 0);
+        \coordinate (#1-sel) at (0, -\muxh+0.15);
+        \coordinate (#1-seltop) at (0, \muxh-0.15);
+    \end{scope}
+}
+
+% +++++ KARNAUGH MAPS +++++
+% \kmap{rows}{columns}{row variables}{column variables}{entries, row by row} with 2 or 4 rows and columns
+% The cell of row r and column c (from 0) is the unit square centered at (c + 0.5, -r - 0.5)
+\newcommand{\kmapgray}[2]{\ifnum#1=2 \ifcase#2 0\or 1\fi\else\ifcase#2 00\or 01\or 11\or 10\fi\fi}
+\newcommand{\kmap}[5]{
+    \def\kmaprows{#1}
+    \def\kmapcols{#2}
+    \draw (0, 0) grid (#2, -#1);
+    \draw (0, 0) -- (-0.7, 0.7);
+    \node[anchor=east] at (-0.35, 0.2) {\small $#3$};
+    \node[anchor=south] at (0.05, 0.4) {\small $#4$};
+    \pgfmathtruncatemacro{\kmaplastr}{#1 - 1}
+    \pgfmathtruncatemacro{\kmaplastc}{#2 - 1}
+    \foreach \kmapi in {0,...,\kmaplastr} {
+        \node[left] at (0, -\kmapi-0.5) {\small $\kmapgray{#1}{\kmapi}$};
+    }
+    \foreach \kmapi in {0,...,\kmaplastc} {
+        \node[above] at (\kmapi+0.5, 0) {\small $\kmapgray{#2}{\kmapi}$};
+    }
+    \foreach \kmapv [count=\kmapk from 0] in {#5} {
+        \pgfmathtruncatemacro{\kmapr}{\kmapk / #2}
+        \pgfmathtruncatemacro{\kmapc}{mod(\kmapk, #2)}
+        \node at (\kmapc+0.5, -\kmapr-0.5) {$\kmapv$};
+    }
+}
+% \kgroup[style]{r1}{c1}{r2}{c2} circles the cells between two corners. For a group that wraps around,
+% call it twice with indices out of the map, for example columns 3 to 4 and columns -1 to 0
+\newcommand{\kgroup}[5][primary]{
+    \begin{scope}
+        \clip (-0.12, 0.12) rectangle (\kmapcols+0.12, -\kmaprows-0.12);
+        \draw[thick, rounded corners=5pt, #1] (#3+0.1, -#2-0.1) rectangle (#5+0.9, -#4-0.9);
+    \end{scope}
+}
+
+% +++++ TIMING DIAGRAMS +++++
+% \wave[style]{y}{label}{initial value}{times of the edges}{end time}
+\newcommand{\wave}[6][primary]{
+    \node[left] at (0, #2+0.25) {#3};
+    \gdef\wavet{0}
+    \gdef\wavev{#4}
+    \foreach \wavee in {#5} {
+        \draw[thick, #1] (\wavet, {#2 + 0.5*\wavev}) -- (\wavee, {#2 + 0.5*\wavev}) -- (\wavee, {#2 + 0.5 - 0.5*\wavev});
+        \global\let\wavet\wavee
+        \pgfmathparse{int(1 - \wavev)}
+        \global\let\wavev\pgfmathresult
+    }
+    \draw[thick, #1] (\wavet, {#2 + 0.5*\wavev}) -- (#6, {#2 + 0.5*\wavev});
+}
+% \unknownwave[style]{y}{start}{end} hatches the part of a signal that is not known yet
+\newcommand{\unknownwave}[4][primary]{
+    \begin{scope}
+        \clip (#3, #2) rectangle (#4, #2+0.5);
+        \foreach \wavei in {0,...,120} {
+            \draw[#1] (#3+0.15*\wavei-0.5, #2) -- ++(0.5, 0.5);
+        }
+    \end{scope}
+    \draw[thick, #1] (#3, #2) rectangle (#4, #2+0.5);
+}
+% \clockwave[style]{y}{label}{period}{number of periods}, the signal starts at 0 and rises after half a period
+\newcommand{\clockwave}[5][secondary]{
+    \node[left] at (0, #2+0.25) {#3};
+    \foreach \wavei in {1,...,#5} {
+        \draw[thick, #1] ({(\wavei-1)*#4}, #2) -- ({(\wavei-0.5)*#4}, #2) -- ({(\wavei-0.5)*#4}, #2+0.5) -- ({\wavei*#4}, #2+0.5) -- ({\wavei*#4}, #2);
+    }
+}
+% \buswave[style]{y}{label}{start/end/value, ...} for a vector, an empty value is drawn as unknown
+\newcommand{\buswave}[4][primary]{
+    \node[left] at (0, #2+0.25) {#3};
+    \foreach \waves/\wavee/\wavev in {#4} {
+        \draw[thick, #1] (\waves, #2+0.25) -- (\waves+0.08, #2+0.5) -- (\wavee-0.08, #2+0.5) -- (\wavee, #2+0.25) -- (\wavee-0.08, #2) -- (\waves+0.08, #2) -- cycle;
+        \node at ({(\waves+\wavee)/2}, #2+0.25) {\scriptsize \wavev};
+    }
+}
+
+% +++++ CODE +++++
+\lstdefinestyle{notes}{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{primary},
+    commentstyle=\color{secondary},
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    breaklines=true,
+    tabsize=4,
+    aboveskip=0.6em,
+    belowskip=0.6em,
+    xleftmargin=1em
+}
+\lstdefinelanguage{riscv}{
+    alsoletter={.},
+    morekeywords={
+        add, sub, and, or, xor, sll, srl, sra, slt, sltu,
+        addi, andi, ori, xori, slli, srli, srai, slti, sltiu, lui, auipc,
+        lw, lh, lb, lhu, lbu, sw, sh, sb,
+        beq, bne, blt, bge, bltu, bgeu, ble, bgt, bleu, bgtu, beqz, bnez, blez, bgez, bltz, bgtz,
+        jal, jalr, j, jr, ret, call, li, la, mv, not, neg, nop, seqz, snez, ebreak, ecall,
+        .data, .text, .word, .uword, .half, .byte, .string, .asciz, .asciiz, .ascii, .align, .balign, .space, .zero, .equ, .globl, .global, .section, .org
+    },
+    morecomment=[l]{\#},
+    morestring=[b]"
+}
+% The end of a listing resets the text color, which would be black after a page break in the dark theme
+\makeatletter
+\lst@AddToHook{DeInit}{\let\normalcolor\relax}
+\makeatother
+\lstnewenvironment{verilog}{\lstset{style=notes, language=Verilog, morekeywords={logic}}}{}
+\lstnewenvironment{riscv}{\lstset{style=notes, language=riscv}}{}
+\lstnewenvironment{code}{\lstset{style=notes}}{}
