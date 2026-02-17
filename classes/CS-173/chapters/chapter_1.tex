@@ -1,15 +1,14 @@
 \chapter{Number Systems}
 
 \section{Digital Representations}
-
 \begin{definition}[Tuple]
     In mathematics, a tuple is a finite ordered sequence of elements. An $n$-tuple is a sequence of $n$ elements, where $n$ is a non-negative integer.
 \end{definition}
-In digital representations, a number is represented by an ordered $n$-tuple, where each element of the tuple is called a digit. The $n$-tuple is often referred to as a digit vector (or string of digits) and $n$ is called the presicison of the representation.
+In digital representations, a number is represented by an ordered $n$-tuple, where each element of the tuple is called a digit. The $n$-tuple is often referred to as a digit vector (or string of digits) and $n$ is called the precision of the representation.
 
 \subsection{Representation of Nonnegative Integers}
-\begin{definition}[Digit-vector]
-    A digit-vector is an $n$-tuple of digits representing the integer $x$ denoted as:
+\begin{definition}[Digit-Vector]
+    A digit-vector is an $n$-tuple of digits representing the integer $x$, denoted by:
     \[
         X = (X_{n-1}, X_{n-2}, \ldots, X_0)
     \]
@@ -19,11 +18,11 @@ The number system to represent the integer $x$ consists of:
 \begin{citemize}
     \item The number of digits $n$
     \item A set $D_i$ of possible values for each digit $X_i$
-    \item A rule of interpretation that maps between the set of digit-vectors and the set of integers.
+    \item A rule of interpretation that maps the set of digit-vectors to the set of integers
 \end{citemize}
-The size of the set of integers that can be represented by a number system is at most $K$ elements, where $K$ equals:
+The set of integers that can be represented by a number system has at most $K$ elements, where:
 \[
-    \prod_{i = 0}^{n -1} |D_i|
+    K = \prod_{i = 0}^{n - 1} |D_i|
 \]
 
 \begin{eg}
@@ -34,12 +33,12 @@ The size of the set of integers that can be represented by a number system is at
     Thus the number system can represent at most 1 million integers, which are the integers from $0$ to $999999$.
 \end{eg}
 
-\begin{definition}[Redundance and Non-redundance]
+\begin{definition}[Redundant and Non-Redundant Number Systems]
     A number system is said to be redundant if there exist at least two distinct digit-vectors that represent the same integer. Otherwise, the number system is said to be non-redundant.
 \end{definition}
 
 \begin{definition}[Weighted (Positional) Number System]
-    A weighted number system is a non-redundant number system in which each digit position has a weight (or value) associated with it. It can be denoted as:
+    A weighted number system is a number system in which each digit position has a weight (or value) associated with it. The integer represented by a digit-vector is:
     \[
         x = \sum_{i = 0}^{n - 1} X_i \cdot W_i
     \]
@@ -47,17 +46,11 @@ The size of the set of integers that can be represented by a number system is at
 \end{definition}
 
 \begin{eg}
-    Let's consider the case where $n = 6$, the digit vector $X = (8,5,4,7,0,3)$ and the weight vector $W = (10^5, 10^4, 10^3, 10^2, 10^1, 10^0)$. Thus we have:
+    Let's consider the case where $n = 6$, the digit-vector $X = (8,5,4,7,0,3)$ and the weight vector $W = (10^5, 10^4, 10^3, 10^2, 10^1, 10^0)$. Thus we have:
     \[
         x = 8 \cdot 10^5 + 5 \cdot 10^4 + 4 \cdot 10^3 + 7 \cdot 10^2 + 0 \cdot 10^1 + 3 \cdot 10^0 = 854703_{10}
     \]
 \end{eg}
-Note that when the weight vector is of the form:
-\begin{citemize}
-    \item $W_0 = 1$
-    \item $W_i = W_{i-1} R_{i-1}$, for $1 \leq i \leq n - 1$
-\end{citemize}
-it is said to be a radix number system.
 
 \begin{definition}[Radix Number System]
     A radix number system is a weighted number system in which the weight vector is defined as follows:
@@ -71,9 +64,9 @@ it is said to be a radix number system.
     \]
     where $R = (R_{n-1}, R_{n-2}, \ldots, R_0)$ is the radix vector of size $n$ of the number system.
 \end{definition}
-Note that the radix can be fixed and thus the weight vector can be defined as:
+Note that all the elements of the radix vector can have the same value $r$, and thus the weights are:
 \[
-    W_i = R^i
+    W_i = r^i
 \]
 In this case, the number system is called a fixed-radix number system. Otherwise, the number system is called a mixed-radix number system.
 
@@ -102,11 +95,11 @@ Note that almost all common number systems are fixed-radix number systems, such 
     \[
         D_i = \{0, 1, \ldots, R_i - 1\}
     \]
-    where $|D_i| = R_i$ the corresponding radix of the digit position $i$.
+    where $|D_i| = R_i$ is the radix that corresponds to the digit position $i$.
 \end{definition}
 
 \begin{eg}
-    In a $n$ fixed-radix-$r$ number system, the digit set for each digit position is:
+    In a canonical number system with $n$ digits and a fixed radix $r$, the digit set for each digit position is:
     \[
         D_i = \{0, 1, \ldots, r - 1\}
     \]
@@ -129,7 +122,7 @@ The conversion table (up to $15$) for the most commonly used number systems is g
 >{\centering\arraybackslash}p{0.22\textwidth} |
 >{\centering\arraybackslash}p{0.22\textwidth}
 }
-&&\\ \textbf{Decimal} & \textbf{Binary} & \textbf{Octal} & \textbf{Hexadecimal} \\ &&\\ \hline &&\\
+&&&\\ Decimal & Binary & Octal & Hexadecimal \\ &&&\\ \hline &&&\\
 $0$  & $0000$ & $00$ & $0$ \\
 $1$  & $0001$ & $01$ & $1$ \\
 $2$  & $0010$ & $02$ & $2$ \\
@@ -148,14 +141,14 @@ $14$ & $1110$ & $16$ & $E$ \\
 $15$ & $1111$ & $17$ & $F$ \\
 \end{tabular}
 \end{center}
-Note that generally in programming languages the prefix $0\text{x}$ is used to denote hexadecimal numbers.
+Note that most programming languages use the prefix \texttt{0x} to denote hexadecimal numbers.
 
 \begin{eg}
     Let's convert $10011_2$ to decimal. We have:
     \[
         10011_2 = 1 \cdot 2^4 + 0 \cdot 2^3 + 0 \cdot 2^2 + 1 \cdot 2^1 + 1 \cdot 2^0 = 19_{10}
     \]
-    Let's now convert $179_{10}$ to binary. We have:
+    Let's now convert $179_{10}$ to binary. The digits are the remainders of the successive divisions by $2$, and we stop once the quotient is $0$. We have:
     \begin{align*}
         179 \div 2 &= 89 \text{ remainder } 1 \\
         89 \div 2 &= 44 \text{ remainder } 1 \\
@@ -166,14 +159,18 @@ Note that generally in programming languages the prefix $0\text{x}$ is used to d
         2 \div 2 &= 1 \text{ remainder } 0 \\
         1 \div 2 &= 0 \text{ remainder } 1
     \end{align*}
-    Thus we have:
+    The first remainder is the least significant digit and the last one is the most significant digit. Thus we have:
     \[
         179_{10} = 10110011_2
     \]
 \end{eg}
 
 \begin{eg}
-    Similarly, we can convert $751_{10}$ to octal. We have:
+    Similarly, we can convert $1357_8$ to decimal:
+    \[
+        1357_8 = 1 \cdot 8^3 + 3 \cdot 8^2 + 5 \cdot 8^1 + 7 \cdot 8^0 = 512 + 192 + 40 + 7 = 751_{10}
+    \]
+    Conversely, we can convert $751_{10}$ to octal. We have:
     \begin{align*}
         751 \div 8 &= 93 \text{ remainder } 7 \\
         93 \div 8 &= 11 \text{ remainder } 5 \\
@@ -186,11 +183,31 @@ Note that generally in programming languages the prefix $0\text{x}$ is used to d
     \]
 \end{eg}
 
+\begin{eg}
+    Let's convert $A0F52_{16}$ to decimal. We have:
+    \begin{align*}
+        A0F52_{16} &= 10 \cdot 16^4 + 0 \cdot 16^3 + 15 \cdot 16^2 + 5 \cdot 16^1 + 2 \cdot 16^0 \\
+                   &= 655360 + 3840 + 80 + 2 = 659282_{10}
+    \end{align*}
+    Conversely, let's convert $659282_{10}$ to hexadecimal:
+    \begin{align*}
+        659282 \div 16 &= 41205 \text{ remainder } 2 \\
+        41205 \div 16 &= 2575 \text{ remainder } 5 \\
+        2575 \div 16 &= 160 \text{ remainder } 15 = F_{16} \\
+        160 \div 16 &= 10 \text{ remainder } 0 \\
+        10 \div 16 &= 0 \text{ remainder } 10 = A_{16}
+    \end{align*}
+    Thus we have:
+    \[
+        659282_{10} = A0F52_{16}
+    \]
+\end{eg}
+
 \subsection{Octal or Hexadecimal to and from Binary}
 \begin{definition}[Bit-Vector Representation]
-    A bit-vector representation of a number is a binary representation of the number in which each digit of the original number is represented by a fixed number of bits (binary digits).
+    A bit (binary digit) is a digit that can only take the values $0$ and $1$. A bit-vector representation of a number is a representation in which each digit of the number is represented by a fixed number of bits.
 \end{definition}
-Note that for powers of $2$ radix, a digit $d$ is represented by a bit-vector $(d_{k -1}, \ldots, d_0)$ where $k = \log_2 r$ bits such that:
+Note that when the radix $r$ is a power of $2$, a digit $d$ is represented by a bit-vector $(d_{k - 1}, \ldots, d_0)$ of $k = \log_2 r$ bits such that:
 \[
     d = \sum_{i = 0}^{k - 1} d_i \cdot 2^i
 \]
@@ -212,6 +229,17 @@ For example, the digit $D_{16}$ in the hexadecimal number system is represented 
 \end{eg}
 The same process can be applied to convert between hexadecimal and binary, but with groups of $4$ bits instead of $3$ bits.
 
+\begin{eg}
+    Let's convert $1011111010101101_2$ to hexadecimal. Since $k = \log_2 16 = 4$, we group the bits into groups of $4$ starting from the right:
+    \[
+        1011111010101101_2 = 1011 \ 1110 \ 1010 \ 1101_2 = BEAD_{16}
+    \]
+    Conversely, each hexadecimal digit is expanded into $4$ bits:
+    \[
+        BEAD_{16} = 1011 \ 1110 \ 1010 \ 1101_2 = 1011111010101101_2
+    \]
+\end{eg}
+
 \section{Representation of Signed Integers}
 \begin{definition}[Sign-and-Magnitude (SM) Representation]
     A signed integer is represented by a pair:
@@ -225,7 +253,7 @@ The same process can be applied to convert between hexadecimal and binary, but w
         1 & \text{if } x < 0
         \end{cases}
     \]
-    and the magnitude can be represented as any nonnegative integer.
+    and the magnitude can be represented as any nonnegative integer. With $n$ digits in a conventional radix-$r$ system, we have $0 \leq x_m \leq r^n - 1$.
 \end{definition}
 Note that in this representation, the integer $0$ can be represented in two ways: $(0,0)$ and $(1,0)$, which makes it a redundant representation.
 
@@ -236,21 +264,15 @@ Note that in this representation, the integer $0$ can be represented in two ways
         -5_{10} &= (1, 101)_2 = 1101_2 \\
         0_{10} &= (0, 000)_2 \text{ or } (1, 000)_2
     \end{align*}
+    With $n = 8$ bits, we have:
+    \begin{align*}
+        01010101_2 &= +85_{10} \quad & 11010101_2 &= -85_{10} \\
+        01111111_2 &= +127_{10} \quad & 11111111_2 &= -127_{10} \\
+        00000000_2 &= +0_{10} \quad & 10000000_2 &= -0_{10}
+    \end{align*}
 \end{eg}
-Such a representation have some advantages such as being symmetrical around zero, the magnitude lies between $-(2^{n-1} - 1)$ and $2^{n-1} - 1$, and being easy to understand. However, it has some disadvantages such as having complex arithmetic operations and having two representations for zero.
-
-\subsection{True-and-Complement Representation}
-\begin{definition}[True-and-Complement (TC) Representation]
-    A signed integer is represented by a pair:
-    \[
-        (x_s,x_m)
-    \]
-    where $x_s$ is the sign bit and $x_m$ is the magnitude of the integer. The sign bit is typically defined as:
-    \[
-        x_s = \begin{cases}
-        0 & \text{if } x \geq 0 \\
-        1 & \text{if } x < 0
-        \end{cases}
-    \]
-    and the magnitude can be represented as any nonnegative integer. However, in this representation, the magnitude of negative integers is represented by the complement of their absolute value.
-\end{definition}
+This representation has some advantages: it is easy to understand, and it is symmetrical around zero, since an $n$-bit integer lies in the range:
+\[
+    -(2^{n-1} - 1) \leq x \leq 2^{n-1} - 1
+\]
+However, it also has some disadvantages: zero has two representations, and the arithmetic operations (such as the addition and the subtraction) need complex digital circuits.
