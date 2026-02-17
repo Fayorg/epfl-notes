@@ -276,3 +276,336 @@ This representation has some advantages: it is easy to understand, and it is sym
     -(2^{n-1} - 1) \leq x \leq 2^{n-1} - 1
 \]
 However, it also has some disadvantages: zero has two representations, and the arithmetic operations (such as the addition and the subtraction) need complex digital circuits.
+
+\subsection{True-and-Complement Representation}
+\begin{definition}[True-and-Complement (TC) Representation]
+    A signed integer $x$ is represented by a nonnegative integer $x_R$, which is itself represented by a digit-vector $X$. Let $C$ be a positive integer called the complementation constant. For $|x| < C$, we have:
+    \[
+        x_R = x \bmod C = \begin{cases}
+            x & \text{if } x \geq 0 \quad \text{(true form)} \\
+            C - |x| = C + x & \text{if } x < 0 \quad \text{(complement form)}
+        \end{cases}
+    \]
+\end{definition}
+In other words, the signed integers are not separated into a sign and a magnitude. The sign is included in the value of $x_R$.
+
+\begin{eg}
+    The representation is made of two successive mappings. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \node[block, minimum height=1.3cm] (x) at (0, 0) {Signed \\ integer $x$};
+            \node[block, minimum height=1.3cm] (xr) at (4.6, 0) {Nonnegative \\ integer $x_R$};
+            \node[block, minimum height=1.3cm] (v) at (9.2, 0) {Digit-vector \\ $X$};
+            \draw[->, thick] (x) -- (xr) node[midway, above] {Map 1} node[midway, below, align=center, secondary] {\small TC system};
+            \draw[->, thick] (xr) -- (v) node[midway, above] {Map 2} node[midway, below, align=center, secondary] {\small Number system};
+        \end{tikzpicture}
+    \end{center}
+    The second mapping is the usual one for nonnegative integers. Only the first one is new.
+\end{eg}
+
+\begin{eg}
+    Let's consider $C = 16$. We have:
+    \begin{align*}
+        x = 5 &\Implies x_R = 5 \bmod 16 = 5 \\
+        x = -7 &\Implies x_R = 16 - 7 = 9
+    \end{align*}
+    However, for $x = 8$ and $x = -8$, we have:
+    \[
+        8 \bmod 16 = 8 \quad \text{and} \quad {-8} \bmod 16 = 16 - 8 = 8
+    \]
+    Thus, both integers have the same representation $x_R = 8$, and the representation is ambiguous.
+\end{eg}
+To have an unambiguous representation, the true forms and the complement forms must not overlap. This is the case if and only if:
+\[
+    \max |x| < \frac{C}{2}
+\]
+Then, $x_R < \frac{C}{2}$ represents the nonnegative integers and $x_R > \frac{C}{2}$ represents the negative ones. The value $x_R = \frac{C}{2}$ is left over. By convention, it represents $x = -\frac{C}{2}$, which makes the range asymmetrical but simplifies the detection of the sign. The converse mapping is:
+\[
+    x = \begin{cases}
+        x_R & \text{if } x_R < \frac{C}{2} \\
+        x_R - C & \text{if } x_R \geq \frac{C}{2}
+    \end{cases}
+\]
+
+\subsection{Two's Complement Representation}
+\begin{definition}[Two's Complement Representation]
+    The two's complement representation on $n$ bits is the true-and-complement representation with the complementation constant $C = 2^n$, where $x_R$ is represented in binary. The range of integers that can be represented is:
+    \[
+        -2^{n-1} \leq x \leq 2^{n-1} - 1
+    \]
+\end{definition}
+Note that $0$ has a unique representation, thus the two's complement representation is non-redundant.
+
+\begin{eg}
+    For $n = 4$, we have $C = 16$ and $-8 \leq x \leq 7$. The representations are:
+    \[
+        \begin{array}{c|c|c}
+            x & x_R & X \\
+            \hline
+            0 & 0 & 0000 \\
+            1 & 1 & 0001 \\
+            2 & 2 & 0010 \\
+            3 & 3 & 0011 \\
+            4 & 4 & 0100 \\
+            5 & 5 & 0101 \\
+            6 & 6 & 0110 \\
+            7 & 7 & 0111
+        \end{array}
+        \qquad \qquad
+        \begin{array}{c|c|c}
+            x & x_R & X \\
+            \hline
+            -8 & 8 & 1000 \\
+            -7 & 9 & 1001 \\
+            -6 & 10 & 1010 \\
+            -5 & 11 & 1011 \\
+            -4 & 12 & 1100 \\
+            -3 & 13 & 1101 \\
+            -2 & 14 & 1110 \\
+            -1 & 15 & 1111
+        \end{array}
+    \]
+\end{eg}
+Remark that the most significant bit gives the sign. Indeed, $x$ is negative if and only if $x_R \geq \frac{C}{2} = 2^{n-1}$, which is true if and only if $X_{n-1} = 1$.
+
+\begin{theorem}
+    Let $X = (X_{n-1}, X_{n-2}, \ldots, X_0)$ be the two's complement representation of $x$. Then:
+    \[
+        x = -X_{n-1} \cdot 2^{n-1} + \sum_{i=0}^{n-2} X_i \cdot 2^i
+    \]
+\end{theorem}
+\begin{proof}
+    Case 1: Let $x \geq 0$. Then, $X_{n-1} = 0$ and $x = x_R$. Thus, we have:
+    \[
+        x = x_R = \sum_{i=0}^{n-1} X_i \cdot 2^i = 0 \cdot 2^{n-1} + \sum_{i=0}^{n-2} X_i \cdot 2^i = -X_{n-1} \cdot 2^{n-1} + \sum_{i=0}^{n-2} X_i \cdot 2^i
+    \]
+    Case 2: Let $x < 0$. Then, $X_{n-1} = 1$ and $x = x_R - C = x_R - 2^n$. Thus, we have:
+    \begin{align*}
+        x &= 1 \cdot 2^{n-1} + \sum_{i=0}^{n-2} X_i \cdot 2^i - 2^n = -2^{n-1} + \sum_{i=0}^{n-2} X_i \cdot 2^i \\
+          &= -X_{n-1} \cdot 2^{n-1} + \sum_{i=0}^{n-2} X_i \cdot 2^i
+    \end{align*}
+\end{proof}
+In other words, it is a weighted number system where the weight of the most significant bit is negative.
+
+\begin{eg}
+    Let's convert some digit-vectors from two's complement to decimal:
+    \begin{align*}
+        011011_2 &= 2^4 + 2^3 + 2^1 + 2^0 = 27_{10} \\
+        11011_2 &= -2^4 + 2^3 + 2^1 + 2^0 = -16 + 11 = -5_{10} \\
+        10000000_2 &= -2^7 = -128_{10} \\
+        10000011_2 &= -2^7 + 2^1 + 2^0 = -128 + 3 = -125_{10}
+    \end{align*}
+\end{eg}
+
+% TODO: proof not given - w1c1, slide 48
+\begin{theorem}
+    Let $X$ be the two's complement representation of $x$ on $n$ bits. The representation of $-x$ is obtained by complementing each bit of $X$ and adding $1$ to the result.
+\end{theorem}
+Note that this is a way to compute $2^n - x_R$ without a subtraction. The only exception is $x = -2^{n-1}$, since $2^{n-1}$ cannot be represented on $n$ bits.
+
+\begin{eg}
+    Let's find the representation of $-17$ on $8$ bits:
+    \[
+        17_{10} = 00010001_2 \xrightarrow{\text{ complement }} 11101110_2 \xrightarrow{\ +1 \ } 11101111_2 = -17_{10}
+    \]
+    The same algorithm works for a negative number. For $x = -99$, we have:
+    \[
+        -99_{10} = 10011101_2 \xrightarrow{\text{ complement }} 01100010_2 \xrightarrow{\ +1 \ } 01100011_2 = 99_{10}
+    \]
+\end{eg}
+
+\subsection{Range Extension}
+To perform an arithmetic operation, the two operands often need to have the same number of bits. Thus, we need a way to represent the same integer on more bits.
+
+\begin{definition}[Range Extension]
+    The range extension is an operation where an integer $x$ represented by a digit-vector $X$ of $n$ bits is represented by a digit-vector $Z$ of $m$ bits with $m > n$, such that $z = x$.
+\end{definition}
+
+\begin{theorem}
+    Let $x$ be an integer represented on $n$ bits. The following digit-vectors represent $x$ on $m > n$ bits:
+    \begin{citemize}
+        \item In sign-and-magnitude, the sign is kept and the new positions are filled with zeros. In other words, $z_s = x_s$, $Z_i = 0$ for each new position $i$, and $Z_i = X_i$ for the others.
+        \item In two's complement, the new positions are filled with the sign bit. In other words, $Z_i = X_{n-1}$ for $n \leq i \leq m - 1$, and $Z_i = X_i$ for $0 \leq i \leq n - 1$.
+    \end{citemize}
+\end{theorem}
+In two's complement, this operation is called the sign extension.
+
+\begin{eg}
+    In sign-and-magnitude, let's extend $-45_{10} = 1101101_2$ from $7$ to $9$ bits. We keep the sign and add two zeros in front of the magnitude:
+    \[
+        -45_{10} = (1, 101101)_2 = (1, 00101101)_2 = 100101101_2
+    \]
+    In two's complement, let's extend $-11_{10} = 10101_2$ from $5$ to $8$ bits. We copy the sign bit three times:
+    \[
+        -11_{10} = 10101_2 = 11110101_2
+    \]
+    Indeed, we have $-2^7 + 2^6 + 2^5 + 2^4 + 2^2 + 2^0 = -128 + 117 = -11$.
+\end{eg}
+
+\subsection{Arithmetic Shifts}
+\begin{definition}[Arithmetic Shifts]
+    An arithmetic shift moves the digits of $X$ by one position and keeps the sign of the number. There are two arithmetic shifts:
+    \begin{citemize}
+        \item The left shift, which multiplies the integer by $2$: $z = 2x$
+        \item The right shift, which divides the integer by $2$: $z = 2^{-1}x - \epsilon$ with $|\epsilon| < 1$, where $\epsilon$ makes $z$ an integer
+    \end{citemize}
+\end{definition}
+
+\begin{definition}[Arithmetic Shifts in Sign-and-Magnitude]
+    Let $x = (x_s, x_m)$, where the magnitude has $n$ bits. If there is no overflow, the shifts are:
+    \begin{citemize}
+        \item Left shift: $z_s = x_s$, $Z_{i+1} = X_i$ for $0 \leq i \leq n - 2$, and $Z_0 = 0$
+        \item Right shift: $z_s = x_s$, $Z_{i-1} = X_i$ for $1 \leq i \leq n - 1$, and $Z_{n-1} = 0$
+    \end{citemize}
+\end{definition}
+
+\begin{eg}
+    Let $x = -45_{10} = 100101101_2$ in sign-and-magnitude on $9$ bits. We have:
+    \begin{align*}
+        \text{Left shift: } & \quad 1|00101101_2 \to 1|01011010_2 = -90_{10} \\
+        \text{Right shift: } & \quad 1|00101101_2 \to 1|00010110_2 = -22_{10}
+    \end{align*}
+    For the right shift, we have $2^{-1} \cdot (-45) = -22.5$, thus $\epsilon = -0.5$.
+\end{eg}
+
+\begin{definition}[Arithmetic Shifts in Two's Complement]
+    Let $X$ be the two's complement representation of $x$ on $n$ bits. If there is no overflow, the shifts are:
+    \begin{citemize}
+        \item Left shift: $Z_{i+1} = X_i$ for $0 \leq i \leq n - 2$, and $Z_0 = 0$
+        \item Right shift: $Z_{i-1} = X_i$ for $1 \leq i \leq n - 1$, and $Z_{n-1} = X_{n-1}$
+    \end{citemize}
+\end{definition}
+Remark that the right shift copies the sign bit, just like the sign extension.
+
+\begin{eg}
+    On $6$ bits, let's shift $13_{10} = 001101_2$ and $-11_{10} = 110101_2$. For the left shifts, we have:
+    \[
+        001101_2 \to 011010_2 = 26_{10} \quad \text{and} \quad 110101_2 \to 101010_2 = -22_{10}
+    \]
+    For the right shifts, we have:
+    \[
+        001101_2 \to 000110_2 = 6_{10} \quad \text{and} \quad 110101_2 \to 111010_2 = -6_{10}
+    \]
+    In both cases, $\epsilon = 0.5$. Indeed, $6 = 6.5 - 0.5$ and $-6 = -5.5 - 0.5$. In two's complement, the right shift always rounds down.
+\end{eg}
+
+\section{Codes}
+Some bit-vectors do not follow the binary number system. This section presents two alternative codes, and two quantities that are useful to compare bit-vectors.
+
+\subsection{Hamming Weight and Hamming Distance}
+\begin{definition}[Hamming Weight]
+    The Hamming weight (HW) of a bit-vector is the number of ones in the bit-vector.
+\end{definition}
+
+\begin{definition}[Hamming Distance]
+    The Hamming distance (HD) between two bit-vectors of equal length is the number of positions in which they differ.
+\end{definition}
+
+\begin{eg}
+    Let's compute the Hamming weight of $175_8$. In binary, we have:
+    \[
+        175_8 = 001 \ 111 \ 101_2 \Implies HW(175_8) = 1 + 3 + 2 = 6
+    \]
+    Let's now compute the Hamming distance between $-5$ and $7$ in two's complement, with the smallest possible number of bits. Both numbers fit on $4$ bits:
+    \[
+        -5_{10} = 1011_2 \quad \text{and} \quad 7_{10} = 0111_2 \Implies HD(1011, 0111) = 2
+    \]
+\end{eg}
+
+\subsection{Binary-Coded Decimal}
+\begin{definition}[Binary-Coded Decimal (BCD)]
+    The binary-coded decimal is a code where each digit of a decimal number is represented by its $4$-bit binary representation:
+    \[
+        \begin{array}{c|c}
+            \text{Digit} & \text{BCD} \\
+            \hline
+            0 & 0000 \\
+            1 & 0001 \\
+            2 & 0010 \\
+            3 & 0011 \\
+            4 & 0100
+        \end{array}
+        \qquad \qquad
+        \begin{array}{c|c}
+            \text{Digit} & \text{BCD} \\
+            \hline
+            5 & 0101 \\
+            6 & 0110 \\
+            7 & 0111 \\
+            8 & 1000 \\
+            9 & 1001
+        \end{array}
+    \]
+\end{definition}
+Remark that the six codes from $1010$ to $1111$ are never used. For a negative number, the sign has to be stored separately.
+
+\begin{eg}
+    Let's convert some decimal numbers to BCD:
+    \begin{align*}
+        39_{10} &= 0011 \ 1001_{\text{BCD}} \\
+        999_{10} &= 1001 \ 1001 \ 1001_{\text{BCD}} \\
+        2026_{10} &= 0010 \ 0000 \ 0010 \ 0110_{\text{BCD}}
+    \end{align*}
+    Note that this is not the binary representation of the number, since $39_{10} = 100111_2$.
+\end{eg}
+
+\begin{eg}
+    Let's convert the BCD number with the digits $(D_{k-1}, \ldots, D_0)$ to a binary number $d$. We start with $d = 0$ and, for each digit from the most significant one to the least significant one, we compute:
+    \[
+        d \leftarrow 10 \cdot d + D_i
+    \]
+    For example, for $0011 \ 1001_{\text{BCD}}$, we have $d = 3$, then $d = 10 \cdot 3 + 9 = 39 = 100111_2$. \\
+    Conversely, the BCD digits of a binary number are the remainders of its successive divisions by $10$, starting from the least significant digit:
+    \begin{align*}
+        39 \div 10 &= 3 \text{ remainder } 9 = 1001_2 \\
+        3 \div 10 &= 0 \text{ remainder } 3 = 0011_2
+    \end{align*}
+    Thus, we have $100111_2 = 0011 \ 1001_{\text{BCD}}$.
+\end{eg}
+
+\subsection{Gray Code}
+In the binary representation, several bits can change between two successive integers. For example, all the bits change between $7 = 0111_2$ and $8 = 1000_2$.
+
+\begin{definition}[Gray Code]
+    The Gray code is a code where the representations of two successive integers differ in exactly one bit. Let $(B_{n-1}, \ldots, B_0)$ be the binary representation of an integer, with $B_n = 0$ by convention. The bits of its Gray code are:
+    \[
+        G_i = \begin{cases}
+            0 & \text{if } B_{i+1} = B_i \\
+            1 & \text{if } B_{i+1} \neq B_i
+        \end{cases}
+    \]
+\end{definition}
+In other words, the Hamming distance between the representations of two successive integers is $1$.
+
+\begin{eg}
+    On $4$ bits, we have the following codes:
+    \[
+        \begin{array}{c|c|c}
+            \text{Decimal} & \text{Binary} & \text{Gray} \\
+            \hline
+            0 & 0000 & 0000 \\
+            1 & 0001 & 0001 \\
+            2 & 0010 & 0011 \\
+            3 & 0011 & 0010 \\
+            4 & 0100 & 0110 \\
+            5 & 0101 & 0111 \\
+            6 & 0110 & 0101 \\
+            7 & 0111 & 0100
+        \end{array}
+        \qquad \qquad
+        \begin{array}{c|c|c}
+            \text{Decimal} & \text{Binary} & \text{Gray} \\
+            \hline
+            8 & 1000 & 1100 \\
+            9 & 1001 & 1101 \\
+            10 & 1010 & 1111 \\
+            11 & 1011 & 1110 \\
+            12 & 1100 & 1010 \\
+            13 & 1101 & 1011 \\
+            14 & 1110 & 1001 \\
+            15 & 1111 & 1000
+        \end{array}
+    \]
+    For example, for $6_{10} = 0110_2$, we compare each bit with the bit on its left. The bits $B_4 = 0$ and $B_3 = 0$ are equal, $B_3 = 0$ and $B_2 = 1$ are different, $B_2 = 1$ and $B_1 = 1$ are equal, and $B_1 = 1$ and $B_0 = 0$ are different. Thus, the Gray code of $6$ is $0101$. \\
+    Remark that the code is cyclic, since $15$ and $0$ also differ in exactly one bit.
+\end{eg}
