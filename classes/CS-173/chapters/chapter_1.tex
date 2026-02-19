@@ -609,3 +609,352 @@ In other words, the Hamming distance between the representations of two successi
     For example, for $6_{10} = 0110_2$, we compare each bit with the bit on its left. The bits $B_4 = 0$ and $B_3 = 0$ are equal, $B_3 = 0$ and $B_2 = 1$ are different, $B_2 = 1$ and $B_1 = 1$ are equal, and $B_1 = 1$ and $B_0 = 0$ are different. Thus, the Gray code of $6$ is $0101$. \\
     Remark that the code is cyclic, since $15$ and $0$ also differ in exactly one bit.
 \end{eg}
+
+\section{Arithmetic of Integers}
+\subsection{Addition and Subtraction of Unsigned Integers}
+The addition and the subtraction in binary follow the same algorithm as the ones by hand in decimal. We go from the least significant digit to the most significant one, and we propagate a carry or a borrow.
+
+\begin{definition}[Addition of Unsigned Integers]
+    Let $X$ and $Y$ be two digit-vectors in a radix-$r$ system. The sum is computed digit by digit, from $i = 0$ to $n - 1$, where $c_{\text{in}}$ is the carry that comes from the position $i - 1$ and $c_{\text{out}}$ is the carry that goes to the position $i + 1$:
+    \[
+        S_i + r \cdot c_{\text{out}} = X_i + Y_i + c_{\text{in}}
+    \]
+    The first carry $c_{\text{in}}$ is $0$. In binary, we have:
+    \[
+        \begin{array}{ccc|cc}
+            X_i & Y_i & c_{\text{in}} & c_{\text{out}} & S_i \\
+            \hline
+            0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 1 & 0 & 1 \\
+            0 & 1 & 0 & 0 & 1 \\
+            0 & 1 & 1 & 1 & 0 \\
+            1 & 0 & 0 & 0 & 1 \\
+            1 & 0 & 1 & 1 & 0 \\
+            1 & 1 & 0 & 1 & 0 \\
+            1 & 1 & 1 & 1 & 1
+        \end{array}
+    \]
+\end{definition}
+
+\begin{eg}
+    Let's compute $190 + 141$ and $173 + 44$ in decimal and in binary. In decimal, we have:
+    \[
+        \begin{array}{rr}
+            \text{Carries:} & 0100 \\
+            & 190 \\
+            + & 141 \\
+            \hline
+            & 331
+        \end{array}
+        \qquad \qquad
+        \begin{array}{rr}
+            \text{Carries:} & 0100 \\
+            & 173 \\
+            + & 044 \\
+            \hline
+            & 217
+        \end{array}
+    \]
+    In binary, we have $190_{10} = 10111110_2$, $141_{10} = 10001101_2$, $173_{10} = 10101101_2$ and $44_{10} = 00101100_2$. Thus:
+    \[
+        \begin{array}{rr}
+            \text{Carries:} & 101111000 \\
+            & 10111110 \\
+            + & 10001101 \\
+            \hline
+            & 101001011
+        \end{array}
+        \qquad \qquad
+        \begin{array}{rr}
+            \text{Carries:} & 001011000 \\
+            & 10101101 \\
+            + & 00101100 \\
+            \hline
+            & 011011001
+        \end{array}
+    \]
+    Indeed, $101001011_2 = 256 + 64 + 8 + 2 + 1 = 331_{10}$ and $11011001_2 = 128 + 64 + 16 + 8 + 1 = 217_{10}$.
+\end{eg}
+
+\begin{definition}[Subtraction of Unsigned Integers]
+    Let $X$ and $Y$ be two digit-vectors in a radix-$r$ system. The difference is computed digit by digit, from $i = 0$ to $n - 1$, where $b_{\text{in}}$ is the borrow requested by the position $i - 1$ and $b_{\text{out}}$ is the borrow requested from the position $i + 1$:
+    \[
+        D_i - r \cdot b_{\text{out}} = X_i - Y_i - b_{\text{in}}
+    \]
+    The first borrow $b_{\text{in}}$ is $0$. In binary, we have:
+    \[
+        \begin{array}{ccc|cc}
+            X_i & Y_i & b_{\text{in}} & b_{\text{out}} & D_i \\
+            \hline
+            0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 1 & 1 & 1 \\
+            0 & 1 & 0 & 1 & 1 \\
+            0 & 1 & 1 & 1 & 0 \\
+            1 & 0 & 0 & 0 & 1 \\
+            1 & 0 & 1 & 0 & 0 \\
+            1 & 1 & 0 & 0 & 0 \\
+            1 & 1 & 1 & 1 & 1
+        \end{array}
+    \]
+\end{definition}
+
+\begin{eg}
+    Let's compute $229 - 46$ and $210 - 109$ in decimal and in binary. In decimal, we have:
+    \[
+        \begin{array}{rr}
+            \text{Borrows:} & 0100 \\
+            & 229 \\
+            - & 046 \\
+            \hline
+            & 183
+        \end{array}
+        \qquad \qquad
+        \begin{array}{rr}
+            \text{Borrows:} & 0010 \\
+            & 210 \\
+            - & 109 \\
+            \hline
+            & 101
+        \end{array}
+    \]
+    In binary, we have:
+    \[
+        \begin{array}{rr}
+            \text{Borrows:} & 001111100 \\
+            & 11100101 \\
+            - & 00101110 \\
+            \hline
+            & 10110111
+        \end{array}
+        \qquad \qquad
+        \begin{array}{rr}
+            \text{Borrows:} & 011011010 \\
+            & 11010010 \\
+            - & 01101101 \\
+            \hline
+            & 01100101
+        \end{array}
+    \]
+    Indeed, $10110111_2 = 183_{10}$ and $01100101_2 = 101_{10}$.
+\end{eg}
+
+\begin{definition}[Overflow]
+    An overflow occurs when the result of an arithmetic operation is outside the range of the integers that can be represented with the available number of bits.
+\end{definition}
+The sum of two unsigned integers of $n$ bits is at most:
+\[
+    (2^n - 1) + (2^n - 1) = 2^{n+1} - 2 < 2^{n+1}
+\]
+Therefore, $n + 1$ bits are always enough to represent the sum. If only $n$ bits are kept, there is an overflow if and only if the last carry is $1$.
+
+\begin{eg}
+    For the subtraction, the result can also be negative. For example, let's compute $10 - 127$ with unsigned integers of $8$ bits:
+    \[
+        \begin{array}{rr}
+            \text{Borrows:} & 111111110 \\
+            & 00001010 \\
+            - & 01111111 \\
+            \hline
+            & 10001011
+        \end{array}
+    \]
+    The last borrow is $1$, and the result is $10001011_2 = 139_{10} \neq -117_{10}$. A negative number cannot be represented as an unsigned integer. However, if we read the same bits in two's complement, we have $10001011_2 = -128 + 11 = -117_{10}$, which is the correct result.
+\end{eg}
+
+\subsection{Addition and Subtraction in Two's Complement}
+% TODO: proof not given - w1c2, slide 26
+\begin{theorem}
+    Let $x$ and $y$ be two integers represented in two's complement on $n$ bits. If there is no overflow, the representation of $z = x + y$ is obtained by adding the digit-vectors $X$ and $Y$ as unsigned integers, and by ignoring the last carry. In other words:
+    \[
+        z_R = (x_R + y_R) \bmod 2^n
+    \]
+\end{theorem}
+Remark that the algorithm is the same for unsigned integers and for signed integers in two's complement. Thus, the same circuit can be used for both, which is the main advantage of this representation.
+
+\begin{eg}
+    We can place the digit-vectors on a circle, in the order of the unsigned integers. For $n = 4$, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \draw[primary, thick] (0, 0) circle (2.8);
+            \foreach \v/\b [count=\k from 0] in {0/0000, 1/0001, 2/0010, 3/0011, 4/0100, 5/0101, 6/0110, 7/0111, -8/1000, -7/1001, -6/1010, -5/1011, -4/1100, -3/1101, -2/1110, -1/1111} {
+                \filldraw[primary] ({90 - 22.5*\k}:2.8) circle (1.5pt);
+                \node at ({90 - 22.5*\k}:2.25) {\small $\b$};
+                \node at ({90 - 22.5*\k}:3.2) {\small $\v$};
+            }
+            \draw[secondary, thick, dashed] ({90 - 22.5*7.5}:1.8) -- ({90 - 22.5*7.5}:3.7);
+            \node[secondary, below] at ({90 - 22.5*7.5}:3.7) {\small Overflow};
+            \draw[->, secondary, thick] (70:3.8) arc (70:25:3.8);
+            \node[secondary, right] at (47:3.9) {\small Add};
+            \draw[->, secondary, thick] (110:3.8) arc (110:155:3.8);
+            \node[secondary, left] at (133:3.9) {\small Subtract};
+        \end{tikzpicture}
+    \end{center}
+    To add a positive number, we move clockwise. To subtract it, we move counterclockwise. For example, we have $2 + 3 = 5$. However, for $2 + 9$, we start at $2$ and move by $9$ positions clockwise. We cross the border between $7$ and $-8$ and arrive at $-5$, since $11$ cannot be represented on $4$ bits.
+\end{eg}
+
+% TODO: proof not given - w1c2, slide 26
+\begin{theorem}
+    Let $x$ and $y$ be two integers represented in two's complement on $n$ bits. The following statements are equivalent:
+    \begin{citemize}
+        \item The addition $x + y$ causes an overflow.
+        \item The operands $x$ and $y$ have the same sign, and the sign of the result is different.
+        \item The carry into the sign position and the carry out of the sign position are different.
+    \end{citemize}
+\end{theorem}
+In particular, the addition of two operands with different signs never causes an overflow, since the result is between them.
+
+\begin{definition}[Subtraction in Two's Complement]
+    In two's complement, the subtraction $z = x - y$ is computed as the addition $x + (-y)$. In other words, we add the two's complement of $Y$ to $X$.
+\end{definition}
+
+\begin{eg}
+    Let's do some additions and subtractions in two's complement on $4$ bits. For $5 - 3 = 5 + (-3)$ and $5 + (-6)$, we have:
+    \[
+        \begin{array}{rr}
+            \text{Carries:} & 11010 \\
+            & 0101 \\
+            + & 1101 \\
+            \hline
+            & \cancel{1}0010
+        \end{array}
+        \qquad \qquad
+        \begin{array}{rr}
+            \text{Carries:} & 00000 \\
+            & 0101 \\
+            + & 1010 \\
+            \hline
+            & 1111
+        \end{array}
+    \]
+    The results are $0010_2 = 2_{10}$ and $1111_2 = -1_{10}$. The operands have different signs, thus there is no overflow, and the last carry is ignored. \\
+    For $-3 + (-6)$, $-8 + (-8)$ and $5 + 6$, we have:
+    \[
+        \begin{array}{rr}
+            \text{Carries:} & 10000 \\
+            & 1101 \\
+            + & 1010 \\
+            \hline
+            & \cancel{1}0111
+        \end{array}
+        \qquad
+        \begin{array}{rr}
+            \text{Carries:} & 10000 \\
+            & 1000 \\
+            + & 1000 \\
+            \hline
+            & \cancel{1}0000
+        \end{array}
+        \qquad
+        \begin{array}{rr}
+            \text{Carries:} & 01000 \\
+            & 0101 \\
+            + & 0110 \\
+            \hline
+            & 1011
+        \end{array}
+    \]
+    In the three cases, the operands have the same sign but the result has the other sign. Moreover, the first two digits of the carries are different. Thus, there is an overflow, and the results $7$, $0$ and $-5$ are wrong.
+\end{eg}
+
+\subsection{Multiplication of Unsigned Integers}
+\begin{definition}[Multiplication of Unsigned Integers]
+    Let $X$ be the multiplicand on $n$ bits and $Y$ be the multiplier on $m$ bits. Their product is:
+    \[
+        p = x \cdot y = x \cdot \sum_{i=0}^{m-1} Y_i \cdot 2^i = \sum_{i=0}^{m-1} Y_i \cdot x \cdot 2^i
+    \]
+    The terms $Y_i \cdot x \cdot 2^i$ are called the partial products.
+\end{definition}
+In binary, a partial product is either $0$ if $Y_i = 0$, or a copy of $X$ shifted to the left by $i$ positions if $Y_i = 1$. Therefore, a multiplication only needs shifts and additions. Moreover, we have:
+\[
+    p \leq (2^n - 1)(2^m - 1) < 2^{n+m}
+\]
+Thus, $n + m$ bits are always enough to represent the product.
+
+\begin{eg}
+    Let's compute $11 \cdot 13$ on $4$ bits, with $X = 1011$ and $Y = 1101$. As in the multiplication by hand, we have:
+    \[
+        \begin{array}{rr}
+            & 1011 \\
+            \times & 1101 \\
+            \hline
+            & 1011 \\
+            + & 0000\phantom{0} \\
+            + & 1011\phantom{00} \\
+            + & 1011\phantom{000} \\
+            \hline
+            & 10001111
+        \end{array}
+    \]
+    Thus, the product is $10001111_2 = 128 + 15 = 143_{10}$.
+\end{eg}
+
+\begin{definition}[Shift-and-Add Algorithm]
+    The shift-and-add algorithm computes the product by adding the partial products one at a time. We start with $P = 0$ and, for $i = 0$ to $m - 1$, we compute:
+    \[
+        P \leftarrow P + Y_i \cdot X \cdot 2^i
+    \]
+\end{definition}
+
+\begin{eg}
+    Let's run the shift-and-add algorithm for $X = 1011$ and $Y = 1101$:
+    \[
+        \begin{array}{c|c|r|r}
+            i & Y_i & Y_i \cdot X \cdot 2^i & P \\
+            \hline
+            & & & 0000 \\
+            0 & 1 & 1011 & 01011 \\
+            1 & 0 & 00000 & 001011 \\
+            2 & 1 & 101100 & 0110111 \\
+            3 & 1 & 1011000 & 10001111
+        \end{array}
+    \]
+    In decimal, the successive values of $P$ are $0$, $11$, $11$, $55$ and $143$. Remark that at the step $i$, the last $i$ bits of $P$ do not change anymore. Therefore, only an adder of $n$ bits is needed.
+\end{eg}
+
+\subsection{Multiplication in Two's Complement}
+\begin{theorem}
+    Let $x$ and $y$ be two integers represented in two's complement on $n$ bits. Then:
+    \[
+        x \cdot y = -Y_{n-1} \cdot x \cdot 2^{n-1} + \sum_{i=0}^{n-2} Y_i \cdot x \cdot 2^i
+    \]
+\end{theorem}
+\begin{proof}
+    By the previous theorem on the value of a digit-vector in two's complement, we have:
+    \[
+        y = -Y_{n-1} \cdot 2^{n-1} + \sum_{i=0}^{n-2} Y_i \cdot 2^i
+    \]
+    Multiplying both sides by $x$ gives the result.
+\end{proof}
+Therefore, the shift-and-add algorithm still works with two changes. The partial products are signed, thus they need a sign extension before each addition. Moreover, the last partial product is subtracted instead of added, which is done by adding the two's complement of $X$.
+
+\begin{eg}
+    Let's compute $-5 \cdot (-3)$ on $4$ bits, with $X = 1011$ and $Y = 1101$. The two's complement of $X$ is $-X = 0101$. With the partial products extended to $8$ bits, we have:
+    \[
+        \begin{array}{rrl}
+            & 11111011 & \quad (Y_0 = 1) \\
+            + & 00000000 & \quad (Y_1 = 0) \\
+            + & 11101100 & \quad (Y_2 = 1) \\
+            + & 00101000 & \quad (Y_3 = 1, \text{ we add } -X \cdot 2^3) \\
+            \hline
+            & 00001111
+        \end{array}
+    \]
+    In decimal, this is $-5 + 0 - 20 + 40 = 15$. Thus, the product is $00001111_2 = 15_{10}$.
+\end{eg}
+
+\begin{eg}
+    Let's compute $-5 \cdot 4$ on $4$ bits, with $X = 1011$ and $Y = 0100$. Only $Y_2$ is equal to $1$, thus we have:
+    \[
+        X \cdot 2^2 = 11101100_2 = -20_{10}
+    \]
+    Let's now compute $5 \cdot (-6)$ with $X = 0101$ and $Y = 1010$. The two's complement of $X$ is $-X = 1011$. We have:
+    \[
+        \begin{array}{rrl}
+            & 00001010 & \quad (Y_1 = 1) \\
+            + & 11011000 & \quad (Y_3 = 1, \text{ we add } -X \cdot 2^3) \\
+            \hline
+            & 11100010
+        \end{array}
+    \]
+    In decimal, this is $10 - 40 = -30$. Thus, the product is $11100010_2 = -30_{10}$.
+\end{eg}
