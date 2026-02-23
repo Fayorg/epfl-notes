@@ -958,3 +958,426 @@ Therefore, the shift-and-add algorithm still works with two changes. The partial
     \]
     In decimal, this is $10 - 40 = -30$. Thus, the product is $11100010_2 = -30_{10}$.
 \end{eg}
+
+\section{Fixed-Point Representation}
+Many applications need numbers that are not integers. With a finite number of bits, only some of the real numbers can be represented. This section and the next one present the two most common solutions.
+
+\begin{definition}[Fixed-Point Representation]
+    In a fixed-point representation, a number $x = x_{\text{int}} + x_{\text{fr}}$ is represented by a digit-vector with $m$ integer digits and $f$ fractional digits:
+    \[
+        X = (\underbrace{X_{m-1} X_{m-2} \ldots X_1 X_0}_{\text{integer component}} . \underbrace{X_{-1} X_{-2} \ldots X_{-f}}_{\text{fractional component}})
+    \]
+    The separator between the two components is called the radix point (or binary point in binary). Its position is fixed.
+\end{definition}
+If the radix point is not written, it is assumed to be on the right of the least significant digit. In this case, $f = 0$ and the number is an integer. More generally, the numbers that have a fixed-point representation in binary are the rational numbers of the form $\frac{a}{2^f}$, where $a$ is an integer.
+
+\begin{theorem}
+    Let $X$ be a fixed-point representation in binary with $m$ integer bits and $f$ fractional bits. The value of $x$ is:
+    \begin{citemize}
+        \item If $x$ is unsigned: $\displaystyle x = \sum_{i=-f}^{m-1} X_i \cdot 2^i$
+        \item If $x$ is in two's complement: $\displaystyle x = -X_{m-1} \cdot 2^{m-1} + \sum_{i=-f}^{m-2} X_i \cdot 2^i$
+    \end{citemize}
+\end{theorem}
+These are the formulas for the integers, where the weights $2^{-1}, 2^{-2}, \ldots, 2^{-f}$ are added for the fractional bits.
+
+\begin{eg}
+    The fractional part divides the intervals between the integers. The distance between two consecutive numbers is constant. For $f = 0$ and $f = 2$, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.3]
+            \draw[<->] (-3.6, 0) -- (3.6, 0) node[right] {$f = 0$};
+            \foreach \x in {-3,...,3} {
+                \draw[thick, primary] (\x, -0.13) -- (\x, 0.13);
+                \node[below] at (\x, -0.13) {$\x$};
+            }
+            \draw[<->] (-3.6, -1.3) -- (3.6, -1.3) node[right] {$f = 2$};
+            \foreach \x in {-13,...,13} {
+                \draw[thick, secondary] (\x/4, -1.38) -- (\x/4, -1.22);
+            }
+            \foreach \x in {-3,...,3} {
+                \draw[thick, primary] (\x, -1.43) -- (\x, -1.17);
+                \node[below] at (\x, -1.43) {$\x$};
+            }
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{eg}
+    Let's consider the decimal number system with $m = 5$ and $f = 5$, and the digit-vector $X = (10077.01690)$. We have:
+    \begin{align*}
+        x &= 1 \cdot 10^4 + 7 \cdot 10^1 + 7 \cdot 10^0 + 1 \cdot 10^{-2} + 6 \cdot 10^{-3} + 9 \cdot 10^{-4} \\
+          &= 10000 + 70 + 7 + 0.01 + 0.006 + 0.0009 = 10077.0169
+    \end{align*}
+    With a sign, the numbers of this format go from $-99999.99999$ to $+99999.99999$.
+\end{eg}
+
+\begin{eg}
+    Let's find the value of some binary fixed-point numbers, with the smallest and the largest number of each format. \\
+    For $101.0111_2$ in an unsigned format with $m = 3$ and $f = 4$, we have:
+    \[
+        x = 2^2 + 2^0 + 2^{-2} + 2^{-3} + 2^{-4} = 4 + 1 + 0.25 + 0.125 + 0.0625 = 5.4375
+    \]
+    The smallest number is $000.0000_2 = 0$ and the largest one is $111.1111_2 = 7\frac{15}{16}$. \\
+    For $10101.110_2$ in sign-and-magnitude with $m = 5$ and $f = 3$, where the sign is included in $m$, we have:
+    \[
+        x = -(2^2 + 2^0 + 2^{-1} + 2^{-2}) = -(4 + 1 + 0.5 + 0.25) = -5.75
+    \]
+    The smallest number is $11111.111_2 = -15\frac{7}{8}$ and the largest one is $01111.111_2 = 15\frac{7}{8}$. \\
+    For $1010.1101_2$ in two's complement with $m = 4$ and $f = 4$, we have:
+    \[
+        x = -2^3 + 2^1 + 2^{-1} + 2^{-2} + 2^{-4} = -8 + 2 + 0.5 + 0.25 + 0.0625 = -5.1875
+    \]
+    The smallest number is $1000.0000_2 = -8$ and the largest one is $0111.1111_2 = 7\frac{15}{16}$.
+\end{eg}
+
+\subsection{Finite Precision}
+\begin{definition}[Precision]
+    The precision of a representation is the maximum number of nonzero bits. For a fixed-point format, we have:
+    \[
+        \text{Precision}(x) = m + f
+    \]
+\end{definition}
+
+\begin{definition}[Resolution]
+    The resolution of a representation is the smallest possible difference between two consecutive numbers. For a fixed-point format, we have:
+    \[
+        \text{Resolution}(x) = 2^{-f}
+    \]
+\end{definition}
+Remark that the resolution is the weight of the least significant bit. It is the same everywhere in the range.
+
+\begin{eg}
+    Here are the precision and the resolution of some fixed-point formats:
+    \[
+        \begin{array}{c|c|c|l}
+            m & f & \text{Precision} & \text{Resolution} \\
+            \hline
+            5 & 5 & 10 & 2^{-5} = 0.03125 \\
+            10 & 6 & 16 & 2^{-6} = 0.015625 \\
+            8 & 0 & 8 & 2^0 = 1
+        \end{array}
+    \]
+\end{eg}
+
+\begin{definition}[Range]
+    The range of a representation is the difference between the largest number and the smallest number:
+    \[
+        \text{Range}(x) = x_{\max} - x_{\min}
+    \]
+\end{definition}
+
+\begin{eg}
+    Let's consider the two's complement fixed-point format with $m = 5$ and $f = 3$. We have:
+    \[
+        x_{\min} = 10000.000_2 = -16 \quad \text{and} \quad x_{\max} = 01111.111_2 = 15\frac{7}{8}
+    \]
+    Thus, the range is $15\frac{7}{8} - (-16) = 31\frac{7}{8}$.
+\end{eg}
+
+\begin{definition}[Accuracy]
+    The accuracy of a representation is the maximum difference between a real number in the range and its representation. For a fixed-point format, we have:
+    \[
+        \text{Accuracy}(x) = \frac{\text{Resolution}(x)}{2}
+    \]
+\end{definition}
+Indeed, the worst case is a real number exactly in the middle of two consecutive numbers of the format.
+
+\begin{eg}
+    For $f = 2$, the resolution is $0.25$. Let $x_{\text{real}} = 1.125$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=11]
+            \draw[<->] (0.95, 0) -- (1.55, 0);
+            \foreach \x/\l in {1/1, 1.25/1.25, 1.5/1.5} {
+                \draw[thick, primary] (\x, -0.014) -- (\x, 0.014);
+                \node[below] at (\x, -0.014) {$\l$};
+            }
+            \filldraw[secondary] (1.125, 0) circle (0.15pt) node[below=2pt] {$x_{\text{real}}$};
+            \draw[<->, secondary, thick] (1, 0.04) -- (1.125, 0.04) node[midway, above] {\small $0.125$};
+            \draw[<->, secondary, thick] (1.25, 0.04) -- (1.5, 0.04) node[midway, above] {\small $0.25$};
+        \end{tikzpicture}
+    \end{center}
+    The two closest numbers of the format are $1$ and $1.25$, and both are at a distance of $0.125$. Thus, the accuracy is $0.125$, which is half of the resolution.
+\end{eg}
+
+\begin{definition}[Dynamic Range]
+    The dynamic range of a representation is the ratio between the largest absolute value and the smallest nonzero absolute value. For a fixed-point format in two's complement, we have:
+    \[
+        \text{Dynamic Range}(x) = \frac{|x|_{\max}}{|x|_{\min}} = \frac{2^{m-1}}{2^{-f}} = 2^{m - 1 + f}
+    \]
+\end{definition}
+
+\begin{eg}
+    For the two's complement format with $m = 5$ and $f = 3$, the largest absolute value is $|-16| = 16$ and the smallest nonzero one is $00000.001_2 = \frac{1}{8}$. Thus, the dynamic range is:
+    \[
+        \frac{16}{1/8} = 128 = 2^7
+    \]
+\end{eg}
+
+\section{Floating-Point Representation}
+Many applications, for example in science, need both very large and very small numbers. With a fixed-point format, this requires a lot of bits. The solution is to let the radix point move, as in the scientific notation:
+\[
+    +35200 = +3.52 \cdot 10^4 \quad \text{and} \quad {-0.099} = -9.9 \cdot 10^{-2}
+\]
+
+\begin{definition}[Floating-Point (FP) Representation]
+    In a floating-point representation, a number $x$ is represented by a signed significand $M^*$ (also called mantissa) and a signed exponent $E$:
+    \[
+        x = M^* \cdot b^E
+    \]
+    where $b$ is a constant called the base. In digital systems, we have $b = 2$.
+\end{definition}
+Only the significand and the exponent are stored, since the base is a constant. As for any representation, the set of floating-point numbers is finite. A real number that is not in this set has to be approximated, and this approximation is called the round-off.
+
+\begin{eg}
+    Let's compare the dynamic range of two formats with $32$ bits. For the integers in two's complement, we have:
+    \[
+        \frac{|x|_{\max}}{|x|_{\min}} = \frac{2^{31}}{1} \approx 2 \cdot 10^9
+    \]
+    Let's now consider a floating-point format with an integer significand of $24$ bits in sign-and-magnitude and an exponent of $8$ bits in two's complement. We have $|M^*| \leq 2^{23} - 1$ and $-128 \leq E \leq 127$, thus:
+    \[
+        \frac{|x|_{\max}}{|x|_{\min}} = \frac{(2^{23} - 1) \cdot 2^{127}}{1 \cdot 2^{-128}} = (2^{23} - 1) \cdot 2^{255} \approx 5 \cdot 10^{83}
+    \]
+    Thus, with the same number of bits, the dynamic range is about $10^{74}$ times larger.
+\end{eg}
+
+\begin{eg}
+    Let's compare the resolution. For a fixed-point format with $8$ fractional bits, the resolution is $2^{-8} = 0.00390625$. For the floating-point format of the previous example, the smallest difference between two consecutive numbers is obtained with the smallest exponent, and it is $1 \cdot 2^{-128}$. The ratio is:
+    \[
+        \frac{2^{-128}}{2^{-8}} = 2^{-120} \approx 7.523 \cdot 10^{-37}
+    \]
+    Thus, the small numbers are represented much more finely.
+\end{eg}
+
+\subsection{Significand}
+\begin{definition}[Significand in Sign-and-Magnitude]
+    The significand is usually represented in sign-and-magnitude, since it simplifies the multiplication in hardware. The value of the number is:
+    \[
+        x = (-1)^S \cdot M \cdot b^E
+    \]
+    where $S \in \{0,1\}$ is the sign and $M$ is the magnitude of the significand. For an exponent of $m$ bits and a significand of $n + 1$ bits, the digit-vector is:
+    \[
+        X = (\underbrace{S}_{\text{sign}} \ \underbrace{E_{m-1} E_{m-2} \ldots E_1 E_0}_{\text{exponent}} \ \underbrace{M_{n-1} M_{n-2} \ldots M_0}_{\text{magnitude}})
+    \]
+\end{definition}
+
+\begin{eg}
+    In general, this representation is redundant. Indeed, several pairs of magnitudes and exponents give the same number:
+    \begin{align*}
+        1010_2 \cdot 2^{-2} &= 10 \cdot 2^{-2} = 2.5 \\
+        0101_2 \cdot 2^{-1} &= 5 \cdot 2^{-1} = 2.5 \\
+        1.01_2 \cdot 2^1 &= 1.25 \cdot 2^1 = 2.5
+    \end{align*}
+\end{eg}
+
+\begin{definition}[Normalized Significand]
+    A significand is normalized if its magnitude satisfies:
+    \[
+        1 \leq M < 2
+    \]
+\end{definition}
+In other words, there is exactly one bit before the binary point, and this bit is $1$. Every nonzero number has a unique normalized representation.
+
+\begin{eg}
+    Let's normalize two numbers. We move the binary point until it is just after the leftmost $1$, and we adapt the exponent:
+    \begin{align*}
+        +1010.1000_2 \cdot 2^0 &= +1.0101_2 \cdot 2^3 = 1.3125 \cdot 8 = 10.5 \\
+        -0.00000011_2 \cdot 2^0 &= -1.1_2 \cdot 2^{-7} = -1.5 \cdot 2^{-7} = -0.01171875
+    \end{align*}
+\end{eg}
+
+\begin{definition}[Hidden Bit and Fraction]
+    The first bit of a normalized significand is always $1$. Therefore, it is not stored, and it is called the hidden bit. The stored part of the significand is called the fraction $F$. The value of the significand is:
+    \[
+        (-1)^S \cdot \left( \underbrace{1}_{\text{hidden bit}} + \underbrace{\sum_{i=1}^{n} M_{n-i} \cdot 2^{-i}}_{\text{fraction } F} \right)
+    \]
+\end{definition}
+
+\begin{eg}
+    Let's find the fraction of $101.001_2 \cdot 2^{-4}$. We first normalize the significand:
+    \[
+        101.001_2 \cdot 2^{-4} = 1.01001_2 \cdot 2^{-2}
+    \]
+    Then, we remove the hidden bit. Thus, the fraction is $01001$ and the exponent is $-2$.
+\end{eg}
+
+\subsection{Exponent}
+The exponent has to be signed. A positive exponent is needed for the large numbers, and a negative one for the numbers with a small absolute value.
+
+\begin{eg}
+    With a normalized significand, the exponent $0$ represents the numbers in $[1, 2)$, the exponent $-1$ the numbers in $[\frac{1}{2}, 1)$, the exponent $1$ the numbers in $[2, 4)$, etc. For a fraction of $2$ bits, there are $4$ numbers for each exponent. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=2.4]
+            \draw[->] (-0.2, 0) -- (4.4, 0);
+            \foreach \e in {0.125, 0.25, 0.5, 1, 2} {
+                \foreach \k in {0, 1, 2, 3} {
+                    \draw[secondary, thick] ({\e*(1 + \k/4)}, -0.05) -- ({\e*(1 + \k/4)}, 0.05);
+                }
+            }
+            \foreach \x/\l in {0/0, 0.25/\frac{1}{4}, 0.5/\frac{1}{2}, 1/1, 2/2, 4/4} {
+                \draw[primary, thick] (\x, -0.08) -- (\x, 0.08);
+                \node[below] at (\x, -0.08) {$\l$};
+            }
+            \draw[decorate, decoration={brace, amplitude=4pt}] (0.02, 0.14) -- (0.98, 0.14) node[midway, above=4pt] {\small Negative exponents};
+            \draw[decorate, decoration={brace, amplitude=4pt}] (1.02, 0.14) -- (1.98, 0.14) node[midway, above=4pt] {\small Exponent $0$};
+            \draw[decorate, decoration={brace, amplitude=4pt}] (2.02, 0.14) -- (4.3, 0.14) node[midway, above=4pt] {\small Positive exponents};
+        \end{tikzpicture}
+    \end{center}
+    The distance between two consecutive numbers doubles each time the exponent increases by $1$. The negative numbers are obtained by symmetry around $0$.
+\end{eg}
+
+\begin{definition}[Biased Representation]
+    The biased representation of a signed integer $x$ on $n$ bits is the binary representation of $x + B$, where $B$ is a constant called the bias. The value of a digit-vector is:
+    \[
+        x = \sum_{i=0}^{n-1} X_i \cdot 2^i - B
+    \]
+    The bias is usually $B = 2^{n-1} - 1$.
+\end{definition}
+
+\begin{eg}
+    For $n = 3$, the bias is $B = 2^2 - 1 = 3$. Let's compare the representations:
+    \[
+        \begin{array}{r|c|c|c|c}
+            \text{Decimal} & \text{Unsigned} & \text{Sign-and-magnitude} & \text{Two's complement} & \text{Biased} \\
+            \hline
+            7 & 111 & & & \\
+            6 & 110 & & & \\
+            5 & 101 & & & \\
+            4 & 100 & & & 111 \\
+            3 & 011 & 011 & 011 & 110 \\
+            2 & 010 & 010 & 010 & 101 \\
+            1 & 001 & 001 & 001 & 100 \\
+            0 & 000 & 000 & 000 & 011 \\
+            -1 & & 101 & 111 & 010 \\
+            -2 & & 110 & 110 & 001 \\
+            -3 & & 111 & 101 & 000 \\
+            -4 & & & 100 &
+        \end{array}
+    \]
+\end{eg}
+Remark that the biased numbers are in the same order as the unsigned integers, from $000$ to $111$. Thus, two exponents can be compared with the circuit for the unsigned integers, which is not possible in two's complement. Moreover, the smallest exponent is represented by zeros only, so the floating-point number zero can be represented with only zeros in the exponent and in the fraction.
+
+\begin{definition}[Usual Floating-Point Format]
+    The usual floating-point format has a normalized significand of $n + 1$ bits in sign-and-magnitude with a hidden bit, and a biased exponent of $m$ bits with the bias $B = 2^{m-1} - 1$. The number $X = (S \ E_{m-1} \ldots E_0 \ M_{n-1} \ldots M_0)$ has the value:
+    \[
+        x = (-1)^S \cdot \left( 1 + \sum_{i=1}^{n} M_{n-i} \cdot 2^{-i} \right) \cdot 2^e \quad \text{with} \quad e = \sum_{j=0}^{m-1} E_j \cdot 2^j - (2^{m-1} - 1)
+    \]
+\end{definition}
+
+\subsection{Rounding}
+The exact result of a floating-point operation is a real number, which may need a significand with an infinite number of digits.
+
+\begin{definition}[Rounding]
+    Rounding is the operation that replaces a real number $x_{\text{real}}$ by a floating-point number that is close to it. Let $F_1$ and $F_2$ be two consecutive floating-point numbers such that $F_1 \leq x_{\text{real}} \leq F_2$. The rounding modes are:
+    \begin{citemize}
+        \item Round to nearest, to even when tie:
+        \[
+            R_{\text{near}}(x_{\text{real}}) = \begin{cases}
+                F_1 & \text{if } |x_{\text{real}} - F_1| < |x_{\text{real}} - F_2| \\
+                F_2 & \text{if } |x_{\text{real}} - F_1| > |x_{\text{real}} - F_2| \\
+                \text{even}(F_1, F_2) & \text{if } |x_{\text{real}} - F_1| = |x_{\text{real}} - F_2|
+            \end{cases}
+        \]
+        \item Round toward zero (truncate):
+        \[
+            R_{\text{zero}}(x_{\text{real}}) = \begin{cases}
+                F_1 & \text{if } x_{\text{real}} \geq 0 \\
+                F_2 & \text{if } x_{\text{real}} < 0
+            \end{cases}
+        \]
+        \item Round toward plus infinity: $R_{\text{pinf}}(x_{\text{real}}) = F_2$
+        \item Round toward minus infinity: $R_{\text{ninf}}(x_{\text{real}}) = F_1$
+    \end{citemize}
+\end{definition}
+Here, $\text{even}(F_1, F_2)$ is the number whose least significant bit is $0$. Exactly one of two consecutive numbers has this property.
+
+\begin{eg}
+    Graphically, the real number $x_{\text{real}}$ is between two consecutive floating-point numbers:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.2]
+            \draw[<->] (-0.5, 0) -- (5.5, 0);
+            \draw[thick, primary] (1, -0.15) -- (1, 0.15) node[below=0.35cm] {$F_1$};
+            \draw[thick, primary] (4, -0.15) -- (4, 0.15) node[below=0.35cm] {$F_2$};
+            \filldraw[secondary] (3.2, 0) circle (2pt) node[below=0.1cm] {$x_{\text{real}}$};
+            \draw[->, secondary, thick] (3.2, 0.15) to[bend left=40] (3.95, 0.2);
+            \node[secondary, above] at (3.6, 0.35) {\small $R_{\text{near}}$, $R_{\text{pinf}}$};
+            \draw[->, secondary, thick, dashed] (3.1, 0.15) to[bend right=30] (1.05, 0.2);
+            \node[secondary, above] at (1.9, 0.45) {\small $R_{\text{zero}}$, $R_{\text{ninf}}$};
+        \end{tikzpicture}
+    \end{center}
+    If $x_{\text{real}}$ is positive and closer to $F_2$, then the rounding to nearest and the rounding toward plus infinity give $F_2$. The two other modes give $F_1$.
+\end{eg}
+
+\subsection{IEEE 754 Standard}
+\begin{definition}[IEEE 754 Formats]
+    The IEEE 754 standard defines the floating-point formats that are supported by most processors. It uses the usual floating-point format. The two basic formats are:
+    \[
+        \begin{array}{c|c|c|c|c|c}
+            \text{Format} & \text{Total} & S & E & F & \text{Bias} \\
+            \hline
+            \text{Single precision} & 32 \text{ bits} & 1 \text{ bit} & 8 \text{ bits} & 23 \text{ bits} & 127 \\
+            \text{Double precision} & 64 \text{ bits} & 1 \text{ bit} & 11 \text{ bits} & 52 \text{ bits} & 1023
+        \end{array}
+    \]
+    The default rounding mode is the round to nearest, to even when tie.
+\end{definition}
+
+\begin{definition}[Special Values]
+    Some values of the biased exponent $E$ and of the fraction $F$ are reserved:
+    \begin{citemize}
+        \item Zero: $E = 0$ and $F = 0$. The sign makes the difference between $+0$ and $-0$.
+        \item Infinity: $E$ has only ones and $F = 0$. The sign makes the difference between $+\infty$ and $-\infty$.
+        \item NaN (not a number): $E$ has only ones and $F \neq 0$. It represents the result of an invalid operation, such as the square root of a negative number.
+    \end{citemize}
+\end{definition}
+Remark that since zero uses the representation $E = 0$ and $F = 0$, the value $1.0 \cdot 2^{-B}$ cannot be represented.
+
+\begin{definition}[Exceptions]
+    Five special situations set a flag, and the computation continues:
+    \begin{citemize}
+        \item Overflow: the rounded value is too large to be represented, and the result is set to infinity
+        \item Underflow: the rounded value is too small to be represented
+        \item Division by zero
+        \item Inexact result: the result is not an exact floating-point number
+        \item Invalid result: a NaN is produced
+    \end{citemize}
+\end{definition}
+
+\begin{eg}
+    Let's find the decimal value of the following number in single precision:
+    \[
+        X = (1 \ 01111100 \ 01000000000000000000000)
+    \]
+    The sign is $S = 1$, thus the number is negative. The exponent is:
+    \[
+        e = 01111100_2 - B = 124 - 127 = -3
+    \]
+    The magnitude with the hidden bit is:
+    \[
+        M = 1.01_2 = 1 + 2^{-2} = 1.25
+    \]
+    Therefore, we have:
+    \[
+        x = -1.25 \cdot 2^{-3} = -0.15625
+    \]
+\end{eg}
+
+\begin{eg}
+    Let's now find the representation of $x = -0.8125$ in single precision. The number is negative, thus $S = 1$. The bits of the fractional part are found by successive multiplications by $2$, where we keep the integer part as a bit and stop once the fractional part is $0$:
+    \begin{align*}
+        0.8125 \cdot 2 &= 1.625 \Implies 1 \\
+        0.625 \cdot 2 &= 1.25 \Implies 1 \\
+        0.25 \cdot 2 &= 0.5 \Implies 0 \\
+        0.5 \cdot 2 &= 1.0 \Implies 1
+    \end{align*}
+    Thus, we have $0.8125 = 0.1101_2$. After the normalization, the magnitude is:
+    \[
+        M = 0.1101_2 = 1.101_2 \cdot 2^{-1}
+    \]
+    The exponent is $-1 = E - B$, which implies that:
+    \[
+        E = -1 + 127 = 126 = 01111110_2
+    \]
+    Without the hidden bit, the fraction starts with $101$. Therefore, we have:
+    \[
+        X = (1 \ 01111110 \ 10100000000000000000000)
+    \]
+\end{eg}
