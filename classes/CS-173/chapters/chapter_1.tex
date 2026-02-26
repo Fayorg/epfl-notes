@@ -1381,3 +1381,293 @@ Remark that since zero uses the representation $E = 0$ and $F = 0$, the value $1
         X = (1 \ 01111110 \ 10100000000000000000000)
     \]
 \end{eg}
+
+\section{Arithmetic of Fractional Numbers}
+\subsection{Addition and Subtraction in Fixed-Point}
+The addition and the subtraction of two fixed-point numbers are done as if the operands were integers, once their binary points are aligned. An overflow can happen as well.
+
+\begin{eg}
+    Let's compute $5.75 + 12.375$ and $5.75 - 12.375$ in two's complement with $m = 6$ and $f = 3$. We have $5.75 = 000101.110_2$ and $12.375 = 001100.011_2$. Thus:
+    \[
+        \begin{array}{rr}
+            \text{Carries:} & 0011011 \phantom{.} 100 \\
+            & 000101.110 \\
+            + & 001100.011 \\
+            \hline
+            & 010010.001
+        \end{array}
+        \qquad \qquad
+        \begin{array}{rr}
+            \text{Borrows:} & 1110000 \phantom{.} 110 \\
+            & 000101.110 \\
+            - & 001100.011 \\
+            \hline
+            & 111001.011
+        \end{array}
+    \]
+    The results are $010010.001_2 = 18.125$ and $111001.011_2 = -32 + 16 + 8 + 1 + 0.25 + 0.125 = -6.625$.
+\end{eg}
+
+\begin{theorem}
+    Let $x$ and $y$ be two fixed-point numbers in two's complement with the formats $(m_x, f_x)$ and $(m_y, f_y)$. The number of bits that is always enough to represent $x \pm y$ exactly is:
+    \[
+        m_{x \pm y} = \max(m_x, m_y) + 1 \quad \text{and} \quad f_{x \pm y} = \max(f_x, f_y)
+    \]
+\end{theorem}
+\begin{proof}
+    For the fractional part, the smallest weight that appears in the sum is $2^{-\max(f_x, f_y)}$. \\
+    For the integer part, the largest absolute value is obtained by adding the two most negative numbers:
+    \[
+        \max |x \pm y| = \left| -2^{m_x - 1} - 2^{m_y - 1} \right|
+    \]
+    Let $m = \max(m_x, m_y)$. This value is the largest when $m_x = m_y = m$. We have:
+    \[
+        \max |x \pm y| \leq \left| -2^{m-1} - 2^{m-1} \right| = \left| -2^m \right|
+    \]
+    Since $-2^m$ is the smallest integer in two's complement on $m + 1$ bits, we need $m + 1$ bits.
+\end{proof}
+
+\begin{eg}
+    The same rule holds for the digits of decimal numbers. Let's compute $9.99 + 999.9999$, where $m_x = 1$, $f_x = 2$, $m_y = 3$ and $f_y = 4$. We have:
+    \[
+        \begin{array}{rr}
+            & 9.9900 \\
+            + & 999.9999 \\
+            \hline
+            & 1009.9899
+        \end{array}
+    \]
+    Indeed, the result has $\max(1,3) + 1 = 4$ integer digits and $\max(2,4) = 4$ fractional digits.
+\end{eg}
+
+\subsection{Multiplication in Fixed-Point}
+The multiplication is also done as if the operands were integers. However, the position of the binary point changes.
+
+\begin{theorem}
+    Let $x$ and $y$ be two fixed-point numbers in two's complement with the formats $(m_x, f_x)$ and $(m_y, f_y)$. The number of bits that is always enough to represent $x \cdot y$ exactly is:
+    \[
+        m_{xy} = m_x + m_y \quad \text{and} \quad f_{xy} = f_x + f_y
+    \]
+\end{theorem}
+\begin{proof}
+    We have:
+    \[
+        x \cdot y = \left( -X_{m_x-1} 2^{m_x-1} + \sum_{i=-f_x}^{m_x-2} X_i 2^i \right) \left( -Y_{m_y-1} 2^{m_y-1} + \sum_{i=-f_y}^{m_y-2} Y_i 2^i \right)
+    \]
+    For the fractional part, the smallest weight is $2^{-f_x} \cdot 2^{-f_y} = 2^{-(f_x + f_y)}$. \\
+    For the integer part, the largest absolute value is obtained by multiplying the two most negative numbers:
+    \[
+        \max |x \cdot y| = \left( -2^{m_x - 1} \right) \cdot \left( -2^{m_y - 1} \right) = 2^{(m_x - 1) + (m_y - 1)}
+    \]
+    This positive number needs $m_x + m_y - 1$ bits. With one more bit for the sign, we need $m_x + m_y$ bits.
+\end{proof}
+In particular, if both operands have the format $(m, f)$, then the product has the format $(2m, 2f)$.
+
+\begin{eg}
+    In decimal, let's compute $9.99 \cdot 999.9999$, where $m_x = 1$, $f_x = 2$, $m_y = 3$ and $f_y = 4$. We have:
+    \[
+        9.99 \cdot 999.9999 = 9989.999001
+    \]
+    Indeed, the result has $1 + 3 = 4$ integer digits and $2 + 4 = 6$ fractional digits.
+\end{eg}
+
+\begin{eg}
+    Let's compute $2.75 \cdot 3.25 = 8.9375$ in two's complement with $m = 3$ and $f = 2$. We have $2.75 = 010.11_2$ and $3.25 = 011.01_2$. We first multiply the integers $01011$ and $01101$:
+    \[
+        \begin{array}{rrl}
+            & 0000001011 & \quad (Y_0 = 1) \\
+            + & 0000101100 & \quad (Y_2 = 1) \\
+            + & 0001011000 & \quad (Y_3 = 1) \\
+            \hline
+            & 0010001111
+        \end{array}
+    \]
+    The product has $m_{xy} = 6$ integer bits and $f_{xy} = 4$ fractional bits. Thus, we place the binary point as follows:
+    \[
+        001000.1111_2 = 8 + 0.5 + 0.25 + 0.125 + 0.0625 = 8.9375
+    \]
+    However, in practice, the result often has the same format as the operands. With $m = 3$ and $f = 2$, we only keep the bits around the binary point:
+    \[
+        \cancel{001}000.11\cancel{11}_2 = 0.75 \neq 8.9375
+    \]
+    Thus, the result is wrong because of the overflow.
+\end{eg}
+The fixed-point representation has some advantages: the arithmetic operations are the ones of the integers, thus the same fast and efficient circuits can be used. However, the position of the binary point has to be chosen carefully to have a good accuracy, and the dynamic range is limited.
+
+\subsection{Addition and Subtraction in Floating-Point}
+Let $x$ and $y$ be two floating-point numbers $(S_x, M_x, E_x)$ and $(S_y, M_y, E_y)$ with normalized signed significands $M^* = (-1)^S \cdot M$. We are looking for $z = x \pm y$ of the form:
+\[
+    z = M_z^* \cdot 2^{E_z} = M_x^* \cdot 2^{E_x} \pm M_y^* \cdot 2^{E_y}
+\]
+
+\begin{definition}[Floating-Point Addition and Subtraction]
+    The sum or the difference of two floating-point numbers is computed in four steps:
+    \begin{citemize}
+        \item Step 1: Align the significands, add or subtract them, and set the exponent:
+        \[
+            M_z^* = \begin{cases}
+                M_x^* \pm \left( M_y^* \cdot 2^{E_y - E_x} \right) & \text{if } E_x \geq E_y \\
+                \left( M_x^* \cdot 2^{E_x - E_y} \right) \pm M_y^* & \text{if } E_x < E_y
+            \end{cases}
+            \quad \text{and} \quad E_z = \max(E_x, E_y)
+        \]
+        \item Step 2: Normalize the result and adjust the exponent, if needed.
+        \item Step 3: Round the result, then normalize it and adjust the exponent again, if needed.
+        \item Step 4: Set the flags for the special values, if needed.
+    \end{citemize}
+\end{definition}
+
+\begin{eg}
+    Let's see why the significands are aligned to the largest exponent. In decimal with $3$ fractional digits, let's compute:
+    \[
+        1.895 \cdot 10^5 + 5.440 \cdot 10^3 = 194940
+    \]
+    We can align both numbers to the exponent $0$:
+    \[
+        (189500.000 + 5440.000) \cdot 10^0 = 194940.000 \cdot 10^0
+    \]
+    However, both significands have to be shifted, which is unnecessary work. \\
+    We can align to the smallest exponent. Only one significand is shifted to the left:
+    \[
+        (189.500 + 5.440) \cdot 10^3 = 194.940 \cdot 10^3
+    \]
+    However, if there is only one integer digit, the most significant digits are lost, and the error is very large:
+    \[
+        (\cancel{18}9.500 + 5.440) \cdot 10^3 = 14940 \neq 194940
+    \]
+    Finally, we can align to the largest exponent. Only one significand is shifted to the right:
+    \[
+        (1.895 + 0.0544) \cdot 10^5 = 1.9494 \cdot 10^5
+    \]
+    With only $3$ fractional digits, some of the least significant digits are lost, but the error is much smaller:
+    \[
+        (1.895 + 0.054\cancel{4}) \cdot 10^5 = 194900 \approx 194940
+    \]
+\end{eg}
+Therefore, for the first step, we compute $d = |E_x - E_y|$, we shift the significand of the operand with the smallest exponent to the right by $d$ positions, and we keep the largest exponent. Since the significands are in sign-and-magnitude, the operation on the magnitudes depends on the signs of the operands:
+\[
+    \begin{array}{c|c|c}
+        \text{Operation} & \text{Signs of the operands} & \text{Effective operation} \\
+        \hline
+        + & \text{equal} & \text{addition} \\
+        + & \text{different} & \text{subtraction} \\
+        - & \text{equal} & \text{subtraction} \\
+        - & \text{different} & \text{addition}
+    \end{array}
+\]
+
+\begin{eg}
+    For the normalization, there are three possible situations. In the first one, the result is already normalized, and nothing has to be done:
+    \[
+        \begin{array}{rr}
+            & 1.10011111 \\
+            + & 0.00101011 \\
+            \hline
+            & 1.11001010
+        \end{array}
+    \]
+    In the second one, the addition of the significands causes an overflow. We shift the result to the right by one position, and we add $1$ to the exponent:
+    \[
+        \begin{array}{rr}
+            & 1.1001111 \\
+            + & 0.0110110 \\
+            \hline
+            & 10.0000101
+        \end{array}
+        \Implies 1.00000101 \quad \text{and} \quad E \leftarrow E + 1
+    \]
+    In the third one, the subtraction of the significands gives leading zeros. We count the $p$ leading zeros, we shift the result to the left by $p$ positions, and we subtract $p$ from the exponent. Here, we have $p = 5$:
+    \[
+        \begin{array}{rr}
+            & 1.1001111 \\
+            - & 1.1001010 \\
+            \hline
+            & 0.0000101
+        \end{array}
+        \Implies 1.0100000 \quad \text{and} \quad E \leftarrow E - 5
+    \]
+\end{eg}
+
+\begin{theorem}
+    Let $M$ be a significand in radix $r$ with infinite precision. If there is no tie, the nearest significand with $f$ fractional digits is obtained by adding $\frac{r^{-f}}{2}$ to $M$ and by keeping the first $f$ fractional digits.
+\end{theorem}
+Note that if the rounded significand is not normalized anymore, it has to be normalized again. In case of a tie, the rounding to even gives smaller errors when the result is then divided by $2$, which is a frequent operation.
+
+\begin{eg}
+    Let's round some significands to $8$ fractional bits. We add $\frac{2^{-8}}{2} = 2^{-9}$, and we keep $8$ bits:
+    \[
+        \begin{array}{rr}
+            & 1.100100011101 \\
+            + & 0.000000001000 \\
+            \hline
+            & 1.10010010\cancel{0101}
+        \end{array}
+        \qquad \qquad
+        \begin{array}{rr}
+            & 1.100100001101 \\
+            + & 0.000000001000 \\
+            \hline
+            & 1.10010001\cancel{0101}
+        \end{array}
+    \]
+    For $1.100100001$, the bits after the first $8$ fractional bits are $1$ followed by zeros. This is a tie between $1.10010000$ and $1.10010001$. The first one is even since its last bit is $0$. Therefore, the result is $1.10010000$.
+\end{eg}
+
+\begin{theorem}
+    With $f$ fractional bits and the rounding to nearest, the maximum round-off error is:
+    \[
+        \frac{2^{-f}}{2} \cdot 2^{E_{\max}}
+    \]
+\end{theorem}
+\begin{proof}
+    The error is maximal when the exact value is in the middle of two consecutive floating-point numbers, and when these two numbers are as far apart as possible. The distance between two consecutive numbers is the largest for the exponent $E_{\max}$. Therefore, the maximum error is:
+    \[
+        \frac{1}{2} \left( 1.11 \ldots 11_2 \cdot 2^{E_{\max}} - 1.11 \ldots 10_2 \cdot 2^{E_{\max}} \right) = \frac{1}{2} \cdot 2^{-f} \cdot 2^{E_{\max}}
+    \]
+\end{proof}
+Thus, the computations with large floating-point numbers can have very large absolute errors.
+
+\section{Block Floating Point}
+The size of the models in artificial intelligence grows exponentially. For example, GPT-3 has $175$ billion parameters. The usual formats are not adapted to such an amount of data:
+\begin{citemize}
+    \item The arithmetic units for the floating-point formats of $32$ or $64$ bits are large and need a lot of energy, so fewer units fit on a chip.
+    \item The arithmetic units for the fixed-point formats are about $10$ times smaller and faster, but the errors due to the limited dynamic range are too large for most models.
+\end{citemize}
+Since these models tolerate small errors, a solution is to use formats of reduced precision that are derived from the floating-point representation. More numbers fit in the memory, more numbers can be read or written per second, and more circuits can work in parallel with less energy. However, fewer numbers can be represented and the rounding errors accumulate, so the predictions of the models are less accurate.
+
+\begin{definition}[Block Floating Point (BFP)]
+    In a block floating point format, the numbers $x_1, \ldots, x_n$ of a block have their own sign $S_i$ and magnitude $M_i$, but they share one exponent $E_{\text{block}}$. It is the largest exponent of the block:
+    \[
+        E_{\text{block}} = \max(E_1, \ldots, E_n)
+    \]
+\end{definition}
+
+\begin{eg}
+    Let's compare a block of $n$ floating-point numbers with a block in the block floating point format. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9, every node/.style={transform shape}]
+            \foreach \i/\y in {1/0, 2/-0.6, 3/-1.2, n/-2.6} {
+                \draw[primary, thick] (0, \y-0.25) rectangle (4.4, \y+0.25) (0.8, \y-0.25) -- (0.8, \y+0.25) (2.2, \y-0.25) -- (2.2, \y+0.25);
+                \draw[primary, thick] (8.2, \y-0.25) rectangle (11.2, \y+0.25) (9, \y-0.25) -- (9, \y+0.25);
+                \draw[->, secondary] (7.3, -1.2) -- (8.15, \y);
+                \node[left] at (0, \y) {$x_{\i}$};
+                \node at (0.4, \y) {$S_{\i}$};
+                \node at (1.5, \y) {$E_{\i}$};
+                \node at (3.3, \y) {$M_{\i}$};
+                \node at (8.6, \y) {$S_{\i}$};
+                \node at (10.1, \y) {$M_{\i}$};
+            }
+            \node at (2.2, -1.8) {$\vdots$};
+            \node at (9.7, -1.8) {$\vdots$};
+            \draw[secondary, thick] (5.7, -1.6) rectangle (7.3, -0.8);
+            \node at (6.5, -1.2) {$E_{\text{block}}$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+If the exponents of the numbers are close to each other, little precision is lost. To convert a block of floating-point numbers:
+\begin{citemize}
+    \item We find the shared exponent $E_{\text{block}}$, which is the largest exponent of the block.
+    \item For each number, we compute the difference $d_i = E_{\text{block}} - E_i$.
+    \item We shift each magnitude, with its hidden bit, to the right by $d_i$ positions, and we round it.
+\end{citemize}
+Remark that after the shifts, the magnitudes are not normalized anymore. Therefore, there is no hidden bit in this format.
