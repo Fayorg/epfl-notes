@@ -1,0 +1,598 @@
+\chapter{Combinational Logic}
+Logic circuits are the foundation of digital systems. In a binary logic circuit, the electrical signals are constrained to two discrete values, which makes the circuits simple to build. The smallest unit of digital information is one bit, whose value is $0$ or $1$. In practice, these two values are implemented as two voltage levels: the supply voltage (HIGH) and the ground voltage (LOW).
+
+\section{Logic Functions and Gates}
+\begin{definition}[Switch]
+    A switch is the simplest binary logic element. It has two states and can be controlled by an input variable $x$. The switch is open if $x = 0$ and closed if $x = 1$. Graphically, the two states and the symbol of a switch are:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9, pin/.style={circle, draw, inner sep=0pt, minimum size=5pt}]
+            \node[pin] (a) at (1, 0) {};
+            \node[pin] (b) at (2, 0) {};
+            \draw (0, 0) -- (a) (b) -- (3, 0);
+            \draw[thick, primary] (a) -- (1.9, 0.55);
+            \node[below] at (1.5, -0.2) {$x = 0$};
+            \node[pin] (c) at (5, 0) {};
+            \node[pin] (d) at (6, 0) {};
+            \draw (4, 0) -- (c) (d) -- (7, 0);
+            \draw[thick, primary] (c) -- (d);
+            \node[below] at (5.5, -0.2) {$x = 1$};
+            \node[block, minimum width=0.8cm, minimum height=0.8cm] (s) at (9.5, 0) {$S$};
+            \draw (8.2, 0) -- (s) -- (10.8, 0);
+            \draw (s) -- (9.5, -0.9) node[below] {$x$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+In practice, the switches are implemented with transistors, which are the topic of Chapter 5.
+
+\begin{eg}
+    Let's consider a light connected to a power supply through a switch controlled by $x$. We use the ground (GND) as the return path of the current. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[
+            scale=0.9,
+            ground/.pic={\draw (-0.2, 0) -- (0.2, 0) (-0.13, -0.08) -- (0.13, -0.08) (-0.06, -0.16) -- (0.06, -0.16);},
+            battery/.pic={\draw (0, 1.8) -- (0, 1.05) (-0.3, 1.05) -- (0.3, 1.05) node[above left, xshift=-8pt] {\small $+$} (-0.15, 0.88) -- (0.15, 0.88) (0, 0.88) -- (0, 0) pic {ground};},
+            lamp/.pic={\draw (0, 1.8) -- (0, 1.2) (0, 0.6) -- (0, 0) pic {ground}; \draw[primary, thick] (0, 0.9) circle (0.3) (-0.21, 0.69) -- (0.21, 1.11) (-0.21, 1.11) -- (0.21, 0.69);}]
+            \pic at (0, 0) {battery};
+            \pic at (4, 0) {lamp};
+            \node[block, minimum width=0.7cm, minimum height=0.7cm] (s) at (2, 1.8) {$S$};
+            \draw (0, 1.8) -- (s) -- (4, 1.8);
+            \draw (s) -- ++(0, -0.8) node[below] {$x$};
+            \node[right] at (4.4, 0.9) {$L$};
+        \end{tikzpicture}
+    \end{center}
+    If $x = 1$, the switch is closed, the current flows and the light is on. If $x = 0$, the switch is open and the light is off. Let $L$ be the state of the light, with $L = 1$ if the light is on and $L = 0$ otherwise. Then the state of the light is described by the logic expression:
+    \[
+        L(x) = x
+    \]
+    We say that $L$ is a logic function of the input variable $x$.
+\end{eg}
+
+\begin{definition}[Logic Function]
+    A logic function is a function $f: \{0,1\}^n \to \{0,1\}$ that gives the value of a binary output for every combination of values of its input variables $x_1, x_2, \ldots, x_n$.
+\end{definition}
+
+\begin{definition}[Truth Table]
+    A truth table is a table that gives the value of a logic function for every combination of values of its input variables. For $n$ variables, the truth table has $2^n$ rows.
+\end{definition}
+
+\subsection{Basic Logic Operations}
+\begin{definition}[AND and OR Operations]
+    The AND of $x_1$ and $x_2$, denoted by $x_1 \cdot x_2$ or simply $x_1 x_2$, is $1$ if $x_1 = 1$ and $x_2 = 1$, and $0$ otherwise. The OR of $x_1$ and $x_2$, denoted by $x_1 + x_2$, is $1$ if at least one of $x_1$ and $x_2$ is $1$, and $0$ otherwise. Their truth table is:
+    \[
+        \begin{array}{cc|c|c}
+            x_1 & x_2 & x_1 \cdot x_2 & x_1 + x_2 \\
+            \hline
+            0 & 0 & 0 & 0 \\
+            0 & 1 & 0 & 1 \\
+            1 & 0 & 0 & 1 \\
+            1 & 1 & 1 & 1
+        \end{array}
+    \]
+\end{definition}
+More generally, the AND of $n$ variables is $1$ only if all the variables are $1$, and the OR of $n$ variables is $0$ only if all the variables are $0$.
+
+\begin{eg}
+    Let's consider a light controlled by two switches. The switches can be connected in series (on the left) or in parallel (on the right):
+    \begin{center}
+        \begin{tikzpicture}[
+            scale=0.85,
+            sw/.style={block, minimum width=0.65cm, minimum height=0.65cm},
+            ground/.pic={\draw (-0.2, 0) -- (0.2, 0) (-0.13, -0.08) -- (0.13, -0.08) (-0.06, -0.16) -- (0.06, -0.16);},
+            battery/.pic={\draw (0, 1.8) -- (0, 1.05) (-0.3, 1.05) -- (0.3, 1.05) node[above left, xshift=-8pt] {\small $+$} (-0.15, 0.88) -- (0.15, 0.88) (0, 0.88) -- (0, 0) pic {ground};},
+            lamp/.pic={\draw (0, 1.8) -- (0, 1.2) (0, 0.6) -- (0, 0) pic {ground}; \draw[primary, thick] (0, 0.9) circle (0.3) (-0.21, 0.69) -- (0.21, 1.11) (-0.21, 1.11) -- (0.21, 0.69);}]
+            % Series
+            \pic at (0, 0) {battery};
+            \pic at (5, 0) {lamp};
+            \node[sw] (a) at (1.6, 1.8) {$S$};
+            \node[sw] (b) at (3.4, 1.8) {$S$};
+            \draw (0, 1.8) -- (a) -- (b) -- (5, 1.8);
+            \draw (a) -- ++(0, -0.8) node[below] {$x_1$};
+            \draw (b) -- ++(0, -0.8) node[below] {$x_2$};
+            % Parallel
+            \pic at (7.5, 0) {battery};
+            \pic at (12, 0) {lamp};
+            \node[sw] (c) at (9.75, 2.7) {$S$};
+            \node[sw] (d) at (9.75, 0.9) {$S$};
+            \draw (7.5, 1.8) -- (8.7, 1.8) node[junction] {} |- (c);
+            \draw (8.7, 1.8) |- (d);
+            \draw (c) -| (10.8, 1.8) node[junction] {} -- (12, 1.8);
+            \draw (d) -| (10.8, 1.8);
+            \draw (c) -- ++(0, -0.75) node[below] {$x_1$};
+            \draw (d) -- ++(0, -0.75) node[below] {$x_2$};
+        \end{tikzpicture}
+    \end{center}
+    In series, the light is on only if both switches are closed. In parallel, the light is on if at least one of the switches is closed. Thus, the two connections implement the AND and the OR functions:
+    \[
+        L(x_1, x_2) = x_1 \cdot x_2 \quad \text{and} \quad L(x_1, x_2) = x_1 + x_2
+    \]
+    We can also combine the two connections. If the switches of $x_1$ and $x_2$ are in parallel, and both are in series with a third switch controlled by $x_3$, we have:
+    \[
+        L(x_1, x_2, x_3) = (x_1 + x_2) \cdot x_3
+    \]
+    The light is on if $x_3 = 1$ and, at the same time, at least one of $x_1$ and $x_2$ is $1$.
+\end{eg}
+
+\begin{definition}[NOT Operation]
+    The NOT, or complement, of $x$ is denoted by $\overline{x}$. It is $1$ if $x = 0$ and $0$ if $x = 1$. Its truth table is:
+    \[
+        \begin{array}{c|c}
+            x & \overline{x} \\
+            \hline
+            0 & 1 \\
+            1 & 0
+        \end{array}
+    \]
+\end{definition}
+
+\begin{eg}
+    Until now, the light was on when a switch was closed. In the following circuit, the light is on when the switch is open:
+    \begin{center}
+        \begin{tikzpicture}[
+            scale=0.9,
+            ground/.pic={\draw (-0.2, 0) -- (0.2, 0) (-0.13, -0.08) -- (0.13, -0.08) (-0.06, -0.16) -- (0.06, -0.16);},
+            battery/.pic={\draw (0, 1.8) -- (0, 1.05) (-0.3, 1.05) -- (0.3, 1.05) node[above left, xshift=-8pt] {\small $+$} (-0.15, 0.88) -- (0.15, 0.88) (0, 0.88) -- (0, 0) pic {ground};},
+            lamp/.pic={\draw (0, 1.8) -- (0, 1.2) (0, 0.6) -- (0, 0) pic {ground}; \draw[primary, thick] (0, 0.9) circle (0.3) (-0.21, 0.69) -- (0.21, 1.11) (-0.21, 1.11) -- (0.21, 0.69);}]
+            \pic at (0, 0) {battery};
+            \pic at (5, 0) {lamp};
+            \draw (0, 1.8) -- (1, 1.8) -- (1.1, 2) -- (1.3, 1.6) -- (1.5, 2) -- (1.7, 1.6) -- (1.9, 2) -- (2, 1.8) -- (5, 1.8);
+            \node[above] at (1.5, 2) {$R$};
+            \node[block, minimum width=0.7cm, minimum height=0.7cm] (s) at (3.2, 0.9) {$S$};
+            \draw (3.2, 1.8) node[junction] {} -- (s) -- (3.2, 0) pic {ground};
+            \draw (s) -- ++(-0.8, 0) node[left] {$x$};
+            \node[right] at (5.4, 0.9) {$L$};
+        \end{tikzpicture}
+    \end{center}
+    If $x = 1$, the current goes through the closed switch and not through the light. The resistance $R$ prevents the closed switch from short-circuiting the power supply. Therefore, we have $L(x) = \overline{x}$.
+\end{eg}
+
+\begin{definition}[Precedence of Operations]
+    In the absence of parentheses, the operations of a logic expression are performed in the following order: NOT, then AND, then OR.
+\end{definition}
+
+\begin{eg}
+    With this convention, we have:
+    \[
+        x_1 \cdot x_2 + \overline{x_1} \cdot \overline{x_2} = ((x_1 \cdot x_2) + ((\overline{x_1}) \cdot (\overline{x_2}))) = x_1 x_2 + \overline{x_1} \, \overline{x_2}
+    \]
+    We first compute the complements $\overline{x_1}$ and $\overline{x_2}$, then the products $x_1 \cdot x_2$ and $\overline{x_1} \cdot \overline{x_2}$, and finally their sum.
+\end{eg}
+Remark that $\overline{x_1} \, \overline{x_2}$ and $\overline{x_1 x_2}$ are different: the first one is the AND of two complements, and the second one is the complement of an AND.
+
+\subsection{Logic Gates}
+\begin{definition}[Logic Gate]
+    A logic gate is an electronic circuit that implements a logic operation. It has one or more inputs, and one output that is a function of the inputs. The symbols of the NOT, AND and OR gates are:
+    \begin{center}
+        \begin{tikzpicture}
+            \node[notgate] (n) at (0, 0) {};
+            \draw (n.input) -- ++(-0.4, 0) node[left] {$x$};
+            \draw (n.output) -- ++(0.3, 0) node[right] {$\overline{x}$};
+            \node[andgate] (a) at (3.6, 0) {};
+            \draw (a.input 1) -- ++(-0.4, 0) node[left] {$x_1$};
+            \draw (a.input 2) -- ++(-0.4, 0) node[left] {$x_2$};
+            \draw (a.output) -- ++(0.3, 0) node[right] {$x_1 \cdot x_2$};
+            \node[orgate] (o) at (8.8, 0) {};
+            \draw (o.input 1) -- ++(-0.4, 0) node[left] {$x_1$};
+            \draw (o.input 2) -- ++(-0.4, 0) node[left] {$x_2$};
+            \draw (o.output) -- ++(0.3, 0) node[right] {$x_1 + x_2$};
+            \node[andgate, logic gate inputs=nnn, minimum height=1.3cm] (b) at (3.6, -1.5) {};
+            \draw (b.input 1) -- ++(-0.4, 0) node[left] {$x_1$};
+            \node at ($(b.input 2) + (-0.65, 0.1)$) {$\vdots$};
+            \draw (b.input 3) -- ++(-0.4, 0) node[left] {$x_n$};
+            \draw (b.output) -- ++(0.3, 0) node[right] {$x_1 \cdot \ldots \cdot x_n$};
+            \node[orgate, logic gate inputs=nnn, minimum height=1.3cm] (p) at (8.8, -1.5) {};
+            \draw (p.input 1) -- ++(-0.4, 0) node[left] {$x_1$};
+            \node at ($(p.input 2) + (-0.65, 0.1)$) {$\vdots$};
+            \draw (p.input 3) -- ++(-0.4, 0) node[left] {$x_n$};
+            \draw (p.output) -- ++(0.3, 0) node[right] {$x_1 + \ldots + x_n$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The small circle at the output of the NOT gate is the inversion symbol. It can be added at the input or at the output of any gate.
+
+\begin{definition}[Inverter and Buffer]
+    The NOT gate is also called an inverter. A buffer is a gate that passes its input to the output unchanged: $f(x) = x$. It is equivalent to two inverters in series:
+    \begin{center}
+        \begin{tikzpicture}
+            \node[bufgate] (b) at (0, 0) {};
+            \draw (b.input) -- ++(-0.4, 0) node[left] {$x$};
+            \draw (b.output) -- ++(0.4, 0) node[right] {$x$};
+            \node at (1.8, 0) {$\equiv$};
+            \node[notgate] (n) at (3.4, 0) {};
+            \node[notgate] (m) at (4.7, 0) {};
+            \draw (n.input) -- ++(-0.4, 0) node[left] {$x$};
+            \draw (n.output) -- (m.input);
+            \draw (m.output) -- ++(0.4, 0) node[right] {$x$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{definition}[NAND and NOR Gates]
+    The NAND gate is an AND gate with its output inverted, and the NOR gate is an OR gate with its output inverted:
+    \begin{center}
+        \begin{tikzpicture}
+            \foreach \y/\s/\t/\e in {0/nandgate/andgate/{\overline{x_1 \cdot x_2}}, -1.3/norgate/orgate/{\overline{x_1 + x_2}}} {
+                \node[\s] (a) at (0, \y) {};
+                \draw (a.input 1) -- ++(-0.4, 0) node[left] {$x_1$};
+                \draw (a.input 2) -- ++(-0.4, 0) node[left] {$x_2$};
+                \draw (a.output) -- ++(0.3, 0) node[right] {$\e$};
+                \node at (2.8, \y) {$\equiv$};
+                \node[\t] (b) at (5, \y) {};
+                \node[notgate] (n) at (6.5, \y) {};
+                \draw (b.input 1) -- ++(-0.4, 0) node[left] {$x_1$};
+                \draw (b.input 2) -- ++(-0.4, 0) node[left] {$x_2$};
+                \draw (b.output) -- (n.input);
+                \draw (n.output) -- ++(0.3, 0) node[right] {$\e$};
+            }
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{eg}
+    The inputs of a gate can be inverted too. For example, let's compare the AND gate with one inverted input and the AND gate with both inputs inverted:
+    \begin{center}
+        \begin{tikzpicture}
+            \node[andgate, logic gate inputs=ni] (a) at (0, 0) {};
+            \draw (a.input 1) -- ++(-0.4, 0) coordinate (a1) node[left] {$x_1$};
+            \draw (a.input 2) -- (a1 |- a.input 2) node[left] {$x_2$};
+            \draw (a.output) -- ++(0.3, 0) node[right] {$x_1 \cdot \overline{x_2}$};
+            \node[andgate, logic gate inputs=ii] (b) at (5, 0) {};
+            \draw (b.input 1) -- ++(-0.4, 0) node[left] {$x_1$};
+            \draw (b.input 2) -- ++(-0.4, 0) node[left] {$x_2$};
+            \draw (b.output) -- ++(0.3, 0) node[right] {$\overline{x_1} \cdot \overline{x_2}$};
+        \end{tikzpicture}
+    \end{center}
+    Each inversion symbol replaces a NOT gate at this input. In the same way, the OR gate with one or two inverted inputs implements $x_1 + \overline{x_2}$ or $\overline{x_1} + \overline{x_2}$.
+\end{eg}
+
+\begin{definition}[Logic Network]
+    A logic network, or logic circuit, is a set of connected logic gates. It is represented by a schematic composed of the symbols of the gates.
+\end{definition}
+AND, OR and NOT gates are sufficient to implement logic functions of any complexity.
+
+\begin{eg}
+    Let's consider the function $f(x_1, x_2) = x_1 x_2 + \overline{x_1} \, \overline{x_2}$. It can be implemented with the following network:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \node[andgate] (a) at (4, 0) {};
+            \node[andgate] (b) at (4, -1.8) {};
+            \node[notgate] (n) at (2.2, -1.3) {};
+            \node[notgate] (m) at (2.2, -2.3) {};
+            \node[orgate] (o) at (6.2, -0.9) {};
+            \draw (a.input 1) -- (0, 0 |- a.input 1) node[left] {$x_1$};
+            \draw (a.input 2) -- (0, 0 |- a.input 2) node[left] {$x_2$};
+            \draw (0.9, 0 |- a.input 1) node[junction] {} |- (n.input);
+            \draw (0.4, 0 |- a.input 2) node[junction] {} |- (m.input);
+            \draw (n.output) -- ++(0.3, 0) |- (b.input 1);
+            \draw (m.output) -- ++(0.3, 0) |- (b.input 2);
+            \draw (a.output) -- ++(0.35, 0) |- (o.input 1);
+            \draw (b.output) -- ++(0.35, 0) |- (o.input 2);
+            \draw (o.output) -- ++(0.4, 0) node[right] {$f(x_1, x_2)$};
+        \end{tikzpicture}
+    \end{center}
+    To find its truth table, we evaluate the expression for every combination of the inputs:
+    \begin{align*}
+        f(0, 0) &= 0 \cdot 0 + \overline{0} \cdot \overline{0} = 0 + 1 = 1 \\
+        f(0, 1) &= 0 \cdot 1 + \overline{0} \cdot \overline{1} = 0 + 0 = 0 \\
+        f(1, 0) &= 1 \cdot 0 + \overline{1} \cdot \overline{0} = 0 + 0 = 0 \\
+        f(1, 1) &= 1 \cdot 1 + \overline{1} \cdot \overline{1} = 1 + 0 = 1
+    \end{align*}
+\end{eg}
+
+\subsection{Analysis of a Logic Network}
+\begin{definition}[Timing Diagram]
+    A timing diagram shows how the waveforms of the internal signals and of the outputs of a logic network change over time, when the inputs change their values.
+\end{definition}
+
+\begin{eg}
+    Let's analyse the following network, with the internal signals $P_1$ and $P_2$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \node[notgate] (n) at (2, 0) {};
+            \node[andgate] (a) at (2, -1.4) {};
+            \node[orgate] (o) at (4.8, -0.7) {};
+            \draw (n.input) -- (0, 0) node[left] {$x_1$};
+            \draw (a.input 2) -- (0, 0 |- a.input 2) node[left] {$x_2$};
+            \draw (0.7, 0) node[junction] {} |- (a.input 1);
+            \draw (n.output) -- (3.5, 0) |- (o.input 1);
+            \draw (a.output) -- (3.5, -1.4) |- (o.input 2);
+            \node[above] at (3.1, 0) {$P_1$};
+            \node[below] at (3.1, -1.4) {$P_2$};
+            \draw (o.output) -- ++(0.4, 0) node[right] {$f$};
+        \end{tikzpicture}
+    \end{center}
+    We have $P_1 = \overline{x_1}$ and $P_2 = x_1 x_2$, thus $f = P_1 + P_2 = \overline{x_1} + x_1 x_2$. The truth table with the internal signals is:
+    \[
+        \begin{array}{cc|cc|c}
+            x_1 & x_2 & P_1 & P_2 & f \\
+            \hline
+            0 & 0 & 1 & 0 & 1 \\
+            0 & 1 & 1 & 0 & 1 \\
+            1 & 0 & 0 & 0 & 0 \\
+            1 & 1 & 0 & 1 & 1
+        \end{array}
+    \]
+    If the inputs take the values of the four rows one after the other, each one during a time $\Delta t$, the timing diagram is:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \foreach \x in {0, 1.8, 3.6, 5.4} {
+                \draw[<->] (\x, 4.7) -- (\x+1.8, 4.7) node[midway, above] {\small $\Delta t$};
+            }
+            \foreach \x in {0, 1.8, 3.6, 5.4, 7.2} {
+                \draw[dashed, thin] (\x, -0.1) -- (\x, 4.7);
+            }
+            \wave[secondary]{3.8}{$x_1$}{0}{3.6}{7.2}
+            \wave[secondary]{2.9}{$x_2$}{0}{1.8,3.6,5.4}{7.2}
+            \wave{2}{$P_1$}{1}{3.6}{7.2}
+            \wave{1.1}{$P_2$}{0}{5.4}{7.2}
+            \wave{0.2}{$f$}{1}{3.6,5.4}{7.2}
+            \draw[->] (0, -0.1) -- (7.7, -0.1) node[right] {$t$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+Note that in reality, the transitions between the logic levels take some time, and the gates do not all have the same propagation delay.
+
+\begin{definition}[Cost of a Logic Circuit]
+    The cost of a logic circuit is defined as the total number of gates plus the total number of gate inputs.
+\end{definition}
+A gate with more inputs is often larger and more costly. In simpler models, only the number of gates is considered. In more detailed ones, the types of gates have different weights, depending on their complexity or their physical implementation.
+
+\begin{definition}[Functionally Equivalent Networks]
+    Two logic networks that implement the functions $f$ and $g$ are functionally equivalent if they produce the same output for every combination of the inputs:
+    \[
+        f(x_1, \ldots, x_n) = g(x_1, \ldots, x_n) \quad \forall x_1, \ldots, x_n \in \{0, 1\}
+    \]
+\end{definition}
+
+\begin{eg}
+    Let's compare the previous network $f = \overline{x_1} + x_1 x_2$ with the network $g = \overline{x_1} + x_2$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \node[notgate] (n) at (2, 0) {};
+            \node[orgate] (o) at (4, -0.4) {};
+            \draw (n.input) -- (0.8, 0) node[left] {$x_1$};
+            \draw (n.output) -- ++(0.35, 0) |- (o.input 1);
+            \draw (o.input 2) -- (0.8, 0 |- o.input 2) node[left] {$x_2$};
+            \draw (o.output) -- ++(0.4, 0) node[right] {$g$};
+        \end{tikzpicture}
+    \end{center}
+    For the inputs $(0,0)$, $(0,1)$, $(1,0)$ and $(1,1)$, the output of $g$ is $1$, $1$, $0$ and $1$. This is the same sequence as for $f$, therefore the two networks are functionally equivalent. However, they have different costs. The network of $f$ has $3$ gates with $1 + 2 + 2 = 5$ inputs, and the one of $g$ has $2$ gates with $1 + 2 = 3$ inputs:
+    \[
+        \text{Cost}(f) = 3 + 5 = 8 \quad \text{and} \quad \text{Cost}(g) = 2 + 3 = 5
+    \]
+\end{eg}
+There are three ways to check that two logic networks are equivalent:
+\begin{citemize}
+    \item Their truth tables are the same.
+    \item There is a sequence of algebraic manipulations that transforms one logic expression into the other.
+    \item Their Venn diagrams are the same.
+\end{citemize}
+
+\section{Boolean Algebra}
+\begin{definition}[Boolean Algebra]
+    Boolean algebra is the algebra of the elements that take one of the two values $0$ and $1$. It is based on the following axioms:
+    \begin{citemize}
+        \item $0 \cdot 0 = 0$ and $1 + 1 = 1$
+        \item $1 \cdot 1 = 1$ and $0 + 0 = 0$
+        \item $0 \cdot 1 = 1 \cdot 0 = 0$ and $1 + 0 = 0 + 1 = 1$
+        \item If $x = 0$, then $\overline{x} = 1$, and if $x = 1$, then $\overline{x} = 0$
+    \end{citemize}
+\end{definition}
+From these axioms, we can prove some rules to work with logic expressions.
+
+\begin{definition}[Perfect Induction]
+    Perfect induction is a method to prove a logic equation. We check that the equation is true for every combination of values of its variables.
+\end{definition}
+
+\begin{theorem}
+    Let $x$ be a Boolean variable. The following properties hold:
+    \begin{citemize}
+        \item $x \cdot 0 = 0$ and $x + 1 = 1$ (null element)
+        \item $x \cdot 1 = x$ and $x + 0 = x$ (identity)
+        \item $x \cdot x = x$ and $x + x = x$ (idempotence)
+        \item $x \cdot \overline{x} = 0$ and $x + \overline{x} = 1$ (complement)
+        \item $\overline{\overline{x}} = x$ (double negation)
+    \end{citemize}
+\end{theorem}
+\begin{proof}
+    % TODO: only x . 0 = 0 is proved in the course, the other proof was added, check - w3c1, slide 46
+    Let's prove that $x \cdot 0 = 0$ by perfect induction:
+    \begin{citemize}
+        \item If $x = 0$, the property states that $0 \cdot 0 = 0$, which is the first axiom.
+        \item If $x = 1$, the property states that $1 \cdot 0 = 0$, which is the third axiom.
+    \end{citemize}
+    The other properties are proved in the same way. For example, for $x + \overline{x} = 1$, we have $0 + \overline{0} = 0 + 1 = 1$ and $1 + \overline{1} = 1 + 0 = 1$.
+\end{proof}
+In a circuit, each of these properties describes a gate that can be replaced by a constant or by a wire.
+
+\begin{definition}[Dual Form]
+    The dual form of a logic equation is obtained by replacing all the $+$ operators with $\cdot$ operators and vice versa, and all the $0$s with $1$s and vice versa.
+\end{definition}
+The axioms and the properties are given in pairs, where each equation is the dual form of the other one. This is the principle of duality: if an equation is true, its dual form is true too.
+
+% TODO: proof not given - w3c1, slide 47
+\begin{theorem}
+    Let $x$, $y$ and $z$ be Boolean variables. The following properties hold:
+    \begin{citemize}
+        \item $x \cdot y = y \cdot x$ and $x + y = y + x$ (commutativity)
+        \item $x \cdot (y \cdot z) = (x \cdot y) \cdot z$ and $x + (y + z) = (x + y) + z$ (associativity)
+        \item $x \cdot (y + z) = x \cdot y + x \cdot z$ and $x + y \cdot z = (x + y) \cdot (x + z)$ (distributivity)
+    \end{citemize}
+\end{theorem}
+All of them can be proved by perfect induction. Remark that the second distributivity does not exist for real numbers.
+
+\begin{eg}
+    With logic gates, the first distributivity states that the following two networks are equivalent:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \node[orgate] (o) at (1, -0.75) {};
+            \node[andgate] (a) at (2.9, 0) {};
+            \draw (o.input 1) -- (0, 0 |- o.input 1) node[left] {$y$};
+            \draw (o.input 2) -- (0, 0 |- o.input 2) node[left] {$z$};
+            \draw (a.input 1) -- (0, 0 |- a.input 1) node[left] {$x$};
+            \draw (o.output) -- ++(0.25, 0) |- (a.input 2);
+            \draw (a.output) -- ++(0.3, 0) node[right] {$f$};
+            \node at (5, -0.2) {$\equiv$};
+            \node[andgate] (b) at (7.5, 0.5) {};
+            \node[andgate] (c) at (7.5, -0.7) {};
+            \node[orgate] (p) at (9.6, -0.1) {};
+            \draw (b.input 1) -- ++(-0.5, 0) node[left] {$x$};
+            \draw (b.input 2) -- ++(-0.5, 0) node[left] {$y$};
+            \draw (c.input 1) -- ++(-0.5, 0) node[left] {$x$};
+            \draw (c.input 2) -- ++(-0.5, 0) node[left] {$z$};
+            \draw (b.output) -- ++(0.35, 0) |- (p.input 1);
+            \draw (c.output) -- ++(0.35, 0) |- (p.input 2);
+            \draw (p.output) -- ++(0.3, 0) node[right] {$f$};
+        \end{tikzpicture}
+    \end{center}
+    The first network has one gate less than the second one.
+\end{eg}
+
+\begin{eg}
+    Let's prove that the following logic equation is valid:
+    \[
+        (x_1 + x_3)(\overline{x_1} + \overline{x_3}) = x_1 \overline{x_3} + \overline{x_1} x_3
+    \]
+    By transforming the left-hand side, we have:
+    \begin{align*}
+        (x_1 + x_3)(\overline{x_1} + \overline{x_3}) &= (x_1 + x_3)\overline{x_1} + (x_1 + x_3)\overline{x_3} &\text{(distributivity)} \\
+                                                     &= x_1 \overline{x_1} + x_3 \overline{x_1} + x_1 \overline{x_3} + x_3 \overline{x_3} &\text{(distributivity)} \\
+                                                     &= 0 + x_3 \overline{x_1} + x_1 \overline{x_3} + 0 &\text{(complement)} \\
+                                                     &= x_3 \overline{x_1} + x_1 \overline{x_3} &\text{(identity)} \\
+                                                     &= x_1 \overline{x_3} + \overline{x_1} x_3 &\text{(commutativity)}
+    \end{align*}
+    This is exactly the right-hand side. Therefore, the equation is valid.
+\end{eg}
+
+% TODO: proof not given - w3c1, slide 52
+\begin{theorem}
+    Let $x$, $y$ and $z$ be Boolean variables. The following properties hold:
+    \begin{citemize}
+        \item $x + x \cdot y = x$ and $x \cdot (x + y) = x$ (absorption)
+        \item $x \cdot y + x \cdot \overline{y} = x$ and $(x + y) \cdot (x + \overline{y}) = x$ (combining)
+        \item $\overline{x \cdot y} = \overline{x} + \overline{y}$ and $\overline{x + y} = \overline{x} \cdot \overline{y}$ (De Morgan's theorem)
+        \item $x + \overline{x} \cdot y = x + y$ and $x \cdot (\overline{x} + y) = x \cdot y$ (redundancy)
+        \item $x \cdot y + y \cdot z + \overline{x} \cdot z = x \cdot y + \overline{x} \cdot z$ and $(x + y) \cdot (y + z) \cdot (\overline{x} + z) = (x + y) \cdot (\overline{x} + z)$ (consensus)
+    \end{citemize}
+\end{theorem}
+These properties have two applications:
+\begin{citemize}
+    \item Check for equivalence: we can show that two expressions describe the same function without evaluating all the combinations of the inputs.
+    \item Simplify circuits: we can find an equivalent circuit with fewer gates.
+\end{citemize}
+
+\begin{eg}
+    Let's prove that the following logic equation is valid, without truth tables:
+    \[
+        x_1 \overline{x_3} + \overline{x_2} \, \overline{x_3} + x_1 x_3 + \overline{x_2} x_3 = \overline{x_1} \, \overline{x_2} + x_1 x_2 + x_1 \overline{x_2}
+    \]
+    By transforming the left-hand side, we have:
+    \begin{align*}
+        \text{LHS} &= x_1 \overline{x_3} + x_1 x_3 + \overline{x_2} \, \overline{x_3} + \overline{x_2} x_3 &\text{(commutativity)} \\
+                   &= x_1 (\overline{x_3} + x_3) + \overline{x_2} (\overline{x_3} + x_3) &\text{(distributivity)} \\
+                   &= x_1 \cdot 1 + \overline{x_2} \cdot 1 &\text{(complement)} \\
+                   &= x_1 + \overline{x_2} &\text{(identity)}
+    \end{align*}
+    By transforming the right-hand side, we have:
+    \begin{align*}
+        \text{RHS} &= \overline{x_1} \, \overline{x_2} + x_1 (x_2 + \overline{x_2}) &\text{(distributivity)} \\
+                   &= \overline{x_1} \, \overline{x_2} + x_1 \cdot 1 &\text{(complement)} \\
+                   &= \overline{x_1} \, \overline{x_2} + x_1 &\text{(identity)} \\
+                   &= x_1 + \overline{x_1} \, \overline{x_2} &\text{(commutativity)} \\
+                   &= x_1 + \overline{x_2} &\text{(redundancy)}
+    \end{align*}
+    Both sides are equal to $x_1 + \overline{x_2}$. Therefore, the equation is valid.
+\end{eg}
+
+\subsection{Venn Diagrams}
+\begin{definition}[Venn Diagram]
+    A Venn diagram represents a logic function graphically. Each variable is a circle: the variable is $1$ inside the contour and $0$ outside. The area where the function is $1$ is shaded. For the constants and the functions of one variable, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \begin{scope}[transparency group, opacity=0.4]
+                \fill[secondary] (0, 0) rectangle (2.4, 1.8);
+                \fill[secondary] (7.6, 0.9) circle (0.65);
+                \fill[secondary, even odd rule] (9.6, 0) rectangle (12, 1.8) (10.8, 0.9) circle (0.65);
+            \end{scope}
+            \foreach \x/\l in {0/{f = 1}, 3.2/{f = 0}, 6.4/{f(x) = x}, 9.6/{f(x) = \overline{x}}} {
+                \draw (\x, 0) rectangle (\x+2.4, 1.8);
+                \node[below] at (\x+1.2, 0) {$\l$};
+            }
+            \draw[primary, thick] (7.6, 0.9) circle (0.65) (10.8, 0.9) circle (0.65);
+            \node at (7.6, 0.9) {$x$};
+            \node at (10.8, 0.9) {$x$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The AND of two expressions corresponds to the intersection of their shaded areas, and the OR to the union. Two networks are equivalent if their Venn diagrams are the same.
+
+\begin{eg}
+    Here are the Venn diagrams of $xy$, $x + y$, $x\overline{y}$ and $xy + z$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \begin{scope}[transparency group, opacity=0.4]
+                \begin{scope}
+                    \clip (-0.5, 0) circle (0.8);
+                    \fill[secondary] (0.5, 0) circle (0.8);
+                \end{scope}
+                \begin{scope}[shift={(3.6, 0)}]
+                    \fill[secondary] (-0.5, 0) circle (0.8) (0.5, 0) circle (0.8);
+                \end{scope}
+                \begin{scope}[shift={(7.2, 0)}]
+                    \clip (-0.5, 0) circle (0.8);
+                    \fill[secondary, even odd rule] (-2, -2) rectangle (2, 2) (0.5, 0) circle (0.8);
+                \end{scope}
+                \begin{scope}[shift={(10.8, 0)}]
+                    \fill[secondary] (0, -0.85) circle (0.8);
+                    \clip (-0.5, 0) circle (0.8);
+                    \fill[secondary] (0.5, 0) circle (0.8);
+                \end{scope}
+            \end{scope}
+            \foreach \x/\l in {0/xy, 3.6/{x + y}, 7.2/{x\overline{y}}, 10.8/{xy + z}} {
+                \draw[primary, thick] (\x-0.5, 0) circle (0.8) (\x+0.5, 0) circle (0.8);
+                \node at (\x-0.8, 0.1) {$x$};
+                \node at (\x+0.8, 0.1) {$y$};
+                \node[below] at (\x, -1.75) {$\l$};
+            }
+            \draw[primary, thick] (10.8, -0.85) circle (0.8);
+            \node at (10.8, -1.1) {$z$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{eg}
+    Let's verify the consensus property $xy + \overline{x}z + yz = xy + \overline{x}z$ with Venn diagrams. The product terms of the equation are:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \begin{scope}[transparency group, opacity=0.4]
+                \begin{scope}
+                    \clip (-0.5, 0) circle (0.8);
+                    \fill[secondary] (0.5, 0) circle (0.8);
+                \end{scope}
+                \begin{scope}[shift={(3.6, 0)}]
+                    \clip (0, -0.85) circle (0.8);
+                    \fill[secondary, even odd rule] (-2, -2) rectangle (2, 2) (-0.5, 0) circle (0.8);
+                \end{scope}
+                \begin{scope}[shift={(7.2, 0)}]
+                    \clip (0, -0.85) circle (0.8);
+                    \fill[secondary] (0.5, 0) circle (0.8);
+                \end{scope}
+                \begin{scope}[shift={(10.8, 0)}]
+                    \begin{scope}
+                        \clip (-0.5, 0) circle (0.8);
+                        \fill[secondary] (0.5, 0) circle (0.8);
+                    \end{scope}
+                    \clip (0, -0.85) circle (0.8);
+                    \fill[secondary, even odd rule] (-2, -2) rectangle (2, 2) (-0.5, 0) circle (0.8);
+                \end{scope}
+            \end{scope}
+            \foreach \x/\l in {0/xy, 3.6/{\overline{x}z}, 7.2/{yz}, 10.8/{xy + \overline{x}z}} {
+                \draw[primary, thick] (\x-0.5, 0) circle (0.8) (\x+0.5, 0) circle (0.8) (\x, -0.85) circle (0.8);
+                \node at (\x-0.8, 0.1) {$x$};
+                \node at (\x+0.8, 0.1) {$y$};
+                \node at (\x, -1.1) {$z$};
+                \node[below] at (\x, -1.75) {$\l$};
+            }
+        \end{tikzpicture}
+    \end{center}
+    The area of $yz$ is already contained in the union of the areas of $xy$ and $\overline{x}z$. Thus, adding the term $yz$ does not change the shaded area, and the two sides have the same Venn diagram. Therefore, the equation is valid.
+\end{eg}
