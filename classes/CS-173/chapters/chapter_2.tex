@@ -596,3 +596,207 @@ The AND of two expressions corresponds to the intersection of their shaded areas
     \end{center}
     The area of $yz$ is already contained in the union of the areas of $xy$ and $\overline{x}z$. Thus, adding the term $yz$ does not change the shaded area, and the two sides have the same Venn diagram. Therefore, the equation is valid.
 \end{eg}
+
+\section{Logic Synthesis}
+\begin{definition}[Logic Synthesis]
+    Logic synthesis is the process of designing a logic circuit from the description of its behavior, which is often given by a truth table.
+\end{definition}
+
+\subsection{Minterms and Maxterms}
+\begin{definition}[Minterm]
+    Let $f$ be a function of $n$ variables $x_1, \ldots, x_n$. A minterm is a product term in which each variable appears exactly once. The minterm of the row $i$ of the truth table, denoted by $m_i$, contains $x_k$ if $x_k = 1$ in this row, and $\overline{x_k}$ if $x_k = 0$.
+\end{definition}
+
+\begin{definition}[Maxterm]
+    Let $f$ be a function of $n$ variables $x_1, \ldots, x_n$. A maxterm is a sum term in which each variable appears exactly once. The maxterm of the row $i$ of the truth table, denoted by $M_i$, contains $x_k$ if $x_k = 0$ in this row, and $\overline{x_k}$ if $x_k = 1$.
+\end{definition}
+The minterm $m_i$ is equal to $1$ only for the row $i$, and the maxterm $M_i$ is equal to $0$ only for the row $i$. For three variables, we have:
+\[
+    \begin{array}{c|ccc|l|l}
+        i & x_1 & x_2 & x_3 & \text{Minterm} & \text{Maxterm} \\
+        \hline
+        0 & 0 & 0 & 0 & m_0 = \overline{x_1} \, \overline{x_2} \, \overline{x_3} & M_0 = x_1 + x_2 + x_3 \\
+        1 & 0 & 0 & 1 & m_1 = \overline{x_1} \, \overline{x_2} x_3 & M_1 = x_1 + x_2 + \overline{x_3} \\
+        2 & 0 & 1 & 0 & m_2 = \overline{x_1} x_2 \overline{x_3} & M_2 = x_1 + \overline{x_2} + x_3 \\
+        3 & 0 & 1 & 1 & m_3 = \overline{x_1} x_2 x_3 & M_3 = x_1 + \overline{x_2} + \overline{x_3} \\
+        4 & 1 & 0 & 0 & m_4 = x_1 \overline{x_2} \, \overline{x_3} & M_4 = \overline{x_1} + x_2 + x_3 \\
+        5 & 1 & 0 & 1 & m_5 = x_1 \overline{x_2} x_3 & M_5 = \overline{x_1} + x_2 + \overline{x_3} \\
+        6 & 1 & 1 & 0 & m_6 = x_1 x_2 \overline{x_3} & M_6 = \overline{x_1} + \overline{x_2} + x_3 \\
+        7 & 1 & 1 & 1 & m_7 = x_1 x_2 x_3 & M_7 = \overline{x_1} + \overline{x_2} + \overline{x_3}
+    \end{array}
+\]
+
+\begin{eg}
+    To find a term, we write its index in binary with $n$ bits. For $n = 3$ and $i = 5 = 101_2$, we have $x_1 = 1$, $x_2 = 0$ and $x_3 = 1$. Thus:
+    \[
+        m_5 = x_1 \overline{x_2} x_3 \quad \text{and} \quad M_5 = \overline{x_1} + x_2 + \overline{x_3}
+    \]
+    For $n = 5$ and $i = 3 = 00011_2$, we have:
+    \[
+        m_3 = \overline{x_1} \, \overline{x_2} \, \overline{x_3} x_4 x_5 \quad \text{and} \quad M_3 = x_1 + x_2 + x_3 + \overline{x_4} + \overline{x_5}
+    \]
+\end{eg}
+
+\begin{theorem}
+    For every row $i$, the minterm and the maxterm are complements of each other:
+    \[
+        \overline{m_i} = M_i \quad \text{and} \quad \overline{M_i} = m_i
+    \]
+\end{theorem}
+\begin{proof}
+    % TODO: proof completed from the examples of the course, check - w3c2, slides 13 and 14
+    By De Morgan's theorem, the complement of the product $m_i$ is the sum of the complements of its literals. A variable $x_k$ of $m_i$ becomes $\overline{x_k}$, and $\overline{x_k}$ becomes $x_k$. This is exactly the definition of $M_i$. For example, for $n = 3$ and $i = 5$, we have:
+    \[
+        \overline{m_5} = \overline{x_1 \overline{x_2} x_3} = \overline{x_1} + x_2 + \overline{x_3} = M_5
+    \]
+    By taking the complement of both sides, we have $\overline{M_i} = \overline{\overline{m_i}} = m_i$.
+\end{proof}
+
+\subsection{Sum-of-Products and Product-of-Sums Forms}
+\begin{definition}[Sum-of-Products Form]
+    A logic expression composed of product terms that are summed is in sum-of-products (SoP) form. If each product term is a minterm, the expression is called the canonical sum-of-products of the function.
+\end{definition}
+
+% TODO: source says "If each product term is a maxterm", corrected to sum term - w3c2, slide 26
+\begin{definition}[Product-of-Sums Form]
+    A logic expression composed of sum terms that are multiplied is in product-of-sums (PoS) form. If each sum term is a maxterm, the expression is called the canonical product-of-sums of the function.
+\end{definition}
+
+% TODO: proof not given - w3c2, slide 18
+\begin{theorem}
+    Any logic function $f$ specified by a truth table is equal to the sum of the minterms of the rows for which $f = 1$, and to the product of the maxterms of the rows for which $f = 0$:
+    \[
+        f = \sum_{i \,:\, f = 1} m_i = \prod_{i \,:\, f = 0} M_i
+    \]
+\end{theorem}
+Therefore, the truth table is sufficient to synthesize a circuit of the function with AND, OR and NOT gates.
+
+\begin{eg}
+    Let $f(x_1, x_2)$ be the function with $f(0,0) = f(1,1) = 1$ and $f(0,1) = f(1,0) = 0$. The rows $0$ and $3$ give the minterms, and the rows $1$ and $2$ give the maxterms:
+    \begin{align*}
+        f &= m_0 + m_3 = \overline{x_1} \, \overline{x_2} + x_1 x_2 \\
+        f &= M_1 \cdot M_2 = (x_1 + \overline{x_2})(\overline{x_1} + x_2)
+    \end{align*}
+    We already drew the circuit of the first expression. The circuit of the second one is:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \node[orgate] (a) at (4, 0) {};
+            \node[orgate] (b) at (4, -2.3) {};
+            \node[notgate] (n) at (2.2, -0.65) {};
+            \node[notgate] (m) at (2.2, -1.65) {};
+            \node[andgate] (o) at (6.2, -1.15) {};
+            \draw (a.input 1) -- (0, 0 |- a.input 1) node[left] {$x_1$};
+            \draw (b.input 2) -- (0, 0 |- b.input 2) node[left] {$x_2$};
+            \draw (0.5, 0 |- a.input 1) node[junction] {} |- (m.input);
+            \draw (1.1, 0 |- b.input 2) node[junction] {} |- (n.input);
+            \draw (n.output) -- ++(0.35, 0) |- (a.input 2);
+            \draw (m.output) -- ++(0.35, 0) |- (b.input 1);
+            \draw (a.output) -- ++(0.35, 0) |- (o.input 1);
+            \draw (b.output) -- ++(0.35, 0) |- (o.input 2);
+            \draw (o.output) -- ++(0.4, 0) node[right] {$f(x_1, x_2)$};
+        \end{tikzpicture}
+    \end{center}
+    Both expressions have the same truth table. Therefore, the two circuits are functionally equivalent.
+\end{eg}
+The canonical forms do not necessarily give the circuit with the lowest cost. We can simplify them with the properties of Boolean algebra, especially with the combining property.
+
+\begin{eg}
+    Let $f(x_1, x_2, x_3) = \sum m(1, 4, 5, 6)$, which means that $f$ is the sum of these minterms. By simplifying the canonical sum-of-products, we have:
+    \begin{align*}
+        f &= \overline{x_1} \, \overline{x_2} x_3 + x_1 \overline{x_2} \, \overline{x_3} + x_1 \overline{x_2} x_3 + x_1 x_2 \overline{x_3} \\
+          &= (\overline{x_1} + x_1) \overline{x_2} x_3 + x_1 (\overline{x_2} + x_2) \overline{x_3} &\text{(distributivity)} \\
+          &= \overline{x_2} x_3 + x_1 \overline{x_3} &\text{(complement, identity)}
+    \end{align*}
+    The circuit of this expression is:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \node[andgate] (a) at (4, 0) {};
+            \node[andgate] (b) at (4, -1.8) {};
+            \node[notgate] (n) at (2.2, 0.55) {};
+            \node[notgate] (m) at (2.2, -1.2) {};
+            \node[orgate] (o) at (6.2, -0.9) {};
+            \draw (n.input) -- (0, 0.55) node[left] {$x_2$};
+            \draw (a.input 2) -- (0, 0 |- a.input 2) node[left] {$x_3$};
+            \draw (b.input 2) -- (0, 0 |- b.input 2) node[left] {$x_1$};
+            \draw (0.9, 0 |- a.input 2) node[junction] {} |- (m.input);
+            \draw (n.output) -- ++(0.35, 0) |- (a.input 1);
+            \draw (m.output) -- ++(0.35, 0) |- (b.input 1);
+            \draw (a.output) -- ++(0.35, 0) |- (o.input 1);
+            \draw (b.output) -- ++(0.35, 0) |- (o.input 2);
+            \draw (o.output) -- ++(0.4, 0) node[right] {$f$};
+        \end{tikzpicture}
+    \end{center}
+    It has $5$ gates with $1 + 1 + 2 + 2 + 2 = 8$ inputs, thus its cost is $5 + 8 = 13$.
+\end{eg}
+
+\begin{eg}
+    The same function is $0$ for the rows $0$, $2$, $3$ and $7$. Thus, its canonical product-of-sums is $f = \prod M(0, 2, 3, 7)$. We can also find it from the complement of $f$, which is the sum of the minterms of these rows:
+    \[
+        f = \overline{\overline{f}} = \overline{m_0 + m_2 + m_3 + m_7} = \overline{m_0} \cdot \overline{m_2} \cdot \overline{m_3} \cdot \overline{m_7} = M_0 M_2 M_3 M_7
+    \]
+    By using the combining property $(x + y)(x + \overline{y}) = x$ twice, we have:
+    \begin{align*}
+        f &= (x_1 + x_2 + x_3)(x_1 + \overline{x_2} + x_3)(x_1 + \overline{x_2} + \overline{x_3})(\overline{x_1} + \overline{x_2} + \overline{x_3}) \\
+          &= (x_1 + x_3)(\overline{x_2} + \overline{x_3})
+    \end{align*}
+    This circuit has two NOT gates, two OR gates and one AND gate. Its cost is $5 + 8 = 13$ too.
+\end{eg}
+In general, neither of the two forms is always better than the other one. We derive both optimized expressions and choose the one with the lowest cost. The best one may also have fewer levels of gates, and thus a lower delay.
+
+\subsection{NAND and NOR Networks}
+The NAND and NOR gates are simpler than the AND and OR gates, because they need fewer transistors. Thus, we often want to build the circuits only with NAND gates or only with NOR gates.
+
+\begin{definition}[NAND and NOR as Gates with Inverted Inputs]
+    By De Morgan's theorem, a NAND gate is an OR gate with both inputs inverted, and a NOR gate is an AND gate with both inputs inverted:
+    \begin{center}
+        \begin{tikzpicture}
+            \foreach \y/\s/\t/\e/\g in {0/nandgate/orgate/{\overline{x \cdot y}}/{\overline{x} + \overline{y}}, -1.2/norgate/andgate/{\overline{x + y}}/{\overline{x} \cdot \overline{y}}} {
+                \node[\s] (a) at (0, \y) {};
+                \draw (a.input 1) -- ++(-0.3, 0) node[left] {$x$};
+                \draw (a.input 2) -- ++(-0.3, 0) node[left] {$y$};
+                \draw (a.output) -- ++(0.2, 0) node[right] {$\e$};
+                \node at (2.5, \y) {$\equiv$};
+                \node[\t, logic gate inputs=ii] (b) at (4.6, \y) {};
+                \draw (b.input 1) -- ++(-0.3, 0) node[left] {$x$};
+                \draw (b.input 2) -- ++(-0.3, 0) node[left] {$y$};
+                \draw (b.output) -- ++(0.2, 0) node[right] {$\g$};
+            }
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The NOT gate is a NAND gate or a NOR gate with both inputs connected together, since $\overline{x \cdot x} = \overline{x}$ and $\overline{x + x} = \overline{x}$. As a result, the NAND gates alone, or the NOR gates alone, are sufficient to implement any logic function.
+
+\begin{eg}
+    Let's implement $f(x_1, x_2, x_3) = x_2 + x_1 \overline{x_3}$ with NAND gates only. We take the complement twice and use De Morgan's theorem:
+    \[
+        f = \overline{\overline{x_2 + x_1 \overline{x_3}}} = \overline{\overline{x_2} \cdot \overline{x_1 \overline{x_3}}}
+    \]
+    We need one NAND gate for the output, one for $\overline{x_1 \overline{x_3}}$, and two NAND gates as inverters for $\overline{x_2}$ and $\overline{x_3}$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \node[nandgate] (i) at (2, 1.1) {};
+            \node[nandgate] (j) at (2, -1) {};
+            \node[nandgate] (a) at (4.5, 0) {};
+            \node[nandgate] (o) at (7, 0.6) {};
+            \draw (0, 1.1) node[left] {$x_2$} -- (1, 1.1) node[junction] {} |- (i.input 1);
+            \draw (1, 1.1) |- (i.input 2);
+            \draw (0, -1) node[left] {$x_3$} -- (1, -1) node[junction] {} |- (j.input 1);
+            \draw (1, -1) |- (j.input 2);
+            \draw (a.input 1) -- (0, 0 |- a.input 1) node[left] {$x_1$};
+            \draw (j.output) -- (3.4, -1) |- (a.input 2);
+            \draw (a.output) -- (5.9, 0) |- (o.input 2);
+            \draw (i.output) -- (5.9, 1.1) |- (o.input 1);
+            \node[above] at (3.7, 1.1) {$\overline{x_2}$};
+            \node[right] at (3.45, -0.75) {$\overline{x_3}$};
+            \draw (o.output) -- ++(0.4, 0) node[right] {$f$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{eg}
+    For a product-of-sums, the NOR gates are more practical. Let $f(x_1, x_2, x_3) = (x_1 + x_2)(x_2 + \overline{x_3})$. In the same way, we have:
+    \[
+        f = \overline{\overline{(x_1 + x_2)(x_2 + \overline{x_3})}} = \overline{\overline{x_1 + x_2} + \overline{x_2 + \overline{x_3}}}
+    \]
+    We need one NOR gate for each sum, one NOR gate for the output, and one as an inverter for $\overline{x_3}$.
+\end{eg}
