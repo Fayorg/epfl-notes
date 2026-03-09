@@ -800,3 +800,321 @@ The NOT gate is a NAND gate or a NOR gate with both inputs connected together, s
     \]
     We need one NOR gate for each sum, one NOR gate for the output, and one as an inverter for $\overline{x_3}$.
 \end{eg}
+
+\section{Karnaugh Maps}
+With Boolean algebra, it is not always easy to see which property to use, or whether an expression can still be simplified. A Karnaugh map makes this visible.
+
+\begin{definition}[Karnaugh Map]
+    A Karnaugh map is a graphical representation of a truth table. Each cell of the map corresponds to one minterm and contains the value of the function for this minterm. The cells are placed such that two adjacent cells always differ in the value of exactly one variable. With the index of the minterm in each cell, the maps with two, three and four variables are:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.75, transform shape]
+            \kmap{2}{2}{y}{x}{0, 2, 1, 3}
+            \begin{scope}[shift={(4, 0)}]
+                \kmap{2}{4}{z}{xy}{0, 2, 6, 4, 1, 3, 7, 5}
+            \end{scope}
+            \begin{scope}[shift={(10.2, 0)}]
+                \kmap{4}{4}{zw}{xy}{0, 4, 12, 8, 1, 5, 13, 9, 3, 7, 15, 11, 2, 6, 14, 10}
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The columns and the rows are in the order $00$, $01$, $11$, $10$, and not in the order of the binary numbers. In this way, only one variable changes from one column to the next one. The cells on opposite sides of the map are adjacent too. For example, $m_4$ and $m_6$ are adjacent, and in the map with three variables, $m_0$ and $m_4$ are also adjacent. The labels are sometimes simplified: a bracket with the name of a variable marks the rows or the columns for which this variable is $1$. For more than four variables, the maps become impractical and we use software tools.
+
+\subsection{Minimization of Sums of Products}
+We place a $1$ in each cell for which the function is $1$. Two adjacent cells with a $1$ correspond to two minterms that can be combined with the property $xy + x\overline{y} = x$. Thus, the variable that changes between the two cells disappears.
+
+\begin{eg}
+    Let $f(x, y) = \overline{x} \, \overline{y} + \overline{x} y + x y$. With Boolean algebra, we use the minterm $\overline{x}y$ twice, since $\overline{x}y = \overline{x}y + \overline{x}y$:
+    \[
+        f = (\overline{x} \, \overline{y} + \overline{x} y) + (\overline{x} y + x y) = \overline{x} + y
+    \]
+    With a Karnaugh map, we directly see the two groups of adjacent cells:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \kmap{2}{2}{y}{x}{1, 0, 1, 1}
+            \kgroup{0}{0}{1}{0}
+            \kgroup[secondary]{1}{0}{1}{1}
+            \node[left, primary] at (-1, -0.5) {$\overline{x}$};
+            \node[right, secondary] at (2.2, -1.5) {$y$};
+        \end{tikzpicture}
+    \end{center}
+    The vertical group gives the term $\overline{x}$, and the horizontal one gives the term $y$. Note that the same cell can be used in several groups.
+\end{eg}
+
+\begin{eg}
+    Let $f(x, y, z) = \sum m(1, 4, 5, 6)$. The map of $f$ is:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \kmap{2}{4}{z}{xy}{0, 0, 1, 1, 1, 0, 0, 1}
+            \kgroup{0}{2}{0}{3}
+            \kgroup[secondary]{1}{3}{1}{4}
+            \kgroup[secondary]{1}{-1}{1}{0}
+            \node[right, primary] at (4.2, -0.5) {$x\overline{z}$};
+            \node[right, secondary] at (4.2, -1.5) {$\overline{y}z$};
+        \end{tikzpicture}
+    \end{center}
+    The minterms $4$ and $6$ give $x\overline{z}$. The minterms $1$ and $5$ are on opposite sides of the map, thus they are adjacent and give $\overline{y}z$. Therefore, we have $f = x\overline{z} + \overline{y}z$, which is the result that we found with Boolean algebra.
+\end{eg}
+
+\begin{definition}[Implicant]
+    An implicant of a function is a product term that is equal to $1$ only for minterms for which the function is $1$. In a Karnaugh map, it is a rectangular group of cells with a $1$, whose number of cells is a power of two ($1$, $2$, $4$, $8$, \ldots).
+\end{definition}
+
+\begin{definition}[Prime Implicant]
+    An implicant is called prime if it cannot be combined into another implicant that has fewer literals. In a Karnaugh map, it is a group that is not contained in a larger group.
+\end{definition}
+
+\begin{definition}[Cover]
+    A cover of a function is a set of implicants that account for all the cells for which the function is $1$. Each cover gives a sum-of-products expression of the function.
+\end{definition}
+For example, the set of all the minterms for which $f = 1$ is a cover, and the set of all the prime implicants is a cover too.
+
+\begin{definition}[Essential Prime Implicant]
+    A prime implicant is called essential if it covers at least one minterm that is not covered by any other prime implicant. The essential prime implicants must be included in every minimal cover.
+\end{definition}
+
+\begin{definition}[Minimization Algorithm]
+    The minimal sum-of-products expression of a function is found with a Karnaugh map as follows:
+    \begin{citemize}
+        \item We find all the prime implicants, by making the groups as large as possible.
+        \item We select all the essential prime implicants.
+        \item If some cells with a $1$ are not covered yet, we cover them with the other prime implicants of the smallest cost.
+    \end{citemize}
+\end{definition}
+
+\begin{eg}
+    Let $f(x, y, z, w) = \sum m(2, 3, 5, 6, 7, 10, 11, 13, 14)$. The map and its prime implicants are:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.85]
+            \kmap{4}{4}{zw}{xy}{0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1}
+            \kgroup{1}{1}{1}{2}
+            \kgroup[secondary]{2}{0}{3}{1}
+            \kgroup[dashed]{2}{3}{3}{4}
+            \kgroup[dashed]{2}{-1}{3}{0}
+            \draw[thick, rounded corners=4pt, primary] (0.18, -3.18) rectangle (3.82, -3.82);
+            \node[right, primary] at (4.3, -1.5) {$y\overline{z}w$};
+            \node[right] at (4.3, -2.5) {$\overline{y}z$ (dashed)};
+            \node[right, primary] at (4.3, -3.5) {$z\overline{w}$};
+            \node[left, secondary] at (-1, -3) {$\overline{x}z$};
+            \draw[thick, dotted, rounded corners=4pt] (1.2, -1.2) rectangle (1.8, -2.8);
+            \node[left] at (-1, -1.5) {$\overline{x}yw$ (dotted)};
+        \end{tikzpicture}
+    \end{center}
+    Let's find the implicants of each size:
+    \begin{citemize}
+        \item Size one: the $9$ minterms. None of them is prime, because each one has an adjacent cell with a $1$.
+        \item Size two: there are $11$ groups of two cells. Only $y\overline{z}w$ and $\overline{x}yw$ are prime, because the other ones are contained in a group of four cells.
+        \item Size four: $\overline{x}z$, $\overline{y}z$ and $z\overline{w}$. There is no group of eight cells, thus they are all prime.
+    \end{citemize}
+    The minterm $13$ is only covered by $y\overline{z}w$, the minterm $11$ only by $\overline{y}z$, and the minterm $14$ only by $z\overline{w}$. Thus, these three prime implicants are essential. Together, they cover all the cells with a $1$, except the minterm $7$. \\
+    The minterm $7$ can be covered by $\overline{x}yw$ or by $\overline{x}z$. We choose $\overline{x}z$, because it is larger and thus has fewer literals. Therefore, the minimal sum-of-products is:
+    \[
+        f = \overline{x}z + \overline{y}z + z\overline{w} + y\overline{z}w
+    \]
+\end{eg}
+
+\subsection{Minimization of Products of Sums}
+By duality, we can find the minimal product-of-sums with the same method. We group the cells for which the function is $0$, and each group gives a sum term. In a sum term, a variable is complemented if it is $1$ in the group. The costs of the minimal sum-of-products and of the minimal product-of-sums can be different.
+
+\begin{eg}
+    Let $f(x, y, z) = \prod M(4, 5, 6)$. By grouping the maxterms, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \kmap{2}{4}{z}{xy}{1, 1, 0, 0, 1, 1, 1, 0}
+            \kgroup{0}{2}{0}{3}
+            \kgroup[secondary]{0}{3}{1}{3}
+            \node[right, primary] at (4.2, -0.5) {$\overline{x} + z$};
+            \node[right, secondary] at (4.2, -1.5) {$\overline{x} + y$};
+        \end{tikzpicture}
+    \end{center}
+    Thus, we have $f = (\overline{x} + z)(\overline{x} + y)$. We can also see the two groups as a sum-of-products of $\overline{f}$, and use De Morgan's theorem:
+    \[
+        f = \overline{\overline{f}} = \overline{x\overline{z} + x\overline{y}} = \overline{x\overline{z}} \cdot \overline{x\overline{y}} = (\overline{x} + z)(\overline{x} + y)
+    \]
+\end{eg}
+
+\subsection{Incompletely Defined Functions}
+\begin{definition}[Don't Care Condition]
+    A function is incompletely defined if its output does not matter for some combinations of the inputs, for example because these combinations never occur. These combinations are called don't care conditions and are denoted by $\text{x}$.
+\end{definition}
+For example, if two variables $x$ and $y$ control two interlocked switches that cannot be closed at the same time, the combination $x = y = 1$ never occurs. Thus, the output for this row of the truth table is a don't care. \\
+In a Karnaugh map, we can choose the value $0$ or $1$ for each don't care, such that the groups are as large as possible. We never need to cover a don't care.
+
+\begin{eg}
+    Let $f(x, y, z, w)$ be a function for which the combinations with $x = y = 1$ never occur. The groups for the sum-of-products (on the left) and for the product-of-sums (on the right) are:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.75]
+            \kmap{4}{4}{zw}{xy}{0, 1, \text{x}, 0, 0, 1, \text{x}, 0, 0, 0, \text{x}, 0, 1, 1, \text{x}, 1}
+            \kgroup{0}{1}{1}{2}
+            \kgroup[secondary]{3}{0}{3}{3}
+            \node[right, primary] at (4.1, -1) {$y\overline{z}$};
+            \node[right, secondary] at (4.1, -3.5) {$z\overline{w}$};
+            \begin{scope}[shift={(7.4, 0)}]
+                \kmap{4}{4}{zw}{xy}{0, 1, \text{x}, 0, 0, 1, \text{x}, 0, 0, 0, \text{x}, 0, 1, 1, \text{x}, 1}
+                \kgroup{0}{3}{1}{4}
+                \kgroup{0}{-1}{1}{0}
+                \kgroup[secondary]{2}{0}{2}{3}
+                \node[right, primary] at (4.1, -1) {$y + z$};
+                \node[right, secondary] at (4.1, -2.5) {$\overline{z} + \overline{w}$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    Therefore, we have the two minimal expressions:
+    \[
+        f = y\overline{z} + z\overline{w} \quad \text{and} \quad f = (y + z)(\overline{z} + \overline{w})
+    \]
+    If all the don't cares were $0$ in the first map, or $1$ in the second one, the groups would be smaller and the expressions would have more literals.
+\end{eg}
+
+\begin{definition}[Alternative Cost Model]
+    When we work with Karnaugh maps, we often assume that the variables and their complements are both available at zero cost. In this case, the NOT gates are not included in the cost of the circuit.
+\end{definition}
+
+\section{Multiplexers and Other Common Circuits}
+\subsection{Even and Odd Detectors}
+\begin{definition}[XOR and XNOR Operations]
+    The exclusive OR (XOR) of $x_1$ and $x_2$, denoted by $x_1 \oplus x_2$, is $1$ if exactly one of the two inputs is $1$. The coincidence operation (XNOR), denoted by $x_1 \odot x_2$, is its complement, and it is $1$ if the two inputs are equal:
+    \[
+        x_1 \oplus x_2 = \overline{x_1} x_2 + x_1 \overline{x_2} \quad \text{and} \quad x_1 \odot x_2 = \overline{x_1 \oplus x_2} = \overline{x_1} \, \overline{x_2} + x_1 x_2
+    \]
+    The symbols of the two gates are:
+    \begin{center}
+        \begin{tikzpicture}
+            \node[xorgate] (a) at (0, 0) {};
+            \draw (a.input 1) -- ++(-0.4, 0) node[left] {$x_1$};
+            \draw (a.input 2) -- ++(-0.4, 0) node[left] {$x_2$};
+            \draw (a.output) -- ++(0.3, 0) node[right] {$x_1 \oplus x_2$};
+            \node[xnorgate] (b) at (5, 0) {};
+            \draw (b.input 1) -- ++(-0.4, 0) node[left] {$x_1$};
+            \draw (b.input 2) -- ++(-0.4, 0) node[left] {$x_2$};
+            \draw (b.output) -- ++(0.3, 0) node[right] {$x_1 \odot x_2$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The XOR detects an odd number of $1$s in the inputs, thus it is called the odd function. The XNOR of two inputs detects an even number of $1$s:
+\[
+    \begin{array}{cc|c|c}
+        x_1 & x_2 & x_1 \oplus x_2 & x_1 \odot x_2 \\
+        \hline
+        0 & 0 & 0 & 1 \\
+        0 & 1 & 1 & 0 \\
+        1 & 0 & 1 & 0 \\
+        1 & 1 & 0 & 1
+    \end{array}
+\]
+
+\subsection{Multiplexers}
+\begin{definition}[Multiplexer]
+    A multiplexer (MUX), or data selector, is a circuit with several data inputs, one or more select inputs and one output. The select inputs choose which data input is connected to the output. For an $n$-to-$1$ multiplexer, we need $\lceil \log_2 n \rceil$ select inputs.
+\end{definition}
+For example, we need $1$ select input for $2$ data inputs, $2$ for $4$, $3$ for $8$ and $4$ for $12$ data inputs.
+
+\begin{eg}
+    Let's design a $2$-to-$1$ multiplexer with the select input $s$ and the data inputs $x_1$ and $x_2$. The output must be $f = x_1$ if $s = 0$, and $f = x_2$ if $s = 1$. The truth table is:
+    \[
+        \begin{array}{ccc|c}
+            s & x_1 & x_2 & f(s, x_1, x_2) \\
+            \hline
+            0 & 0 & 0 & 0 \\
+            0 & 0 & 1 & 0 \\
+            0 & 1 & 0 & 1 \\
+            0 & 1 & 1 & 1 \\
+            1 & 0 & 0 & 0 \\
+            1 & 0 & 1 & 1 \\
+            1 & 1 & 0 & 0 \\
+            1 & 1 & 1 & 1
+        \end{array}
+    \]
+    From the canonical sum-of-products, we have:
+    \begin{align*}
+        f &= \overline{s} x_1 \overline{x_2} + \overline{s} x_1 x_2 + s \overline{x_1} x_2 + s x_1 x_2 \\
+          &= \overline{s} x_1 (\overline{x_2} + x_2) + s (\overline{x_1} + x_1) x_2 &\text{(distributivity)} \\
+          &= \overline{s} x_1 + s x_2 &\text{(complement, identity)}
+    \end{align*}
+    The circuit and the symbol of the multiplexer are:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \node[andgate] (a) at (3.4, 0) {};
+            \node[andgate] (b) at (3.4, -1.8) {};
+            \node[notgate] (n) at (1.8, -0.6) {};
+            \node[orgate] (o) at (5.6, -0.9) {};
+            \draw (a.input 1) -- (0, 0 |- a.input 1) node[left] {$x_1$};
+            \draw (b.input 2) -- (0, 0 |- b.input 2) node[left] {$x_2$};
+            \draw (b.input 1) -- (0, 0 |- b.input 1) node[left] {$s$};
+            \draw (0.8, 0 |- b.input 1) node[junction] {} |- (n.input);
+            \draw (n.output) -- ++(0.35, 0) |- (a.input 2);
+            \draw (a.output) -- ++(0.35, 0) |- (o.input 1);
+            \draw (b.output) -- ++(0.35, 0) |- (o.input 2);
+            \draw (o.output) -- ++(0.3, 0) node[right] {$f$};
+            \mux{m}{(10, -0.9)}{2}{0, 1}
+            \draw (m-0) -- ++(-0.6, 0) node[left] {$x_1$};
+            \draw (m-1) -- ++(-0.6, 0) node[left] {$x_2$};
+            \draw (m-out) -- ++(0.6, 0) node[right] {$f$};
+            \draw (m-sel) -- ++(0, -0.4) node[below] {$s$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\subsection{Number Display}
+A circuit can have several outputs. In this case, we find one logic function per output, and the functions can share some gates.
+
+\begin{eg}
+    Let's design a circuit that drives a seven-segment display. The display must show the value of $(s_1 s_0)_2$ as a decimal digit, from $0$ to $3$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.85]
+            \foreach \x/\l/\on in {0/{s_1 s_0 = 00}/{a, b, c, d, e, f}, 2.8/{s_1 s_0 = 01}/{b, c}, 5.6/{s_1 s_0 = 10}/{a, b, d, e, g}, 8.4/{s_1 s_0 = 11}/{a, b, c, d, g}} {
+                \begin{scope}[shift={(\x, 0)}]
+                    \foreach \n/\p/\q/\a in {a/{0.1, 1.6}/{0.7, 1.6}/above, b/{0.8, 1.5}/{0.8, 0.9}/right, c/{0.8, 0.7}/{0.8, 0.1}/right, d/{0.1, 0}/{0.7, 0}/below, e/{0, 0.7}/{0, 0.1}/left, f/{0, 1.5}/{0, 0.9}/left, g/{0.1, 0.8}/{0.7, 0.8}/above} {
+                        \draw[thin] (\p) coordinate (\n1) -- (\q) coordinate (\n2) node[midway, \a, inner sep=2.5pt] {\small $\n$};
+                    }
+                    \foreach \n in \on { \draw[primary, line width=2.5pt] (\n1) -- (\n2); }
+                    \node[below] at (0.4, -0.5) {$\l$};
+                \end{scope}
+            }
+        \end{tikzpicture}
+    \end{center}
+    From these four digits, the truth table of the segments is:
+    \[
+        \begin{array}{cc|ccccccc}
+            s_1 & s_0 & a & b & c & d & e & f & g \\
+            \hline
+            0 & 0 & 1 & 1 & 1 & 1 & 1 & 1 & 0 \\
+            0 & 1 & 0 & 1 & 1 & 0 & 0 & 0 & 0 \\
+            1 & 0 & 1 & 1 & 0 & 1 & 1 & 0 & 1 \\
+            1 & 1 & 1 & 1 & 1 & 1 & 0 & 0 & 1
+        \end{array}
+    \]
+    For each output, we use the minterms or the maxterms, depending on which ones are fewer:
+    \begin{align*}
+        a &= d = M_1 = s_1 + \overline{s_0} \\
+        b &= 1 \\
+        c &= M_2 = \overline{s_1} + s_0 \\
+        e &= m_0 + m_2 = \overline{s_1} \, \overline{s_0} + s_1 \overline{s_0} = \overline{s_0} \\
+        f &= m_0 = \overline{s_1} \, \overline{s_0} \\
+        g &= m_2 + m_3 = s_1 \overline{s_0} + s_1 s_0 = s_1
+    \end{align*}
+    The corresponding logic network has one vertical wire per signal, which is shared by all the outputs:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \foreach \x/\l in {0/{s_0}, 0.7/{\overline{s_0}}, 1.4/{s_1}, 2.1/{\overline{s_1}}, 2.8/1} {
+                \draw[secondary, thick] (\x, 0.6) -- (\x, -4.6);
+                \node[above] at (\x, 0.6) {$\l$};
+            }
+            \node[orgate] (a) at (4.6, 0) {};
+            \node[orgate] (c) at (4.6, -1.7) {};
+            \node[andgate] (f) at (4.6, -2.8) {};
+            \draw (a.input 1) -- (1.4, 0 |- a.input 1) node[junction] {};
+            \draw (a.input 2) -- (0.7, 0 |- a.input 2) node[junction] {};
+            \draw (c.input 1) -- (2.1, 0 |- c.input 1) node[junction] {};
+            \draw (c.input 2) -- (0, 0 |- c.input 2) node[junction] {};
+            \draw (f.input 1) -- (2.1, 0 |- f.input 1) node[junction] {};
+            \draw (f.input 2) -- (0.7, 0 |- f.input 2) node[junction] {};
+            \draw (a.output) -- (6, 0) node[right] {$a, d$};
+            \draw (c.output) -- (6, -1.7) node[right] {$c$};
+            \draw (f.output) -- (6, -2.8) node[right] {$f$};
+            \draw (2.8, -0.85) node[junction] {} -- (6, -0.85) node[right] {$b$};
+            \draw (0.7, -3.6) node[junction] {} -- (6, -3.6) node[right] {$e$};
+            \draw (1.4, -4.2) node[junction] {} -- (6, -4.2) node[right] {$g$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
