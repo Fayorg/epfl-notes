@@ -1118,3 +1118,385 @@ A circuit can have several outputs. In this case, we find one logic function per
         \end{tikzpicture}
     \end{center}
 \end{eg}
+
+\section{Arithmetic Circuits}
+\subsection{Adders}
+\begin{definition}[Half-Adder]
+    A half-adder is a circuit that adds two one-bit numbers $x$ and $y$. It has two outputs, the sum $s$ and the carry $c$, with $x + y = 2c + s$:
+    \[
+        \begin{array}{cc|cc}
+            x & y & c & s \\
+            \hline
+            0 & 0 & 0 & 0 \\
+            0 & 1 & 0 & 1 \\
+            1 & 0 & 0 & 1 \\
+            1 & 1 & 1 & 0
+        \end{array}
+        \quad \Implies \quad s = x \oplus y \quad \text{and} \quad c = x \cdot y
+    \]
+    The circuit and the symbol of the half-adder (HA) are:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \node[xorgate] (a) at (3, 0) {};
+            \node[andgate] (b) at (3, -1.3) {};
+            \draw (a.input 1) -- (0.6, 0 |- a.input 1) node[left] {$x$};
+            \draw (a.input 2) -- (0.6, 0 |- a.input 2) node[left] {$y$};
+            \draw (1.7, 0 |- a.input 1) node[junction] {} |- (b.input 1);
+            \draw (1.2, 0 |- a.input 2) node[junction] {} |- (b.input 2);
+            \draw (a.output) -- ++(0.4, 0) node[right] {$s$};
+            \draw (b.output) -- ++(0.4, 0) node[right] {$c$};
+            \node[block, minimum height=1.3cm] (h) at (8, -0.65) {HA};
+            \foreach \y/\l/\r in {-0.3/x/s, -1/y/c} {
+                \draw (h.west |- 0, \y) -- ++(-0.5, 0) node[left] {$\l$};
+                \draw (h.east |- 0, \y) -- ++(0.5, 0) node[right] {$\r$};
+            }
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{definition}[Addition of $n$-Bit Numbers]
+    Let $X = x_{n-1} \ldots x_0$ and $Y = y_{n-1} \ldots y_0$ be two $n$-bit numbers and let $c_{in}$ be the carry-in. An $n$-bit adder computes the sum $S = s_{n-1} \ldots s_0$ and the carry-out $c_{out}$ such that:
+    \[
+        X + Y + c_{in} = 2^n c_{out} + S
+    \]
+    Thus, we have $S = (X + Y + c_{in}) \bmod 2^n$ and $c_{out} = \lfloor (X + Y + c_{in}) / 2^n \rfloor$.
+\end{definition}
+It is impractical to start from the truth table, because it has $2^{2n+1}$ rows. Instead, we design a circuit for one bit position and we connect $n$ of them.
+
+\begin{definition}[Full-Adder]
+    A full-adder (FA) is a circuit that adds two bits $x_i$ and $y_i$ and the carry-in $c_i$. It produces the sum $s_i$ and the carry-out $c_{i+1}$, with $x_i + y_i + c_i = 2c_{i+1} + s_i$:
+    \[
+        s_i = x_i \oplus y_i \oplus c_i \quad \text{and} \quad c_{i+1} = (x_i \oplus y_i) c_i + x_i y_i = x_i y_i + x_i c_i + y_i c_i
+    \]
+\end{definition}
+
+\begin{eg}
+    Let's derive these expressions. For simplicity, we write $x$, $y$ and $c$ for the inputs. The truth table is:
+    \[
+        \begin{array}{ccc|cc}
+            x & y & c & c_{i+1} & s_i \\
+            \hline
+            0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 1 & 0 & 1 \\
+            0 & 1 & 0 & 0 & 1 \\
+            0 & 1 & 1 & 1 & 0 \\
+            1 & 0 & 0 & 0 & 1 \\
+            1 & 0 & 1 & 1 & 0 \\
+            1 & 1 & 0 & 1 & 0 \\
+            1 & 1 & 1 & 1 & 1
+        \end{array}
+    \]
+    From the minterms, we have:
+    \begin{align*}
+        s_i     &= \overline{x} \, \overline{y} c + \overline{x} y \overline{c} + x \overline{y} \, \overline{c} + x y c = (\overline{x} y + x \overline{y}) \overline{c} + (\overline{x} \, \overline{y} + x y) c \\
+                &= (x \oplus y) \overline{c} + \overline{(x \oplus y)} c = x \oplus y \oplus c \\
+        c_{i+1} &= \overline{x} y c + x \overline{y} c + x y \overline{c} + x y c = (\overline{x} y + x \overline{y}) c + x y (\overline{c} + c) \\
+                &= (x \oplus y) c + x y
+    \end{align*}
+    By combining the minterm $xyc$ with each one of the three others, we also have $c_{i+1} = xy + xc + yc$.
+\end{eg}
+
+\begin{eg}
+    With the first expression of $c_{i+1}$, we can build a full-adder from two half-adders and one OR gate. With the second one, we have a circuit with two levels of gates:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8, transform shape]
+            \node[block, minimum height=1.3cm, minimum width=1.2cm] (h) at (0.6, -0.35) {HA};
+            \node[block, minimum height=1.3cm, minimum width=1.2cm] (k) at (3.2, 0.35) {HA};
+            \node[orgate] (o) at (5.2, -1.05) {};
+            \foreach \n/\y in {h/-0.35, k/0.35} {
+                \node[left] at (\n.east |- 0, \y+0.35) {\small $s$};
+                \node[left] at (\n.east |- 0, \y-0.35) {\small $c$};
+            }
+            \draw (h.west |- 0, 0) -- ++(-0.5, 0) node[left] {$x_i$};
+            \draw (h.west |- 0, -0.7) -- ++(-0.5, 0) node[left] {$y_i$};
+            \draw (h.east |- 0, 0) -- (k.west |- 0, 0);
+            \draw (k.west |- 0, 0.7) -- (-0.5, 0.7) node[left] {$c_i$};
+            \draw (k.east |- 0, 0.7) -- (6, 0.7) node[right] {$s_i$};
+            \draw (k.east |- 0, 0) -- (4.2, 0) |- (o.input 1);
+            \draw (h.east |- 0, -0.7) -- (1.7, -0.7) |- (o.input 2);
+            \draw (o.output) -- (6, -1.05) node[right] {$c_{i+1}$};
+            \begin{scope}[shift={(7.9, 0)}]
+                \node[orgate, logic gate inputs=nnn, minimum height=1.5cm] (a) at (3, 0.8) {};
+                \draw[primary, thick] ($(a.north west) + (-0.12, 0)$) to[bend left=32] ($(a.south west) + (-0.12, 0)$);
+                \node[andgate] (b) at (3, -0.5) {};
+                \node[andgate] (c) at (3, -1.5) {};
+                \node[andgate] (d) at (3, -2.5) {};
+                \node[orgate, logic gate inputs=nnn, minimum height=1cm] (p) at (4.9, -1.5) {};
+                \foreach \k/\l/\x in {1/x_i/1.9, 2/y_i/1.4, 3/c_i/0.9} {
+                    \draw (a.input \k) -- (0.4, 0 |- a.input \k) node[left] {$\l$};
+                    \node[junction] at (\x, 0 |- a.input \k) {};
+                }
+                \draw (1.9, 0 |- a.input 1) |- (b.input 1);
+                \draw (1.4, 0 |- a.input 2) |- (b.input 2);
+                \draw (1.9, 0 |- b.input 1) node[junction] {} |- (c.input 1);
+                \draw (0.9, 0 |- a.input 3) |- (c.input 2);
+                \draw (1.4, 0 |- b.input 2) node[junction] {} |- (d.input 1);
+                \draw (0.9, 0 |- c.input 2) node[junction] {} |- (d.input 2);
+                \draw (b.output) -- ++(0.4, 0) |- (p.input 1);
+                \draw (c.output) -- (p.input 2);
+                \draw (d.output) -- ++(0.4, 0) |- (p.input 3);
+                \draw (a.output) -- (5.8, 0.8) node[right] {$s_i$};
+                \draw (p.output) -- (5.8, -1.5) node[right] {$c_{i+1}$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{definition}[Ripple-Carry Adder]
+    An $n$-bit ripple-carry adder (RCA) is a chain of $n$ full-adders. The carry-out of each position is the carry-in of the next one, starting from the least significant bit with $c_0 = 0$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \foreach \n/\x/\i in {a/0/n-1, b/5.4/1, c/8/0} {
+                \node[block, minimum width=1.4cm, minimum height=0.9cm] (\n) at (\x, 0) {FA};
+                \draw[->] (\x-0.5, 1.1) node[above] {$x_{\i}$} -- (\x-0.5, 0 |- a.north);
+                \draw[->] (\x+0.5, 1.1) node[above] {$y_{\i}$} -- (\x+0.5, 0 |- a.north);
+                \draw[->] (\n.south) -- ++(0, -0.6) node[below] {$s_{\i}$};
+            }
+            \draw[->] (9.6, 0) node[right] {$c_0 = 0$} -- (c);
+            \draw[->] (c) -- node[above] {$c_1$} (b);
+            \draw[->] (b) -- ++(-1.4, 0) node[left] {$c_2 \; \ldots \; c_{n-1}$};
+            \draw[->] (1.6, 0) -- (a);
+            \draw[->] (a) -- ++(-1.4, 0) node[left] {$c_n$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\subsection{Subtractors}
+\begin{definition}[Full Subtractor]
+    A full subtractor (FS) is a circuit that computes $x_i - y_i - b_i$, where $b_i$ is the borrow requested by the previous position. It produces the difference $d_i$ and the borrow $b_{i+1}$, with $x_i - y_i - b_i = d_i - 2b_{i+1}$:
+    \[
+        d_i = x_i \oplus y_i \oplus b_i \quad \text{and} \quad b_{i+1} = \overline{x_i} b_i + \overline{x_i} y_i + y_i b_i
+    \]
+\end{definition}
+Without the borrow $b_i$, the subtraction of two one-bit numbers gives $d = x \oplus y$ and $b = \overline{x} y$. We need to borrow only for $0 - 1$.
+
+\begin{eg}
+    Let's derive the expression of the borrow. We write $x$, $y$ and $b$ for the inputs. The truth table is:
+    \[
+        \begin{array}{ccc|cc}
+            x & y & b & b_{i+1} & d_i \\
+            \hline
+            0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 1 & 1 & 1 \\
+            0 & 1 & 0 & 1 & 1 \\
+            0 & 1 & 1 & 1 & 0 \\
+            1 & 0 & 0 & 0 & 1 \\
+            1 & 0 & 1 & 0 & 0 \\
+            1 & 1 & 0 & 0 & 0 \\
+            1 & 1 & 1 & 1 & 1
+        \end{array}
+    \]
+    The column of $d_i$ is the same as the sum of the full-adder, thus $d_i = x \oplus y \oplus b$. For the borrow, we use the minterm $\overline{x} y b$ three times:
+    \begin{align*}
+        b_{i+1} &= \overline{x} \, \overline{y} b + \overline{x} y \overline{b} + \overline{x} y b + x y b \\
+                &= (\overline{x} \, \overline{y} b + \overline{x} y b) + (\overline{x} y \overline{b} + \overline{x} y b) + (x y b + \overline{x} y b) \\
+                &= \overline{x} b + \overline{x} y + y b
+    \end{align*}
+\end{eg}
+As for the adder, we build an $n$-bit ripple-carry subtractor for unsigned numbers with a chain of $n$ full subtractors and $b_0 = 0$.
+
+\subsection{Adder-Subtractors}
+In two's complement, the subtraction is an addition: $X - Y = X + \overline{Y} + 1$, where $\overline{Y}$ is $Y$ with all its bits inverted. Thus, one adder is sufficient for both operations.
+
+% TODO: source derives S = X + (m xor Y) + m by mixing the logic OR and the arithmetic addition, written case by case instead - w4c2, slide 25
+\begin{definition}[Ripple-Carry Adder-Subtractor]
+    Let $m$ be a control signal, with $m = 0$ for an addition and $m = 1$ for a subtraction. A ripple-carry adder-subtractor computes:
+    \[
+        S = X + (m \oplus Y) + m = \begin{cases}
+            X + Y &\text{ if } m = 0 \\
+            X + \overline{Y} + 1 &\text{ if } m = 1
+        \end{cases}
+    \]
+    Here, $m \oplus Y$ is the XOR of $m$ with each bit of $Y$. Since $0 \oplus y_i = y_i$ and $1 \oplus y_i = \overline{y_i}$, the XOR gates invert $Y$ only for a subtraction. The term $+m$ is the carry-in of the first full-adder:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \foreach \n/\x/\i in {a/0/n-1, b/5.4/1, c/8/0} {
+                \node[block, minimum width=1.4cm, minimum height=0.9cm] (\n) at (\x, 0) {FA};
+                \node[xorgate, rotate=-90] (g\n) at (\x+0.4, 1.5) {};
+                \draw[->] (g\n.output) -- (g\n.output |- a.north);
+                \draw[->] (\x-0.5, 1.1) node[above, xshift=-4pt] {$x_{\i}$} -- (\x-0.5, 0 |- a.north);
+                \draw (g\n.input 2) -- ++(0, 0.35) node[above, xshift=-4pt] {$y_{\i}$};
+                \draw (g\n.input 1) -- (g\n.input 1 |- 0, 3.3);
+                \draw[->] (\n.south) -- ++(0, -0.6) node[below] {$s_{\i}$};
+            }
+            \draw (ga.input 1 |- 0, 3.3) -- (2.4, 3.3);
+            \node at (2.9, 3.3) {$\ldots$};
+            \draw (3.4, 3.3) -- (9.8, 3.3) node[right] {$m$};
+            \node[junction] at (gb.input 1 |- 0, 3.3) {};
+            \node[junction] at (gc.input 1 |- 0, 3.3) {};
+            \draw[->] (9.8, 0) node[right] {$c_0 = m$} -- (c);
+            \draw[->] (c) -- node[above] {$c_1$} (b);
+            \draw[->] (b) -- ++(-1.4, 0) node[left] {$c_2 \; \ldots \; c_{n-1}$};
+            \draw[->] (1.6, 0) -- (a);
+            \draw[->] (a) -- ++(-1.4, 0) node[left] {$c_n$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\subsection{Critical Path and Fast Adders}
+Additions and subtractions are very frequent, thus their speed has a large impact on the performance of a system. The value of a system can be seen as the ratio between its performance and its cost. Often, a considerable improvement of the performance is possible at a modest cost increase.
+
+\begin{definition}[Critical Path]
+    The critical path of a circuit is its slowest path from an input to an output. Its delay determines when the result is ready.
+\end{definition}
+
+\begin{eg}
+    Let's find the delays of the full-adder with two levels of gates, if all the inputs are available at time $t = 0$. From any input to $s_i$, there is one XOR gate. From any input to $c_{i+1}$, there is one AND gate and one OR gate. Thus, the worst-case delay is:
+    \[
+        t_{\max} = \max(t(\text{XOR}), t(\text{AND}) + t(\text{OR}))
+    \]
+    If all the gates have the same delay, this is $2$ gate delays. In the adder-subtractor, the inputs $y_i$ and $m$ go through one more XOR gate. Therefore, the worst-case delay for one bit is:
+    \[
+        t_{\max} = \max(2t(\text{XOR}), t(\text{XOR}) + t(\text{AND}) + t(\text{OR}))
+    \]
+    This is $3$ gate delays if all the gates have the same delay.
+\end{eg}
+
+\begin{eg}
+    Let's find the worst-case delay of an $n$-bit ripple-carry adder-subtractor, with $n \geq 2$. The critical path goes from $m$ to the last carry $c_n$. It has three parts: the first bit up to $c_1$, the $n - 2$ next carries, and the last bit:
+    \begin{align*}
+        t_{\max} &= t_{\max}(c_1) + (n-2) \, t(c_i, c_{i+1}) + \max(t(c_{n-1}, c_n), t(c_{n-1}, s_{n-1})) \\
+                 &= t(\text{XOR}) + t(\text{AND}) + t(\text{OR}) + (n-2)(t(\text{AND}) + t(\text{OR})) + t(\text{AND}) + t(\text{OR})
+    \end{align*}
+    If all the gates have the same delay, we have:
+    \[
+        t_{\max} = 3 + 2(n-2) + 2 = 2n + 1 \text{ gate delays}
+    \]
+\end{eg}
+The delay grows linearly with $n$, thus the ripple-carry adder becomes too slow for a large number of bits. The idea of the following adder is to cut the long chain of carries in half.
+
+\begin{definition}[Carry-Select Adder]
+    A carry-select adder splits the addition into two halves of $\frac{n}{2}$ bits. The upper half is computed twice in parallel, once with the carry-in $0$ and once with the carry-in $1$. When the carry $c_{n/2}$ of the lower half is known, it selects the correct sum and the correct carry-out with multiplexers:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8, transform shape]
+            \tikzset{rca/.style={block, minimum width=2.6cm, minimum height=1.1cm}}
+            \node[rca] (a) at (0, 0) {$\frac{n}{2}$-bit RCA};
+            \node[rca] (b) at (0, -2.4) {$\frac{n}{2}$-bit RCA};
+            \node[rca] (c) at (8.4, -2.4) {$\frac{n}{2}$-bit RCA};
+            \foreach \n in {a, b} {
+                \draw[bus, ->] (-0.7, 0 |- \n.north) ++(0, 0.45) -- ++(0, -0.45);
+                \draw[bus, ->] (0.7, 0 |- \n.north) ++(0, 0.45) -- ++(0, -0.45);
+            }
+            \node[above] at (-1.1, 1) {$x_{n-1}, \ldots, x_{\frac{n}{2}}$};
+            \node[above] at (1.4, 1) {$y_{n-1}, \ldots, y_{\frac{n}{2}}$};
+            \node at (0, -1.15) {\small same $x$ and $y$};
+            \draw[bus, ->] (7.7, -1.4) node[above, xshift=-14pt] {$x_{\frac{n}{2}-1}, \ldots, x_0$} -- (7.7, 0 |- c.north);
+            \draw[bus, ->] (9.1, -1.4) node[above, xshift=14pt] {$y_{\frac{n}{2}-1}, \ldots, y_0$} -- (9.1, 0 |- c.north);
+            \draw[->] (2, 0) node[right] {$0$} -- (a);
+            \draw[->] (2, -2.4) node[right] {$1$} -- (b);
+            \draw[->] (10.6, -2.4) node[right] {$c_0$} -- (c);
+            \draw[bus, ->] (c.south) -- ++(0, -0.7) node[below] {$s_{\frac{n}{2}-1}, \ldots, s_0$};
+            % Multiplexer of the carry
+            \draw[primary, thick] (-3, 0.4) -- (-3, -2.8) -- (-3.6, -2.4) -- (-3.6, 0) -- cycle;
+            \draw[->] (a) -- (-3, 0) node[midway, above] {$c_{out}$};
+            \draw[->] (b) -- (-3, -2.4) node[midway, above] {$c_{out}$};
+            \node[left] at (-3, 0) {\small $0$};
+            \node[left] at (-3, -2.4) {\small $1$};
+            \draw[->] (-3.6, -1.2) -- ++(-0.7, 0) node[left] {$c_n$};
+            % Multiplexer of the sum
+            \draw[primary, thick] (-1.4, -4.2) -- (1.4, -4.2) -- (1, -4.9) -- (-1, -4.9) -- cycle;
+            \draw[bus, ->] (0.7, 0 |- b.south) -- (0.7, -4.2) node[below] {\small $1$};
+            \draw[bus, ->] (-1.1, 0 |- a.south) -- (-1.1, -1.35) -| (-1.65, -3.6) -| (-0.7, -4.2) node[below] {\small $0$};
+            \draw[bus, ->] (0, -4.9) -- ++(0, -0.6) node[below] {$s_{n-1}, \ldots, s_{\frac{n}{2}}$};
+            % Selection
+            \draw (c) -- (4.6, -2.4) node[midway, above] {$c_{\frac{n}{2}}$} |- (3, -4.55) node[junction] {};
+            \draw[->] (3, -4.55) -- (1.2, -4.55);
+            \draw[->] (3, -4.55) -- (3, -6.6) -| (-3.3, -2.6);
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The three adders work in parallel, thus the delay is about half of the delay of the $n$-bit ripple-carry adder. The additional cost is approximately the one of an $\frac{n}{2}$-bit ripple-carry adder.
+
+\section{Shifters}
+\begin{definition}[Barrel Shifter]
+    A barrel shifter is a combinational circuit with $n$ data inputs, $n$ data outputs and a set of control inputs that specify how to shift the data. The control inputs can specify:
+    \begin{citemize}
+        \item The direction of the shift: left or right.
+        \item The type of the shift: logical, arithmetic or circular (rotation).
+        \item The amount of the shift, typically from $0$ to $n - 1$ bits.
+    \end{citemize}
+\end{definition}
+A barrel shifter is implemented as a sequence of levels of multiplexers. Each level shifts its input by twice as many positions as the previous level.
+
+\begin{eg}
+    Let's shift $x_7 \ldots x_0$ to the right by $0$ to $7$ positions. In each level, the input $0$ of a multiplexer is the bit of the same position, and the input $1$ is the bit that is $1$, $2$ or $4$ positions to the left. On the left side, the missing bits are replaced by $l$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.78, transform shape]
+            \foreach \k/\yi/\ys/\yl/\yt/\s in {1/0/-0.25/-0.5/-0.85/0, 2/-1.35/-1.65/-2.1/-2.45/1, 4/-2.95/-3.25/-4.1/-4.45/2} {
+                \foreach \i in {0,...,7} {
+                    \draw[primary, thick] ({1.4*\i-0.45}, \yt) rectangle ({1.4*\i+0.45}, \yt-0.5);
+                    \node[below, inner sep=2pt] at ({1.4*\i-0.25}, \yt) {\scriptsize $1$};
+                    \node[below, inner sep=2pt] at ({1.4*\i+0.25}, \yt) {\scriptsize $0$};
+                    \draw[->] ({1.4*\i+0.25}, \yi) -- ({1.4*\i+0.25}, \yt);
+                    \pgfmathtruncatemacro{\j}{\i + \k}
+                    \pgfmathsetmacro{\t}{\ys - 0.2*mod(\i, \k)}
+                    \ifnum\j<8
+                        \draw[->] ({1.4*\i+0.25}, \t) node[junction] {} -| ({1.4*\j-0.25}, \yt);
+                    \fi
+                    \ifnum\i<\k
+                        \draw[->, secondary] (-1.2, \yl) -| ({1.4*\i-0.25}, \yt);
+                    \fi
+                    \ifnum\i<7
+                        \draw[dashed] ({1.4*\i+0.45}, \yt-0.3) -- ({1.4*\i+0.95}, \yt-0.3);
+                    \fi
+                }
+                \draw[->] (10.9, \yt-0.3) node[right] {$s_{\s}$} -- (10.25, \yt-0.3);
+            }
+            \draw[secondary] (-1.2, 0) node[above] {$l$} -- (-1.2, -4.1);
+            \foreach \i in {0,...,7} {
+                \pgfmathtruncatemacro{\b}{7 - \i}
+                \node[above] at ({1.4*\i+0.25}, 0) {$x_{\b}$};
+                \draw[->] ({1.4*\i+0.25}, -4.95) -- ++(0, -0.4) node[below] {$z_{\b}$};
+            }
+        \end{tikzpicture}
+    \end{center}
+    For a logical shift, we set $l = 0$. For an arithmetic shift, which preserves the sign, we set $l = x_7$. The first level shifts by one position if $s_0 = 1$, the second one by two positions if $s_1 = 1$, and the third one by four positions if $s_2 = 1$. Thus, the total shift is $(s_2 s_1 s_0)_2$. With $s_2 = 0$, we have:
+    \[
+        \begin{array}{cc|l}
+            s_1 & s_0 & z_7 z_6 z_5 z_4 z_3 z_2 z_1 z_0 \\
+            \hline
+            0 & 0 & x_7 x_6 x_5 x_4 x_3 x_2 x_1 x_0 \\
+            0 & 1 & l x_7 x_6 x_5 x_4 x_3 x_2 x_1 \\
+            1 & 0 & l l x_7 x_6 x_5 x_4 x_3 x_2 \\
+            1 & 1 & l l l x_7 x_6 x_5 x_4 x_3
+        \end{array}
+    \]
+\end{eg}
+
+\begin{definition}[Bidirectional Shifter]
+    A bidirectional shifter shifts to the right if $dir = 0$ and to the left if $dir = 1$. It is a right shifter with two additional levels of multiplexers. For a left shift, the first level reverses the order of the bits, and the last one reverses the bits of the result again:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.85, transform shape]
+            \mux{a}{(0, 0)}{2}{0, 1}
+            \node[block, minimum width=2.6cm, minimum height=1.5cm] (s) at (3.3, 0) {Shift right by\\$0$ to $7$ positions};
+            \mux{b}{(8.8, 0)}{2}{0, 1}
+            \draw[bus] (a-0) -- ++(-2, 0) node[left] {$x_7 \ldots x_0$};
+            \draw[bus] (a-1) -- ++(-2, 0) node[left] {$x_0 \ldots x_7$};
+            \draw[bus, ->] (a-out) -- (s) node[midway, above] {$in$};
+            \draw[bus] (s.east |- b-0) -- (b-0) node[midway, above] {$out_7 \ldots out_0$};
+            \draw[bus] (s.east |- b-1) -- (b-1) node[midway, below] {$out_0 \ldots out_7$};
+            \draw[bus, ->] (b-out) -- ++(0.7, 0) node[right] {$z$};
+            \draw (a-sel) -- ++(0, -0.6) node[below] {$dir$};
+            \draw (b-sel) -- ++(0, -0.6) node[below] {$dir$};
+            \draw[->] (2.7, -1.3) node[below] {$l$} -- (2.7, 0 |- s.south);
+            \draw[->] (3.9, -1.3) node[below] {$s_2 s_1 s_0$} -- (3.9, 0 |- s.south);
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{eg}
+    Here are the signals for some shifts. For a left shift, we use $l = 0$:
+    \[
+        \begin{array}{c|c|l|l|l}
+            dir & s_2 s_1 s_0 & \multicolumn{1}{c|}{in} & \multicolumn{1}{c|}{out} & \multicolumn{1}{c}{z} \\
+            \hline
+            0 & 010 & x_7 x_6 x_5 x_4 x_3 x_2 x_1 x_0 & l l x_7 x_6 x_5 x_4 x_3 x_2 & l l x_7 x_6 x_5 x_4 x_3 x_2 \\
+            0 & 101 & x_7 x_6 x_5 x_4 x_3 x_2 x_1 x_0 & l l l l l x_7 x_6 x_5 & l l l l l x_7 x_6 x_5 \\
+            0 & 111 & x_7 x_6 x_5 x_4 x_3 x_2 x_1 x_0 & l l l l l l l x_7 & l l l l l l l x_7 \\
+            1 & 100 & x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_7 & l l l l x_0 x_1 x_2 x_3 & x_3 x_2 x_1 x_0 l l l l \\
+            1 & 011 & x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_7 & l l l x_0 x_1 x_2 x_3 x_4 & x_4 x_3 x_2 x_1 x_0 l l l \\
+            1 & 111 & x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_7 & l l l l l l l x_0 & x_0 l l l l l l l
+        \end{array}
+    \]
+    For $dir = 1$, the order is reversed twice. Therefore, the result is the input shifted to the left.
+\end{eg}
