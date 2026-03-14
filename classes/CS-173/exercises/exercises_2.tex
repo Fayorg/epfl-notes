@@ -1,0 +1,1301 @@
+\begin{exercise}[Week 3 Assignment, Digital Logic 1, Exercise 1]
+    \begin{enumerate}[label=(\alph*)]
+        \item How many rows does the truth table of a circuit with $n$ inputs and one output have?
+        \item Can two circuits with different combinations of gates have the same truth table?
+        \item Give the truth tables of the following two circuits and compare them:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.9]
+                \node[andgate] (a) at (0, 0) {};
+                \node[notgate] (n) at (1.5, 0) {};
+                \draw (a.input 1) -- ++(-0.4, 0) node[left] {$x_1$};
+                \draw (a.input 2) -- ++(-0.4, 0) node[left] {$x_2$};
+                \draw (a.output) -- (n.input);
+                \draw (n.output) -- ++(0.3, 0) node[right] {$f$};
+                \node[notgate] (p) at (5, 0.5) {};
+                \node[notgate] (q) at (5, -0.5) {};
+                \node[orgate] (o) at (6.8, 0) {};
+                \draw (p.input) -- ++(-0.4, 0) node[left] {$x_1$};
+                \draw (q.input) -- ++(-0.4, 0) node[left] {$x_2$};
+                \draw (p.output) -- ++(0.3, 0) |- (o.input 1);
+                \draw (q.output) -- ++(0.3, 0) |- (o.input 2);
+                \draw (o.output) -- ++(0.3, 0) node[right] {$g$};
+            \end{tikzpicture}
+        \end{center}
+        \item Give the truth table of the following circuit, with the internal signals $p_1$, $p_2$, $p_3$ and $p_4$:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.9]
+                \node[andgate] (a) at (2.4, 0) {};
+                \node[orgate] (b) at (2.4, -1.4) {};
+                \node[andgate, logic gate inputs=in] (c) at (4.5, -1.2) {};
+                \node[andgate] (d) at (7.1, -1.6) {};
+                \node[orgate] (e) at (7.1, -3) {};
+                \node[orgate] (f) at (9.8, -0.15) {};
+                \node[andgate, logic gate inputs=in] (g) at (9.8, -2.8) {};
+                \draw (a.input 1) -- (0, 0 |- a.input 1) node[left] {$x_1$};
+                \draw (a.input 2) -- (0, 0 |- a.input 2) node[left] {$x_2$};
+                \draw (1.2, 0 |- a.input 1) node[junction] {} |- (b.input 1);
+                \draw (0.7, 0 |- a.input 2) node[junction] {} |- (b.input 2);
+                \draw (a.output) -- (9, 0) |- (f.input 1);
+                \draw (3.5, 0) node[junction] {} |- (c.input 1);
+                \draw (b.output) -- (3.6, -1.4) |- (c.input 2);
+                \draw (c.output) -- (5.9, -1.2) |- (d.input 1);
+                \draw (5.9, 0 |- d.input 1) node[junction] {} |- (e.input 1);
+                \draw (0, -2.4) node[left] {$x_3$} -- (5.5, -2.4) node[junction] {} |- (d.input 2);
+                \draw (5.5, -2.4) |- (e.input 2);
+                \draw (d.output) -- (8.6, -1.6) node[junction] {} |- (f.input 2);
+                \draw (8.6, -1.6) |- (g.input 1);
+                \draw (e.output) -- (8.6, -3) |- (g.input 2);
+                \draw (f.output) -- ++(0.3, 0) node[right] {$f$};
+                \draw (g.output) -- ++(0.3, 0) node[right] {$g$};
+                \node[above] at (6.5, 0) {$p_2$};
+                \node[above] at (5.4, -1.2) {$p_1$};
+                \node[above] at (8.1, -1.6) {$p_3$};
+                \node[below] at (8.1, -3) {$p_4$};
+            \end{tikzpicture}
+        \end{center}
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item Each input can take two values. Thus, the truth table has $2^n$ rows.
+        \item Yes. A truth table only describes the relationship between the inputs and the outputs, and not the implementation of the circuit. The next question is an example.
+        \item We have $f = \overline{x_1 x_2}$ and $g = \overline{x_1} + \overline{x_2}$. The truth tables are:
+        \[
+            \begin{array}{cc|c|c}
+                x_1 & x_2 & f & g \\
+                \hline
+                0 & 0 & 1 & 1 \\
+                0 & 1 & 1 & 1 \\
+                1 & 0 & 1 & 1 \\
+                1 & 1 & 0 & 0
+            \end{array}
+        \]
+        They are identical, thus the two circuits implement the same function. This is De Morgan's theorem.
+        \item From the circuit, we have $p_2 = x_1 x_2$, $p_1 = \overline{p_2}(x_1 + x_2)$, $p_3 = p_1 x_3$, $p_4 = p_1 + x_3$, $f = p_2 + p_3$ and $g = \overline{p_3} p_4$. Thus:
+        \[
+            \begin{array}{ccc|cccc|cc}
+                x_1 & x_2 & x_3 & p_1 & p_2 & p_3 & p_4 & f & g \\
+                \hline
+                0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+                0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 1 \\
+                0 & 1 & 0 & 1 & 0 & 0 & 1 & 0 & 1 \\
+                0 & 1 & 1 & 1 & 0 & 1 & 1 & 1 & 0 \\
+                1 & 0 & 0 & 1 & 0 & 0 & 1 & 0 & 1 \\
+                1 & 0 & 1 & 1 & 0 & 1 & 1 & 1 & 0 \\
+                1 & 1 & 0 & 0 & 1 & 0 & 0 & 1 & 0 \\
+                1 & 1 & 1 & 0 & 1 & 0 & 1 & 1 & 1
+            \end{array}
+        \]
+        Remark that this circuit is a full-adder, with the carry-out $f$ and the sum $g$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Midterm Exam 2024, Part I, Question 2]
+    Which of the following circuits represents the function $f(a, b, c) = a\overline{b} + bc + \overline{a}c$?
+    \begin{center}
+        \begin{tikzpicture}[scale=0.85]
+            \foreach \n/\x/\y/\s/\t/\p/\q/\r/\u/\v/\w in {
+                1/0/0/andgate/orgate/a/{\overline{b}}/b/c/{\overline{a}}/c,
+                2/6.4/0/andgate/orgate/a/{\overline{b}}/{\overline{a}}/b/b/c,
+                3/0/-4/orgate/andgate/a/{\overline{b}}/a/b/b/c,
+                4/6.4/-4/andgate/andgate/a/{\overline{b}}/b/{\overline{c}}/{\overline{a}}/c} {
+                \begin{scope}[shift={(\x, \y)}]
+                    \node[\s] (a) at (0, 1.1) {};
+                    \node[\s] (b) at (0, 0) {};
+                    \node[\s] (c) at (0, -1.1) {};
+                    \node[\t, logic gate inputs=nnn, minimum height=1cm] (o) at (2.2, 0) {};
+                    \draw (a.input 1) -- ++(-0.3, 0) node[left] {\small $\p$};
+                    \draw (a.input 2) -- ++(-0.3, 0) node[left] {\small $\q$};
+                    \draw (b.input 1) -- ++(-0.3, 0) node[left] {\small $\r$};
+                    \draw (b.input 2) -- ++(-0.3, 0) node[left] {\small $\u$};
+                    \draw (c.input 1) -- ++(-0.3, 0) node[left] {\small $\v$};
+                    \draw (c.input 2) -- ++(-0.3, 0) node[left] {\small $\w$};
+                    \draw (a.output) -- ++(0.4, 0) |- (o.input 1);
+                    \draw (b.output) -- (o.input 2);
+                    \draw (c.output) -- ++(0.4, 0) |- (o.input 3);
+                    \draw (o.output) -- ++(0.3, 0) node[right] {$f_\n$};
+                \end{scope}
+            }
+        \end{tikzpicture}
+    \end{center}
+
+    \Answer
+    The correct answer is the first one. We read the function of each circuit:
+    \begin{align*}
+        f_1 &= a\overline{b} + bc + \overline{a}c \\
+        f_2 &= a\overline{b} + \overline{a}b + bc \\
+        f_3 &= (a + \overline{b})(a + b)(b + c) \\
+        f_4 &= (a\overline{b})(b\overline{c})(\overline{a}c) = 0
+    \end{align*}
+    The first circuit is exactly the sum-of-products of $f$. The other ones are different. For $a = 0$, $b = 0$ and $c = 1$, we have $f = 1$, but $f_2 = f_3 = f_4 = 0$.
+\end{exercise}
+
+\begin{exercise}[Midterm Exam 2025, Part I, Question 3]
+    The implementation of a function $f$ is:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \node[andgate, logic gate inputs=ni] (a) at (3, 0) {};
+            \node[andgate] (b) at (3, -1.2) {};
+            \node[norgate] (n) at (5.1, -0.6) {};
+            \node[xorgate] (x) at (3, -2.5) {};
+            \node[nandgate] (o) at (7.2, -1.5) {};
+            \draw (a.input 1) -- (0, 0 |- a.input 1) node[left] {$a$};
+            \draw (a.input 2) -- (1.6, 0 |- a.input 2) |- (b.input 1);
+            \draw (0, 0 |- b.input 1) node[left] {$c$} -- (1.6, 0 |- b.input 1) node[junction] {};
+            \draw (b.input 2) -- (0, 0 |- b.input 2) node[left] {$b$};
+            \draw (0.9, 0 |- a.input 1) node[junction] {} |- (x.input 1);
+            \draw (0.4, 0 |- b.input 2) node[junction] {} |- (x.input 2);
+            \draw (a.output) -- ++(0.4, 0) |- (n.input 1);
+            \draw (b.output) -- ++(0.4, 0) |- (n.input 2);
+            \draw (n.output) -- ++(0.35, 0) |- (o.input 1);
+            \draw (x.output) -- (6, -2.5) |- (o.input 2);
+            \draw (o.output) -- ++(0.3, 0) node[right] {$f$};
+        \end{tikzpicture}
+    \end{center}
+    Which one of the four columns $f_1$ to $f_4$ is the truth table of $f$?
+    \[
+        \begin{array}{ccc|cccc}
+            a & b & c & f_1 & f_2 & f_3 & f_4 \\
+            \hline
+            0 & 0 & 0 & 1 & 0 & 1 & 1 \\
+            0 & 0 & 1 & 1 & 0 & 1 & 0 \\
+            0 & 1 & 0 & 1 & 1 & 0 & 1 \\
+            0 & 1 & 1 & 1 & 0 & 1 & 1 \\
+            1 & 0 & 0 & 1 & 0 & 1 & 1 \\
+            1 & 0 & 1 & 0 & 1 & 0 & 1 \\
+            1 & 1 & 0 & 1 & 0 & 1 & 0 \\
+            1 & 1 & 1 & 1 & 0 & 1 & 1
+        \end{array}
+    \]
+
+    \Answer
+    The correct answer is $f_3$. Let $p = \overline{a\overline{c} + bc}$ be the output of the NOR gate and $q = a \oplus b$ the output of the XOR gate. We have $f = \overline{pq}$, thus $f = 0$ only if $p = 1$ and $q = 1$. There are four rows with $q = 1$:
+    \begin{citemize}
+        \item For $a = 0$ and $b = 1$, we have $p = \overline{0 + c} = \overline{c}$. Thus, $f = 0$ only for $c = 0$.
+        \item For $a = 1$ and $b = 0$, we have $p = \overline{\overline{c} + 0} = c$. Thus, $f = 0$ only for $c = 1$.
+    \end{citemize}
+    Therefore, $f = 0$ only for the rows $010$ and $101$, which is the column $f_3$.
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Digital Logic 2, Exercise 2]
+    Draw the timing diagrams of the following two circuits, with the inputs, the internal signals and the output. The inputs $(a, b, c)$ take the values $000$, $001$, $010$, \ldots, $111$ one after the other.
+    \begin{center}
+        \begin{tikzpicture}[scale=0.78]
+            \node[notgate] (n) at (1.5, 0.35) {};
+            \node[notgate] (m) at (1.5, -1) {};
+            \node[andgate] (a) at (3.8, 0) {};
+            \node[andgate] (b) at (3.8, -1.35) {};
+            \node[orgate] (o) at (6.3, -0.65) {};
+            \draw (n.input) -- (0, 0.35) node[left] {$a$};
+            \draw (0, -0.35) node[left] {$b$} -- (0.5, -0.35) node[junction] {} |- (m.input);
+            \draw (0.5, -0.35) -- (2.7, -0.35) |- (a.input 2);
+            \draw (b.input 2) -- (0, 0 |- b.input 2) node[left] {$c$};
+            \draw (n.output) -- (2.7, 0.35) |- (a.input 1);
+            \draw (m.output) -- (2.7, -1) |- (b.input 1);
+            \draw (a.output) -- ++(0.7, 0) |- (o.input 1);
+            \draw (b.output) -- ++(0.7, 0) |- (o.input 2);
+            \draw (o.output) -- ++(0.3, 0) node[right] {$f$};
+            \node[above] at (2.35, 0.35) {\small $p_1$};
+            \node[below] at (2.35, -1) {\small $p_2$};
+            \node[above] at (4.8, 0) {\small $p_3$};
+            \node[below] at (4.8, -1.35) {\small $p_4$};
+            \begin{scope}[shift={(8.7, 0)}]
+                \node[orgate] (d) at (3.2, 0.1) {};
+                \node[notgate] (p) at (1.5, -0.8) {};
+                \node[notgate] (q) at (1.5, -1.8) {};
+                \node[orgate] (e) at (3.2, -1.3) {};
+                \node[andgate] (g) at (5.7, -0.6) {};
+                \draw (d.input 1) -- (0, 0 |- d.input 1) node[left] {$a$};
+                \draw (d.input 2) -- (0, 0 |- d.input 2) node[left] {$b$};
+                \draw (0.5, 0 |- d.input 2) node[junction] {} |- (p.input);
+                \draw (q.input) -- (0, -1.8) node[left] {$c$};
+                \draw (p.output) -- ++(0.25, 0) |- (e.input 1);
+                \draw (q.output) -- ++(0.25, 0) |- (e.input 2);
+                \draw (d.output) -- ++(0.7, 0) |- (g.input 1);
+                \draw (e.output) -- ++(0.7, 0) |- (g.input 2);
+                \draw (g.output) -- ++(0.3, 0) node[right] {$g$};
+                \node[above] at (2.3, -0.8) {\small $p_1$};
+                \node[below] at (2.3, -1.8) {\small $p_2$};
+                \node[above] at (4.25, 0.1) {\small $p_3$};
+                \node[below] at (4.25, -1.3) {\small $p_4$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+
+    \Answer
+    For the first circuit, we have $p_1 = \overline{a}$, $p_2 = \overline{b}$, $p_3 = \overline{a}b$, $p_4 = \overline{b}c$ and $f = \overline{a}b + \overline{b}c$. For the second one, we have $p_1 = \overline{b}$, $p_2 = \overline{c}$, $p_3 = a + b$, $p_4 = \overline{b} + \overline{c}$ and $g = (a + b)(\overline{b} + \overline{c})$. By evaluating these expressions for each combination of the inputs, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.62]
+            \foreach \x in {0,...,8} {
+                \draw[dashed, thin] (\x, -0.1) -- (\x, 6.2);
+                \draw[dashed, thin] (\x+10.5, -0.1) -- (\x+10.5, 6.2);
+            }
+            \wave[secondary]{5.6}{$a$}{0}{4}{8}
+            \wave[secondary]{4.8}{$b$}{0}{2,4,6}{8}
+            \wave[secondary]{4}{$c$}{0}{1,...,7}{8}
+            \wave{3.2}{$p_1$}{1}{4}{8}
+            \wave{2.4}{$p_2$}{1}{2,4,6}{8}
+            \wave{1.6}{$p_3$}{0}{2,4}{8}
+            \wave{0.8}{$p_4$}{0}{1,2,5,6}{8}
+            \wave{0}{$f$}{0}{1,4,5,6}{8}
+            \begin{scope}[shift={(10.5, 0)}]
+                \wave[secondary]{5.6}{$a$}{0}{4}{8}
+                \wave[secondary]{4.8}{$b$}{0}{2,4,6}{8}
+                \wave[secondary]{4}{$c$}{0}{1,...,7}{8}
+                \wave{3.2}{$p_1$}{1}{2,4,6}{8}
+                \wave{2.4}{$p_2$}{1}{1,...,7}{8}
+                \wave{1.6}{$p_3$}{0}{2}{8}
+                \wave{0.8}{$p_4$}{1}{3,4,7}{8}
+                \wave{0}{$g$}{0}{2,3,4,7}{8}
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    Thus, we have $f = 1$ for the rows $1$, $2$, $3$ and $5$, and $g = 1$ for the rows $2$, $4$, $5$ and $6$.
+\end{exercise}
+
+\begin{exercise}[Week 5 Assignment, Digital Logic 4, Exercise 1]
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the truth table of the following circuit. Which logic gate has the same truth table?
+        \begin{center}
+            \begin{tikzpicture}[scale=0.9]
+                \node[orgate] (a) at (4, 0) {};
+                \node[orgate] (b) at (4, -2.3) {};
+                \node[notgate] (n) at (2.2, -0.65) {};
+                \node[notgate] (m) at (2.2, -1.65) {};
+                \node[andgate] (o) at (6.2, -1.15) {};
+                \draw (a.input 1) -- (0, 0 |- a.input 1) node[left] {$a$};
+                \draw (b.input 2) -- (0, 0 |- b.input 2) node[left] {$b$};
+                \draw (0.5, 0 |- a.input 1) node[junction] {} |- (m.input);
+                \draw (1.1, 0 |- b.input 2) node[junction] {} |- (n.input);
+                \draw (n.output) -- ++(0.35, 0) |- (a.input 2);
+                \draw (m.output) -- ++(0.35, 0) |- (b.input 1);
+                \draw (a.output) -- ++(0.35, 0) |- (o.input 1);
+                \draw (b.output) -- ++(0.35, 0) |- (o.input 2);
+                \draw (o.output) -- ++(0.4, 0) node[right] {$f$};
+            \end{tikzpicture}
+        \end{center}
+        \item Do $f = (a + b)c + \overline{a}b\overline{c}$ and $g = ac + \overline{b}c + \overline{a}b\overline{c}$ describe the same function?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The function of the circuit is $f = (a + \overline{b})(\overline{a} + b)$. The first sum is $0$ only for $(0, 1)$, and the second one only for $(1, 0)$. Thus, the truth table is:
+        \[
+            \begin{array}{cc|c}
+                a & b & f \\
+                \hline
+                0 & 0 & 1 \\
+                0 & 1 & 0 \\
+                1 & 0 & 0 \\
+                1 & 1 & 1
+            \end{array}
+        \]
+        This is the truth table of the XNOR gate.
+        \item No. For $a = 0$, $b = 0$ and $c = 1$, we have:
+        \[
+            f = (0 + 0) \cdot 1 + 1 \cdot 0 \cdot 0 = 0 \quad \text{and} \quad g = 0 \cdot 1 + 1 \cdot 1 + 1 \cdot 0 \cdot 0 = 1
+        \]
+        The outputs are different for this combination of the inputs. Therefore, the two circuits are not equivalent.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 3 Assignment, Digital Logic 1, Exercise 2]
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the Boolean expressions of the following circuits:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.8]
+                \node[notgate] (n) at (0, 0.6) {};
+                \node[notgate] (m) at (0, -1.1) {};
+                \node[orgate] (o) at (1.8, 0.2) {};
+                \node[andgate] (a) at (3.7, -0.4) {};
+                \draw (n.input) -- (-0.8, 0.6) node[left] {$a$};
+                \draw (o.input 2) -- (-0.8, 0 |- o.input 2) node[left] {$b$};
+                \draw (m.input) -- (-0.8, -1.1) node[left] {$c$};
+                \draw (n.output) -- ++(0.3, 0) |- (o.input 1);
+                \draw (o.output) -- ++(0.3, 0) |- (a.input 1);
+                \draw (m.output) -- (2.7, -1.1) |- (a.input 2);
+                \draw (a.output) -- ++(0.3, 0) node[right] {$f_1$};
+                \begin{scope}[shift={(7.4, 0)}]
+                    \node[notgate] (n) at (0, 0) {};
+                    \node[andgate] (a) at (1.8, -0.7) {};
+                    \node[orgate] (o) at (3.7, 0.3) {};
+                    \draw (n.input) -- (-0.8, 0) node[left] {$b$};
+                    \draw (n.output) -- ++(0.3, 0) |- (a.input 1);
+                    \draw (a.input 2) -- (-0.8, 0 |- a.input 2) node[left] {$c$};
+                    \draw (a.output) -- ++(0.3, 0) |- (o.input 2);
+                    \draw (o.input 1) -- (-0.8, 0 |- o.input 1) node[left] {$a$};
+                    \draw (o.output) -- ++(0.3, 0) node[right] {$f_2$};
+                \end{scope}
+                \begin{scope}[shift={(2.6, -3)}]
+                    \node[notgate] (n) at (0.4, 0) {};
+                    \node[orgate] (o) at (2.2, -0.4) {};
+                    \node[andgate] (a) at (4.1, 0.4) {};
+                    \node[orgate] (p) at (6, -0.6) {};
+                    \draw (n.input) -- (-0.8, 0) node[left] {$b$};
+                    \draw (n.output) -- ++(0.3, 0) |- (o.input 1);
+                    \draw (o.input 2) -- (-0.8, 0 |- o.input 2) node[left] {$c$};
+                    \draw (o.output) -- ++(0.3, 0) |- (a.input 2);
+                    \draw (a.input 1) -- (-0.8, 0 |- a.input 1) node[left] {$a$};
+                    \draw (a.output) -- ++(0.3, 0) |- (p.input 1);
+                    \draw (-0.4, 0) node[junction] {} -- (-0.4, -1.2) -- (4.9, -1.2) |- (p.input 2);
+                    \draw (p.output) -- ++(0.3, 0) node[right] {$f_3$};
+                \end{scope}
+            \end{tikzpicture}
+        \end{center}
+        \item Simplify the expressions $ab(\overline{b}c + ac)$, $ab + a(b + c) + b(b + c)$ and $(a + \overline{b} + \overline{c})(a + \overline{b} + c)(a + b + \overline{c})$.
+        \item Prove that $a + bc = (a + b)(a + c)$ and that $(a + b)(a + \overline{b}) = a$ with Boolean algebra. Give the property that is used at each step.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We write the expression of each gate, from the inputs to the output:
+        \[
+            f_1 = (\overline{a} + b)\overline{c} \quad \text{and} \quad f_2 = a + \overline{b}c \quad \text{and} \quad f_3 = a(\overline{b} + c) + b
+        \]
+        \item For the first expression, we have:
+        \begin{align*}
+            ab(\overline{b}c + ac) &= ab\overline{b}c + abac &\text{(distributivity)} \\
+                                   &= ab\overline{b}c + abc &\text{(idempotence)} \\
+                                   &= 0 + abc = abc &\text{(complement, identity)}
+        \end{align*}
+        For the second one, we have:
+        \begin{align*}
+            ab + a(b + c) + b(b + c) &= ab + ab + ac + bb + bc &\text{(distributivity)} \\
+                                     &= ab + ac + b + bc &\text{(idempotence)} \\
+                                     &= b + ac &\text{(absorption)}
+        \end{align*}
+        For the third one, we use the combining property on the first two sums:
+        \begin{align*}
+            (a + \overline{b} + \overline{c})(a + \overline{b} + c)(a + b + \overline{c}) &= (a + \overline{b})(a + b + \overline{c}) &\text{(combining)} \\
+                                                                                          &= a + \overline{b}(b + \overline{c}) &\text{(distributivity)} \\
+                                                                                          &= a + \overline{b} \, \overline{c} &\text{(redundancy)}
+        \end{align*}
+        \item For the first equality, we start from the right-hand side:
+        \begin{align*}
+            (a + b)(a + c) &= (a + b)a + (a + b)c &\text{(distributivity)} \\
+                           &= aa + ab + ac + bc &\text{(distributivity)} \\
+                           &= a + ab + ac + bc &\text{(idempotence)} \\
+                           &= a + bc &\text{(absorption, twice)}
+        \end{align*}
+        For the second one, we use the equality that we just proved, with $c = \overline{b}$:
+        \begin{align*}
+            (a + b)(a + \overline{b}) &= a + b\overline{b} &\text{(distributivity)} \\
+                                      &= a + 0 &\text{(complement)} \\
+                                      &= a &\text{(identity)}
+        \end{align*}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Midterm Exam 2025, Part II, Question 1]
+    Convert the following function into a sum-of-products with Boolean algebra, such that the cost of its circuit with NOT, AND and OR gates is at most $10$:
+    \[
+        f = \overline{\overline{(\overline{a}c + b)} + c} + (a + \overline{c}) \cdot \overline{b}
+    \]
+
+    \Answer
+    We first remove the long complement with De Morgan's theorem:
+    \begin{align*}
+        f &= \overline{\overline{(\overline{a}c + b)}} \cdot \overline{c} + (a + \overline{c})\overline{b} &\text{(De Morgan's theorem)} \\
+          &= (\overline{a}c + b)\overline{c} + (a + \overline{c})\overline{b} &\text{(double negation)} \\
+          &= \overline{a}c\overline{c} + b\overline{c} + a\overline{b} + \overline{c} \, \overline{b} &\text{(distributivity)} \\
+          &= b\overline{c} + a\overline{b} + \overline{b} \, \overline{c} &\text{(complement, identity)} \\
+          &= \overline{c}(b + \overline{b}) + a\overline{b} &\text{(distributivity)} \\
+          &= \overline{c} + a\overline{b} &\text{(complement, identity)}
+    \end{align*}
+    The circuit has two NOT gates, one AND gate and one OR gate. Thus, its cost is:
+    \[
+        4 + (1 + 1 + 2 + 2) = 10
+    \]
+\end{exercise}
+
+\begin{exercise}[Exercise Book, Part II, Exercise 5]
+    Verify the following equalities with Venn diagrams. Show the intermediate steps.
+    \begin{enumerate}[label=(\alph*)]
+        \item $x + yz = (x + y)(x + z)$
+        \item $\overline{x \cdot y} = \overline{x} + \overline{y}$
+        \item $(x_1 + x_2 + x_3)(x_1 + x_2 + \overline{x_3}) = x_1 + x_2$
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The last diagram of each line is the same, thus the equality is valid. For the left-hand side (first line), we take the union of $x$ and $yz$. For the right-hand side (second line), we take the intersection of $x + y$ and $x + z$:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.72]
+                \begin{scope}[transparency group, opacity=0.4]
+                    \fill[secondary] (-0.5, 0) circle (0.8);
+                    \foreach \x/\y in {4/0, 8/0, 8/-3.4} {
+                        \begin{scope}[shift={(\x, \y)}]
+                            \clip (0.5, 0) circle (0.8);
+                            \fill[secondary] (0, -0.85) circle (0.8);
+                        \end{scope}
+                    }
+                    \fill[secondary] (7.5, 0) circle (0.8) (7.5, -3.4) circle (0.8);
+                    \fill[secondary] (-0.5, -3.4) circle (0.8) (0.5, -3.4) circle (0.8);
+                    \fill[secondary] (3.5, -3.4) circle (0.8) (4, -4.25) circle (0.8);
+                \end{scope}
+                \foreach \x/\y/\l in {0/0/x, 4/0/yz, 8/0/{x + yz}, 0/-3.4/{x + y}, 4/-3.4/{x + z}, 8/-3.4/{(x + y)(x + z)}} {
+                    \draw[primary, thick] (\x-0.5, \y) circle (0.8) (\x+0.5, \y) circle (0.8) (\x, \y-0.85) circle (0.8);
+                    \node at (\x-0.8, \y+0.1) {\small $x$};
+                    \node at (\x+0.8, \y+0.1) {\small $y$};
+                    \node at (\x, \y-1.1) {\small $z$};
+                    \node[below] at (\x, \y-1.75) {$\l$};
+                }
+            \end{tikzpicture}
+        \end{center}
+        \item The complement of the intersection is the same area as the union of the two complements:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.72]
+                \begin{scope}[transparency group, opacity=0.4]
+                    \begin{scope}
+                        \clip (-0.4, 0) circle (0.7);
+                        \fill[secondary] (0.4, 0) circle (0.7);
+                    \end{scope}
+                    \foreach \x in {3.2, 12.8} {
+                        \begin{scope}[shift={(\x, 0)}]
+                            \fill[secondary, even odd rule] (-1.3, -0.9) rectangle (1.3, 0.9) (-0.4, 0) circle (0.7);
+                            \fill[secondary, even odd rule] (-1.3, -0.9) rectangle (1.3, 0.9) (0.4, 0) circle (0.7);
+                        \end{scope}
+                    }
+                    \fill[secondary, even odd rule] (5.1, -0.9) rectangle (7.7, 0.9) (6, 0) circle (0.7);
+                    \fill[secondary, even odd rule] (8.3, -0.9) rectangle (10.9, 0.9) (10, 0) circle (0.7);
+                \end{scope}
+                \foreach \x/\l in {0/{x \cdot y}, 3.2/{\overline{x \cdot y}}, 6.4/{\overline{x}}, 9.6/{\overline{y}}, 12.8/{\overline{x} + \overline{y}}} {
+                    \draw (\x-1.3, -0.9) rectangle (\x+1.3, 0.9);
+                    \draw[primary, thick] (\x-0.4, 0) circle (0.7) (\x+0.4, 0) circle (0.7);
+                    \node at (\x-0.75, 0) {\small $x$};
+                    \node at (\x+0.75, 0) {\small $y$};
+                    \node[below] at (\x, -0.9) {$\l$};
+                }
+            \end{tikzpicture}
+        \end{center}
+        \item The first sum contains the three circles. The second one contains everything except the part of $x_3$ that is outside of $x_1$ and $x_2$. Their intersection is the union of $x_1$ and $x_2$:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.72]
+                \begin{scope}[transparency group, opacity=0.4]
+                    \fill[secondary] (-0.5, 0) circle (0.8) (0.5, 0) circle (0.8);
+                    \fill[secondary] (0, -0.85) circle (0.8);
+                    \fill[secondary, even odd rule] (3.4, -1.8) rectangle (6.6, 1) (5, -0.85) circle (0.8);
+                    \fill[secondary] (4.5, 0) circle (0.8) (5.5, 0) circle (0.8);
+                    \fill[secondary] (9.5, 0) circle (0.8) (10.5, 0) circle (0.8);
+                \end{scope}
+                \foreach \x/\l in {0/{x_1 + x_2 + x_3}, 5/{x_1 + x_2 + \overline{x_3}}, 10/{(x_1 + x_2 + x_3)(x_1 + x_2 + \overline{x_3})}} {
+                    \draw (\x-1.6, -1.8) rectangle (\x+1.6, 1);
+                    \draw[primary, thick] (\x-0.5, 0) circle (0.8) (\x+0.5, 0) circle (0.8) (\x, -0.85) circle (0.8);
+                    \node at (\x-0.8, 0.1) {\small $x_1$};
+                    \node at (\x+0.85, 0.1) {\small $x_2$};
+                    \node at (\x, -1.1) {\small $x_3$};
+                    \node[below] at (\x, -1.8) {$\l$};
+                }
+            \end{tikzpicture}
+        \end{center}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Digital Logic 2, Exercise 1]
+    \begin{enumerate}[label=(\alph*)]
+        \item A control circuit has three inputs $x_1$, $x_2$ and $x_3$, and it recognizes three conditions:
+        \begin{citemize}
+            \item $A$ is true if $x_3$ is true and either $x_1$ is true or $x_2$ is false.
+            \item $B$ is true if $x_1$ is true and either $x_2$ or $x_3$ is false.
+            \item $C$ is true if $x_2$ is true and either $x_1$ is true or $x_3$ is false.
+        \end{citemize}
+        Here, ``either or'' means an OR gate. The output must be $1$ if at least two of the conditions are true. Design this circuit with at most three AND, OR and NOT gates.
+        \item Give the truth table of a three-input NAND gate. Build a three-input and a four-input NAND gate from AND, OR and NOT gates with at most two inputs.
+        \item The output of an XOR gate with $n$ inputs is $1$ if an odd number of its inputs are $1$. Give the truth table of a three-input XOR gate and implement it with AND, OR and NOT gates.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The three conditions are:
+        \[
+            A = x_3(x_1 + \overline{x_2}) \quad \text{and} \quad B = x_1(\overline{x_2} + \overline{x_3}) \quad \text{and} \quad C = x_2(x_1 + \overline{x_3})
+        \]
+        At least two of them are true if $f = AB + AC + BC = 1$. Let's compute each product. The terms that contain a variable and its complement are $0$:
+        \begin{align*}
+            AB &= (x_1 x_3 + \overline{x_2} x_3)(x_1 \overline{x_2} + x_1 \overline{x_3}) = x_1 \overline{x_2} x_3 + 0 + x_1 \overline{x_2} x_3 + 0 = x_1 \overline{x_2} x_3 \\
+            AC &= (x_1 x_3 + \overline{x_2} x_3)(x_1 x_2 + x_2 \overline{x_3}) = x_1 x_2 x_3 + 0 + 0 + 0 = x_1 x_2 x_3 \\
+            BC &= (x_1 \overline{x_2} + x_1 \overline{x_3})(x_1 x_2 + x_2 \overline{x_3}) = 0 + 0 + x_1 x_2 \overline{x_3} + x_1 x_2 \overline{x_3} = x_1 x_2 \overline{x_3}
+        \end{align*}
+        Therefore, by using the term $x_1 x_2 x_3$ twice, we have:
+        \[
+            f = (x_1 \overline{x_2} x_3 + x_1 x_2 x_3) + (x_1 x_2 x_3 + x_1 x_2 \overline{x_3}) = x_1 x_3 + x_1 x_2 = x_1(x_2 + x_3)
+        \]
+        This circuit has only two gates: an OR gate for $x_2 + x_3$ and an AND gate.
+        \item The output of the NAND gate is $0$ only if all its inputs are $1$. The XOR gate of the next question is in the last column:
+        \[
+            \begin{array}{ccc|c|c}
+                a & b & c & \overline{abc} & a \oplus b \oplus c \\
+                \hline
+                0 & 0 & 0 & 1 & 0 \\
+                0 & 0 & 1 & 1 & 1 \\
+                0 & 1 & 0 & 1 & 1 \\
+                0 & 1 & 1 & 1 & 0 \\
+                1 & 0 & 0 & 1 & 1 \\
+                1 & 0 & 1 & 1 & 0 \\
+                1 & 1 & 0 & 1 & 0 \\
+                1 & 1 & 1 & 0 & 1
+            \end{array}
+        \]
+        By associativity, we have $\overline{abc} = \overline{(ab)c}$ and $\overline{abcd} = \overline{(ab)(cd)}$. Thus:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.85]
+                \node[andgate] (a) at (0, 0.4) {};
+                \node[andgate] (b) at (1.9, -0.2) {};
+                \node[notgate] (n) at (3.4, -0.2) {};
+                \draw (a.input 1) -- (-0.9, 0 |- a.input 1) node[left] {$a$};
+                \draw (a.input 2) -- (-0.9, 0 |- a.input 2) node[left] {$b$};
+                \draw (b.input 2) -- (-0.9, 0 |- b.input 2) node[left] {$c$};
+                \draw (a.output) -- ++(0.3, 0) |- (b.input 1);
+                \draw (b.output) -- (n.input);
+                \draw (n.output) -- ++(0.3, 0) node[right] {$\overline{abc}$};
+                \begin{scope}[shift={(7.2, 0)}]
+                    \node[andgate] (a) at (0, 0.6) {};
+                    \node[andgate] (c) at (0, -0.6) {};
+                    \node[andgate] (b) at (1.9, 0) {};
+                    \node[notgate] (n) at (3.4, 0) {};
+                    \draw (a.input 1) -- ++(-0.3, 0) node[left] {$a$};
+                    \draw (a.input 2) -- ++(-0.3, 0) node[left] {$b$};
+                    \draw (c.input 1) -- ++(-0.3, 0) node[left] {$c$};
+                    \draw (c.input 2) -- ++(-0.3, 0) node[left] {$d$};
+                    \draw (a.output) -- ++(0.3, 0) |- (b.input 1);
+                    \draw (c.output) -- ++(0.3, 0) |- (b.input 2);
+                    \draw (b.output) -- (n.input);
+                    \draw (n.output) -- ++(0.3, 0) node[right] {$\overline{abcd}$};
+                \end{scope}
+            \end{tikzpicture}
+        \end{center}
+        \item The truth table is above. From the four rows with the output $1$, we have the canonical sum-of-products:
+        \[
+            a \oplus b \oplus c = \overline{a} \, \overline{b} c + \overline{a} b \overline{c} + a \overline{b} \, \overline{c} + abc
+        \]
+        We need three NOT gates for the complements, four AND gates with three inputs and one OR gate with four inputs.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Midterm Exam 2024, Part II, Question 2]
+    Convert the function $f = b(a + c) + a\overline{c}$ to its canonical sum-of-products with Boolean algebra. Show all the steps.
+
+    \Answer
+    We add the missing variable of each product term with $x + \overline{x} = 1$:
+    \begin{align*}
+        f &= ab + bc + a\overline{c} &\text{(distributivity)} \\
+          &= ab(c + \overline{c}) + (a + \overline{a})bc + a(b + \overline{b})\overline{c} &\text{(identity, complement)} \\
+          &= abc + ab\overline{c} + abc + \overline{a}bc + ab\overline{c} + a\overline{b} \, \overline{c} &\text{(distributivity)} \\
+          &= abc + ab\overline{c} + \overline{a}bc + a\overline{b} \, \overline{c} &\text{(idempotence)}
+    \end{align*}
+    Thus, we have $f(a, b, c) = \sum m(3, 4, 6, 7)$.
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Digital Logic 2, Exercise 3]
+    Implement the following functions with NAND gates only, and then with NOR gates only. The gates can have any number of inputs, and the solution does not need to be minimal.
+    \begin{enumerate}[label=(\alph*)]
+        \item $f_1(a, b, c)$, which is $1$ only for the rows $001$, $010$, $100$ and $111$ of its truth table.
+        \item $f_2(a, b, c, d) = ab + cd + (a + \overline{b})(\overline{c} + d)$
+        \item $f_3(a, b, c) = \overline{a}bc + a\overline{b} \, \overline{c} + ab\overline{c} + abc$
+    \end{enumerate}
+
+    \Answer
+    A NAND or a NOR gate with all its inputs connected together is a NOT gate. Thus, all the complements are available. With NAND gates, we take the complement of a sum of products twice and use De Morgan's theorem:
+    \begin{enumerate}[label=(\alph*)]
+        \item From the minterms $1$, $2$, $4$ and $7$, we have:
+        \[
+            f_1 = \overline{\overline{\overline{a} \, \overline{b} c + \overline{a} b \overline{c} + a \overline{b} \, \overline{c} + abc}} = \overline{\overline{\overline{a} \, \overline{b} c} \cdot \overline{\overline{a} b \overline{c}} \cdot \overline{a \overline{b} \, \overline{c}} \cdot \overline{abc}}
+        \]
+        We need four NAND gates with three inputs and one NAND gate with four inputs, after the three inverters.
+        \item We first write the product of the two sums with NAND gates:
+        \[
+            (a + \overline{b})(\overline{c} + d) = \overline{\overline{a}b} \cdot \overline{c\overline{d}} = \overline{\overline{\overline{\overline{a}b} \cdot \overline{c\overline{d}}}}
+        \]
+        Then, for the whole function, we have:
+        \[
+            f_2 = \overline{\overline{ab} \cdot \overline{cd} \cdot \overline{\overline{\overline{a}b} \cdot \overline{c\overline{d}}}}
+        \]
+        The corresponding circuit is:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.85]
+                \foreach \n/\y/\p/\q in {a/0/a/b, b/-1.1/c/d, c/-2.2/{\overline{a}}/b, d/-3.3/c/{\overline{d}}} {
+                    \node[nandgate] (\n) at (0, \y) {};
+                    \draw (\n.input 1) -- ++(-0.3, 0) node[left] {\small $\p$};
+                    \draw (\n.input 2) -- ++(-0.3, 0) node[left] {\small $\q$};
+                }
+                \node[nandgate] (e) at (2.4, -2.75) {};
+                \node[nandgate, logic gate inputs=nnn, minimum height=1cm] (o) at (5, -1.1) {};
+                \draw (c.output) -- ++(0.4, 0) |- (e.input 1);
+                \draw (d.output) -- ++(0.4, 0) |- (e.input 2);
+                \draw (a.output) -- (3.7, 0) |- (o.input 1);
+                \draw (b.output) -- (o.input 2);
+                \draw (e.output) -- (3.7, -2.75) |- (o.input 3);
+                \draw (o.output) -- ++(0.3, 0) node[right] {$f_2$};
+            \end{tikzpicture}
+        \end{center}
+        \item In the same way as for $f_1$, we have:
+        \[
+            f_3 = \overline{\overline{\overline{a}bc} \cdot \overline{a\overline{b} \, \overline{c}} \cdot \overline{ab\overline{c}} \cdot \overline{abc}}
+        \]
+    \end{enumerate}
+    With NOR gates, we do the same with a product of sums. The maxterms are the rows for which the function is $0$:
+    \begin{enumerate}[label=(\alph*)]
+        \item From the maxterms $0$, $3$, $5$ and $6$, we have:
+        \begin{align*}
+            f_1 &= (a + b + c)(a + \overline{b} + \overline{c})(\overline{a} + b + \overline{c})(\overline{a} + \overline{b} + c) \\
+                &= \overline{\overline{a + b + c} + \overline{a + \overline{b} + \overline{c}} + \overline{\overline{a} + b + \overline{c}} + \overline{\overline{a} + \overline{b} + c}}
+        \end{align*}
+        \item Each product becomes a NOR gate, for example $ab = \overline{\overline{a} + \overline{b}}$. Thus:
+        \[
+            f_2 = \overline{\overline{a} + \overline{b}} + \overline{\overline{c} + \overline{d}} + \overline{\overline{a + \overline{b}} + \overline{\overline{c} + d}}
+        \]
+        The last operation is an OR. We implement it with a NOR gate, followed by a second NOR gate that is used as an inverter.
+        \item From the maxterms $0$, $1$, $2$ and $5$, we have:
+        \begin{align*}
+            f_3 &= (a + b + c)(a + b + \overline{c})(a + \overline{b} + c)(\overline{a} + b + \overline{c}) \\
+                &= \overline{\overline{a + b + c} + \overline{a + b + \overline{c}} + \overline{a + \overline{b} + c} + \overline{\overline{a} + b + \overline{c}}}
+        \end{align*}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Digital Logic 3, Exercise 1]
+    Let's consider the following Karnaugh maps:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.75]
+            \kmap{2}{4}{c}{ab}{0, 1, 1, 0, 1, 0, 0, 1}
+            \node at (2, -2.5) {$f$};
+            \begin{scope}[shift={(5.7, 0)}]
+                \kmap{2}{4}{c}{ab}{1, 1, 0, 0, 0, 1, 1, 0}
+                \node at (2, -2.5) {$g$};
+            \end{scope}
+            \begin{scope}[shift={(11.4, 0)}]
+                \kmap{2}{4}{c}{ab}{0, 1, 1, 1, 0, 1, 1, 1}
+                \node at (2, -2.5) {$h$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    For each function, give the canonical sum-of-products and product-of-sums, and then the minimal sum-of-products and product-of-sums.
+
+    \Answer
+    The minterms are the cells with a $1$, and the maxterms are the cells with a $0$:
+    \begin{align*}
+        f &= \sum m(1, 2, 5, 6) = \overline{a} \, \overline{b} c + \overline{a} b \overline{c} + a \overline{b} c + a b \overline{c} \\
+          &= \prod M(0, 3, 4, 7) = (a + b + c)(a + \overline{b} + \overline{c})(\overline{a} + b + c)(\overline{a} + \overline{b} + \overline{c}) \\
+        g &= \sum m(0, 2, 3, 7) = \overline{a} \, \overline{b} \, \overline{c} + \overline{a} b \overline{c} + \overline{a} b c + a b c \\
+          &= \prod M(1, 4, 5, 6) = (a + b + \overline{c})(\overline{a} + b + c)(\overline{a} + b + \overline{c})(\overline{a} + \overline{b} + c) \\
+        h &= \sum m(2, 3, 4, 5, 6, 7) = \overline{a} b \overline{c} + \overline{a} b c + a \overline{b} \, \overline{c} + a \overline{b} c + a b \overline{c} + a b c \\
+          &= \prod M(0, 1) = (a + b + c)(a + b + \overline{c})
+    \end{align*}
+    For the minimal forms, we group the $1$s (first line) and the $0$s (second line):
+    \begin{center}
+        \begin{tikzpicture}[scale=0.75]
+            \kmap{2}{4}{c}{ab}{0, 1, 1, 0, 1, 0, 0, 1}
+            \kgroup{0}{1}{0}{2}
+            \kgroup[secondary]{1}{3}{1}{4}
+            \kgroup[secondary]{1}{-1}{1}{0}
+            \node at (2, -2.5) {$f = b\overline{c} + \overline{b}c$};
+            \begin{scope}[shift={(5.7, 0)}]
+                \kmap{2}{4}{c}{ab}{1, 1, 0, 0, 0, 1, 1, 0}
+                \kgroup{0}{0}{0}{1}
+                \kgroup[secondary]{1}{1}{1}{2}
+                \node at (2, -2.5) {$g = \overline{a} \, \overline{c} + bc$};
+            \end{scope}
+            \begin{scope}[shift={(11.4, 0)}]
+                \kmap{2}{4}{c}{ab}{0, 1, 1, 1, 0, 1, 1, 1}
+                \kgroup{0}{1}{1}{2}
+                \kgroup[secondary]{0}{2}{1}{3}
+                \node at (2, -2.5) {$h = b + a$};
+            \end{scope}
+            \begin{scope}[shift={(0, -4.5)}]
+                \kmap{2}{4}{c}{ab}{0, 1, 1, 0, 1, 0, 0, 1}
+                \kgroup{0}{3}{0}{4}
+                \kgroup{0}{-1}{0}{0}
+                \kgroup[secondary]{1}{1}{1}{2}
+                \node at (2, -2.5) {$f = (b + c)(\overline{b} + \overline{c})$};
+            \end{scope}
+            \begin{scope}[shift={(5.7, -4.5)}]
+                \kmap{2}{4}{c}{ab}{1, 1, 0, 0, 0, 1, 1, 0}
+                \kgroup{0}{2}{0}{3}
+                \kgroup[secondary]{1}{3}{1}{4}
+                \kgroup[secondary]{1}{-1}{1}{0}
+                \node at (2, -2.5) {$g = (\overline{a} + c)(b + \overline{c})$};
+            \end{scope}
+            \begin{scope}[shift={(11.4, -4.5)}]
+                \kmap{2}{4}{c}{ab}{0, 1, 1, 1, 0, 1, 1, 1}
+                \kgroup{0}{0}{1}{0}
+                \node at (2, -2.5) {$h = a + b$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    Remark that for $h$, the two minimal forms are the same expression.
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Digital Logic 3, Exercise 2]
+    Find the Karnaugh map and the minimal expression of the following functions of $a$, $b$, $c$ and $d$:
+    \begin{enumerate}[label=(\alph*)]
+        \item The function $f$, whose truth table has the outputs $1, 1, 1, 1, 0, 0, 1, 0$ for the rows $0$ to $7$, and only $1$s for the rows $8$ to $15$.
+        \item The function $g$, given by its timing diagram:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.6]
+                \foreach \x in {0,...,16} { \draw[dashed, thin] (\x, -0.1) -- (\x, 3.8); }
+                \wave[secondary]{3.2}{$a$}{0}{1,...,15}{16}
+                \wave[secondary]{2.4}{$b$}{0}{2,4,6,8,10,12,14}{16}
+                \wave[secondary]{1.6}{$c$}{0}{4,8,12}{16}
+                \wave[secondary]{0.8}{$d$}{0}{8}{16}
+                \wave{0}{$g$}{0}{1,4,5,6,7,8,9,12,13,14}{16}
+            \end{tikzpicture}
+        \end{center}
+        \item The function $h$, given by its circuit:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.85]
+                \node[andgate] (a) at (0, 1.5) {};
+                \node[andgate, logic gate inputs=nnnn, minimum height=1.3cm] (b) at (0, 0) {};
+                \node[andgate] (c) at (0, -1.5) {};
+                \node[orgate, logic gate inputs=nnn, minimum height=1cm] (o) at (2.6, 0) {};
+                \foreach \n/\k/\l in {a/1/a, a/2/b, b/1/{\overline{a}}, b/2/b, b/3/{\overline{c}}, b/4/{\overline{d}}, c/1/a, c/2/c} {
+                    \draw (\n.input \k) -- ++(-0.3, 0) node[left, inner sep=2pt] {\scriptsize $\l$};
+                }
+                \draw (a.output) -- (1.4, 1.5) |- (o.input 1);
+                \draw (b.output) -- (o.input 2);
+                \draw (c.output) -- (1.4, -1.5) |- (o.input 3);
+                \draw (o.output) -- ++(0.3, 0) node[right] {$h$};
+            \end{tikzpicture}
+        \end{center}
+    \end{enumerate}
+
+    \Answer
+    For each function, we find the minimal sum-of-products (on the left) and the minimal product-of-sums (on the right), and we keep the one with the fewest literals.
+    \begin{enumerate}[label=(\alph*)]
+        \item The function is $0$ only for the rows $4$, $5$ and $7$. Thus, we have:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.68]
+                \kmap{4}{4}{cd}{ab}{1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1}
+                \kgroup{0}{2}{3}{3}
+                \kgroup[secondary]{0}{3}{3}{4}
+                \kgroup[secondary]{0}{-1}{3}{0}
+                \draw[thick, dashed, rounded corners=4pt] (0.2, -3.2) rectangle (3.8, -3.8);
+                \node at (2, -4.6) {$a + \overline{b} + c\overline{d}$};
+                \begin{scope}[shift={(7.5, 0)}]
+                    \kmap{4}{4}{cd}{ab}{1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1}
+                    \kgroup{0}{1}{1}{1}
+                    \draw[thick, secondary, rounded corners=4pt] (1.2, -1.2) rectangle (1.8, -2.8);
+                    \node at (2, -4.6) {$(a + \overline{b} + c)(a + \overline{b} + \overline{d})$};
+                \end{scope}
+            \end{tikzpicture}
+        \end{center}
+        The sum-of-products has $4$ literals and the product-of-sums has $6$. Therefore, we have $f = a + \overline{b} + c\overline{d}$.
+        \item We read the values of the inputs in each time interval. For example, in the second interval, we have $a = 1$ and $b = c = d = 0$, which is the minterm $1000_2 = 8$. Thus, we have $g = \sum m(4, 5, 8, 9, 10, 11, 12, 13, 14)$:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.68]
+                \kmap{4}{4}{cd}{ab}{0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 1}
+                \kgroup{0}{1}{1}{2}
+                \kgroup[secondary]{0}{3}{3}{3}
+                \kgroup[dashed]{3}{2}{4}{3}
+                \kgroup[dashed]{-1}{2}{0}{3}
+                \node at (2, -4.6) {$b\overline{c} + a\overline{b} + a\overline{d}$};
+                \begin{scope}[shift={(7.5, 0)}]
+                    \kmap{4}{4}{cd}{ab}{0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 1}
+                    \kgroup{0}{0}{3}{0}
+                    \kgroup[secondary]{2}{0}{3}{1}
+                    \draw[thick, dashed, rounded corners=4pt] (1.2, -2.2) rectangle (2.8, -2.8);
+                    \node at (2, -4.6) {$(a + b)(a + \overline{c})(\overline{b} + \overline{c} + \overline{d})$};
+                \end{scope}
+            \end{tikzpicture}
+        \end{center}
+        The sum-of-products has $6$ literals and the product-of-sums has $7$. Therefore, we have $g = a\overline{b} + a\overline{d} + b\overline{c}$.
+        \item From the circuit, we have $h = ab + \overline{a}b\overline{c} \, \overline{d} + ac = \sum m(4, 10, 11, 12, 13, 14, 15)$:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.68]
+                \kmap{4}{4}{cd}{ab}{0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1}
+                \kgroup{0}{2}{3}{2}
+                \kgroup[secondary]{2}{2}{3}{3}
+                \draw[thick, dashed, rounded corners=4pt] (1.2, -0.2) rectangle (2.8, -0.8);
+                \node at (2, -4.6) {$ab + ac + b\overline{c} \, \overline{d}$};
+                \begin{scope}[shift={(7.5, 0)}]
+                    \kmap{4}{4}{cd}{ab}{0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1}
+                    \kgroup{1}{0}{2}{1}
+                    \kgroup[secondary]{2}{0}{3}{1}
+                    \kgroup[dashed]{0}{3}{1}{4}
+                    \kgroup[dashed]{0}{-1}{1}{0}
+                    \node at (2, -4.6) {$(a + \overline{d})(a + \overline{c})(b + c)$};
+                \end{scope}
+            \end{tikzpicture}
+        \end{center}
+        The sum-of-products has $7$ literals and the product-of-sums has $6$. Therefore, we have $h = (a + \overline{d})(a + \overline{c})(b + c)$.
+    \end{enumerate}
+    Note that with $n$ variables, a group of $2^k$ cells gives a term with $n - k$ literals.
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Digital Logic 3, Exercise 3]
+    Let $f = a\overline{c} \, \overline{d} + ab\overline{d} + acd + bcd + \overline{a} \, \overline{b}d + a\overline{b} \, \overline{c}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the minterms and the Karnaugh map of $f$.
+        \item Does $f$ cover the product terms $cd$, $a\overline{d}$ and $\overline{b} \, \overline{c}$?
+        \item Find all the implicants, the prime implicants and the essential prime implicants of $f$.
+        \item Find all the minimal sum-of-products expressions of $f$. Which one has the fewest gates?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item Each product term with three literals covers two minterms:
+        \[
+            a\overline{c} \, \overline{d}: 8, 12 \qquad ab\overline{d}: 12, 14 \qquad acd: 11, 15 \qquad bcd: 7, 15 \qquad \overline{a} \, \overline{b}d: 1, 3 \qquad a\overline{b} \, \overline{c}: 8, 9
+        \]
+        Thus, we have $f = \sum m(1, 3, 7, 8, 9, 11, 12, 14, 15)$. The map, with the two largest groups, is:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.75]
+                \kmap{4}{4}{cd}{ab}{0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 0}
+                \kgroup[secondary]{1}{3}{2}{4}
+                \kgroup[secondary]{1}{-1}{2}{0}
+                \draw[thick, primary, rounded corners=4pt] (0.2, -2.2) rectangle (3.8, -2.8);
+                \node[right, secondary] at (4.2, -1.5) {$\overline{b}d$};
+                \node[right, primary] at (4.2, -2.5) {$cd$};
+            \end{tikzpicture}
+        \end{center}
+        \item A product term is covered if all its cells contain a $1$. The term $cd$ is covered (minterms $3$, $7$, $11$ and $15$). The term $a\overline{d}$ is not covered, because the minterm $10$ is missing. The term $\overline{b} \, \overline{c}$ is not covered, because the minterm $0$ is missing.
+        \item The implicants are:
+        \begin{citemize}
+            \item Size one: the $9$ minterms.
+            \item Size two: $\overline{a} \, \overline{b}d$, $\overline{a}cd$, $\overline{b} \, \overline{c}d$, $\overline{b}cd$, $bcd$, $acd$, $a\overline{b}d$, $a\overline{b} \, \overline{c}$, $a\overline{c} \, \overline{d}$, $ab\overline{d}$ and $abc$.
+            \item Size four: $cd$ and $\overline{b}d$.
+        \end{citemize}
+        The prime implicants are $cd$ and $\overline{b}d$, with the terms of size two that are not contained in them: $a\overline{b} \, \overline{c}$, $a\overline{c} \, \overline{d}$, $ab\overline{d}$ and $abc$. The minterm $1$ is only covered by $\overline{b}d$, and the minterm $7$ only by $cd$. The other minterms are covered by at least two prime implicants. Thus, the essential prime implicants are $cd$ and $\overline{b}d$.
+        \item After the choice of $cd$ and $\overline{b}d$, we still have to cover the minterms $8$, $12$ and $14$. The available prime implicants are $a\overline{b} \, \overline{c}$ for $8$, $a\overline{c} \, \overline{d}$ for $8$ and $12$, $ab\overline{d}$ for $12$ and $14$, and $abc$ for $14$. One of them is not sufficient, and there are three ways to choose two of them:
+        \begin{align*}
+            f &= cd + \overline{b}d + a\overline{b} \, \overline{c} + ab\overline{d} \\
+            f &= cd + \overline{b}d + a\overline{c} \, \overline{d} + abc \\
+            f &= cd + \overline{b}d + a\overline{c} \, \overline{d} + ab\overline{d}
+        \end{align*}
+        In the three cases, we need two AND gates with two inputs, two AND gates with three inputs, one OR gate with four inputs and the three complements $\overline{b}$, $\overline{c}$ and $\overline{d}$. Therefore, the number of gates is the same and we can choose any of them.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Midterm Exam 2026, Part I, Question 1]
+    Let $f(a, b, c, d) = \sum m(0, 1, 2, 3, 4, 6, 7, 12, 14, 15)$. Which two of the following statements are true for the minimization of the sum-of-products of $f$?
+    \begin{citemize}
+        \item The number of implicants of size two is three times the number of implicants of size four.
+        \item All the prime implicants of $f$ have the same size.
+        \item All the prime implicants of $f$ are essential.
+        \item There exists a cover of $f$ that consists only of essential prime implicants.
+        \item If the cost of a gate is $1$ plus its number of inputs, and the inverters are free, there exists a sum-of-products of $f$ with the total cost $10$.
+    \end{citemize}
+
+    \Answer
+    The correct answers are the second and the fourth one. The Karnaugh map, with the groups of the minimal cover, is:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \kmap{4}{4}{cd}{ab}{1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0}
+            \kgroup{0}{0}{3}{0}
+            \kgroup[secondary]{2}{1}{3}{2}
+            \kgroup[dashed]{3}{1}{4}{2}
+            \kgroup[dashed]{-1}{1}{0}{2}
+            \node[left, primary] at (-1, -1.5) {$\overline{a} \, \overline{b}$};
+            \node[right, secondary] at (4.2, -2.5) {$bc$};
+            \node[right] at (4.2, -3.5) {$b\overline{d}$ (dashed)};
+        \end{tikzpicture}
+    \end{center}
+    Let's check each statement:
+    \begin{citemize}
+        \item False. There are $5$ implicants of size four: $\overline{a} \, \overline{b}$, $\overline{a}c$, $\overline{a} \, \overline{d}$, $bc$ and $b\overline{d}$. There are $14$ implicants of size two, and $14 \neq 3 \cdot 5$.
+        \item True. Each implicant of size one or two is contained in a group of size four, and there is no group of size eight. Thus, the prime implicants are the $5$ groups of size four.
+        \item False. The minterm $1$ is only covered by $\overline{a} \, \overline{b}$, the minterm $15$ only by $bc$ and the minterm $12$ only by $b\overline{d}$. All the cells of $\overline{a}c$ and $\overline{a} \, \overline{d}$ are also in one of these three groups. Thus, these two prime implicants are not essential.
+        \item True. The three essential prime implicants cover all the cells with a $1$.
+        \item False. The minimal sum-of-products is $f = \overline{a} \, \overline{b} + bc + b\overline{d}$. It has three AND gates with two inputs and one OR gate with three inputs. Therefore, the lowest cost is $3 \cdot (1 + 2) + (1 + 3) = 13$.
+    \end{citemize}
+\end{exercise}
+
+\begin{exercise}[Week 5 Assignment, Digital Logic 4, Exercise 2]
+    Let's consider two incompletely defined functions. The function $f(a, b, c, d)$ is $1$ for the rows $5$, $12$, $13$ and $15$, and it has a don't care for the rows $2$, $3$, $4$, $9$, $10$, $11$ and $14$. The function $g(a, b, c, d)$ is $1$ for the rows $7$, $9$, $12$ and $13$, and it has a don't care for the rows $1$, $2$, $3$, $4$, $5$, $8$, $11$ and $15$. Both functions are $0$ for the other rows.
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the Karnaugh maps and all the minimal sum-of-products and product-of-sums expressions.
+        \item The cost of a gate is $1$ plus its number of inputs, and the inverters are free. Which expressions do we choose?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item For $f$, one minimal sum-of-products (on the left) and the minimal product-of-sums (on the right) are:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.68]
+                \kmap{4}{4}{cd}{ab}{0, \text{x}, 1, 0, 0, 1, 1, \text{x}, \text{x}, 0, 1, \text{x}, \text{x}, 0, \text{x}, \text{x}}
+                \kgroup{0}{1}{1}{2}
+                \kgroup[secondary]{2}{2}{3}{3}
+                \node at (2, -4.6) {$f = b\overline{c} + ac$};
+                \begin{scope}[shift={(7.5, 0)}]
+                    \kmap{4}{4}{cd}{ab}{0, \text{x}, 1, 0, 0, 1, 1, \text{x}, \text{x}, 0, 1, \text{x}, \text{x}, 0, \text{x}, \text{x}}
+                    \kgroup{0}{3}{3}{4}
+                    \kgroup{0}{-1}{3}{0}
+                    \kgroup[secondary]{2}{0}{3}{1}
+                    \node at (2, -4.6) {$f = b(a + \overline{c})$};
+                \end{scope}
+            \end{tikzpicture}
+        \end{center}
+        The group $b\overline{c}$ is needed for the minterm $5$. The minterm $15$ can be covered by $ac$, $ab$ or $ad$. Thus, there are three minimal sum-of-products:
+        \[
+            f = b\overline{c} + ac \quad \text{or} \quad f = b\overline{c} + ab \quad \text{or} \quad f = b\overline{c} + ad
+        \]
+        For $g$, we have in the same way:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.68]
+                \kmap{4}{4}{cd}{ab}{0, \text{x}, 1, \text{x}, \text{x}, \text{x}, 1, 1, \text{x}, 1, \text{x}, \text{x}, \text{x}, 0, 0, 0}
+                \kgroup{1}{0}{2}{3}
+                \kgroup[secondary]{0}{2}{1}{3}
+                \node at (2, -4.6) {$g = d + a\overline{c}$};
+                \begin{scope}[shift={(7.5, 0)}]
+                    \kmap{4}{4}{cd}{ab}{0, \text{x}, 1, \text{x}, \text{x}, \text{x}, 1, 1, \text{x}, 1, \text{x}, \text{x}, \text{x}, 0, 0, 0}
+                    \kgroup{3}{0}{4}{1}
+                    \kgroup{-1}{0}{0}{1}
+                    \kgroup[secondary]{2}{2}{3}{3}
+                    \node at (2, -4.6) {$g = (a + d)(\overline{a} + \overline{c})$};
+                \end{scope}
+            \end{tikzpicture}
+        \end{center}
+        The minterm $7$ is only covered by the prime implicant $d$, and the minterm $12$ can be covered by $a\overline{c}$ or by $b\overline{c}$. Thus, there are two minimal sum-of-products:
+        \[
+            g = d + a\overline{c} \quad \text{or} \quad g = d + b\overline{c}
+        \]
+        For the product-of-sums, we need to cover the maxterms $0$, $6$, $10$ and $14$ with two groups. There are five possibilities:
+        \begin{align*}
+            g &= (a + d)(\overline{a} + \overline{c}) \quad \text{or} \quad g = (a + d)(\overline{c} + d) \quad \text{or} \quad g = (a + b)(\overline{c} + d) \\
+            g &= (b + d)(\overline{c} + d) \quad \text{or} \quad g = (a + c)(\overline{c} + d)
+        \end{align*}
+        \item For $f$, a sum-of-products needs three gates with two inputs, and its cost is $3 \cdot 3 = 9$. The product-of-sums needs only two gates, and its cost is $2 \cdot 3 = 6$. Therefore, we choose $f = b(a + \overline{c})$. \\
+        For $g$, a sum-of-products needs only two gates, because $d$ is a single literal. Its cost is $6$, and the cost of a product-of-sums is $9$. Therefore, we choose $g = d + a\overline{c}$ or $g = d + b\overline{c}$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Exercise Book, Part II, Exercise 11]
+    A circuit with the inputs $W$, $X$, $Y$ and $Z$ drives the segments $a$ to $g$ of a seven-segment display, which shows the decimal digit $(WXYZ)_2$. A segment is on if its signal is $1$. For the digits $0$ to $9$, we have:
+    \[
+        \begin{array}{c|cccccccccc}
+            \text{Digit} & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+            \hline
+            b & 1 & 1 & 1 & 1 & 1 & 0 & 0 & 1 & 1 & 1 \\
+            c & 1 & 1 & 0 & 1 & 1 & 1 & 1 & 1 & 1 & 1
+        \end{array}
+    \]
+    For each case, find the minimal sum-of-products of $b$ and $c$ with Boolean algebra, starting from the canonical forms:
+    \begin{enumerate}[label=(\alph*)]
+        \item For the inputs from $10$ to $15$, the display shows nothing.
+        \item For the inputs from $10$ to $15$, the outputs are $b = 1, 1, 1, 0, 0, 1$ and $c = 0, 1, 1, 1, 1, 1$.
+        \item Compare the complexity of the circuits and explain the difference.
+    \end{enumerate}
+
+    \Answer
+    A minterm can be used several times, since $x + x = x$. In each group, we use the combining property.
+    \begin{enumerate}[label=(\alph*)]
+        \item For $b = \sum m(0, 1, 2, 3, 4, 7, 8, 9)$, we have:
+        \begin{align*}
+            b &= (m_0 + m_1 + m_2 + m_3) + (m_0 + m_4) + (m_3 + m_7) + (m_0 + m_1 + m_8 + m_9) \\
+              &= \overline{W} \, \overline{X} + \overline{W} \, \overline{Y} \, \overline{Z} + \overline{W} Y Z + \overline{X} \, \overline{Y}
+        \end{align*}
+        For $c = \sum m(0, 1, 3, 4, 5, 6, 7, 8, 9)$, we have:
+        \begin{align*}
+            c &= (m_4 + m_5 + m_6 + m_7) + (m_1 + m_3 + m_5 + m_7) + (m_0 + m_1 + m_8 + m_9) \\
+              &= \overline{W} X + \overline{W} Z + \overline{X} \, \overline{Y}
+        \end{align*}
+        \item For $b$, we add the minterms $10$, $11$, $12$ and $15$. Now, we can form larger groups:
+        \begin{align*}
+            b &= (m_0 + m_1 + m_2 + m_3 + m_8 + m_9 + m_{10} + m_{11}) \\
+              &\quad + (m_0 + m_4 + m_8 + m_{12}) + (m_3 + m_7 + m_{11} + m_{15}) \\
+              &= \overline{X} + \overline{Y} \, \overline{Z} + Y Z
+        \end{align*}
+        For $c$, the output is $0$ only for the rows $2$ and $10$. It is easier to start from the complement:
+        \[
+            c = \overline{m_2 + m_{10}} = \overline{\overline{X} Y \overline{Z}} = X + \overline{Y} + Z
+        \]
+        \item If the cost of a gate is $1$ plus its number of inputs and the inverters are free, the costs in the first case are:
+        \[
+            \text{Cost}(b) = 3 + 4 + 4 + 3 + 5 = 19 \quad \text{and} \quad \text{Cost}(c) = 3 + 3 + 3 + 4 = 13
+        \]
+        In the second case, we have:
+        \[
+            \text{Cost}(b) = 3 + 3 + 4 = 10 \quad \text{and} \quad \text{Cost}(c) = 4
+        \]
+        The second circuit is much simpler. The inputs from $10$ to $15$ are don't cares, because they are not digits. In the second case, their outputs were chosen to form the largest groups. In the first case, they were all fixed to $0$, which prevents these groups.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Digital Logic 3, Exercise 4]
+    Design an $8$-to-$1$ multiplexer with the select inputs $x$, $y$, $z$ and the data inputs $a$ to $h$, first with only $2$-to-$1$ multiplexers, and then with $2$-to-$1$ and $4$-to-$1$ multiplexers.
+
+    \Answer
+    The multiplexer must select the data input number $(xyz)_2$, where $a$ is the input $0$ and $h$ is the input $7$. With $z$, we choose between the two inputs of each pair. Then, $y$ and $x$ choose the correct pair. We can also replace the last two levels by one $4$-to-$1$ multiplexer with the select inputs $x$ and $y$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.72, transform shape]
+            \foreach \n/\y/\p/\q in {a/0/a/b, b/-2.2/c/d, c/-4.4/e/f, d/-6.6/g/h} {
+                \mux{\n}{(0, \y)}{2}{0, 1}
+                \draw (\n-0) -- ++(-0.5, 0) node[left] {$\p$};
+                \draw (\n-1) -- ++(-0.5, 0) node[left] {$\q$};
+                \draw (\n-sel) -- ++(0, -0.3) node[below, inner sep=2pt] {$z$};
+            }
+            \mux{e}{(2.4, -1.1)}{2}{0, 1}
+            \mux{f}{(2.4, -5.5)}{2}{0, 1}
+            \mux{g}{(4.8, -3.3)}{2}{0, 1}
+            \draw (a-out) -- (1.2, 0) |- (e-0);
+            \draw (b-out) -- (1.2, -2.2) |- (e-1);
+            \draw (c-out) -- (1.2, -4.4) |- (f-0);
+            \draw (d-out) -- (1.2, -6.6) |- (f-1);
+            \draw (e-out) -- (3.6, -1.1) |- (g-0);
+            \draw (f-out) -- (3.6, -5.5) |- (g-1);
+            \draw (e-sel) -- ++(0, -0.3) node[below] {$y$};
+            \draw (f-sel) -- ++(0, -0.3) node[below] {$y$};
+            \draw (g-sel) -- ++(0, -0.3) node[below] {$x$};
+            \draw (g-out) -- ++(0.5, 0) node[right] {$m$};
+            \begin{scope}[shift={(8.8, 0)}]
+                \foreach \n/\y/\p/\q in {p/0/a/b, q/-2.2/c/d, r/-4.4/e/f, s/-6.6/g/h} {
+                    \mux{\n}{(0, \y)}{2}{0, 1}
+                    \draw (\n-0) -- ++(-0.5, 0) node[left] {$\p$};
+                    \draw (\n-1) -- ++(-0.5, 0) node[left] {$\q$};
+                    \draw (\n-sel) -- ++(0, -0.3) node[below, inner sep=2pt] {$z$};
+                }
+                \mux{t}{(3.4, -3.3)}{4}{00, 01, 10, 11}
+                \draw (p-out) -- (2.2, 0) |- (t-0);
+                \draw (q-out) -- (1.5, -2.2) |- (t-1);
+                \draw (r-out) -- (1.5, -4.4) |- (t-2);
+                \draw (s-out) -- (2.2, -6.6) |- (t-3);
+                \draw (t-sel) -- ++(0, -0.3) node[below] {$xy$};
+                \draw (t-out) -- ++(0.5, 0) node[right] {$m$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    For example, for $xyz = 101$, the first level selects $b$, $d$, $f$ and $h$. Then, $y = 0$ selects $b$ and $f$, and $x = 1$ selects $m = f$, which is the input $5$.
+\end{exercise}
+
+\begin{exercise}[Midterm Exam 2026, Part I, Question 2]
+    Let $f(s, a, b) = \overline{s} \cdot a + s \cdot b$ be the function of a $2$-to-$1$ multiplexer. Which one of the following identities does not hold for all the inputs?
+    \begin{citemize}
+        \item $\overline{f(s, a, b)} = f(s, \overline{a}, \overline{b})$
+        \item $f(s, a, f(s, b, c)) = f(s, f(s, a, b), c)$
+        \item $f(s + t, a, b) = f(s, f(t, a, b), b)$
+        \item $f(s, f(t, a, b), c) = f(t, a, f(s, b, c))$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the fourth one. We do not need to expand the expressions, since $f(s, a, b)$ is $a$ if $s = 0$ and $b$ if $s = 1$:
+    \begin{citemize}
+        \item If $s = 0$, both sides are $\overline{a}$, and if $s = 1$, both sides are $\overline{b}$.
+        \item If $s = 0$, both sides are $a$, and if $s = 1$, both sides are $c$.
+        \item If $s = 1$, both sides are $b$. If $s = 0$, both sides are $f(t, a, b)$.
+        \item If $s = 1$ and $t = 0$, the left-hand side is $c$, but the right-hand side is $a$. Thus, the identity does not hold for $a \neq c$.
+    \end{citemize}
+\end{exercise}
+
+\begin{exercise}[Midterm Exam 2026, Part II, Question 2]
+    The majority function $f(x, y, z)$ returns the most common value among its three inputs. For example, we have $f(0, 0, 1) = 0$ and $f(1, 0, 1) = 1$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the minimal sum-of-products of $f$ with a Karnaugh map.
+        \item Implement $f$ with $2$-input NAND gates only. A NAND gate can be used as an inverter.
+        \item Implement $f$ with a single $4$-to-$1$ multiplexer and no other gate. The inputs of the multiplexer can only be $x$, $y$, $z$, $0$ or $1$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The output is $1$ if at least two inputs are $1$, thus $f = \sum m(3, 5, 6, 7)$. The truth table and the Karnaugh map are:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.8]
+                \node at (-4.5, -1) {$
+                    \begin{array}{ccc|c}
+                        x & y & z & f \\
+                        \hline
+                        0 & 0 & 0 & 0 \\
+                        0 & 0 & 1 & 0 \\
+                        0 & 1 & 0 & 0 \\
+                        0 & 1 & 1 & 1 \\
+                        1 & 0 & 0 & 0 \\
+                        1 & 0 & 1 & 1 \\
+                        1 & 1 & 0 & 1 \\
+                        1 & 1 & 1 & 1
+                    \end{array}
+                $};
+                \kmap{2}{4}{z}{xy}{0, 0, 1, 0, 0, 1, 1, 1}
+                \kgroup{0}{2}{1}{2}
+                \kgroup[secondary]{1}{1}{1}{2}
+                \draw[thick, dashed, rounded corners=4pt] (2.2, -1.2) rectangle (3.8, -1.8);
+                \node[right, primary] at (4.2, -0.5) {$xy$};
+                \node[right] at (4.2, -1.5) {$xz$ (dashed)};
+                \node[below, secondary] at (1.5, -2.1) {$yz$};
+            \end{tikzpicture}
+        \end{center}
+        The three groups of size two are essential. Therefore, we have $f = xy + xz + yz$.
+        \item We use the double negation and De Morgan's theorem. Since the gates have only two inputs, we group two of the three factors:
+        \begin{align*}
+            xy + xz + yz &= \overline{\overline{xy + xz + yz}} &\text{(double negation)} \\
+                         &= \overline{\overline{xy} \cdot \overline{xz} \cdot \overline{yz}} &\text{(De Morgan's theorem)} \\
+                         &= \overline{\overline{xy} \cdot (\overline{xz} \cdot \overline{yz})} &\text{(associativity)} \\
+                         &= \overline{\overline{xy} \cdot \overline{\overline{\overline{xz} \cdot \overline{yz}}}} &\text{(double negation)}
+        \end{align*}
+        The product $\overline{xz} \cdot \overline{yz}$ is a NAND gate followed by a NAND gate that is used as an inverter. Thus, we need six NAND gates:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.85]
+                \foreach \n/\y/\p/\q in {a/0/x/y, b/-1.2/x/z, c/-2.4/y/z} {
+                    \node[nandgate] (\n) at (0, \y) {};
+                    \draw (\n.input 1) -- ++(-0.4, 0) node[left] {$\p$};
+                    \draw (\n.input 2) -- ++(-0.4, 0) node[left] {$\q$};
+                }
+                \node[nandgate] (d) at (2.4, -1.8) {};
+                \node[nandgate] (e) at (4.8, -1.8) {};
+                \node[nandgate] (o) at (7.2, -0.6) {};
+                \draw (b.output) -- ++(0.4, 0) |- (d.input 1);
+                \draw (c.output) -- ++(0.4, 0) |- (d.input 2);
+                \draw (d.output) -- (3.7, -1.8) node[junction] {} |- (e.input 1);
+                \draw (3.7, -1.8) |- (e.input 2);
+                \draw (e.output) -- (6, -1.8) |- (o.input 2);
+                \draw (a.output) -- (6, 0) |- (o.input 1);
+                \draw (o.output) -- ++(0.4, 0) node[right] {$f$};
+            \end{tikzpicture}
+        \end{center}
+        \item We use $x$ and $y$ as select inputs. If $x = y$, two inputs already have the same value, which is the majority: the output is $0$ for $xy = 00$ and $1$ for $xy = 11$. If $x \neq y$, the third input decides, thus the output is $z$:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.8]
+                \mux{m}{(0, 0)}{4}{00, 01, 10, 11}
+                \foreach \i/\l in {0/0, 1/z, 2/z, 3/1} {
+                    \draw (m-\i) -- ++(-0.6, 0) node[left] {$\l$};
+                }
+                \draw (m-sel) -- ++(0, -0.4) node[below] {$xy$};
+                \draw (m-out) -- ++(0.6, 0) node[right] {$f$};
+            \end{tikzpicture}
+        \end{center}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 5 Assignment, Digital Design 1, Exercise 1]
+    \begin{enumerate}[label=(\alph*)]
+        \item Design a half-adder with logic gates, a full-adder with half-adders and a $4$-bit ripple-carry adder with full-adders.
+        \item The gates have the delays $d(\text{NOT}) = 1 \text{ ns}$, $d(\text{AND}) = d(\text{OR}) = 2 \text{ ns}$ and $d(\text{XOR}) = 3 \text{ ns}$, and the delays of the wires are negligible. All the inputs are available at the same time. Find the worst-case delay of the $4$-bit ripple-carry adder, and then of an $8$-bit one.
+        \item Design a one-bit circuit that computes an addition if $op = 1$ and a subtraction in two's complement if $op = 0$. Extend it to $4$ bits.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The half-adder has an XOR gate for the sum and an AND gate for the carry. The full-adder has two half-adders and one OR gate for the two carries. For $4$ bits, we connect the carry-out of each full-adder to the carry-in of the next one:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.85, transform shape]
+                \node[xorgate] (a) at (0, 0) {};
+                \node[andgate] (b) at (0, -1.8) {};
+                \node[xorgate] (c) at (3.2, 0.13) {};
+                \node[andgate] (d) at (3.2, -1.3) {};
+                \node[orgate] (o) at (5.4, -1.55) {};
+                \draw (a.input 1) -- (-2, 0 |- a.input 1) node[left] {$x$};
+                \draw (a.input 2) -- (-2, 0 |- a.input 2) node[left] {$y$};
+                \draw (-1, 0 |- a.input 1) node[junction] {} |- (b.input 1);
+                \draw (-1.5, 0 |- a.input 2) node[junction] {} |- (b.input 2);
+                \draw (a.output) -- (c.input 2);
+                \draw (2, 0 |- c.input 2) node[junction] {} |- (d.input 1);
+                \draw (c.input 1) -- (1.5, 0 |- c.input 1) -- (1.5, 1) -- (-2, 1) node[left] {$c_{in}$};
+                \draw (1.5, 0 |- c.input 1) node[junction] {} |- (d.input 2);
+                \draw (c.output) -- (6.4, 0.13) node[right] {$s$};
+                \draw (d.output) -- ++(0.4, 0) |- (o.input 1);
+                \draw (b.output) -- (4.2, -1.8) |- (o.input 2);
+                \draw (o.output) -- (6.4, -1.55) node[right] {$c_{out}$};
+            \end{tikzpicture}
+        \end{center}
+        \item In one full-adder, the signals $x$ and $y$ go through two XOR gates to $s$, and through an XOR, an AND and an OR gate to $c_{out}$. The signal $c_{in}$ goes through one XOR gate to $s$, and through an AND and an OR gate to $c_{out}$. Thus:
+        \begin{align*}
+            t(x, s) &= 3 + 3 = 6 \text{ ns} & t(x, c_{out}) &= 3 + 2 + 2 = 7 \text{ ns} \\
+            t(c_{in}, s) &= 3 \text{ ns} & t(c_{in}, c_{out}) &= 2 + 2 = 4 \text{ ns}
+        \end{align*}
+        The critical path starts at $x_0$ or $y_0$, and goes through all the carries. After the first full-adder, each position adds $4 \text{ ns}$. Therefore, we have:
+        \begin{align*}
+            t_4 &= 7 + 2 \cdot 4 + \max(3, 4) = 19 \text{ ns} \\
+            t_8 &= 7 + 6 \cdot 4 + \max(3, 4) = 35 \text{ ns}
+        \end{align*}
+        With twice as many bits, the delay increases by $4 \cdot 4 = 16 \text{ ns}$.
+        \item In two's complement, we have $X - Y = X + \overline{Y} + 1$. For a subtraction, we need to invert $y$ and to set the carry-in to $1$. Since the subtraction corresponds to $op = 0$, we use $\overline{op}$ as control signal:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.9]
+                \node[notgate] (n) at (0, -1.4) {};
+                \node[xorgate] (g) at (2.6, -0.1) {};
+                \node[block, minimum height=1.9cm] (f) at (5.4, -0.4) {FA};
+                \draw (n.input) -- (-1.2, -1.4) node[left] {$op$};
+                \draw (g.input 1) -- (-1.2, 0 |- g.input 1) node[left] {$y$};
+                \draw (f.west |- 0, 0.45) -- (3.8, 0.45) -- (3.8, 0.8) -- (-1.2, 0.8) node[left] {$x$};
+                \draw (g.output) -- (f.west |- g.output);
+                \draw (n.output) -- (1.3, -1.4) node[junction] {} |- (g.input 2);
+                \draw (1.3, -1.4) -- (3.8, -1.4) |- (f.west |- 0, -1) node[near start, below right] {$c_{in}$};
+                \draw (f.east |- 0, 0) -- ++(0.6, 0) node[right] {$s$};
+                \draw (f.east |- 0, -0.8) -- ++(0.6, 0) node[right] {$c_{out}$};
+            \end{tikzpicture}
+        \end{center}
+        For $op = 1$, the XOR gate gives $y \oplus 0 = y$ and the carry-in is $0$. For $op = 0$, it gives $y \oplus 1 = \overline{y}$ and the carry-in is $1$. For $4$ bits, we use four XOR gates and four full-adders. All the XOR gates receive $\overline{op}$, which is also the carry-in of the first full-adder only. The other carry-ins are the carry-outs of the previous positions. \\
+        For example, for $0101_2 - 0011_2$, the circuit computes $0101_2 + 1100_2 + 1 = 1 \, 0010_2$. Without the last carry, the result is $0010_2$, which is $5 - 3 = 2$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Exercise Book, Part II, Exercise 24]
+    A $2$-bit multiplier computes the product $f = (f_3 f_2 f_1 f_0)_2$ of two numbers $a = (a_1 a_0)_2$ and $b = (b_1 b_0)_2$. The cost of a gate is $1$ plus its number of inputs, and the inverters are free.
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the Karnaugh maps, the minimal sum-of-products of each output and the total cost.
+        \item We assume now that $a$ and $b$ are never $0$. Find the new minimal expressions and compare the cost.
+        \item We start again from the first version, and we can ignore the output for some combinations of the inputs to reduce the cost. Which combinations should we remove, if we want to remove as few as possible?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We write the product of each cell in binary. For example, for $a = 3$ and $b = 2$, we have $f = 6 = 0110_2$. The maps are:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.62]
+                \kmap{4}{4}{b_1 b_0}{\raisebox{4pt}{$a_1 a_0$}}{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0}
+                \node at (2, -4.6) {$f_3$};
+                \begin{scope}[shift={(6.8, 0)}]
+                    \kmap{4}{4}{b_1 b_0}{\raisebox{4pt}{$a_1 a_0$}}{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1}
+                    \kgroup{2}{3}{3}{3}
+                    \kgroup[secondary]{3}{2}{3}{3}
+                    \node at (2, -4.6) {$f_2$};
+                \end{scope}
+                \begin{scope}[shift={(0, -6.5)}]
+                    \kmap{4}{4}{b_1 b_0}{\raisebox{4pt}{$a_1 a_0$}}{0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0}
+                    \kgroup{2}{1}{3}{1}
+                    \kgroup{1}{3}{2}{3}
+                    \kgroup[secondary]{3}{1}{3}{2}
+                    \kgroup[secondary]{1}{2}{1}{3}
+                    \node at (2, -4.6) {$f_1$};
+                \end{scope}
+                \begin{scope}[shift={(6.8, -6.5)}]
+                    \kmap{4}{4}{b_1 b_0}{\raisebox{4pt}{$a_1 a_0$}}{0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0}
+                    \kgroup{1}{1}{2}{2}
+                    \node at (2, -4.6) {$f_0$};
+                \end{scope}
+            \end{tikzpicture}
+        \end{center}
+        Thus, we have:
+        \begin{align*}
+            f_3 &= a_1 a_0 b_1 b_0 \\
+            f_2 &= a_1 \overline{a_0} b_1 + a_1 b_1 \overline{b_0} \\
+            f_1 &= \overline{a_1} a_0 b_1 + a_1 \overline{a_0} b_0 + a_0 b_1 \overline{b_0} + a_1 \overline{b_1} b_0 \\
+            f_0 &= a_0 b_0
+        \end{align*}
+        The total cost is $5 + (2 \cdot 4 + 3) + (4 \cdot 4 + 5) + 3 = 40$.
+        \item The first column and the first row of each map become don't cares. The groups of $f_2$ and $f_1$ are now twice as large:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.62]
+                \kmap{4}{4}{b_1 b_0}{\raisebox{4pt}{$a_1 a_0$}}{\text{x}, \text{x}, \text{x}, \text{x}, \text{x}, 0, 0, 0, \text{x}, 0, 0, 1, \text{x}, 0, 1, 1}
+                \kgroup{2}{3}{3}{4}
+                \kgroup{2}{-1}{3}{0}
+                \kgroup[secondary]{3}{2}{4}{3}
+                \kgroup[secondary]{-1}{2}{0}{3}
+                \node at (2, -4.6) {$f_2 = \overline{a_0} b_1 + a_1 \overline{b_0}$};
+                \begin{scope}[shift={(8.8, 0)}]
+                    \kmap{4}{4}{b_1 b_0}{\raisebox{4pt}{$a_1 a_0$}}{\text{x}, \text{x}, \text{x}, \text{x}, \text{x}, 0, 1, 1, \text{x}, 1, 0, 1, \text{x}, 1, 1, 0}
+                    \kgroup{2}{0}{3}{1}
+                    \kgroup{0}{2}{1}{3}
+                    \kgroup[secondary]{3}{1}{4}{2}
+                    \kgroup[secondary]{-1}{1}{0}{2}
+                    \kgroup[dashed]{1}{3}{2}{4}
+                    \kgroup[dashed]{1}{-1}{2}{0}
+                    \node at (2, -4.6) {$f_1 = \overline{a_1} b_1 + a_1 \overline{b_1} + a_0 \overline{b_0} + \overline{a_0} b_0$};
+                \end{scope}
+            \end{tikzpicture}
+        \end{center}
+        The expressions of $f_3$ and $f_0$ do not change. The total cost is $5 + (2 \cdot 3 + 3) + (4 \cdot 3 + 5) + 3 = 34$, which is $15\%$ less.
+        \item It is sufficient to remove one combination: $a = b = 3$. This is the only cell with a $1$ in the map of $f_3$, and it is the $0$ that prevents the larger groups in the maps of $f_2$ and $f_1$. With this don't care, we have:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.62]
+                \kmap{4}{4}{b_1 b_0}{\raisebox{4pt}{$a_1 a_0$}}{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, \text{x}, 1, 0, 0, 1, 1}
+                \kgroup{2}{2}{3}{3}
+                \node at (2, -4.6) {$f_2 = a_1 b_1$};
+                \begin{scope}[shift={(8.8, 0)}]
+                    \kmap{4}{4}{b_1 b_0}{\raisebox{4pt}{$a_1 a_0$}}{0, 0, 0, 0, 0, 0, 1, 1, 0, 1, \text{x}, 1, 0, 1, 1, 0}
+                    \kgroup{1}{2}{2}{3}
+                    \kgroup[secondary]{2}{1}{3}{2}
+                    \node at (2, -4.6) {$f_1 = a_1 b_0 + a_0 b_1$};
+                \end{scope}
+            \end{tikzpicture}
+        \end{center}
+        We also have $f_3 = 0$ and $f_0 = a_0 b_0$. The total cost is $0 + 3 + (2 \cdot 3 + 3) + 3 = 15$, which is $62.5\%$ less than the first version.
+    \end{enumerate}
+\end{exercise}
