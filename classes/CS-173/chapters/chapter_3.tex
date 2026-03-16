@@ -1,0 +1,300 @@
+\chapter{Verilog}
+The logic circuits of today's computing systems are much too large to be designed by hand. In this chapter, we describe circuits with a language called Verilog, so that software tools can simulate them, simplify them and turn them into real chips.
+
+\section{Computer-Aided Design}
+\begin{definition}[Computer-Aided Design]
+    Computer-aided design (CAD) is the use of software tools to design logic circuits. The sequence of steps that leads from the idea of a circuit to the circuit itself is called the CAD design flow.
+\end{definition}
+
+\begin{eg}
+    The CAD design flow has six steps. Graphically, we have:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[step box/.style={block, minimum width=2.1cm, minimum height=1cm, font=\small}]
+                \node[align=center, font=\small] (idea) at (-2.4, 0) {Design\\conception};
+                \node[step box] (entry) at (0, 0) {Design\\entry};
+                \node[step box] (synth) at (2.7, 0) {Logic\\synthesis};
+                \node[step box] (func) at (5.4, 0) {Functional\\simulation};
+                \node[step box] (phys) at (8.6, 0) {Physical\\design};
+                \node[step box] (time) at (11.3, 0) {Timing\\simulation};
+                \node[step box] (impl) at (14, 0) {Circuit im-\\plementation};
+                \draw[->] (idea) -- (entry);
+                \draw[->] (entry) -- (synth);
+                \draw[->] (synth) -- (func);
+                \draw[->] (func) -- (phys);
+                \draw[->] (phys) -- (time);
+                \draw[->] (time) -- (impl);
+                % Feedback
+                \draw[->, thick, secondary] (func.south) -- ++(0, -0.9) -| node[pos=0.25, above] {\small design incorrect} ([xshift=0.3cm]entry.south);
+                \draw[->, thick, secondary] (time.south) -- ++(0, -1.3) -| node[pos=0.25, below] {\small timing requirements not met} ([xshift=-0.3cm]entry.south);
+                % Groups
+                \draw[dashed] (-1.3, 0.75) rectangle (6.7, -0.75);
+                \draw[dashed] (7.3, 0.75) rectangle (15.3, -0.75);
+                \node[above] at (2.7, 0.75) {\small front-end tools};
+                \node[above] at (11.3, 0.75) {\small back-end tools};
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    The two simulations check the design. If one of them fails, we go back to the design entry and modify the circuit.
+\end{eg}
+
+\subsection{Front-End Tools}
+\begin{definition}[Design Entry]
+    Design entry is the starting point of the design of a logic circuit. In this step, the designers decide what the circuit is supposed to do, formulate its general organization and structure, and enter it into the CAD tools.
+\end{definition}
+Remark that the tools do not guide this step, which requires experience and intuition. A circuit can be entered in two ways: with a drawing or with a text.
+
+\begin{definition}[Schematic Capture]
+    Schematic capture is a method of design entry that consists of drawing logic gates and interconnecting them with wires. The tools provide libraries of gates and of other circuit components.
+\end{definition}
+
+\begin{definition}[Hardware Description Language]
+    A hardware description language (HDL) is a language that is similar to a programming language, except that it describes hardware rather than a program that is executed on a computer.
+\end{definition}
+The two main hardware description languages are Verilog and VHDL (Very High Speed Integrated Circuit Hardware Description Language), which are both IEEE standards. We will use Verilog.
+
+\begin{definition}[Hierarchical Design]
+    A design is hierarchical if it is built from subcircuits that were created previously. Each subcircuit is represented by a symbol or a name, and can be reused several times.
+\end{definition}
+Both methods of design entry support hierarchical design, and a schematic can also contain a subcircuit that is described with an HDL. However, an HDL has several advantages:
+\begin{citemize}
+    \item Portability: many companies support the same languages, thus the design does not change from one company to another.
+    \item Sharing and reuse: the code is plain text, thus it is easy to include in a documentation that explains how the circuit works.
+\end{citemize}
+
+\begin{definition}[Logic Synthesis]
+    Logic synthesis is the translation of HDL code into a network of logic gates, called a netlist. The tool first derives the logic functions that the circuit must realize, typically as Boolean expressions. Then, it transforms and optimizes these expressions to produce an equivalent but better circuit (for example faster, smaller or with a lower power consumption).
+\end{definition}
+
+\begin{definition}[Functional Simulation]
+    Functional simulation verifies that a circuit works as expected, under the assumption that its gates are perfect (zero-delay model). The designers specify a sequence of inputs, for which the simulator evaluates the outputs. The results are usually given as timing waveforms.
+\end{definition}
+
+\subsection{Back-End Tools}
+\begin{definition}[Physical Design]
+    Physical design determines how the circuit is realized on a chip. It has three parts:
+    \begin{citemize}
+        \item Mapping: the logic expressions are realized with the logic gates or the other hardware components that are available.
+        \item Placement: the absolute and relative location of each component on the chip is determined.
+        \item Routing: the location and the shape of the wires that connect the components are determined.
+    \end{citemize}
+\end{definition}
+
+\begin{definition}[Timing Simulation]
+    Timing simulation evaluates the delays that are expected in the real circuit. The designers then check that the circuit meets its goals, which are called the timing constraints.
+\end{definition}
+Indeed, a real circuit cannot work with zero delay. There are two kinds of delays:
+\begin{citemize}
+    \item Logic propagation delay: the logic elements need some time to produce a valid output when their inputs change.
+    \item Wire propagation delay: the signals need some time to travel along the metal wires that connect the logic elements.
+\end{citemize}
+
+\begin{definition}[Circuit Implementation]
+    Circuit implementation is the realization of the circuit on an actual chip, once it meets all the requirements. There are two options:
+    \begin{citemize}
+        \item Chip fabrication: a new chip is manufactured. This gives the highest performance but is extremely expensive.
+        \item Chip configuration: a programmable device, such as a Field-Programmable Gate Array (FPGA), is configured to realize the circuit. This is flexible and affordable, but the performance is lower.
+    \end{citemize}
+\end{definition}
+Remark that chips are fabricated on a silicon wafer, which contains many identical copies of the same chip. Each copy is made of millions or even billions of transistors.
+
+\section{Structural Modeling}
+\begin{definition}[Module]
+    In Verilog, a circuit or a subcircuit is described by a module. A module has a name, and inputs and outputs that are called its ports. Its general form is:
+\begin{verilog}
+module module_name (port_name, port_name, ...);
+    // input, output and inout declarations
+    // wire declarations
+    // logic gate instantiations
+    // module instantiations
+endmodule
+\end{verilog}
+    where \texttt{module}, \texttt{input}, \texttt{output}, \texttt{inout}, \texttt{wire} and \texttt{endmodule} are reserved words of the language.
+\end{definition}
+A module can describe a circuit in two ways.
+
+\begin{definition}[Structural and Behavioral Modeling]
+    A structural (or gate-level) model describes the structure of the circuit: the code instantiates circuit elements, such as logic gates, and connects them. \\
+    A behavioral model describes more abstractly what the circuit does, with logic expressions and programming constructs, and not its structure in terms of gates.
+\end{definition}
+
+% TODO: source says that a name must start with a letter, corrected (an underscore is allowed too) - w5c1, slide 25
+\begin{definition}[Identifier]
+    The name of a module, of a port or of a signal is called an identifier. It starts with a letter or an underscore, and can contain letters, digits, \texttt{\_} and \texttt{\$}. It cannot be a reserved word.
+\end{definition}
+The following rules hold everywhere in the language:
+\begin{citemize}
+    \item Verilog is case sensitive: \texttt{s} and \texttt{S} are two different names, and so are \texttt{Example5} and \texttt{example5}.
+    \item Spaces, tabulations and blank lines are ignored.
+    \item Everything after \texttt{//} until the end of the line is a comment and is ignored.
+\end{citemize}
+Since the syntax does not enforce a style, it is up to us to write readable code. We indent the code consistently, separate its parts with blank lines, write one statement per line, choose meaningful names with a single naming convention, and comment what is not obvious.
+
+\subsection{Ports}
+\begin{definition}[Port]
+    The ports are the connections between a module and the outside. Each port has a direction:
+    \begin{citemize}
+        \item \texttt{input}: the port receives values from the outside
+        \item \texttt{output}: the port sends values to the outside
+        \item \texttt{inout}: the port is bidirectional, it receives and sends values
+    \end{citemize}
+    A port is declared by its direction, its data type, its size and its name. If the data type is not given, the port is a wire. If the size is not given, the port has one bit.
+\end{definition}
+
+\begin{eg}
+    Here are three declarations of ports:
+\begin{verilog}
+input diff;         // 1-bit input named diff
+inout [15:0] data;  // 16-bit bidirectional vector named data
+output [3:0] f;     // 4-bit output named f
+\end{verilog}
+    No data type is given, thus all these ports are wires or bundles of wires. The size \texttt{[3:0]} means that the bits of \texttt{f} are \texttt{f[3]}, \texttt{f[2]}, \texttt{f[1]} and \texttt{f[0]}.
+\end{eg}
+
+\subsection{Logic Gates}
+\begin{definition}[Logic Gate Instantiation]
+    The basic logic gates are predefined modules of Verilog. A gate is placed in the circuit with a statement of the form:
+\begin{verilog}
+gate_name instance_name (out_port, in_port, in_port, ...);
+\end{verilog}
+    where \texttt{gate\_name} is one of the following reserved words:
+    \[
+        \begin{array}{cccc}
+            \texttt{and} & \texttt{or} & \texttt{xor} & \texttt{buf} \\
+            \texttt{nand} & \texttt{nor} & \texttt{xnor} & \texttt{not}
+        \end{array}
+    \]
+    The output is always the first port of the list. The name of the instance can be omitted.
+\end{definition}
+
+\begin{eg}
+    The following statements instantiate four gates:
+\begin{verilog}
+or  Or1 (z, x1, x2, x3);  // z is the OR of x1, x2 and x3
+xor Xor5 (c, a, b);       // c is the XOR of a and b
+not (f, a);               // f is the complement of a
+nand (g, d, b, w1, w3);   // g is the NAND of d, b, w1 and w3
+\end{verilog}
+    The two last gates have no instance name.
+\end{eg}
+To write the structural model of a circuit, we give a name to all its parts:
+\begin{citemize}
+    \item The circuit: this is the name of the module.
+    \item The inputs and outputs: these are the names of the ports.
+    \item The logic gates: these are the names of the instances. The same type of gate can be used several times, but each instance name is unique.
+    \item The internal connections: these are the names of the wires of the module.
+\end{citemize}
+
+\begin{eg}
+    Let's write the structural model of a full adder. With a name for each of its parts, the circuit is:
+    \begin{center}
+        \begin{tikzpicture}
+            \node[xorgate, minimum height=1.2cm] (x) at (4, 3) {};
+            \node[andgate] (a1) at (4, 1.55) {};
+            \node[andgate] (a2) at (4, 0.3) {};
+            \node[andgate] (a3) at (4, -0.95) {};
+            \node[orgate, logic gate inputs=nnn, minimum height=1.2cm] (o) at (6.6, 0.3) {};
+            \draw (0.8, 3.45) node[left] {\texttt{a}} -- (3, 3.45) |- (x.input 1);
+            \draw (0.8, 3) node[left] {\texttt{b}} -- (x.west);
+            \draw (0.8, 2.55) node[left] {\texttt{c\_in}} -- (3, 2.55) |- (x.input 2);
+            % Vertical wires
+            \draw (2.6, 3.45) node[junction] {} |- (a2.input 1);
+            \draw (2.1, 3) node[junction] {} |- (a3.input 1);
+            \draw (1.6, 2.55) node[junction] {} |- (a3.input 2);
+            \draw (2.6, 0 |- a1.input 1) node[junction] {} -- (a1.input 1);
+            \draw (2.1, 0 |- a1.input 2) node[junction] {} -- (a1.input 2);
+            \draw (1.6, 0 |- a2.input 2) node[junction] {} -- (a2.input 2);
+            % Outputs
+            \draw (x.output) -- (7.9, 0 |- x.output) node[right] {\texttt{s}};
+            \draw (a1.output) -- ++(0.7, 0) node[midway, above] {\small \texttt{w1}} |- (o.input 1);
+            \draw (a2.output) -- ++(0.7, 0) node[midway, above] {\small \texttt{w2}} -- (o.input 2);
+            \draw (a3.output) -- ++(0.7, 0) node[midway, above] {\small \texttt{w3}} |- (o.input 3);
+            \draw (o.output) -- (7.9, 0 |- o.output) node[right] {\texttt{c\_out}};
+            % Names
+            \node[above, secondary] at (x.north) {\small \texttt{Xor1}};
+            \node[above, secondary] at (a1.north) {\small \texttt{And1}};
+            \node[above, secondary] at (a2.north) {\small \texttt{And2}};
+            \node[above, secondary] at (a3.north) {\small \texttt{And3}};
+            \node[above, secondary] at (o.north) {\small \texttt{Or1}};
+        \end{tikzpicture}
+    \end{center}
+    Each gate becomes one statement of the module:
+\begin{verilog}
+// Structural model of a full adder
+module fulladd (a, b, c_in, s, c_out);
+    // Ports
+    input a, b, c_in;
+    output s, c_out;
+    // Internal wires
+    wire w1, w2, w3;
+    // Gates
+    and And1 (w1, a, b);
+    and And2 (w2, a, c_in);
+    and And3 (w3, b, c_in);
+    or  Or1 (c_out, w1, w2, w3);
+    xor Xor1 (s, a, b, c_in);
+endmodule
+\end{verilog}
+    The names of the gates could be omitted, for example \texttt{and (w1, a, b);} instead of \texttt{and And1 (w1, a, b);}.
+\end{eg}
+Remark that the order of the gates in the code does not matter, since all the gates of a circuit work at the same time. Moreover, a one-bit wire that is not declared is created automatically by Verilog. We always declare the internal wires, at the top of the module after the ports, because a typing error in a name would otherwise silently create a new wire.
+
+\subsection{Subcircuits}
+\begin{definition}[Module Instantiation]
+    A module can be used as a subcircuit of another module. It is instantiated with a statement of the form:
+\begin{verilog}
+module_name instance_name (.port_name(expression),
+                           .port_name(expression), ...);
+\end{verilog}
+    where \texttt{port\_name} is the name of a port of the subcircuit, and \texttt{expression} is the signal of the bigger module that is connected to this port.
+\end{definition}
+The names of the ports can be omitted if the signals are listed in the same order as the ports of the subcircuit. However, this is error-prone, for example if a port is added to the subcircuit later. Thus, we always follow these rules:
+\begin{citemize}
+    \item We connect the ports by name, and not by position.
+    \item We connect only signals, constants and concatenations to the ports, and no logic expressions.
+    \item We connect every unused input of a subcircuit to another signal or to a constant $0$ or $1$.
+    \item We connect every unused output to a wire whose name shows that it is not used.
+\end{citemize}
+The modules can be written in the same source file (with the extension \texttt{.v}) in any order. If they are in several files, the compiler must know all of them. In this case, it is simpler to give to each file the name of its module.
+
+\begin{eg}
+    Let's write a $4$-bit ripple-carry adder from the module \texttt{fulladd} of the previous example. We need four full adders, and three wires for the carries between them:
+    \begin{center}
+        \begin{tikzpicture}
+            \foreach \i/\x in {3/0, 2/2.6, 1/5.2, 0/7.8} {
+                \node[block, minimum width=1.3cm, minimum height=1cm] (f\i) at (\x, 0) {\small FA};
+                \draw[<-] ([xshift=-0.35cm]f\i.north) -- ++(0, 0.6) node[above] {\small $A_\i$};
+                \draw[<-] ([xshift=0.35cm]f\i.north) -- ++(0, 0.6) node[above] {\small $B_\i$};
+                \draw[->] (f\i.south) -- ++(0, -0.6) node[below] {\small $S_\i$};
+                \node[below right, secondary] at ([yshift=0.05cm]f\i.south) {\small \texttt{stage\i}};
+            }
+            \draw[->] (f0) -- (f1) node[midway, above] {\small $C_1$};
+            \draw[->] (f1) -- (f2) node[midway, above] {\small $C_2$};
+            \draw[->] (f2) -- (f3) node[midway, above] {\small $C_3$};
+            \draw[<-] (f0.east) -- ++(0.7, 0) node[right] {\small $C_{in}$};
+            \draw[->] (f3.west) -- ++(-0.7, 0) node[left] {\small $C_{out}$};
+        \end{tikzpicture}
+    \end{center}
+    The module contains one instance of \texttt{fulladd} for each stage:
+\begin{verilog}
+module adder4 (Cin, A, B, S, Cout);
+    // Ports
+    input Cin;
+    input [3:0] A, B;   // 4-bit vectors
+    output [3:0] S;     // 4-bit vector
+    output Cout;
+    // Carries between the stages
+    wire [3:1] C;       // 3-bit vector
+    // Subcircuits
+    fulladd stage0 (.c_in(Cin), .a(A[0]), .b(B[0]),
+                    .s(S[0]), .c_out(C[1]));
+    fulladd stage1 (.c_in(C[1]), .a(A[1]), .b(B[1]),
+                    .s(S[1]), .c_out(C[2]));
+    fulladd stage2 (.c_in(C[2]), .a(A[2]), .b(B[2]),
+                    .s(S[2]), .c_out(C[3]));
+    fulladd stage3 (.c_in(C[3]), .a(A[3]), .b(B[3]),
+                    .s(S[3]), .c_out(Cout));
+endmodule
+\end{verilog}
+    For example, in \texttt{stage2}, the port \texttt{b} of the full adder is connected to the bit \texttt{B[2]} of the port \texttt{B} of \texttt{adder4}.
+\end{eg}
