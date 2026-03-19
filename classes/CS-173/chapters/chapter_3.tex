@@ -298,3 +298,660 @@ endmodule
 \end{verilog}
     For example, in \texttt{stage2}, the port \texttt{b} of the full adder is connected to the bit \texttt{B[2]} of the port \texttt{B} of \texttt{adder4}.
 \end{eg}
+
+\section{Signals and Constants}
+\begin{definition}[Scalar and Vector]
+    A signal of one bit is called a scalar. A signal of several bits is called a vector. The range \texttt{[MSB:LSB]} of a vector gives the index of its most significant bit (the leftmost one) and of its least significant bit (the rightmost one).
+\end{definition}
+Each bit of a signal has one of the following four values:
+\[
+    \begin{array}{c|l}
+        \text{Value} & \text{Meaning} \\
+        \hline
+        \texttt{0} & \text{logic value } 0 \\
+        \texttt{1} & \text{logic value } 1 \\
+        \texttt{z} \text{ or } \texttt{Z} & \text{high impedance (the signal is not driven)} \\
+        \texttt{x} \text{ or } \texttt{X} & \text{unknown value or don't care}
+    \end{array}
+\]
+
+\begin{definition}[Net]
+    A net represents a connection between the components of a circuit. It does not store a value, it only transmits a signal. The most common types of nets are:
+    \begin{citemize}
+        \item \texttt{wire}: connects the output of a logic element to the input of another one, for example \texttt{wire x;} or \texttt{wire [3:0] s;}
+        \item \texttt{tri}: works exactly as a \texttt{wire}, but shows to the reader that the net can be in the high-impedance state, for example \texttt{tri [7:0] data\_out;}
+    \end{citemize}
+\end{definition}
+
+\begin{definition}[Constant]
+    The value of a vector is given by a constant of the form:
+\begin{verilog}
+[size]['radix]constant
+\end{verilog}
+    where the square brackets indicate an optional part, \texttt{size} is the number of bits of the constant, and \texttt{radix} is one of the following letters: \texttt{d} for decimal, \texttt{b} for binary, \texttt{h} for hexadecimal and \texttt{o} for octal. If no radix is given, the constant is decimal.
+\end{definition}
+If the size is larger than the number of bits that are needed, the constant is padded with zeros on the left. However, if its first character is \texttt{x} or \texttt{z}, it is padded with this value.
+
+\begin{eg}
+    Here are some constants:
+    \[
+        \begin{array}{r|l}
+            \text{Constant} & \text{Meaning} \\
+            \hline
+            \texttt{0} & \text{the number } 0 \\
+            \texttt{10} & \text{the decimal number } 10 \\
+            \texttt{-8'd10} & -10 \text{ in two's complement on } 8 \text{ bits, which is } 11110110_2 \\
+            \texttt{'b10} & \text{the binary number } 10_2 = 2_{10} \\
+            \texttt{'h10} & \text{the hexadecimal number } 10_{16} = 16_{10} \\
+            \texttt{4'b100} & \text{the binary number } 0100_2 = 4_{10} \\
+            \texttt{4'bx} & \text{the unknown } 4\text{-bit value } \texttt{xxxx} \\
+            \texttt{8'b1000\_0011} & \text{the underscore is ignored, it only helps the reader} \\
+            \texttt{8'hfx} & \text{the same value as } \texttt{8'b1111\_xxxx}
+        \end{array}
+    \]
+    In the last one, the hexadecimal digit \texttt{x} stands for four unknown bits.
+\end{eg}
+
+\begin{definition}[Concatenation]
+    The concatenation operator \texttt{\{ , \}} combines several signals or constants into a wider vector. The leftmost element gives the most significant bits.
+\end{definition}
+
+\begin{eg}
+    Let's combine two vectors of $4$ bits:
+\begin{verilog}
+wire [3:0] upper = 4'b1100;
+wire [3:0] lower = 4'b0011;
+wire [7:0] combined;
+
+assign combined = {upper, lower};   // 8'b11000011
+\end{verilog}
+    The result has $4 + 4 = 8$ bits.
+\end{eg}
+
+\begin{definition}[Parameter]
+    A parameter associates a name with a constant. The name can then be used in place of the constant in the whole module.
+\end{definition}
+
+\begin{eg}
+    The following statements define a number and the names of four binary vectors:
+\begin{verilog}
+parameter n = 4;
+parameter S0 = 2'b00, S1 = 2'b01, S2 = 2'b10, S3 = 2'b11;
+\end{verilog}
+    We can now write \texttt{n} instead of $4$, for example in \texttt{wire [n-1:0] s;}, and \texttt{S2} instead of \texttt{2'b10}.
+\end{eg}
+
+\section{Behavioral Modeling}
+Structural modeling becomes tedious for large circuits. Instead, we can describe the behavior of a circuit with expressions, that the synthesis tool translates into gates.
+
+\begin{definition}[Bitwise, Arithmetic and Relational Operators]
+    The main operators of the expressions of Verilog are:
+    \begin{citemize}
+        \item Bitwise operators: \texttt{\~{}} (NOT), \texttt{\&} (AND), \texttt{|} (OR) and \texttt{\^{}} (XOR). They are applied to each bit in isolation.
+        \item Arithmetic operators: \texttt{+} and \texttt{-}
+        \item Relational operators: \texttt{==} (equal), \texttt{!=} (different), \texttt{>}, \texttt{>=}, \texttt{<} and \texttt{<=}. Their result is $1$ if the comparison is true and $0$ if it is false.
+    \end{citemize}
+\end{definition}
+
+\subsection{Continuous Assignments}
+\begin{definition}[Continuous Assignment]
+    A continuous assignment drives a net all the time with the value of an expression. It is written with the keyword \texttt{assign}:
+\begin{verilog}
+assign net_name = expression;
+\end{verilog}
+    Whenever a signal on the right-hand side changes, the expression is evaluated again and the net is updated.
+\end{definition}
+Remark that the continuous assignments are evaluated in parallel, thus their order in the code does not matter. Moreover, a net should be the target of only one assignment, except if it is meant to have several drivers. The language allows several assignments to the same net, but the circuit would be incorrect.
+
+\begin{eg}
+    Let's consider these assignments:
+\begin{verilog}
+wire [2:0] A, B, C;
+assign C = A & B;
+assign y = a & b;
+assign z = c | d;
+\end{verilog}
+    The operator \texttt{\&} is applied to each bit of the vectors, thus we have:
+    \[
+        C_0 = A_0 B_0 \quad \text{and} \quad C_1 = A_1 B_1 \quad \text{and} \quad C_2 = A_2 B_2
+    \]
+    Whenever \texttt{A} or \texttt{B} changes, \texttt{C} is evaluated again. The two last assignments could be exchanged without any effect on the circuit.
+\end{eg}
+
+\begin{eg}
+    Let's compare the structural and the behavioral models of the following circuit:
+    \begin{center}
+        \begin{tikzpicture}
+            \node[andgate] (g1) at (3.8, 3) {};
+            \node[andgate] (g4) at (3.8, 1.8) {};
+            \node[orgate] (g5) at (3.8, 0.6) {};
+            \node[orgate] (g6) at (3.8, -0.6) {};
+            \node[orgate] (g7) at (6, 2.4) {};
+            \node[andgate] (g8) at (6, 0) {};
+            \node[orgate] (gf) at (8.2, 1.2) {};
+            \node[notgate, minimum height=0.4cm, minimum width=0.4cm] (n3) at (1.8, 0 |- g5.input 2) {};
+            \node[notgate, minimum height=0.4cm, minimum width=0.4cm] (n2) at (1.8, 0 |- g6.input 1) {};
+            % Inputs
+            \draw (g1.input 1) -- (-0.6, 0 |- g1.input 1) node[left] {$x_1$};
+            \draw (g1.input 2) -- (-0.6, 0 |- g1.input 2) node[left] {$x_3$};
+            \draw (g4.input 1) -- (-0.6, 0 |- g4.input 1) node[left] {$x_2$};
+            \draw (g4.input 2) -- (-0.6, 0 |- g4.input 2) node[left] {$x_4$};
+            \draw (1.2, 0 |- g1.input 1) node[junction] {} |- (g5.input 1);
+            \draw (0.8, 0 |- g1.input 2) node[junction] {} |- (n3.input);
+            \draw (0.4, 0 |- g4.input 1) node[junction] {} |- (n2.input);
+            \draw (0, 0 |- g4.input 2) node[junction] {} |- (g6.input 2);
+            \draw (n3.output) -- (g5.input 2) node[midway, below] {\small $w_3$};
+            \draw (n2.output) -- (g6.input 1) node[midway, above] {\small $w_2$};
+            % Internal wires
+            \draw (g1.output) -- ++(0.6, 0) node[midway, above] {\small $w_1$} |- (g7.input 1);
+            \draw (g4.output) -- ++(0.6, 0) node[midway, below] {\small $w_4$} |- (g7.input 2);
+            \draw (g5.output) -- ++(0.6, 0) node[midway, above] {\small $w_5$} |- (g8.input 1);
+            \draw (g6.output) -- ++(0.6, 0) node[midway, below] {\small $w_6$} |- (g8.input 2);
+            \draw (g7.output) -- ++(0.6, 0) node[midway, above] {\small $w_7$} |- (gf.input 1);
+            \draw (g8.output) -- ++(0.6, 0) node[midway, below] {\small $w_8$} |- (gf.input 2);
+            \draw (gf.output) -- ++(0.5, 0) node[right] {$f$};
+        \end{tikzpicture}
+    \end{center}
+    In the structural model, each gate is a statement:
+\begin{verilog}
+module my_circuit_structural (
+    input x1, x2, x3, x4,
+    output f
+);
+    wire w1, w2, w3, w4, w5, w6, w7, w8;
+
+    and (w1, x1, x3);
+    not (w2, x2);
+    not (w3, x3);
+    and (w4, x2, x4);
+    or  (w5, x1, w3);
+    or  (w6, w2, x4);
+    or  (w7, w1, w4);
+    and (w8, w5, w6);
+    or  (f, w7, w8);
+endmodule
+\end{verilog}
+    Remark that the direction of the ports can be given directly between the parentheses, which is more readable. In the behavioral model, we only need the wires $w_7$ and $w_8$:
+\begin{verilog}
+module my_circuit_behavioral (
+    input x1, x2, x3, x4,
+    output f
+);
+    wire w7, w8;
+
+    assign w7 = (x1 & x3) | (x2 & x4);
+    assign w8 = (x1 | ~x3) & (~x2 | x4);
+    assign f  = w7 | w8;
+endmodule
+\end{verilog}
+    Both modules describe the function $f = x_1 x_3 + x_2 x_4 + (x_1 + \overline{x_3})(\overline{x_2} + x_4)$.
+\end{eg}
+
+\subsection{Always Blocks}
+Verilog has an even higher level of abstraction, with statements that look like the ones of a programming language.
+
+\begin{definition}[Procedural Statement]
+    A procedural (or sequential) statement is a statement that is evaluated in the order given by the code, such as an assignment, an \texttt{if-else}, a \texttt{case} or a loop. Procedural statements must be written inside an \texttt{always} block.
+\end{definition}
+
+\begin{definition}[Always Block for Combinational Circuits]
+    An \texttt{always} block that describes a combinational circuit has the form:
+\begin{verilog}
+always @* begin
+    // procedural statements
+end
+\end{verilog}
+    The part after \texttt{@} is called the sensitivity list: it gives the signals that trigger the block. The symbol \texttt{*} stands for all the signals that are read in the block. Whenever one of them changes, the whole block is executed from top to bottom.
+\end{definition}
+We can also write \texttt{always @(*)}. If the block contains a single statement, \texttt{begin} and \texttt{end} can be omitted. This is not recommended, since it is easy to add a second statement later and to forget them.
+
+\begin{definition}[Variable of Type \texttt{reg}]
+    Procedural statements assign values to variables instead of wires. For the description of circuits, we use variables of type \texttt{reg}. Every signal that is assigned inside an \texttt{always} block must be declared as a \texttt{reg}, and every other signal is a net.
+\end{definition}
+Despite its name, a \texttt{reg} is not necessarily a register: it can also be the output of a combinational circuit, as in all the examples of this chapter.
+
+\begin{definition}[Blocking Assignment]
+    An assignment with the symbol \texttt{=} inside an \texttt{always} block is called a blocking assignment. The variable takes its new value immediately, before the next statement is executed. If a variable is assigned several times, the last assignment determines its final value.
+\end{definition}
+% TODO: the tips document uses <= in a combinational always block (section 3.4.1), which contradicts the coding guidelines (slide 7), blocking assignments kept
+We always use blocking assignments for combinational circuits. The other kind of assignment, written \texttt{<=}, is only used for sequential circuits.
+
+\begin{eg}
+    Let's consider the following block:
+\begin{verilog}
+always @* begin
+    t = a & b;
+    t = t | c;
+    z = ~t;
+end
+\end{verilog}
+    The statements are executed from top to bottom:
+    \begin{citemize}
+        \item After the first statement, \texttt{t} is \texttt{a \& b}.
+        \item The second statement uses this value, thus \texttt{t} becomes \texttt{(a \& b) | c}.
+        \item The third statement uses the new value, thus \texttt{z} is \texttt{\~{}((a \& b) | c)}.
+    \end{citemize}
+    Therefore, the block is equivalent to these continuous assignments:
+\begin{verilog}
+assign t = (a & b) | c;
+assign z = ~((a & b) | c);
+\end{verilog}
+    Even though the block is executed step by step in the simulation, it describes a combinational circuit with an AND, an OR and a NOT gate.
+\end{eg}
+
+\begin{eg}
+    Let's now exchange the two last statements of the previous example:
+\begin{verilog}
+always @* begin
+    t = a & b;
+    z = ~t;
+    t = t | c;
+end
+\end{verilog}
+    When \texttt{z} is assigned, the value of \texttt{t} is still \texttt{a \& b}. Thus, we have:
+\begin{verilog}
+assign t = (a & b) | c;
+assign z = ~(a & b);
+\end{verilog}
+    This is still a combinational circuit, but not the same one. Therefore, the order of the statements matters inside an \texttt{always} block, whereas it does not matter for continuous assignments.
+\end{eg}
+
+\subsection{If-Else Statements}
+\begin{definition}[If-Else Statement]
+    An \texttt{if-else} statement chooses which statements are executed:
+\begin{verilog}
+if (expression1) begin
+    // executed if expression1 is true
+end else if (expression2) begin
+    // executed if expression1 is false and expression2 is true
+end else begin
+    // executed if both are false
+end
+\end{verilog}
+    The \texttt{else if} and \texttt{else} clauses are optional. Each of them is paired with the most recent \texttt{if} or \texttt{else if} that is not finished.
+\end{definition}
+
+\begin{eg}
+    Let's write a behavioral model of a $2$-to-$1$ multiplexer, whose output $f$ is $w_1$ if $s = 0$ and $w_2$ if $s = 1$:
+    \begin{center}
+        \begin{tikzpicture}
+            \mux{m}{(0,0)}{2}{0,1}
+            \draw (m-0) -- ++(-0.8, 0) node[left] {$w_1$};
+            \draw (m-1) -- ++(-0.8, 0) node[left] {$w_2$};
+            \draw (m-out) -- ++(0.8, 0) node[right] {$f$};
+            \draw (m-sel) -- ++(0, -0.5) node[below] {$s$};
+        \end{tikzpicture}
+    \end{center}
+    The value of $s$ is tested with an \texttt{if-else} statement:
+\begin{verilog}
+module my_2to1mux (
+    input w1, w2, s,
+    output reg f
+);
+    always @* begin
+        if (s == 0) begin
+            f = w1;
+        end else begin
+            f = w2;
+        end
+    end
+endmodule
+\end{verilog}
+    The output \texttt{f} is assigned inside the \texttt{always} block, thus it is declared as a \texttt{reg}.
+\end{eg}
+
+\subsection{Case Statements}
+\begin{definition}[Case Statement]
+    A \texttt{case} statement compares a controlling expression with several alternatives:
+\begin{verilog}
+case (expression)
+    alternative1: begin /* statements */ end
+    alternative2: begin /* statements */ end
+    default: begin /* statements */ end
+endcase
+\end{verilog}
+    The statements of the first alternative that matches are executed. Each bit is compared for an exact match of the four values \texttt{0}, \texttt{1}, \texttt{x} and \texttt{z}. The \texttt{default} clause is optional, and is executed if no other alternative matches.
+\end{definition}
+If an alternative has a single statement, its \texttt{begin} and \texttt{end} are usually omitted, which makes the code easier to read. \\
+A \texttt{case} statement is the simplest way to describe a truth table.
+
+\begin{eg}
+    Let's describe a full adder with its truth table. The three inputs are concatenated into a vector of $3$ bits, and the two outputs into a vector of $2$ bits:
+    \[
+        \begin{array}{ccc|cc}
+            x & y & C_{in} & s & C_{out} \\
+            \hline
+            0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 1 & 1 & 0 \\
+            0 & 1 & 0 & 1 & 0 \\
+            0 & 1 & 1 & 0 & 1 \\
+            1 & 0 & 0 & 1 & 0 \\
+            1 & 0 & 1 & 0 & 1 \\
+            1 & 1 & 0 & 0 & 1 \\
+            1 & 1 & 1 & 1 & 1
+        \end{array}
+    \]
+    Each row of the table becomes an alternative:
+\begin{verilog}
+module fulladd_case (
+    input x, y, Cin,
+    output reg s, Cout
+);
+    always @* begin
+        case ({x, y, Cin})
+            3'b000: {s, Cout} = 2'b00;
+            3'b001: {s, Cout} = 2'b10;
+            3'b010: {s, Cout} = 2'b10;
+            3'b011: {s, Cout} = 2'b01;
+            3'b100: {s, Cout} = 2'b10;
+            3'b101: {s, Cout} = 2'b01;
+            3'b110: {s, Cout} = 2'b01;
+            3'b111: {s, Cout} = 2'b11;
+        endcase
+    end
+endmodule
+\end{verilog}
+    Remark that a concatenation can also be the target of an assignment.
+\end{eg}
+
+\subsection{Complete Specification of Combinational Circuits}
+The output of a combinational circuit depends only on its current inputs. Therefore, an \texttt{always} block that describes a combinational circuit must assign a value to its outputs for all the combinations of the inputs. In particular:
+\begin{citemize}
+    \item Every \texttt{if} needs an \texttt{else} clause.
+    \item Every \texttt{case} needs all the alternatives or a \texttt{default} clause.
+\end{citemize}
+Otherwise, the output has to keep its old value for some inputs, and the synthesis tool adds a memory element called a latch.
+
+% Example added, not from the course
+\begin{eg}
+    Let's consider a block with an \texttt{if} but no \texttt{else}:
+\begin{verilog}
+always @* begin
+    if (en) f = d;
+end
+\end{verilog}
+    When \texttt{en} is $0$, nothing is assigned, thus \texttt{f} keeps its last value. This is not a combinational circuit. We can correct it with a default value:
+\begin{verilog}
+always @* begin
+    f = 0;
+    if (en) f = d;
+end
+\end{verilog}
+    Now \texttt{f} is $0$ when \texttt{en} is $0$, and the block describes the AND gate $f = en \cdot d$.
+\end{eg}
+In general, we follow three rules in an \texttt{always} block that describes a combinational circuit:
+\begin{citemize}
+    \item We use the sensitivity list \texttt{*}, so that the outputs react to a change of any input.
+    \item We use only blocking assignments.
+    \item We start the block by giving a default value to all the variables that it assigns. Then, they have a value regardless of the code that follows, and no latch can appear.
+\end{citemize}
+We also add a \texttt{default} clause to every \texttt{case}, even when all the alternatives are listed, because it covers the inputs with a value \texttt{x} or \texttt{z}. Finally, a module can contain several \texttt{always} blocks, but the same variable must never be assigned in two of them.
+
+\section{Testbenches}
+\begin{definition}[Testbench]
+    A testbench is a Verilog module that is used to simulate another module. It has no ports. It instantiates the module to test, assigns values to its inputs, and displays or checks its outputs.
+\end{definition}
+A testbench does not describe a circuit, thus it can use constructs that only make sense in a simulation:
+\begin{citemize}
+    \item \texttt{initial begin ... end} is a block that is executed only once, at the beginning of the simulation.
+    \item \texttt{\#10;} waits for $10$ time units. It gives the circuit the time to compute its outputs.
+    \item \texttt{\$display("i = \%d", i);} prints a line. The formats \texttt{\%d} and \texttt{\%b} are replaced by the values of the signals, in decimal and in binary.
+    \item \texttt{\$monitor(...)} has the same syntax, but prints a new line whenever one of its signals changes.
+    \item \texttt{\$dumpfile("name.vcd");} and \texttt{\$dumpvars;} write the waveforms of all the signals to a file.
+    \item \texttt{\$finish;} ends the simulation.
+\end{citemize}
+The inputs of the tested module are assigned in the \texttt{initial} block, thus they are declared as \texttt{reg}. The outputs are only connected to the instance, thus they are declared as \texttt{wire}.
+
+\begin{eg}
+    Let's write a testbench for the module \texttt{fulladd} with the inputs \texttt{a}, \texttt{b} and \texttt{c\_in}. It tests the $2^3 = 8$ combinations of the inputs:
+\begin{verilog}
+module fulladd_tb;
+    reg a, b, c_in;     // inputs of the tested module
+    wire s, c_out;      // outputs of the tested module
+    integer i;
+
+    fulladd dut (.a(a), .b(b), .c_in(c_in), .s(s), .c_out(c_out));
+
+    initial begin
+        $dumpfile("fulladd.vcd");
+        $dumpvars;
+        $monitor("Time %2t, a=%b, b=%b, c_in=%b, s=%b, c_out=%b",
+                 $time, a, b, c_in, s, c_out);
+        for (i = 0; i < 8; i = i + 1) begin
+            {a, b, c_in} = i;   // 000, then 001, then 010, ...
+            #1;
+        end
+        $finish;
+    end
+endmodule
+\end{verilog}
+    At each iteration, the three least significant bits of \texttt{i} are assigned to the inputs. The simulation prints the truth table of the full adder:
+\begin{code}
+Time  0, a=0, b=0, c_in=0, s=0, c_out=0
+Time  1, a=0, b=0, c_in=1, s=1, c_out=0
+Time  2, a=0, b=1, c_in=0, s=1, c_out=0
+Time  3, a=0, b=1, c_in=1, s=0, c_out=1
+Time  4, a=1, b=0, c_in=0, s=1, c_out=0
+Time  5, a=1, b=0, c_in=1, s=0, c_out=1
+Time  6, a=1, b=1, c_in=0, s=0, c_out=1
+Time  7, a=1, b=1, c_in=1, s=1, c_out=1
+\end{code}
+\end{eg}
+With the simulator Icarus Verilog, we compile the module and its testbench into one file, execute this file, and open the waveforms with the program GTKWave:
+\begin{code}
+iverilog -o fulladd fulladd.v fulladd_tb.v
+./fulladd
+gtkwave fulladd.vcd
+\end{code}
+% TODO: source says that an unconnected signal has the value U, corrected (this value does not exist in Verilog) - Verilog Troubleshooting and Tips, section 4.5.5
+When the output of a simulation is not a number, its value gives a hint about the mistake:
+\begin{citemize}
+    \item \texttt{z}: the wire is not connected to any output
+    \item \texttt{x}: the variable was never assigned, or the wire is driven to $0$ and to $1$ at the same time
+\end{citemize}
+
+\section{Tri-State Drivers and Buses}
+\subsection{Tri-State Drivers}
+Suppose that two logic gates both have to drive the same input of a third gate. Their outputs cannot be connected directly:
+\begin{center}
+    \begin{tikzpicture}
+        \node[andgate] (a) at (0, 0.7) {};
+        \node[orgate] (o) at (0, -0.7) {};
+        \node[nandgate] (n) at (4.4, 0) {};
+        \draw (a.input 1) -- ++(-0.4, 0) (a.input 2) -- ++(-0.4, 0) (o.input 1) -- ++(-0.4, 0) (o.input 2) -- ++(-0.4, 0);
+        \draw (n.input 2) -- ++(-0.4, 0);
+        \draw[thick, secondary] (a.output) -- ++(1.2, 0) coordinate (t) node[midway, above] {$w_1$};
+        \draw[thick, secondary] (o.output) -- (o.output -| t) node[midway, above] {$w_2$};
+        \draw[thick, secondary] (t) -- (o.output -| t);
+        \draw[thick, secondary] (t |- n.input 1) node[junction] {} -- (n.input 1) node[midway, above] {$f$};
+        \draw (n.output) -- ++(0.4, 0);
+    \end{tikzpicture}
+\end{center}
+If one gate forces a $1$ while the other one forces a $0$, there is a path with a low resistance between the power supply and the ground. The resulting current is very high. This situation is called a short circuit, and it can destroy the circuit. To avoid it, we need a multiplexer, or gates that can be disconnected.
+
+\begin{definition}[Tri-State Driver]
+    A tri-state driver is a gate with a data input $w$, an output $f$ and an enable input $e$. If $e = 1$, the output is equal to the data input. If $e = 0$, the output is electrically disconnected from the data input. This third state is called the high-impedance state and is denoted by $Z$ (or $z$):
+    \begin{center}
+        \begin{tikzpicture}
+            \draw[primary, thick] (0, 0.35) -- (0, -0.35) -- (0.65, 0) -- cycle;
+            \draw (0, 0) -- (-0.6, 0) node[left] {$w$};
+            \draw (0.65, 0) -- (1.25, 0) node[right] {$f$};
+            \draw (0.325, 0.175) -- (0.325, 0.7) node[above] {$e$};
+            \node at (6, 0) {$
+                \begin{array}{cc|c}
+                    e & w & f \\
+                    \hline
+                    0 & 0 & Z \\
+                    0 & 1 & Z \\
+                    1 & 0 & 0 \\
+                    1 & 1 & 1
+                \end{array}
+            $};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The name comes from the three possible states of the output: $0$, $1$ and $Z$.
+
+\begin{eg}
+    A tri-state driver behaves as a buffer followed by a switch that is controlled by $e$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \foreach \x/\e in {0/0, 6.2/1} {
+                \begin{scope}[shift={(\x, 0)}]
+                    \draw[primary, thick] (0, 0.35) -- (0, -0.35) -- (0.65, 0) -- cycle;
+                    \draw (0, 0) -- (-0.6, 0) node[left] {$w$};
+                    \draw (0.65, 0) -- (1.4, 0);
+                    \draw (2.3, 0) -- (3.1, 0) node[right] {$f$};
+                    \draw (1.45, 0) circle (0.05) (2.25, 0) circle (0.05);
+                    \ifnum\e=0
+                        \draw[thick, secondary] (1.49, 0.03) -- (2.15, 0.45);
+                    \else
+                        \draw[thick, secondary] (1.5, 0) -- (2.2, 0);
+                    \fi
+                    \node[secondary] at (1.85, 0.8) {$e = \e$};
+                \end{scope}
+            }
+            \node at (1.85, -0.5) {$R \to \infty$};
+            \node at (8.05, -0.5) {$R \to 0$};
+        \end{tikzpicture}
+    \end{center}
+    When the switch is open, the resistance $R$ between the data input and the output is almost infinite. When it is closed, the resistance is almost zero.
+\end{eg}
+
+\begin{definition}[Active-High and Active-Low Enable]
+    The enable input of a tri-state driver is active high if the driver is enabled when $e = 1$, and active low if it is enabled when $e = 0$. An active-low input is drawn with a circle.
+\end{definition}
+A tri-state driver can also invert its data input. Thus, there are four types of tri-state drivers, and each of them is a predefined gate of Verilog, whose ports are the output, the data input and the enable:
+\begin{center}
+    \begin{tikzpicture}
+        \foreach \x/\name/\low/\inv/\ra/\rb/\rc/\rd in {
+            0/bufif1/0/0/Z/Z/0/1,
+            3.3/notif1/0/1/Z/Z/1/0,
+            6.6/bufif0/1/0/0/1/Z/Z,
+            9.9/notif0/1/1/1/0/Z/Z} {
+            \begin{scope}[shift={(\x, 0)}]
+                \draw[primary, thick] (0, 0.35) -- (0, -0.35) -- (0.65, 0) -- cycle;
+                \draw (0, 0) -- (-0.5, 0) node[left] {$w$};
+                \ifnum\inv=1
+                    \draw[primary, thick] (0.71, 0) circle (0.06);
+                    \draw (0.77, 0) -- (1.15, 0) node[right] {$f$};
+                \else
+                    \draw (0.65, 0) -- (1.15, 0) node[right] {$f$};
+                \fi
+                \ifnum\low=1
+                    \draw[primary, thick] (0.325, 0.235) circle (0.06);
+                    \draw (0.325, 0.295) -- (0.325, 0.7) node[above] {$e$};
+                \else
+                    \draw (0.325, 0.175) -- (0.325, 0.7) node[above] {$e$};
+                \fi
+                \node[secondary] at (0.325, -0.75) {\small \texttt{\name(f, w, e)}};
+                \node at (0.325, -2.3) {$
+                    \begin{array}{cc|c}
+                        e & w & f \\
+                        \hline
+                        0 & 0 & \ra \\
+                        0 & 1 & \rb \\
+                        1 & 0 & \rc \\
+                        1 & 1 & \rd
+                    \end{array}
+                $};
+            \end{scope}
+        }
+    \end{tikzpicture}
+\end{center}
+In the names of these gates, \texttt{buf} stands for a buffer, \texttt{not} for an inverter, and the digit is the value of $e$ that enables the driver.
+
+\begin{eg}
+    Let's connect two signals $w_1$ and $w_2$ to the same wire $f$. To avoid a short circuit, only one driver can be enabled at a time. Thus, we use the same signal $e$ for both drivers, one with an active-low enable and the other one with an active-high enable:
+    \begin{center}
+        \begin{tikzpicture}
+            \draw[primary, thick] (0, 1.35) -- (0, 0.65) -- (0.65, 1) -- cycle;
+            \draw[primary, thick] (0, -1.35) -- (0, -0.65) -- (0.65, -1) -- cycle;
+            \draw[primary, thick] (0.325, 0.765) circle (0.06);
+            \draw (0, 1) -- (-0.9, 1) node[left] {$w_1$};
+            \draw (0, -1) -- (-0.9, -1) node[left] {$w_2$};
+            \draw (0.325, 0.705) -- (0.325, -0.825);
+            \draw (0.325, 0) node[junction] {} -- (-0.9, 0) node[left] {$e$};
+            \draw (0.65, 1) -- (2, 1) node[right] {$f$};
+            \draw (0.65, -1) -- (1.4, -1) -- (1.4, 1) node[junction] {};
+        \end{tikzpicture}
+    \end{center}
+    If $e = 0$, only the first driver is enabled and $f = w_1$. If $e = 1$, only the second one is enabled and $f = w_2$. In Verilog, we have:
+\begin{verilog}
+module two_drivers (
+    input w1, w2, e,
+    output tri f
+);
+    bufif0 (f, w1, e);
+    bufif1 (f, w2, e);
+endmodule
+\end{verilog}
+    Here, the net \texttt{f} is meant to have two drivers, thus we declare it as a \texttt{tri}.
+\end{eg}
+Remark that this circuit has the same function as a $2$-to-$1$ multiplexer.
+
+\subsection{Buses}
+\begin{definition}[Bus]
+    A bus is a set of wires that are grouped under a common name, and that several modules share to exchange data. The bus receives the data of one module at a time, and brings it to the inputs of the other modules.
+\end{definition}
+A bus is typically $n$ bits wide with $n > 1$. For example, an $n$-bit bus $DATA$ groups the $n$ wires $DATA[0], \ldots, DATA[n-1]$, which each carry one signal. On a figure, a wire with a slash and the letter $n$ represents $n$ wires. \\
+There are two ways to choose which module writes on the bus.
+
+\begin{eg}
+    A bus can be implemented with tri-state drivers. Suppose that the modules $1$ to $K$ write on the bus, and that the modules $K+1$ to $Z$ read it. We have:
+    \begin{center}
+        \begin{tikzpicture}
+            \foreach \y/\k in {2.2/1, 0.5/2, -2/K} {
+                \node[block, minimum width=1.9cm, minimum height=0.9cm] (m) at (0, \y) {\small Module $\k$};
+                \draw[primary, thick] (2.4, \y+0.4) -- (2.4, \y-0.4) -- (3.15, \y) -- cycle;
+                \draw[bus, slash] (m.east) -- (2.4, \y) node[midway, above=2pt] {\small $n$};
+                \draw[bus, slash] (3.15, \y) -- (5, \y) node[midway, above=2pt] {\small $n$};
+                \draw (2.775, \y+0.2) -- (2.775, \y+0.55) node[above] {\small $e_\k$};
+            }
+            \node at (0, -0.65) {$\vdots$};
+            \node at (2.775, -0.45) {$\vdots$};
+            \draw[<->, line width=2.5pt, secondary] (5, -2.9) -- (5, 3.1) node[above] {\small $n$-bit bus};
+            \foreach \y/\k in {1.35/K+1, -1.2/Z} {
+                \node[block, minimum width=2.2cm, minimum height=0.9cm] (m) at (8.2, \y) {\small Module $\k$};
+                \draw[bus, ->] (5, \y) -- (m.west);
+                \draw[bus, slash] (5, \y) -- (m.west) node[midway, above=2pt] {\small $n$};
+            }
+            \node at (8.2, 0.15) {$\vdots$};
+        \end{tikzpicture}
+    \end{center}
+    Each triangle represents $n$ tri-state drivers, one per wire, that are all controlled by the same enable signal. Only one of the enable signals $e_1, \ldots, e_K$ is active at a time, so that there is no short circuit. An additional circuit usually controls these signals.
+\end{eg}
+
+\begin{eg}
+    A bus can also be implemented with a multiplexer. For the same modules, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \draw[primary, thick] (2.6, 2.9) -- (2.6, -3) -- (3.7, -2.4) -- (3.7, 2.3) -- cycle;
+            \foreach \y/\k/\i in {2.1/1/0, 0.6/2/1, -1.9/K/K-1} {
+                \node[block, minimum width=1.9cm, minimum height=0.9cm] (m) at (0, \y) {\small Module $\k$};
+                \draw[bus, ->] (m.east) -- (2.6, \y);
+                \draw[bus, slash] (m.east) -- (2.6, \y) node[midway, above=2pt] {\small $n$};
+                \node[right] at (2.6, \y) {\small $\i$};
+            }
+            \node at (0, -0.55) {$\vdots$};
+            \node at (2.9, -0.55) {$\vdots$};
+            \draw[bus, slash] (3.7, 0.1) -- (5.4, 0.1) node[midway, above=2pt] {\small $n$};
+            \draw[bus, ->] (3.15, -3.6) -- (3.15, -2.7);
+            \draw[bus, slash] (3.15, -3.6) node[below] {$s$} -- (3.15, -2.7);
+            \node[right] at (3.25, -3.15) {\small $\lceil \log_2(K) \rceil$};
+            \foreach \y/\k in {1.1/K+1, -0.9/Z} {
+                \node[block, minimum width=2.2cm, minimum height=0.9cm] (m) at (8, \y) {\small Module $\k$};
+                \draw[bus, ->] (5.4, 0.1) |- (m.west);
+            }
+            \node at (8, 0.2) {$\vdots$};
+        \end{tikzpicture}
+    \end{center}
+    The multiplexer has $K \geq 2$ data inputs of $n$ bits, thus the select signal $s$ has $\lceil \log_2(K) \rceil$ bits. As before, an additional circuit usually controls the select signal.
+\end{eg}
+The two implementations are used in different situations:
+\begin{citemize}
+    \item Tri-state drivers are a natural fit for the communication between chips. The traces of a circuit board are actual wires, thus it is easy to connect a new chip to them. They are also suitable for bidirectional buses.
+    \item However, a bus with tri-state drivers is harder to verify, since we must prove that exactly one driver is active. It is slower when many devices are attached, and its timing is difficult to control: one driver must fully release the bus before another one takes over.
+    \item Multiplexers are safe by construction, since only the selected source reaches the output. Two drivers can never be in conflict.
+    \item CAD tools handle multiplexers better. The synthesis, the timing analysis, the simulation and the verification are easier, and multiplexers can be combined into complex networks. They are common for the unidirectional buses inside a chip.
+\end{citemize}
