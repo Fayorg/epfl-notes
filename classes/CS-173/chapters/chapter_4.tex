@@ -1,0 +1,662 @@
+\chapter{Sequential Logic}
+The outputs of the circuits of the previous chapters only depend on the present values of their inputs. In this chapter, we add memory to a circuit: we first build the elements that store one bit, then we use them to store numbers, to shift them and to count.
+
+\section{Memory Elements}
+\begin{definition}[Combinational and Sequential Circuits]
+    A combinational circuit is a circuit where each output depends only, and almost instantaneously, on the present values of the inputs. It is memoryless. \\
+    A sequential circuit is a circuit where the outputs depend on the present values of the inputs and also on the past behavior of the circuit. It contains memory elements. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \foreach \x/\t in {0/Combinational, 7/Sequential} {
+                \node[block, minimum width=2.6cm, minimum height=1.6cm] at (\x, 0) {\t\\circuit};
+                \foreach \y in {0.6, 0.25, -0.5} {
+                    \draw[->] (\x-2.2, \y) -- (\x-1.44, \y);
+                    \draw[->] (\x+1.44, \y) -- (\x+2.2, \y);
+                }
+                \node at (\x-1.85, -0.05) {\scriptsize $\vdots$};
+                \node at (\x+1.85, -0.05) {\scriptsize $\vdots$};
+                \node[above] at (\x-1.85, 0.7) {Inputs};
+                \node[above] at (\x+1.85, 0.7) {Outputs};
+            }
+            \draw[->, secondary, thick, dashed] (8.85, -0.5) -- (8.85, -1.4) -- (5.0, -1.4) -- (5.0, -0.7) -- (5.56, -0.7);
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{eg}
+    Let's consider the control of an alarm system. A sensor sets $Set = 1$ when it detects an undesirable event, and a button sets $Reset = 1$ to turn the alarm off. The alarm is activated when $Alarm = 1$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \node[block, minimum width=1.8cm] (s) at (0, 0.4) {Sensor};
+            \node[block, minimum width=2.6cm, minimum height=1.8cm] (c) at (5, 0) {Alarm control\\circuit};
+            \node[block, minimum width=1.8cm] (a) at (10, 0) {Alarm};
+            \draw[->] (s.east) -- node[above] {$Set$} (s.east -| c.west);
+            \draw[->] (1.0, -0.6) node[left] {$Reset$} -- (1.0, -0.6 -| c.west);
+            \draw[->] (c.east) -- node[above] {$Alarm$} (a.west);
+        \end{tikzpicture}
+    \end{center}
+    Once the alarm is triggered, it must stay active even if the output of the sensor returns to $0$. Thus, for the same inputs $Set = 0$ and $Reset = 0$, the output can be $0$ or $1$, depending on what happened before. Therefore, the control circuit cannot be combinational: it needs a memory element that keeps the alarm active until $Reset = 1$.
+\end{eg}
+
+\begin{definition}[State of a Circuit]
+    A sequential circuit includes storage elements that keep the values of logic signals. The contents of the storage elements are the state of the circuit.
+\end{definition}
+When the inputs change, the new values leave the circuit in the same state or cause it to change to a new state. Over time, the circuit goes through a sequence of states.
+
+\begin{definition}[Bistable Element]
+    A bistable element is made of two inverters, where the output of each inverter is connected to the input of the other one. It has exactly two stable states, $Q = 0$ and $Q = 1$:
+    \begin{center}
+        \begin{minipage}{0.55\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \node[notgate] (a) at (0, 0) {};
+                \node[notgate] (b) at (2.2, 0) {};
+                \draw (a.output) -- node[above] {$Q$} (b.input);
+                \draw (b.output) -- ++(0.6, 0) node[above] {$\overline{Q}$} -- ++(0, -0.8) -| ($(a.input)+(-0.6, 0)$) -- (a.input);
+            \end{tikzpicture}
+        \end{minipage}
+        \begin{minipage}{0.3\textwidth}
+            \centering
+            $\begin{array}{c|c}
+                Q & \overline{Q} \\
+                \hline
+                0 & 1 \\
+                1 & 0
+            \end{array}$
+        \end{minipage}
+    \end{center}
+\end{definition}
+Remark that this element is not very practical: it stores its value indefinitely, but there is no way to change it. To update the stored value, we need additional inputs.
+
+\subsection{Set-Reset Latches}
+\begin{definition}[Characteristic Table]
+    A characteristic table is a table that describes the behavior of a sequential circuit. It gives the next state $Q_{\text{next}}$ as a function of the inputs and of the current state $Q$.
+\end{definition}
+
+\begin{definition}[Set-Reset Latch with Reset Priority]
+    A set-reset latch with reset priority, or simply an SR latch, is a memory element made of two NOR gates that act as the inverters of a bistable element. The input $S$ sets the output $Q$ to $1$ and the input $R$ resets it to $0$:
+    \begin{center}
+        \begin{tikzpicture}
+            \node[norgate] (t) at (3.2, 0) {};
+            \node[norgate] (b) at (1, -1.4) {};
+            \draw (t.input 1) -- (-0.6, 0 |- t.input 1) node[left] {$R$};
+            \draw (b.input 1) -- (-0.6, 0 |- b.input 1) node[left] {$S$};
+            \draw (b.output) -- node[above] {$Q_b$} ++(0.7, 0) |- (t.input 2);
+            \draw (t.output) -- ++(1.2, 0) node[right] {$Q = Q_a$};
+            \node[junction] (q) at ($(t.output)+(0.6, 0)$) {};
+            \draw (q) -- ++(0, -2.3) -| ($(b.input 2)+(-0.4, 0)$) -- (b.input 2);
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{theorem}
+    Let $Q$ be the current state of an SR latch with reset priority. Then:
+    \[
+        Q_{\text{next}} = \overline{R} \cdot S + \overline{R} \cdot Q \quad \text{and} \quad Q_b = \overline{S + Q}
+    \]
+\end{theorem}
+\begin{proof}
+    The second equality is the definition of the bottom NOR gate. For the top NOR gate, we have:
+    \begin{align*}
+        Q_{\text{next}} &= \overline{R + Q_b} = \overline{R + \overline{S + Q}} && \text{(definition of the gates)} \\
+                        &= \overline{R} \cdot (S + Q) && \text{(De Morgan's Law)} \\
+                        &= \overline{R} \cdot S + \overline{R} \cdot Q && \text{(distributivity)}
+    \end{align*}
+\end{proof}
+
+\begin{eg}
+    Let's find the characteristic table of the SR latch with reset priority. We consider the four values of the inputs:
+    \begin{citemize}
+        \item If $S = R = 0$, then $Q_{\text{next}} = 0 + 1 \cdot Q = Q$. The state does not change, and the two outputs are complements of each other. The latch is stable.
+        \item If $S = 0$ and $R = 1$, then $Q_{\text{next}} = 0$ and $Q_b = \overline{0 + 0} = 1$. The output is reset.
+        \item If $S = 1$ and $R = 0$, then $Q_{\text{next}} = 1 + Q = 1$ and $Q_b = \overline{1 + 1} = 0$. The output is set.
+        \item If $S = R = 1$, then $Q_{\text{next}} = 0$ and $Q_b = \overline{1 + 0} = 0$. The output is reset, thus the input $R$ dominates.
+    \end{citemize}
+    Hence, the characteristic table is:
+    \[
+        \begin{array}{c|c|c|c|c|c}
+            S & R & \overline{R} \cdot S & \overline{R} \cdot Q & Q_{\text{next}} & Q_{b,\text{next}} \\
+            \hline
+            0 & 0 & 0 & Q & Q & \overline{Q} \\
+            0 & 1 & 0 & 0 & 0 & 1 \\
+            1 & 0 & 1 & Q & 1 & 0 \\
+            1 & 1 & 0 & 0 & 0 & 0
+        \end{array}
+    \]
+\end{eg}
+In practice, we avoid activating both $S$ and $R$: in this case, $Q_b$ is not the complement of $Q$ anymore. Remark that the SR latch solves the problem of the alarm system, with $S = Set$, $R = Reset$ and $Q = Alarm$.
+
+\begin{definition}[State of a Memory Element]
+    The state of a memory element is the logic value kept at its output $Q$. It can be in one of two states:
+    \begin{citemize}
+        \item $S_0$ if $Q = 0$
+        \item $S_1$ if $Q = 1$
+    \end{citemize}
+\end{definition}
+The names $S_0$ and $S_1$ are chosen arbitrarily.
+
+\begin{definition}[Set-Reset Latch with Set Priority]
+    A set-reset latch with set priority is an SR latch where the input $S$ dominates when both inputs are active. It is made of two NAND gates with inverted inputs:
+    \begin{center}
+        \begin{tikzpicture}
+            \node[nandgate] (t) at (4.2, 0) {};
+            \node[nandgate] (b) at (2, -1.4) {};
+            \node[notgate] (ns) at (0, 0 |- t.input 1) {};
+            \node[notgate] (nr) at (0, 0 |- b.input 1) {};
+            \draw (ns.input) -- ++(-0.5, 0) node[left] {$S$};
+            \draw (nr.input) -- ++(-0.5, 0) node[left] {$R$};
+            \draw (ns.output) -- (t.input 1);
+            \draw (nr.output) -- (b.input 1);
+            \draw (b.output) -- node[above] {$Q_b$} ++(0.7, 0) |- (t.input 2);
+            \draw (t.output) -- ++(1.2, 0) node[right] {$Q = Q_a$};
+            \node[junction] (q) at ($(t.output)+(0.6, 0)$) {};
+            \draw (q) -- ++(0, -2.3) -| ($(b.input 2)+(-0.4, 0)$) -- (b.input 2);
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{eg}
+    Let's describe the operation of the SR latch with set priority. From the circuit, we have:
+    \begin{align*}
+        Q_b &= \overline{\overline{R} \cdot Q} \\
+        Q_{\text{next}} &= \overline{\overline{S} \cdot Q_b} = S + \overline{Q_b} = S + \overline{R} \cdot Q
+    \end{align*}
+    Thus, if $S = 1$, the output is set for any value of $R$. If $S = 0$ and $R = 1$, the output is reset. If both inputs are inactive, the state does not change. The characteristic table is:
+    \[
+        \begin{array}{c|c|c|c|c}
+            S & R & \overline{R} \cdot Q & Q_{\text{next}} & Q_{b,\text{next}} \\
+            \hline
+            0 & 0 & Q & Q & \overline{Q} \\
+            0 & 1 & 0 & 0 & 1 \\
+            1 & 0 & Q & 1 & 0 \\
+            1 & 1 & 0 & 1 & 1
+        \end{array}
+    \]
+    Again, the outputs are not complements of each other when $S = R = 1$.
+\end{eg}
+
+\subsection{D Latch}
+An SR latch always listens to its inputs. In practice, we often want the state to be updated only at selected times. By adding a control signal, we can choose between two modes: update the state, or keep the old value.
+\begin{definition}[D Latch]
+    A D latch is a level-sensitive memory element with a data input $D$ and a control input $C$:
+    \begin{citemize}
+        \item While $C$ is active (high level), the output $Q$ follows all the changes of the input $D$.
+        \item While $C$ is inactive, the output $Q$ stays unchanged and keeps its last value.
+    \end{citemize}
+    Its symbol has the inputs on the left and the complementary outputs on the right:
+    \begin{center}
+        \begin{tikzpicture}
+            \draw[primary, thick] (-0.6, -0.8) rectangle (0.6, 0.8);
+            \node[right] at (-0.62, 0.45) {\small $D$};
+            \node[right] at (-0.62, -0.45) {\small $C$};
+            \node[left] at (0.62, 0.45) {\small $Q$};
+            \node[left] at (0.62, -0.45) {\small $\overline{Q}$};
+            \foreach \y in {0.45, -0.45} {
+                \draw (-0.6, \y) -- (-1.1, \y);
+                \draw (0.6, \y) -- (1.1, \y);
+            }
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{eg}
+    Let's draw the output $Q$ of a D latch for the following signals $C$ and $D$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.85]
+            \foreach \t in {1, 4, 7, 10} {
+                \fill[secondary, opacity=0.15] (\t, -0.2) rectangle (\t+1, 3);
+            }
+            \foreach \t/\n in {1/0, 2/1, 4/2, 5/3, 7/4, 8/5, 10/6, 11/7} {
+                \draw[dashed, secondary] (\t, -0.2) -- (\t, 3) node[above] {$t_{\n}$};
+            }
+            \wave{2.2}{$C$}{0}{1,2,4,5,7,8,10,11}{12}
+            \wave{1.2}{$D$}{0}{0.5,2.7,6,7.5,8.5,9.2,10.5,11.5}{12}
+            \node[left] at (0, 0.25) {$Q$};
+            \unknownwave{0}{0}{1.2}
+            \begin{scope}[shift={(1.2, 0)}]
+                \wave{0}{}{1}{3,6,6.5,9.5}{10.8}
+            \end{scope}
+            \draw[<->, secondary, thick] (7, -0.35) -- (7.2, -0.35);
+            \node[below, secondary] at (7.1, -0.35) {$d$};
+        \end{tikzpicture}
+    \end{center}
+    The signal $C$ is active in the intervals $(t_0, t_1)$, $(t_2, t_3)$, $(t_4, t_5)$ and $(t_6, t_7)$:
+    \begin{citemize}
+        \item Before $t_0$, the output is unknown, since nothing was stored yet.
+        \item In $(t_0, t_1)$, we have $D = 1$, thus $Q = 1$. Then $Q$ keeps this value until $t_2$, even if $D$ goes back to $0$.
+        \item In $(t_2, t_3)$, we have $D = 0$, thus $Q = 0$ until $t_4$.
+        \item In $(t_4, t_5)$, the input $D$ goes from $1$ to $0$, and $Q$ follows it. Then the pulse of $D$ after $t_5$ is ignored.
+        \item In $(t_6, t_7)$, the input $D$ goes from $0$ to $1$, and $Q$ follows it. Then $Q = 1$ is kept.
+    \end{citemize}
+    Remark that the output changes after a small delay $d$, called the propagation delay (or input-to-output delay) of the latch.
+\end{eg}
+
+\section{Flip-Flops and Clock}
+A D latch may change its state many times while its control input is active. We usually want a tighter control: instead of allowing updates during the whole active interval, we only allow them when the control signal transitions.
+\begin{definition}[Flip-Flop]
+    A flip-flop (FF) is an edge-sensitive memory element. Its state can only change on a transition of the control signal, either the rising edge (from $0$ to $1$) or the falling edge (from $1$ to $0$).
+\end{definition}
+
+\begin{definition}[D Flip-Flop]
+    A D flip-flop (DFF) is a flip-flop where the output $Q$ takes the value of the input $D$ on the active edge of the control signal. At any other moment, $Q$ keeps its last value. The control input is drawn with a wedge, and with a circle when the active edge is the falling edge:
+    \begin{center}
+        \begin{tikzpicture}
+            \dff{a}{(0, 0)}{Rising edge}
+            \dff{b}{(5, 0)}{Falling edge}
+            \foreach \n in {a, b} {
+                \draw (\n-D) -- ++(-0.6, 0);
+                \draw (\n-Q) -- ++(0.6, 0);
+                \draw (\n-Qn) -- ++(0.6, 0);
+            }
+            \draw (a-clk) -- ++(-0.6, 0) node[left] {$C$};
+            \draw[thick] ($(b-clk)+(-0.08, 0)$) circle (0.08);
+            \draw ($(b-clk)+(-0.16, 0)$) -- ++(-0.44, 0) node[left] {$C$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{eg}
+    Let's draw the output $Q$ of a D flip-flop sensitive to the rising edge, for the same signals $C$ and $D$ as in the previous example:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.85]
+            \foreach \t/\n in {1/0, 4/2, 7/4, 10/6} {
+                \draw[dashed, secondary] (\t, -0.2) -- (\t, 3) node[above] {$t_{\n}$};
+            }
+            \wave{2.2}{$C$}{0}{1,2,4,5,7,8,10,11}{12}
+            \wave{1.2}{$D$}{0}{0.5,2.7,6,7.5,8.5,9.2,10.5,11.5}{12}
+            \node[left] at (0, 0.25) {$Q$};
+            \unknownwave{0}{0}{1.2}
+            \begin{scope}[shift={(1.2, 0)}]
+                \wave{0}{}{1}{3,6,9}{10.8}
+            \end{scope}
+            \foreach \t/\s in {2.7/1, 5.7/0, 8.7/1, 11.2/0} {
+                \node at (\t, 0.25) {\small $S_{\s}$};
+            }
+        \end{tikzpicture}
+    \end{center}
+    The rising edges of $C$ are at $t_0$, $t_2$, $t_4$ and $t_6$. The output takes the values $D(t_0) = 1$, $D(t_2) = 0$, $D(t_4) = 1$ and $D(t_6) = 0$, each time after the propagation delay. Hence, the flip-flop goes through the states $S_1$, $S_0$, $S_1$ and $S_0$. \\
+    Between two rising edges, all the changes of $D$ are ignored. In particular, $Q$ stays at $0$ after $t_6$, while the output of the D latch followed the change of $D$ between $t_6$ and $t_7$.
+\end{eg}
+
+\subsection{Clock Signal}
+\begin{definition}[Clock Signal]
+    A clock is a periodic signal that determines when the memory elements of a sequential circuit update their outputs. It is defined by its period $T_{Clk}$, or its frequency $f$, and its duty ratio (typically $50\%$):
+    \[
+        f = \frac{1}{T_{Clk}} \quad \text{and} \quad \text{duty ratio} = \frac{t_{\text{high}}}{T_{Clk}}
+    \]
+    where $t_{\text{high}}$ is the time during which the clock is at the high level in one period. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \foreach \x in {1, 5} {
+                \draw[dashed] (\x, 0.8) -- (\x, 1.75);
+            }
+            \draw[dashed] (2.6, 0.8) -- (2.6, 1.75);
+            \draw[dashed] (1, 0) -- (1, -0.8) (5, 0) -- (5, -0.8);
+            \node[left] at (0, 0.4) {$Clk$};
+            \draw[thick, primary] (0, 0) -- (1, 0) -- (1, 0.8) -- (2.6, 0.8) -- (2.6, 0) -- (5, 0) -- (5, 0.8) -- (6.6, 0.8) -- (6.6, 0) -- (9, 0) -- (9, 0.8) -- (10, 0.8);
+            \draw[<->, secondary, thick] (1, 1.3) -- (2.6, 1.3) node[midway, above] {$t_{\text{high}}$};
+            \draw[<->, secondary, thick] (2.6, 1.3) -- (5, 1.3) node[midway, above] {$t_{\text{low}}$};
+            \draw[<->, secondary, thick] (1, -0.5) -- (5, -0.5) node[midway, below] {$T_{Clk}$};
+            \draw[->, secondary, thick] (7.2, 1.4) node[above] {Falling edge} -- (6.7, 0.5);
+            \draw[->, secondary, thick] (8.4, -0.5) node[below] {Rising edge} -- (8.9, 0.3);
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+Digital systems use clocks to synchronize the changes of state. Typically, these changes are triggered by the rising edge of the clock, which is connected to the control input of all the flip-flops.
+
+% TODO: source says 0.33 ns for 3.3 GHz, corrected to 0.30 ns - w6c1, slide 34
+\begin{eg}
+    Here are the periods of some clocks:
+    \begin{citemize}
+        \item If $f = 100 \text{ MHz}$, then $T_{Clk} = \frac{1}{100 \cdot 10^6} \text{ s} = 10 \text{ ns}$.
+        \item If $f = 3.3 \text{ GHz}$, then $T_{Clk} = \frac{1}{3.3 \cdot 10^9} \text{ s} \approx 0.30 \text{ ns}$.
+        \item If $f = 1 \text{ kHz}$, then $T_{Clk} = \frac{1}{10^3} \text{ s} = 1 \text{ ms}$.
+    \end{citemize}
+\end{eg}
+
+\begin{definition}[Synchronous and Asynchronous Signals]
+    The active clock edge is the edge that triggers the change of state. An input is said to be:
+    \begin{citemize}
+        \item synchronous if it is taken into account only on the active edge of the clock
+        \item asynchronous if it immediately affects the state, regardless of the clock
+    \end{citemize}
+\end{definition}
+For example, the input $D$ of a flip-flop is synchronous.
+
+\begin{definition}[Clear, Preset and Clock Enable]
+    In addition to $D$ and $Clk$, a flip-flop can have other control inputs:
+    \begin{citemize}
+        \item The clear (or reset) $Clr$ sets $Q$ to $0$. An asynchronous clear acts as soon as it is active. A synchronous clear acts on the active edge of the clock, if it is active at this moment.
+        \item The preset (or set) $Set$ has the opposite effect: it sets $Q$ to $1$.
+        \item The clock enable $CE$ is typically synchronous: on the active edge of the clock, $Q$ takes the value of $D$ only if $CE$ is active.
+    \end{citemize}
+\end{definition}
+
+% Example added, not from the course
+\begin{eg}
+    Let's compare the two types of clear on a flip-flop with $D = 1$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \foreach \t in {1, 3, 5, 7, 9} {
+                \draw[dashed, secondary] (\t, -1.2) -- (\t, 2.5);
+            }
+            \clockwave{2}{$Clk$}{2}{5}
+            \wave{1}{$Clr$}{0}{3.6,5.4}{10}
+            \node[left] at (0, 0.25) {$Q$ (asynchronous)};
+            \unknownwave{0}{0}{1}
+            \begin{scope}[shift={(1, 0)}]
+                \wave{0}{}{1}{2.6,6}{9}
+            \end{scope}
+            \node[left] at (0, -0.75) {$Q$ (synchronous)};
+            \unknownwave{-1}{0}{1}
+            \begin{scope}[shift={(1, 0)}]
+                \wave{-1}{}{1}{4,6}{9}
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    The asynchronous clear acts immediately, while the synchronous clear waits for the next rising edge. In both cases, $Q$ returns to $1$ on the first rising edge where $Clr = 0$.
+\end{eg}
+
+% Example added, from the introduction of the exercise sheet Digital Design 3, not from the slides
+\begin{eg}
+    In a sequential circuit, the input $D$ is usually computed from the current state $Q$ by a combinational circuit. Let's connect $Q$ to $D$ through an inverter, with a synchronous clear:
+    \begin{center}
+        \begin{minipage}{0.32\textwidth}
+            \centering
+            \begin{tikzpicture}[scale=0.9]
+                \dff{f}{(0, 0)}{}
+                \node[notgate, rotate=180] (n) at (0, 1.5) {};
+                \draw (f-Q) -- ++(0.4, 0) coordinate (q) |- (n.input);
+                \draw (n.output) -| ($(f-D)+(-0.4, 0)$) -- (f-D);
+                \draw (q) -- ++(0.5, 0) node[right] {$Q$};
+                \node[junction] at (q) {};
+                \draw (f-clk) -- ++(-0.6, 0) node[left] {$Clk$};
+                \draw (f-bottom) -- ++(0, -0.4) node[below] {$Clr$};
+            \end{tikzpicture}
+        \end{minipage}
+        \begin{minipage}{0.62\textwidth}
+            \centering
+            \begin{tikzpicture}[scale=0.75]
+                \foreach \t/\n in {1/0, 3/1, 5/2, 7/3} {
+                    \draw[dashed, secondary] (\t, -0.2) -- (\t, 3.8) node[above] {$T = \n$};
+                }
+                \clockwave{3}{$Clk$}{2}{4}
+                \wave{2}{$Clr$}{1}{1.8}{8}
+                \node[left] at (0, 1.25) {$D$};
+                \unknownwave{1}{0}{1.3}
+                \begin{scope}[shift={(1.3, 0)}]
+                    \wave{1}{}{1}{2,4,6}{6.7}
+                \end{scope}
+                \node[left] at (0, 0.25) {$Q$};
+                \unknownwave{0}{0}{1.15}
+                \begin{scope}[shift={(1.15, 0)}]
+                    \wave{0}{}{0}{2,4,6}{6.85}
+                \end{scope}
+            \end{tikzpicture}
+        \end{minipage}
+    \end{center}
+    At $T = 0$, the flip-flop is cleared, thus $Q = 0$. After the delay of the inverter, $D = 1$, but $Q$ does not change until the next rising edge. At $T = 1$, we have $Q = 1$, and then $D = 0$. By repeating this, the output toggles at every rising edge:
+    \[
+        Q_{\text{next}} = \overline{Q}
+    \]
+    Remark that the period of $Q$ is $2T_{Clk}$, thus the frequency of $Q$ is $\frac{f}{2}$.
+\end{eg}
+
+\section{Latches and Flip-Flops in Verilog}
+Latches and flip-flops are typically described with behavioral modeling. The synthesis tools recognize very specific patterns in the code and infer the corresponding memory element. Thus, it is important to respect these patterns.
+
+\subsection{Latches}
+\begin{eg}
+    Let's describe a D latch in Verilog:
+\begin{verilog}
+module Dlatch (
+    input D,
+    input C,
+    output reg Q
+);
+    always @ (*)
+    begin
+        if (C == 1)
+            Q <= D;
+    end
+endmodule
+\end{verilog}
+    The output can change when $D$ or $C$ change, hence the sensitivity list \texttt{(*)}. The \texttt{if} statement has no \texttt{else} clause on purpose: the simulator recognizes that \texttt{Q} should not change if \texttt{C} is $0$, thus a latch is inferred. This is equivalent to adding the redundant clause \texttt{else Q <= Q;}.
+\end{eg}
+
+\begin{eg}
+    Let's add an enable input $CE$ and a reset input $Clr$ to the D latch:
+\begin{verilog}
+module Dlatch (
+    input D,
+    input C,
+    input CE,
+    input CLR,
+    output reg Q
+);
+    always @ (*)
+    begin
+        if (CLR == 1)
+            Q <= 0;
+        else if ((C == 1) && (CE == 1))
+            Q <= D;
+    end
+endmodule
+\end{verilog}
+    Since \texttt{CLR} is tested first, the reset has priority over the other inputs. The inputs \texttt{C} and \texttt{CE} have equivalent functions: both must be $1$ to open the latch. Again, there is no final \texttt{else} clause, on purpose.
+\end{eg}
+
+\subsection{Flip-Flops}
+Unlike a latch, a flip-flop only reacts to the edges of its control signal.
+
+\begin{definition}[Edge-Sensitive \texttt{always} Block]
+    To describe sequential logic with flip-flops, the sensitivity list of the \texttt{always} block contains an edge of the clock:
+    \begin{citemize}
+        \item \texttt{always @ (posedge CLK)} is executed at each rising edge of \texttt{CLK}
+        \item \texttt{always @ (negedge CLK)} is executed at each falling edge of \texttt{CLK}
+    \end{citemize}
+\end{definition}
+In such a block, only nonblocking assignments (\texttt{<=}) should be used, never blocking assignments (\texttt{=}). We will see the reason in the next subsection. As a reminder, the wedge on the clock input of a flip-flop looks like the \texttt{<} of the operator \texttt{<=}.
+
+\begin{eg}
+    Let's describe a D flip-flop triggered by the rising edge:
+\begin{verilog}
+module Dff (
+    input D,
+    input CLK,
+    output reg Q
+);
+    always @ (posedge CLK)
+    begin
+        Q <= D;
+    end
+endmodule
+\end{verilog}
+    On each rising edge of the clock, \texttt{Q} takes the value of \texttt{D}. Nothing happens at other times, thus \texttt{Q} keeps the same value at least until the next rising edge.
+\end{eg}
+
+% TODO: source says that the output is unchanged when the reset is low on a rising edge, corrected (Q takes D) - w6c1, slide 47
+\begin{eg}
+    Let's add a synchronous reset, active when it is high:
+\begin{verilog}
+module Dff (
+    input D,
+    input CLK,
+    input CLR,
+    output reg Q
+);
+    always @ (posedge CLK)
+        if (CLR == 1)
+            Q <= 0;
+        else
+            Q <= D;
+endmodule
+\end{verilog}
+    The signal \texttt{CLR} is only evaluated on the rising edge of the clock. If it is high, the output is cleared. Otherwise, \texttt{Q} takes the value of \texttt{D}. For a flip-flop triggered by the falling edge, we replace \texttt{posedge CLK} with \texttt{negedge CLK}.
+\end{eg}
+
+\begin{eg}
+    For an asynchronous reset, the sensitivity list also contains the reset input:
+\begin{verilog}
+module Dff (
+    input D,
+    input CLK,
+    input CLR,
+    output reg Q
+);
+    always @ (posedge CLK or posedge CLR)
+    begin
+        if (CLR == 1)
+            Q <= 0;
+        else
+            Q <= D;
+    end
+endmodule
+\end{verilog}
+    When \texttt{CLR} rises, the block is executed and the output is cleared, without waiting for the clock. If the block is executed and \texttt{CLR} is $0$, then a rising edge of \texttt{CLK} must have occurred. Therefore, \texttt{Q} takes the value of \texttt{D}. \\
+    It would be a mistake to omit the second \texttt{posedge} and to execute the block on any change of \texttt{CLR}. Indeed, when \texttt{CLR} goes from $1$ to $0$, the \texttt{else} clause would be executed, and \texttt{Q} would take the value of \texttt{D} even though no edge of the clock occurred.
+\end{eg}
+
+\begin{eg}
+    Let's add the complementary output to the previous flip-flop:
+\begin{verilog}
+module Dff (
+    input D, CLK, CLR,
+    output reg Q, QN
+);
+    always @ (posedge CLK or posedge CLR)
+    begin
+        if (CLR == 1) begin
+            Q <= 0;
+            QN <= 1; // complementary output
+        end
+        else begin
+            Q <= D;
+            QN <= ~D; // complementary output
+        end
+    end
+endmodule
+\end{verilog}
+    Alternatively, we can write \texttt{assign QN = \textasciitilde Q;} outside the \texttt{always} block. In this case, \texttt{QN} is a \texttt{wire} and not a \texttt{reg}.
+\end{eg}
+
+\subsection{Blocking and Nonblocking Assignments}
+The two assignment operators of Verilog model different timing behaviors.
+\begin{definition}[Nonblocking Assignment]
+    A nonblocking assignment is written \texttt{<=}. All the nonblocking assignments of an \texttt{always} block occur in parallel: the right-hand sides are first evaluated with the old values of the signals, and then all the left-hand sides are updated at the same time.
+\end{definition}
+This is exactly how the hardware behaves: all the flip-flops triggered by the same clock edge are updated simultaneously.
+
+% TODO: source uses always @ (*), but then a simulator executes the block again as soon as B or D change (D = 1 after step 0), corrected with a clock so that the values of the source are right - w6c1, slides 54-57
+\begin{eg}
+    Consider the following block, which is executed once per step, on the rising edge of the clock:
+\begin{verilog}
+always @ (posedge CLK)
+begin
+    B <= ~A;    // B depends on A
+    D <= B & C; // D depends on B and C
+    F <= E | D; // F depends on E and D
+end
+\end{verilog}
+    Initially, we have $A = B = D = 0$ and $C = E = F = 1$. Then the inputs change before each step: $A = 1$ in step 1, $C = 0$ in step 2, $E = 0$ in step 3 and $A = 0$ in step 4. Let's compute the values of $B$, $D$ and $F$:
+    \begin{citemize}
+        \item Step 0: $B \leftarrow \overline{0} = 1$, $D \leftarrow 0 \cdot 1 = 0$ and $F \leftarrow 1 + 0 = 1$. Here, $D$ is computed with the old value $B = 0$.
+        \item Step 1: $B \leftarrow \overline{1} = 0$, $D \leftarrow 1 \cdot 1 = 1$ and $F \leftarrow 1 + 0 = 1$.
+        \item Step 2: $B \leftarrow \overline{1} = 0$, $D \leftarrow 0 \cdot 0 = 0$ and $F \leftarrow 1 + 1 = 1$.
+        \item Step 3: $B \leftarrow \overline{1} = 0$, $D \leftarrow 0 \cdot 0 = 0$ and $F \leftarrow 0 + 0 = 0$.
+        \item Step 4: $B \leftarrow \overline{0} = 1$, $D \leftarrow 0 \cdot 0 = 0$ and $F \leftarrow 0 + 0 = 0$.
+    \end{citemize}
+    The values before and after the execution of the block are:
+    \[
+        \begin{array}{c|ccc|ccc|ccc}
+            & \multicolumn{3}{c|}{\text{inputs}} & \multicolumn{3}{c|}{\text{before}} & \multicolumn{3}{c}{\text{after}} \\
+            \text{step} & A & C & E & B & D & F & B & D & F \\
+            \hline
+            0 & 0 & 1 & 1 & 0 & 0 & 1 & 1 & 0 & 1 \\
+            1 & 1 & 1 & 1 & 1 & 0 & 1 & 0 & 1 & 1 \\
+            2 & 1 & 0 & 1 & 0 & 1 & 1 & 0 & 0 & 1 \\
+            3 & 1 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 \\
+            4 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0
+        \end{array}
+    \]
+\end{eg}
+Remark that the signals $B$, $D$ and $F$ do not affect each other within the same step. A change of an input propagates through them, but only one step at a time.
+
+\begin{definition}[Blocking Assignment]
+    A blocking assignment is written \texttt{=}. The blocking assignments of an \texttt{always} block occur sequentially: each one is evaluated and updates its left-hand side immediately, before the next one starts.
+\end{definition}
+
+\begin{eg}
+    Consider the same assignments, now with blocking assignments in a combinational block:
+\begin{verilog}
+always @ (*)
+begin
+    B = ~A;    // B depends on A
+    D = B & C; // D depends on B and C
+    F = E | D; // F depends on E and D
+end
+\end{verilog}
+    Initially, all the signals are $0$. Then $A = 1$ in step 1, $C = 1$ in step 2, $E = 1$ in step 3 and $A = 0$ in step 4. Each time an input changes, the block computes $B$, $D$ and $F$ again, in the order of the statements:
+    \begin{citemize}
+        \item Step 0: $B = \overline{0} = 1$, then $D = 1 \cdot 0 = 0$, then $F = 0 + 0 = 0$.
+        \item Step 1: $B = \overline{1} = 0$, then $D = 0 \cdot 0 = 0$, then $F = 0 + 0 = 0$.
+        \item Step 2: $B = \overline{1} = 0$, then $D = 0 \cdot 1 = 0$, then $F = 0 + 0 = 0$.
+        \item Step 3: $B = \overline{1} = 0$, then $D = 0 \cdot 1 = 0$, then $F = 1 + 0 = 1$.
+        \item Step 4: $B = \overline{0} = 1$, then $D = 1 \cdot 1 = 1$, then $F = 1 + 1 = 1$.
+    \end{citemize}
+    In step 4, the change of $A$ reaches $B$ and $D$ in the same step, since $D$ is computed with the value of $B$ that was just updated. Hence, the order of the assignments matters.
+\end{eg}
+
+% Example added, not from the course
+\begin{eg}
+    Let's see what goes wrong with blocking assignments in a clocked block. We want two flip-flops in series, where \texttt{Q2} receives the old value of \texttt{Q1}. Compare the two blocks:
+\begin{verilog}
+always @ (posedge CLK) begin   // correct
+    Q1 <= D;
+    Q2 <= Q1;
+end
+
+always @ (posedge CLK) begin   // wrong
+    Q1 = D;
+    Q2 = Q1;
+end
+\end{verilog}
+    Assume that $Q_1 = Q_2 = 0$ and $D = 1$. After one rising edge, the first block gives $Q_1 = 1$ and $Q_2 = 0$, as expected. In the second block, \texttt{Q1} is updated before it is read, thus $Q_1 = Q_2 = 1$. The second flip-flop does not delay the signal anymore.
+\end{eg}
+In addition, if blocking assignments are used in several sequential \texttt{always} blocks, the result of the simulation can vary with the order in which the simulator chooses to execute the blocks. With nonblocking assignments, all the right-hand sides are evaluated before any left-hand side is updated, thus the result does not depend on this order. To summarize, we use the following rules:
+\begin{citemize}
+    \item For combinational logic, use \texttt{always @ (*)} with blocking assignments (\texttt{=}) only.
+    \item For flip-flops, use \texttt{always @ (posedge CLK)} with nonblocking assignments (\texttt{<=}) only.
+    \item For latches, use \texttt{always @ (*)} with nonblocking assignments (\texttt{<=}).
+\end{citemize}
+
+\subsection{Unwanted Latches}
+In practical sequential systems, latches should be avoided, for the following reasons:
+\begin{citemize}
+    \item Latches are sensitive to glitches (hazards) on their inputs.
+    \item The output of a latch can oscillate.
+    \item Latches are level-sensitive, thus they may change their output many times during one clock period.
+\end{citemize}
+Instead, we only use D flip-flops and combinational logic, in independent \texttt{always} blocks. The blocks for the flip-flops are kept extremely simple, and the blocks for the combinational logic can be as complex as needed. \\
+However, a latch can also appear by mistake in a combinational circuit. This happens when a signal is not assigned for all the possible values of the inputs: the signal must then keep its old value, and a latch is inferred. To avoid this, the \texttt{always @ (*)} block starts by giving a default value to all the signals that it assigns. The desired assignments only come afterward.
+
+% Example added, not from the course
+\begin{eg}
+    Consider the following combinational block:
+\begin{verilog}
+always @ (*)
+begin
+    if (sel == 2'b00) y = a;
+    else if (sel == 2'b01) y = b;
+end
+\end{verilog}
+    If \texttt{sel} is \texttt{2'b10} or \texttt{2'b11}, no value is assigned to \texttt{y}, thus a latch is inferred. With a default value, the circuit is combinational:
+\begin{verilog}
+always @ (*)
+begin
+    y = 1'b0; // default value
+    if (sel == 2'b00) y = a;
+    else if (sel == 2'b01) y = b;
+end
+\end{verilog}
+\end{eg}
