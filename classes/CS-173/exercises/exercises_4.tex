@@ -1,0 +1,1025 @@
+\begin{exercise}[Week 6 Assignment, Digital Design 3, Exercise 3]
+    Consider the following circuit with two D flip-flops, and the waveforms of its inputs $D$ and $Clk$. The initial values are $Q_a = Q_b = 0$. Draw the waveforms of the outputs $Q_a$ and $Q_b$.
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \dff{a}{(0, 0)}{}
+            \dff{b}{(0, -2.2)}{}
+            \draw (a-Q) -- ++(0.7, 0) node[right] {$Q_a$};
+            \draw (b-Q) -- ++(0.7, 0) node[right] {$Q_b$};
+            \draw (-2.4, 0.45) node[left] {$D$} -- (a-D);
+            \draw (-2.4, -0.45) node[left] {$Clk$} -- (a-clk);
+            \draw (-1.2, 0.45) node[junction] {} |- (b-D);
+            \draw[thick] ($(b-clk)+(-0.09, 0)$) circle (0.09);
+            \draw (-1.7, -0.45) node[junction] {} |- ($(b-clk)+(-0.18, 0)$);
+        \end{tikzpicture}
+        \hspace{0.5cm}
+        \begin{tikzpicture}[scale=0.42, yscale=2.4]
+            \wave[secondary]{1}{$Clk$}{0}{3,7,11,15}{17}
+            \wave{0}{$D$}{0}{2,6,8,9,10,12,13,16}{17}
+            \node at (0, -0.9) {};
+        \end{tikzpicture}
+    \end{center}
+
+    \Answer
+    The first flip-flop is triggered by the rising edge of the clock. The second one has a circle on its clock input, thus it is triggered by the falling edge. We read the value of $D$ just before each active edge:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.55, yscale=1.7]
+            \foreach \t in {3, 7, 11, 15} {
+                \draw[dashed, secondary] (\t, -2.2) -- (\t, 1.7);
+            }
+            \wave[secondary]{1}{$Clk$}{0}{3,7,11,15}{17}
+            \wave{0}{$D$}{0}{2,6,8,9,10,12,13,16}{17}
+            \wave{-1}{$Q_a$}{0}{3.2}{17}
+            \wave{-2}{$Q_b$}{0}{15.2}{17}
+        \end{tikzpicture}
+    \end{center}
+    \begin{citemize}
+        \item On the two rising edges, we have $D = 1$. Thus, $Q_a$ becomes $1$ on the first one and stays at $1$ on the second one.
+        \item On the first falling edge, we have $D = 0$, thus $Q_b$ stays at $0$. On the second one, we have $D = 1$, thus $Q_b$ becomes $1$.
+    \end{citemize}
+\end{exercise}
+
+\begin{exercise}[Week 6 Assignment, Digital Design 3, Exercise 1]
+    Consider the expression $Y = A \cdot B + C$. We add a condition: if the value of $Y$ in the previous clock cycle was $1$, then $Y$ must be $0$ in the current clock cycle, for any values of $A$, $B$ and $C$. Otherwise, $Y$ is equal to $A \cdot B + C$. The reset $R$ is synchronous and active high.
+    \begin{enumerate}[label=(\alph*)]
+        \item Write the Boolean expression of the output $Y(T)$.
+        \item Draw the circuit with one D flip-flop and combinational logic.
+        \item Complete the timing diagram for the following inputs:
+    \end{enumerate}
+    \begin{center}
+        \begin{tikzpicture}[scale=0.75, yscale=1.2]
+            \wave[secondary]{4}{$Clk$}{0}{2,4,6,8,10}{12}
+            \wave{3}{$R$}{1}{3}{12}
+            \wave{2}{$A$}{1}{2.2,7.2,10.2}{12}
+            \wave{1}{$B$}{0}{4.2,7.2,9.2,11.2}{12}
+            \wave{0}{$C$}{1}{3.2,5.2,8.2}{12}
+        \end{tikzpicture}
+    \end{center}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We consider $Y(T-1)$ as an input. The two conditions are:
+        \begin{citemize}
+            \item If $Y(T-1) = 1$, then $Y(T) = 0$.
+            \item If $Y(T-1) = 0$, then $Y(T) = A \cdot B + C$.
+        \end{citemize}
+        Thus, the characteristic table is:
+        \[
+            \begin{array}{c|ccc|c}
+                Y(T-1) & A & B & C & Y(T) \\
+                \hline
+                0 & 0 & 0 & 0 & 0 \\
+                0 & 0 & 0 & 1 & 1 \\
+                0 & 0 & 1 & 0 & 0 \\
+                0 & 0 & 1 & 1 & 1 \\
+                0 & 1 & 0 & 0 & 0 \\
+                0 & 1 & 0 & 1 & 1 \\
+                0 & 1 & 1 & 0 & 1 \\
+                0 & 1 & 1 & 1 & 1 \\
+                1 & \text{x} & \text{x} & \text{x} & 0
+            \end{array}
+        \]
+        where $\text{x}$ means any value. Therefore, we have:
+        \[
+            Y(T) = \overline{Y(T-1)} \cdot (A \cdot B + C)
+        \]
+        \item The flip-flop stores $Y$, and its input $D$ is the next value of $Y$:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.9]
+                \node[andgate] (g) at (5, 0) {};
+                \node[orgate, anchor=output] (o) at (3.4, 0 |- g.input 2) {};
+                \node[andgate, anchor=output] (n) at (1.5, 0 |- o.input 1) {};
+                \node[notgate] (i) at (3.1, 1) {};
+                \dff{f}{($(g.output)+(1.4, -0.45)$)}{}
+                \draw (g.output) -- (f-D);
+                \draw (o.output) -- (g.input 2);
+                \draw (n.output) -- (o.input 1);
+                \draw (i.output) -- ++(0.25, 0) |- (g.input 1);
+                \draw (n.input 1) -- (-0.5, 0 |- n.input 1) node[above left, yshift=-4pt] {$A$};
+                \draw (n.input 2) -- (-0.5, 0 |- n.input 2) node[below left, yshift=4pt] {$B$};
+                \draw (o.input 2) -- ++(-0.3, 0) |- (-0.5, -1.1) node[left] {$C$};
+                \draw (f-Q) -- ++(1, 0) node[right] {$Y$};
+                \draw ($(f-Q)+(0.4, 0)$) node[junction] {} -- ++(0, 1.6) -| ($(i.input)+(-0.4, 0)$) -- (i.input);
+                \draw (f-clk) -- ++(-0.4, 0) |- (-0.5, -1.8) node[left] {$Clk$};
+                \draw (f-bottom) |- (-0.5, -2.4) node[left] {$R$};
+            \end{tikzpicture}
+        \end{center}
+        Remark that we could remove the inverter by using the output $\overline{Q}$ of the flip-flop.
+        \item We compute $Y$ on each rising edge, with the values just before the edge:
+        \begin{citemize}
+            \item At $T = 0$, we have $R = 1$, thus $Y = 0$.
+            \item At $T = 1$, we have $Y(0) = 0$, $A = 0$ and $B = C = 1$, thus $Y = 1 \cdot (0 \cdot 1 + 1) = 1$.
+            \item At $T = 2$, we have $Y(1) = 1$, thus $Y = 0$, even if $A \cdot B + C = 1$.
+        \end{citemize}
+        \begin{center}
+            \begin{tikzpicture}[scale=0.75, yscale=1.2]
+                \foreach \t/\n in {2/0, 6/1, 10/2} {
+                    \draw[dashed, secondary] (\t, -0.2) -- (\t, 5.7) node[above] {$T = \n$};
+                }
+                \wave[secondary]{5}{$Clk$}{0}{2,4,6,8,10}{12}
+                \wave{4}{$R$}{1}{3}{12}
+                \wave{3}{$A$}{1}{2.2,7.2,10.2}{12}
+                \wave{2}{$B$}{0}{4.2,7.2,9.2,11.2}{12}
+                \wave{1}{$C$}{1}{3.2,5.2,8.2}{12}
+                \node[left] at (0, 0.25) {$Y$};
+                \unknownwave{0}{0}{2.2}
+                \begin{scope}[shift={(2.2, 0)}]
+                    \wave{0}{}{0}{4,8}{9.8}
+                \end{scope}
+            \end{tikzpicture}
+        \end{center}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 6 Assignment, Digital Design 3, Exercise 2]
+    Write a Verilog module \texttt{D\_FF} for a D flip-flop with the inputs \texttt{clk}, \texttt{reset}, \texttt{set} and \texttt{D}, and the outputs \texttt{Q} and \texttt{Q\_n}, such that:
+    \begin{citemize}
+        \item The inputs \texttt{reset} and \texttt{set} are synchronous, and \texttt{reset} has a higher priority than \texttt{set}.
+        \item If neither \texttt{reset} nor \texttt{set} is active, \texttt{Q} takes the value of \texttt{D} at the rising edge of the clock.
+        \item The output \texttt{Q\_n} is the complement of \texttt{Q} at all times.
+    \end{citemize}
+
+    \Answer
+    Since the inputs are synchronous, the sensitivity list only contains the rising edge of the clock. The priority is given by the order of the conditions:
+\begin{verilog}
+module D_FF (
+    input clk,
+    input reset,
+    input set,
+    input D,
+    output reg Q,
+    output reg Q_n
+);
+    always @ (posedge clk) begin
+        if (reset) begin
+            Q <= 1'b0;
+            Q_n <= 1'b1;
+        end
+        else if (set) begin
+            Q <= 1'b1;
+            Q_n <= 1'b0;
+        end
+        else begin
+            Q <= D;
+            Q_n <= ~D;
+        end
+    end
+endmodule
+\end{verilog}
+    We must write \texttt{Q\_n <= \textasciitilde D;} and not \texttt{Q\_n <= \textasciitilde Q;}. Indeed, the assignments are nonblocking, thus \texttt{\textasciitilde Q} would be computed with the old value of \texttt{Q}.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2024, Question 7]
+    Consider the following circuit, where the wires with the same name are connected. The two flip-flops share the clock and an active-high synchronous reset $rst$, which are not shown:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \foreach \y/\i/\a/\b/\c/\d in {0/1/f/w/\overline{w}/\overline{Q_1}, -2.8/2/\overline{w}/f/w/\overline{Q_2}} {
+                \node[andgate] (a\i) at (0, \y+1.05) {};
+                \node[andgate] (b\i) at (0, \y-0.15) {};
+                \node[orgate] (o\i) at (2, \y+0.45) {};
+                \dff{f\i}{(4.6, \y)}{}
+                \draw (a\i.input 1) -- ++(-0.5, 0) node[above left, yshift=-5pt] {$\a$};
+                \draw (a\i.input 2) -- ++(-0.5, 0) node[below left, yshift=5pt] {$\b$};
+                \draw (b\i.input 1) -- ++(-0.5, 0) node[above left, yshift=-5pt] {$\c$};
+                \draw (b\i.input 2) -- ++(-0.5, 0) node[below left, yshift=5pt] {$\d$};
+                \draw (a\i.output) -- ++(0.3, 0) |- (o\i.input 1);
+                \draw (b\i.output) -- ++(0.3, 0) |- (o\i.input 2);
+                \draw (o\i.output) -- node[above] {$D_{\i}$} (f\i-D);
+                \draw (f\i-Qn) -- ++(0.5, 0) node[right] {$\overline{Q_{\i}}$};
+            }
+            \node[xorgate, anchor=input 1] (x) at (7.6, 0.45) {};
+            \draw (f1-Q) -- node[above] {$Q_1$} (x.input 1);
+            \draw (f2-Q) -- (9.6, -2.35) node[right] {$g$};
+            \node[above] at (6, -2.35) {$Q_2$};
+            \draw (7.1, -2.35) node[junction] {} |- (x.input 2);
+            \draw (x.output) -- (9.6, 0 |- x.output) node[right] {$f$};
+        \end{tikzpicture}
+    \end{center}
+    The number of a cycle is written after its rising edge. Given the following signals, what are the values of the outputs $f$ and $g$ at cycle $6$?
+    \begin{center}
+        \begin{tikzpicture}[scale=0.7, yscale=1.3]
+            \wave[secondary]{2}{$Clk$}{0}{1,2,3,4,5,6,7,8,9,10,11,12,13}{14}
+            \wave{1}{$rst$}{1}{2}{14}
+            \wave{0}{$w$}{0}{2,6,10}{14}
+            \foreach \n in {0, 1, 2, 3, 4, 5, 6} {
+                \draw[dashed, secondary] (2*\n+1, -0.1) -- (2*\n+1, 2.6);
+                \node[below] at (2*\n+1.6, 0) {$\n$};
+            }
+        \end{tikzpicture}
+    \end{center}
+    \begin{citemize}
+        \item $f = 1$, $g = 1$
+        \item $f = 1$, $g = 0$
+        \item $f = 0$, $g = 1$
+        \item $f = 0$, $g = 0$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the first one. From the circuit, we have:
+    \begin{align*}
+        f &= Q_1 \oplus Q_2 & D_1 &= f \cdot w + \overline{w} \cdot \overline{Q_1} \\
+        g &= Q_2 & D_2 &= f \cdot \overline{w} + w \cdot \overline{Q_2}
+    \end{align*}
+    By computing these expressions for all the values of $w$, $Q_1$ and $Q_2$, we have the following table:
+    \[
+        \begin{array}{c|cc|cc|cc}
+            w & Q_1 & Q_2 & Q_{1,\text{next}} & Q_{2,\text{next}} & f & g \\
+            \hline
+            0 & 0 & 0 & 1 & 0 & 0 & 0 \\
+            0 & 0 & 1 & 1 & 1 & 1 & 1 \\
+            0 & 1 & 0 & 0 & 1 & 1 & 0 \\
+            0 & 1 & 1 & 0 & 0 & 0 & 1 \\
+            1 & 0 & 0 & 0 & 1 & 0 & 0 \\
+            1 & 0 & 1 & 1 & 0 & 1 & 1 \\
+            1 & 1 & 0 & 1 & 1 & 1 & 0 \\
+            1 & 1 & 1 & 0 & 0 & 0 & 1
+        \end{array}
+    \]
+    Now, we follow the state $Q_1Q_2$ on each rising edge, with the value of $w$ just before the edge:
+    \begin{citemize}
+        \item Cycle $0$: $rst = 1$, thus the state is $00$.
+        \item Cycle $1$: $w = 1$, thus the state goes from $00$ to $01$.
+        \item Cycle $2$: $w = 1$, thus the state goes from $01$ to $10$.
+        \item Cycle $3$: $w = 0$, thus the state goes from $10$ to $01$.
+        \item Cycle $4$: $w = 0$, thus the state goes from $01$ to $11$.
+        \item Cycle $5$: $w = 1$, thus the state goes from $11$ to $00$.
+        \item Cycle $6$: $w = 1$, thus the state goes from $00$ to $01$.
+    \end{citemize}
+    Therefore, at cycle $6$, we have $f = 0 \oplus 1 = 1$ and $g = 1$.
+\end{exercise}
+
+\begin{exercise}[Midterm Exam 2026, Part II, Question 3]
+    Consider the following circuit with an input $X$ and an output $Y = Q_3$. An asynchronous active-low reset, which is not shown, clears the four flip-flops:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \dff{a}{(0, 0)}{}
+            \dff{b}{(3, 0)}{}
+            \node[xorgate, anchor=input 2] (x) at (5.4, 0.45) {};
+            \draw (a-D) -- ++(-0.9, 0) node[left] {$X$};
+            \draw (a-Q) -- (b-D);
+            \node[above] at (0.95, 0.45) {$Q_0$};
+            \draw (1.5, 0.45) node[junction] {} -- (1.5, 1.2) -| ($(x.input 1)+(-0.4, 0)$) -- (x.input 1);
+            \draw (b-Q) -- (x.input 2);
+            \node[above] at (4.05, 0.45) {$Q_1$};
+            \draw (a-clk) -- ++(-0.9, 0) node[left] {$Clk$};
+            \draw (-1, -0.45) node[junction] {} |- (2.1, -1.2) |- (b-clk);
+            \draw (x.output) -- node[above] {$p$} ++(0.6, 0) |- (-1.2, -1.9) |- (-0.6, -2.95);
+            \dff{c}{(0, -3.4)}{}
+            \node[andgate, anchor=input 1] (r) at (2.2, -2.95) {};
+            \node[orgate, anchor=input 2] (t) at (4.4, 0 |- r.output) {};
+            \dff{d}{($(t.output)+(1.6, -0.45)$)}{}
+            \draw (c-Q) -- node[above] {$Q_2$} (r.input 1);
+            \draw (r.output) -- node[above] {$r$} (t.input 2);
+            \draw (4, -1.9) node[junction] {} |- (t.input 1);
+            \draw (t.output) -- node[above] {$t$} (d-D);
+            \draw (d-Q) -- ++(1.5, 0) node[right] {$Y$};
+            \node[above] at ($(d-Q)+(0.35, 0)$) {$Q_3$};
+            \draw ($(d-Q)+(0.8, 0)$) node[junction] {} |- (1.7, -5.2) |- (r.input 2);
+            \draw (c-clk) -- ++(-0.9, 0) node[left] {$Clk$};
+            \draw (-1, -3.85) node[junction] {} |- ($(d-clk)+(-0.4, -0.75)$) |- (d-clk);
+        \end{tikzpicture}
+    \end{center}
+    \begin{enumerate}[label=(\alph*)]
+        \item Write a behavioral model of this circuit in Verilog, with the inputs \texttt{clk}, \texttt{reset} and \texttt{X}, and the output \texttt{Y}.
+        \item Assume that there are no delays and that all the flip-flops are initially $0$. On the rising edges $1$ to $7$ of the clock, the input $X$ is $1, 1, 0, 1, 0, 1, 0$. Find the values of all the signals and draw the timing diagram.
+        \item List all the states $(Q_0, Q_1, Q_2, Q_3)$ that can be reached from $(0,0,0,0)$, for all the possible input sequences. If some of the $16$ states cannot be reached, explain why.
+        \item The delays of the gates are $t_{\text{AND}} = 3 \text{ ns}$, $t_{\text{OR}} = 4 \text{ ns}$ and $t_{\text{XOR}} = 5 \text{ ns}$. Compute the delay of all the combinational paths from the output of a flip-flop to the input of a flip-flop, and find the critical paths.
+        \item The setup time of the flip-flops is $t_{\text{setup}} = 6 \text{ ns}$, and their clock-to-Q delay is between $1 \text{ ns}$ and $4 \text{ ns}$. Compute the maximum clock frequency.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We use one block for the combinational logic and one block for the flip-flops. The reset is asynchronous and active low, hence the \texttt{negedge reset} in the sensitivity list:
+\begin{verilog}
+module seq_circuit (
+    input clk,
+    input reset,
+    input X,
+    output reg Y
+);
+    reg [3:0] FF;
+    reg p, t, r;
+
+    always @ (*) begin
+        p = FF[0] ^ FF[1];
+        r = FF[2] & FF[3];
+        t = p | r;
+        Y = FF[3];
+    end
+
+    always @ (posedge clk or negedge reset) begin
+        if (!reset)
+            FF <= 4'b0000;
+        else begin
+            FF[0] <= X;
+            FF[1] <= FF[0];
+            FF[2] <= p;
+            FF[3] <= t;
+        end
+    end
+endmodule
+\end{verilog}
+        \item From the circuit, the inputs of the flip-flops are:
+        \[
+            D_0 = X, \quad D_1 = Q_0, \quad D_2 = p = Q_0 \oplus Q_1 \quad \text{and} \quad D_3 = t = p + r = (Q_0 \oplus Q_1) + Q_2 \cdot Q_3
+        \]
+        On each rising edge, the new state is computed with the values of the previous line. Then $p$, $r$ and $t$ are computed with the new state:
+        \[
+            \begin{array}{c|c|cccc|ccc}
+                \text{edge} & X & Q_0 & Q_1 & Q_2 & Q_3 = Y & p & r & t \\
+                \hline
+                \text{initial} & & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+                1 & 1 & 1 & 0 & 0 & 0 & 1 & 0 & 1 \\
+                2 & 1 & 1 & 1 & 1 & 1 & 0 & 1 & 1 \\
+                3 & 0 & 0 & 1 & 0 & 1 & 1 & 0 & 1 \\
+                4 & 1 & 1 & 0 & 1 & 1 & 1 & 1 & 1 \\
+                5 & 0 & 0 & 1 & 1 & 1 & 1 & 1 & 1 \\
+                6 & 1 & 1 & 0 & 1 & 1 & 1 & 1 & 1 \\
+                7 & 0 & 0 & 1 & 1 & 1 & 1 & 1 & 1
+            \end{array}
+        \]
+        From the edge $4$, the circuit alternates between the states $(1,0,1,1)$ and $(0,1,1,1)$. The timing diagram is:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.62, yscale=1.25]
+                \foreach \n in {0, 1, 2, 3, 4, 5, 6, 7} {
+                    \draw[dashed, secondary] (2*\n+0.5, -0.1) -- (2*\n+0.5, 8.7) node[above] {$\n$};
+                }
+                \wave[secondary]{8}{$Clk$}{0}{0.5,1.5,2.5,3.5,4.5,5.5,6.5,7.5,8.5,9.5,10.5,11.5,12.5,13.5,14.5,15.5}{16}
+                \wave{7}{$X$}{0}{2,6,8,10,12,14}{16}
+                \wave{6}{$Q_0$}{0}{2.5,6.5,8.5,10.5,12.5,14.5}{16}
+                \wave{5}{$Q_1$}{0}{4.5,8.5,10.5,12.5,14.5}{16}
+                \wave{4}{$Q_2$}{0}{4.5,6.5,8.5}{16}
+                \wave{3}{$Q_3 = Y$}{0}{4.5}{16}
+                \wave{2}{$p$}{0}{2.5,4.5,6.5}{16}
+                \wave{1}{$r$}{0}{4.5,6.5,8.5}{16}
+                \wave{0}{$t$}{0}{2.5}{16}
+            \end{tikzpicture}
+        \end{center}
+        \item Since $D_3 = p + r$ and $D_2 = p$, if $D_2 = 1$ then $D_3 = 1$. Thus, no transition can lead to a state with $Q_2 = 1$ and $Q_3 = 0$, and the following $4$ states cannot be reached:
+        \[
+            (0,0,1,0), \quad (0,1,1,0), \quad (1,0,1,0) \quad \text{and} \quad (1,1,1,0)
+        \]
+        Let's show that the $12$ other states can be reached. The next state is $(X, Q_0, p, t)$, thus each state has two successors, for $X = 0$ and $X = 1$:
+        \begin{citemize}
+            \item From $(0,0,0,0)$: $(0,0,0,0)$ and $(1,0,0,0)$
+            \item From $(1,0,0,0)$: $(0,1,1,1)$ and $(1,1,1,1)$
+            \item From $(1,1,1,1)$: $(0,1,0,1)$ and $(1,1,0,1)$
+            \item From $(1,1,0,1)$: $(0,1,0,0)$ and $(1,1,0,0)$
+            \item From $(0,1,0,1)$: $(0,0,1,1)$ and $(1,0,1,1)$
+            \item From $(0,0,1,1)$: $(0,0,0,1)$ and $(1,0,0,1)$
+        \end{citemize}
+        Therefore, the $12$ states with $\overline{Q_2} + Q_3 = 1$ are reachable.
+        \item We add the delays of the gates on each path:
+        \begin{align*}
+            t_{Q_0 \to D_1} &= 0 \text{ ns} && \text{(direct connection)} \\
+            t_{Q_0 \to D_2} = t_{Q_1 \to D_2} &= t_{\text{XOR}} = 5 \text{ ns} \\
+            t_{Q_0 \to D_3} = t_{Q_1 \to D_3} &= t_{\text{XOR}} + t_{\text{OR}} = 5 + 4 = 9 \text{ ns} \\
+            t_{Q_2 \to D_3} = t_{Q_3 \to D_3} &= t_{\text{AND}} + t_{\text{OR}} = 3 + 4 = 7 \text{ ns}
+        \end{align*}
+        The critical paths are the slowest ones: $Q_0 \to p \to D_3$ and $Q_1 \to p \to D_3$, with a delay of $9 \text{ ns}$.
+        \item In one clock period, the signal must leave the flip-flop, go through the critical path and arrive before the setup time of the next edge (see Chapter 6). Thus:
+        \[
+            T_{\text{min}} = 4 + 9 + 6 = 19 \text{ ns} \Implies f_{\text{max}} = \frac{1}{19 \text{ ns}} \approx 52.6 \text{ MHz}
+        \]
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Exercise Book, Part II, Exercise 40]
+    Consider the following circuit with one input $b$ and one output $x$. The reset is not shown, and all the flip-flops are initially $0$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \foreach \x/\n in {0/a, 2.8/b, 5.6/c} {
+                \dff{\n}{(\x, 0)}{}
+            }
+            \node[notgate] (n) at (7.6, 0.45) {};
+            \node[andgate, anchor=input 2] (g) at (8.7, 0.45) {};
+            \draw (a-D) -- ++(-0.9, 0) node[left] {$b$};
+            \draw (a-Q) -- node[above] {$Q_0$} (b-D);
+            \draw (b-Q) -- (c-D);
+            \node[above] at (3.75, 0.45) {$Q_1$};
+            \draw (4.2, 0.45) node[junction] {} -- (4.2, 1.3) -| ($(g.input 1)+(-0.3, 0)$) -- (g.input 1);
+            \draw (c-Q) -- node[above] {$Q_2$} (n.input);
+            \draw (n.output) -- (g.input 2);
+            \draw (g.output) -- ++(0.5, 0) node[right] {$x$};
+            \draw (a-clk) -- ++(-0.9, 0) node[left] {$Clk$};
+            \draw (-1, -0.45) node[junction] {} |- (4.65, -1.3) |- (c-clk);
+            \draw (b-clk) -- ++(-0.35, 0) -- (1.85, -1.3) node[junction] {};
+        \end{tikzpicture}
+    \end{center}
+    \begin{enumerate}[label=(\alph*)]
+        \item Complete the following waveforms for $Q_0$, $Q_1$, $Q_2$ and $x$, without delays.
+        \begin{center}
+            \begin{tikzpicture}[yscale=0.9]
+                \clockwave{1}{$Clk$}{0.9}{11}
+                \begin{scope}[xscale=0.9]
+                    \wave{0}{$b$}{0}{0.9,2.8,4.9,6.2,7.8}{11}
+                \end{scope}
+            \end{tikzpicture}
+        \end{center}
+        \item Describe the function of this circuit in words, and explain why it uses three flip-flops.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The three flip-flops are a shift register. On each rising edge, $Q_0$ takes the value of $b$, $Q_1$ takes the old value of $Q_0$ and $Q_2$ takes the old value of $Q_1$. Thus, $Q_1$ and $Q_2$ are copies of $Q_0$ with a delay of one and two clock cycles. The output is $x = Q_1 \cdot \overline{Q_2}$:
+        \begin{center}
+            \begin{tikzpicture}[yscale=0.9, xscale=0.9]
+                \foreach \t in {0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5} {
+                    \draw[dashed, secondary] (\t, -0.1) -- (\t, 5.6);
+                }
+                \clockwave{5}{$Clk$}{1}{11}
+                \wave{4}{$b$}{0}{0.9,2.8,4.9,6.2,7.8}{11}
+                \wave{3}{$Q_0$}{0}{1.5,3.5,5.5,6.5,8.5}{11}
+                \wave{2}{$Q_1$}{0}{2.5,4.5,6.5,7.5,9.5}{11}
+                \wave{1}{$Q_2$}{0}{3.5,5.5,7.5,8.5,10.5}{11}
+                \wave{0}{$x$}{0}{2.5,3.5,6.5,7.5,9.5,10.5}{11}
+            \end{tikzpicture}
+        \end{center}
+        \item The circuit is a rising edge detector. The output $x$ is $1$ when $Q_1 = 1$ and $Q_2 = 0$, which means that $b$ was $0$ and then became $1$. For each rising edge of $b$, the output $x$ is a pulse that lasts exactly one clock cycle. It starts on the second rising edge of the clock after the change of $b$. \\
+        Two flip-flops would be enough to compare two consecutive values of $b$. However, $b$ is not synchronized with the clock, and it may change close to an active edge. In this case, the first flip-flop can become metastable (see Chapter 6). The probability of metastability decreases with each flip-flop. Hence, $Q_0$ is not used in the output, and we only compare $Q_1$ and $Q_2$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 7 Assignment, Digital Design 4, Exercise 3]
+    A linear-feedback shift register (LFSR) is a shift register whose input bits are linear functions of its output bits. It generates a periodic sequence of pseudo-random numbers. With $N$ flip-flops, the period does not exceed $2^N - 1$ clock cycles. The initial value, called the seed, must be different from $0$. Consider the following LFSR with the output $Q_2Q_1Q_0$, where the asynchronous active-high reset is not shown:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \dff{a}{(0, 0)}{}
+            \node[xorgate, anchor=input 2] (x) at (2.2, 0.45) {};
+            \dff{b}{($(x.output)+(1.2, -0.45)$)}{}
+            \dff{c}{($(x.output)+(4, -0.45)$)}{}
+            \draw (a-Q) -- node[above] {$Q_0$} (x.input 2);
+            \draw (x.output) -- (b-D);
+            \draw (b-Q) -- node[above] {$Q_1$} (c-D);
+            \draw (c-Q) -- ++(1.2, 0) node[right] {$Q_2$};
+            \draw ($(c-Q)+(0.5, 0)$) node[junction] {} -- ++(0, 1.1) -| ($(a-D)+(-0.5, 0)$) -- (a-D);
+            \coordinate (t) at ($(c-Q)+(0, 1.1)$);
+            \draw (1.8, 0 |- t) node[junction] {} |- (x.input 1);
+            \draw (a-clk) -- ++(-0.9, 0) node[left] {$Clk$};
+            \draw (-1, -0.45) node[junction] {} |- ($(c-clk)+(-0.4, -0.85)$) |- (c-clk);
+            \draw (b-clk) -- ++(-0.4, 0) -- ++(0, -0.85) node[junction] {};
+        \end{tikzpicture}
+    \end{center}
+    \begin{enumerate}[label=(\alph*)]
+        \item With the seed $001_2$, what is the sequence generated in the next seven clock cycles?
+        \item What is missing in the circuit to load the seed in a single clock cycle?
+        \item Write the Verilog model of the complete LFSR.
+        \item Write a testbench for the LFSR.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item From the circuit, on each rising edge, we have:
+        \[
+            Q_{2,\text{next}} = Q_1, \quad Q_{1,\text{next}} = Q_2 \oplus Q_0 \quad \text{and} \quad Q_{0,\text{next}} = Q_2
+        \]
+        Thus, the sequence $Q_2Q_1Q_0$ is:
+        \[
+            001 \to 010 \to 100 \to 011 \to 110 \to 111 \to 101 \to 001 \to \cdots
+        \]
+        The sequence repeats after $7 = 2^3 - 1$ clock cycles, which is the maximal period. Remark that from the state $000$, the LFSR would stay at $000$ forever. This is why the seed must be different from $0$.
+        \item We need a multiplexer at the input of each flip-flop, and a $1$-bit signal $Load$ that selects between the value $F_i$ of the feedback circuit and the bit $Seed_i$ of the seed. For the flip-flop $i$, with $F_0 = Q_2$, $F_1 = Q_2 \oplus Q_0$ and $F_2 = Q_1$, we have:
+        \begin{center}
+            \begin{tikzpicture}[scale=0.9]
+                \mux{m}{(0, 0)}{2}{0,1}
+                \dff{f}{(2, -0.45)}{}
+                \draw (m-0) -- ++(-0.8, 0) node[left] {$F_i$};
+                \draw (m-1) -- ++(-0.8, 0) node[left] {$Seed_i$};
+                \draw (m-sel) -- ++(0, -0.6) node[below] {$Load$};
+                \draw (m-out) -- (f-D);
+                \draw (f-clk) -- ++(-0.4, 0) node[left] {$Clk$};
+                \draw (f-Q) -- ++(0.7, 0) node[right] {$Q_i$};
+            \end{tikzpicture}
+        \end{center}
+        \item The next state is written with a concatenation, from $Q_2$ to $Q_0$:
+\begin{verilog}
+module lfsr (
+    input clk, reset, load,
+    input [2:0] seed,
+    output reg [2:0] out
+);
+    always @ (posedge clk or posedge reset) begin
+        if (reset == 1)
+            out <= 0;
+        else if (load == 1)
+            out <= seed;
+        else
+            out <= {
+                out[1],          // D2 = Q1
+                out[2] ^ out[0], // D1 = Q2 XOR Q0
+                out[2]           // D0 = Q2
+            };
+    end
+endmodule
+\end{verilog}
+        \item We load the seed $001_2$ and compare the output with the sequence of part (a), one value per clock cycle. The sequence is stored in a vector of $8$ values of $3$ bits, and \texttt{expected[3*i +: 3]} selects the $3$ bits that start at the position \texttt{3*i}:
+\begin{verilog}
+module testbench;
+    reg clk, reset, load;
+    reg [2:0] seed;
+    wire [2:0] out;
+    reg [23:0] expected;
+    integer i;
+
+    lfsr dut (.clk(clk), .reset(reset), .load(load),
+              .seed(seed), .out(out));
+
+    always #5 clk = ~clk;
+
+    initial begin
+        // from right to left: 001, 010, 100, 011, 110, 111, 101, 001
+        expected = 24'b001_101_111_110_011_100_010_001;
+        clk = 0; reset = 0; load = 1; seed = 3'b001;
+        #10 load = 0;
+        for (i = 0; i < 8; i = i + 1) begin
+            if (out != expected[3*i +: 3])
+                $display("Cycle %0d failed: got %b", i, out);
+            #10;
+        end
+        $display("Done");
+        $finish;
+    end
+endmodule
+\end{verilog}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 7 Assignment, Digital Design 4, Exercise 2]
+    Consider an $N$-bit counter that increments on the rising edge of the clock. The bit $0$ toggles at every clock cycle, thus it is a periodic signal of frequency $\frac{f_{Clk}}{2}$. Similarly, the bit $1$ toggles every two clock cycles, thus its frequency is $\frac{f_{Clk}}{4}$, and so on:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.55, yscale=1.7]
+            \wave[secondary]{2}{$Clk$}{1}{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}{16}
+            \wave{1}{$Q_0$}{0}{2,4,6,8,10,12,14}{16}
+            \wave{0}{$Q_1$}{0}{4,8,12}{16}
+        \end{tikzpicture}
+    \end{center}
+    Design a counter whose most significant bit is a periodic signal of frequency $\frac{f_{Clk}}{4096}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item How many flip-flops are needed?
+        \item Implement this counter in Verilog, with a synchronous active-high reset.
+        \item Write a testbench that verifies the counter.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The most significant bit of an $N$-bit counter is $0$ for $2^{N-1}$ clock cycles, then $1$ for $2^{N-1}$ clock cycles. Thus, its period is $2^N$ clock cycles. We need:
+        \[
+            2^N = 4096 \Implies N = \log_2(4096) = 12
+        \]
+        Therefore, we need $12$ flip-flops. The most significant bit is low for $2048$ clock cycles, then high for $2048$ clock cycles.
+        \item The counter goes back to $0$ after $4095$ by itself, since it has exactly $12$ bits:
+\begin{verilog}
+module periodic_output (
+    input clk,
+    input rst,
+    output reg out
+);
+    reg [11:0] count;
+
+    always @ (posedge clk)
+    begin
+        if (rst == 1)
+            count <= 12'b0000_0000_0000;
+        else
+            count <= count + 1;
+    end
+
+    always @ (*) begin
+        out = count[11];
+    end
+endmodule
+\end{verilog}
+        \item After $i$ clock cycles without reset, the value of the counter is $i \bmod 4096$. Its most significant bit is the quotient of this value by $2048$:
+\begin{verilog}
+module tb_periodic_output;
+    reg clk, rst;
+    wire out;
+    integer i, expected;
+
+    periodic_output dut (.clk(clk), .rst(rst), .out(out));
+
+    always #5 clk = ~clk;
+
+    initial begin
+        clk = 0;
+        rst = 1;
+        #10 rst = 0;
+        for (i = 1; i < 5000; i = i + 1) begin
+            #10 expected = (i % 4096) / 2048;
+            if (out != expected) begin
+                $display("Error: out = %d at cycle %d", out, i);
+                $finish;
+            end
+        end
+        $display("Pass");
+        $finish;
+    end
+endmodule
+\end{verilog}
+        The loop runs for more than $4096$ cycles, thus the return to $0$ is also tested.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 8 Assignment, Digital Design 6, Exercise 1]
+    We want to design a modulo six counter that counts in the sequence $0, 1, 2, 3, 4, 5, 0, 1, \ldots$
+    \begin{enumerate}[label=(\alph*)]
+        \item What is the minimum number of flip-flops?
+        \item Implement the counter in Verilog with this number of bits, a synchronous active-high input \texttt{reset} that clears the counter, and an input \texttt{enable}. If \texttt{enable} is $0$, the counter does not change its value.
+        \item Write a testbench that verifies the counter.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The counter has $6$ possible values, thus we need $\lceil \log_2(6) \rceil = 3$ bits. Since each flip-flop stores one bit, the minimum number of flip-flops is $3$.
+        \item The counter returns to $0$ when it is enabled and its value is $5 = 101_2$:
+\begin{verilog}
+module modulo_6_counter (
+    input clk,
+    input reset,
+    input enable,
+    output reg [2:0] count
+);
+    always @ (posedge clk) begin
+        if (reset == 1)
+            count <= 3'b000;
+        else if (enable == 1) begin
+            if (count == 3'b101)
+                count <= 3'b000;
+            else
+                count <= count + 1;
+        end
+    end
+endmodule
+\end{verilog}
+        \item We first check the sequence for $9$ clock cycles, where the expected value is $i \bmod 6$. Then we disable the counter and check that it keeps its value $9 \bmod 6 = 3$:
+\begin{verilog}
+module testbench;
+    reg clk, reset, enable;
+    wire [2:0] count;
+    integer i;
+
+    modulo_6_counter dut (.clk(clk), .reset(reset),
+                          .enable(enable), .count(count));
+
+    always #5 clk = ~clk;
+
+    initial begin
+        clk = 0; reset = 1; enable = 0;
+        #10 reset = 0; enable = 1;
+        for (i = 1; i < 10; i = i + 1) begin
+            #10 if (count == i % 6)
+                $display("Pass: count = %d", count);
+            else
+                $display("Error: count = %d, not %d", count, i % 6);
+        end
+        enable = 0;
+        #10 if (count == 3) $display("Pass: count = 3");
+        else $display("Error: count = %d, not 3", count);
+        $finish;
+    end
+endmodule
+\end{verilog}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 7 Assignment, Digital Design 4, Exercise 1]
+    The following circuit has two $4$-bit counters. If $Load = 1$, a counter loads the value of $D_3D_2D_1D_0$. Otherwise, it is incremented at each clock cycle if $En = 1$, and it does not change if $En = 0$. The signal $Clr$ is only active in the first clock cycle.
+    \begin{center}
+        \begin{tikzpicture}[scale=0.82]
+            \tikzset{every node/.append style={logic gate input sep=0.3cm}}
+            \foreach \o/\k/\s in {0/x/X, -6/y/Y} {
+                \draw[primary, thick] (0, \o) rectangle (2.8, \o-4.9);
+                \node[right] at (0, \o-0.5) {\small $En$};
+                \node[right] at (0, \o-3.6) {\small $Load$};
+                \node[right] at (0, \o-4.5) {\small $Clk$};
+                \foreach \y/\i in {-1.1/0, -1.7/1, -2.3/2, -2.9/3} {
+                    \node[right] at (0, \o+\y) {\small $D_{\i}$};
+                    \draw (0, \o+\y) -- (-0.5, \o+\y) node[left] {$0$};
+                    \node[left] at (2.8, \o+\y) {\small $Q_{\i}$};
+                    \draw (2.8, \o+\y) -- (5.6, \o+\y) node[right] {$\s_{\i}$};
+                }
+                \node[orgate, anchor=output] (o\k) at (-0.6, \o-3.6) {};
+                \draw (o\k.output) -- (0, \o-3.6);
+            }
+            \node[andgate, rotate=-90] (ax) at (4.3, -4) {};
+            \node[andgate, rotate=-90, logic gate inputs=nnn] (ay) at (4.3, -10) {};
+            \draw (ax.input 2) -- (ax.input 2 |- 0, -1.1) node[junction] {};
+            \draw (ax.input 1) -- (ax.input 1 |- 0, -2.9) node[junction] {};
+            \draw (ay.input 3) -- (ay.input 3 |- 0, -7.1) node[junction] {};
+            \draw (ay.input 1) -- (ay.input 1 |- 0, -8.9) node[junction] {};
+            \draw (ax.output) -- (ay.input 2);
+            \draw (0, -0.5) -- (-0.5, -0.5) node[left] {$1$};
+            % carry of the first counter
+            \draw (4.3, -5.45) node[junction] {} -- (-2.4, -5.45) node[junction] {};
+            \draw (-2.4, -5.45) |- (ox.input 2);
+            \draw (-2.4, -5.45) |- (0, -6.5);
+            % clock and clear
+            \draw (-4.4, -4.5) node[left] {$Clk$} -- (0, -4.5);
+            \draw (-3.6, -4.5) node[junction] {} |- (0, -10.5);
+            \draw (-4.4, 0 |- ox.input 1) node[left] {$Clr$} -- (ox.input 1);
+            \draw (-3, 0 |- ox.input 1) node[junction] {} |- (oy.input 1);
+            % end of the second counter
+            \draw (ay.output) -- ++(0, -0.3) -| (-2.4, -10) |- (oy.input 2);
+        \end{tikzpicture}
+    \end{center}
+    \begin{enumerate}[label=(\alph*)]
+        \item Starting from $X = Y = 0000$, what is the sequence of values of $X = X_3X_2X_1X_0$ and $Y = Y_3Y_2Y_1Y_0$?
+        \item What is the number of possible states of one $4$-bit counter alone, and of the complete circuit?
+        \item What is the function of this circuit?
+        \item Implement the circuit in Verilog.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item From the circuit, the control signals of the two counters are:
+        \begin{align*}
+            En_X &= 1 & Load_X &= X_0 \cdot X_3 + Clr \\
+            En_Y &= X_0 \cdot X_3 & Load_Y &= X_0 \cdot X_3 \cdot Y_0 \cdot Y_3 + Clr
+        \end{align*}
+        After the first clock cycle, we have $Clr = 0$. The counter $X$ is incremented until it reaches $1001_2 = 9$, the first value with $X_0 = X_3 = 1$. During this time, $En_Y = 0$, thus $Y$ does not change. When $X = 9$, we have $Load_X = 1$ and $En_Y = 1$. Hence, in the next clock cycle, $X$ returns to $0$ and $Y$ is incremented by $1$. \\
+        This process repeats until $X = Y = 9$. Then $Load_X = Load_Y = 1$, and both counters return to $0$. Thus, the sequence $(Y, X)$ in decimal is:
+        \[
+            (0,0), (0,1), \ldots, (0,9), (1,0), (1,1), \ldots, (1,9), (2,0), \ldots, (9,9), (0,0), \ldots
+        \]
+        \item A $4$-bit counter alone can take all the values from $0000$ to $1111$, thus it has $2^4 = 16$ states. In the circuit, each counter only takes the $10$ values from $0000$ to $1001$. Therefore, the complete circuit has $10 \cdot 10 = 100$ possible states, which are the ones of the sequence above.
+        \item The circuit counts from $00$ to $99$, where each counter gives one decimal digit in binary. It is a two-digit BCD counter, where $X$ is the digit of the units and $Y$ the digit of the tens.
+        \item We use one \texttt{always} block for each counter, and continuous assignments for the gates:
+\begin{verilog}
+module counter_circuit (
+    input clk,
+    input clr,
+    output reg [3:0] X,
+    output reg [3:0] Y
+);
+    // Boolean logic for the load and enable signals
+    wire load_X, load_Y, enable_X, enable_Y;
+    assign enable_X = 1'b1;
+    assign enable_Y = X[0] & X[3];
+    assign load_X = clr | (X[0] & X[3]);
+    assign load_Y = clr | (X[0] & X[3] & Y[0] & Y[3]);
+
+    always @ (posedge clk) begin // counter for X
+        if (load_X == 1'b1)
+            X <= 4'b0000;
+        else if (enable_X == 1'b1)
+            X <= X + 1;
+    end
+
+    always @ (posedge clk) begin // counter for Y
+        if (load_Y == 1'b1)
+            Y <= 4'b0000;
+        else if (enable_Y == 1'b1)
+            Y <= Y + 1;
+    end
+endmodule
+\end{verilog}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Exercise Book, Part II, Exercise 37]
+    We want to design a $4$-bit synchronous counter that can count up or down.
+    \begin{enumerate}[label=(\alph*)]
+        \item Implement the counter in Verilog, with the following inputs:
+        \begin{citemize}
+            \item A synchronous active-high input \texttt{reset} that clears the counter.
+            \item An input \texttt{load} and a $4$-bit input \texttt{load\_val}. When \texttt{load} is $1$, the counter takes the value \texttt{load\_val}.
+            \item An input \texttt{up}. If it is $1$, the counter is incremented, otherwise it is decremented.
+        \end{citemize}
+        The counter goes from its maximum value to $0$ when it is incremented, and from $0$ to its maximum value when it is decremented.
+        \item Write a testbench that verifies the counter.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We select between $+1$ and $-1$ with the ternary operator \texttt{condition ? a : b}, which returns \texttt{a} if the condition is true and \texttt{b} otherwise:
+\begin{verilog}
+module up_down_counter (
+    input clk,
+    input reset,
+    input load,
+    input [3:0] load_val,
+    input up,
+    output reg [3:0] count
+);
+    always @ (posedge clk) begin
+        if (reset == 1)
+            count <= 4'b0000;
+        else if (load == 1)
+            count <= load_val;
+        else
+            count <= count + ((up == 1) ? 1 : -1);
+    end
+endmodule
+\end{verilog}
+        % TODO: source writes the equivalent if-else with blocking assignments, corrected to nonblocking ones - Exercise Book, page 193
+        The last assignment is equivalent to the following statement:
+\begin{verilog}
+if (up == 1)
+    count <= count + 1;
+else
+    count <= count - 1;
+\end{verilog}
+        The overflows need no special case. Since \texttt{count} has $4$ bits, the result is computed modulo $2^4$: we have $1111_2 + 1 = 0000_2$ and $0000_2 - 1 = 1111_2$.
+        \item We test the reset, ten increments, ten decrements, one more decrement from $0$, and the parallel load:
+\begin{verilog}
+module testbench;
+    reg clk, reset, load, up;
+    reg [3:0] load_val;
+    wire [3:0] count;
+
+    up_down_counter dut (.clk(clk), .reset(reset), .load(load),
+        .load_val(load_val), .up(up), .count(count));
+
+    always #5 clk = ~clk;
+
+    initial begin
+        clk = 0; reset = 1; load = 0; up = 1; load_val = 4'b0101;
+        #10 reset = 0;
+        if (count != 4'b0000) $display("Reset failed");
+        #100 if (count != 4'b1010) $display("Increment failed");
+        up = 0;
+        #100 if (count != 4'b0000) $display("Decrement failed");
+        #10 if (count != 4'b1111) $display("Overflow failed");
+        load = 1;
+        #10 if (count != 4'b0101) $display("Load failed");
+        $display("Done");
+        $finish;
+    end
+endmodule
+\end{verilog}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 8 Assignment, Digital Design 7, Exercise 1]
+    A triangle counter counts up until it reaches the maximum value (all ones), then it counts down until it reaches $0$, and repeats the same pattern. The following circuit is a two-bit triangle counter, where the wires with the same name are connected. The bits of the count are $s_1$ and $s_0$, and $d$ is the direction of counting:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            % direction
+            \node[andgate] (g) at (0, 1.2) {};
+            \node[andgate, logic gate inputs=nnn, logic gate input sep=0.38cm, minimum height=1.15cm] (a) at (0, -0.3) {};
+            \node[orgate] (o) at (2.2, 0.45) {};
+            \dff{d}{(4.4, 0)}{}
+            \draw (g.input 1) -- ++(-0.4, 0) node[above left, yshift=-5pt] {$s_1$};
+            \draw (g.input 2) -- ++(-0.4, 0) node[below left, yshift=5pt] {$d$};
+            \foreach \i/\l in {1/s_1, 2/\overline{d}, 3/\overline{s_0}} {
+                \draw (a.input \i) -- ++(-0.4, 0) node[left] {\small $\l$};
+            }
+            \draw (g.output) -- ++(0.4, 0) |- (o.input 1);
+            \draw (a.output) -- node[above] {$a$} ++(0.4, 0) |- (o.input 2);
+            \draw (o.output) -- (d-D);
+            \draw (d-Q) -- ++(0.5, 0) node[right] {$d$};
+            \draw (d-Qn) -- ++(0.5, 0) node[right] {$\overline{d}$};
+            % least significant bit
+            \node[andgate, logic gate inputs=nnn, logic gate input sep=0.38cm, minimum height=1.15cm] (b) at (0, -2.6) {};
+            \node[orgate, anchor=input 1] (p) at (1.8, -2.6) {};
+            \path (4.4, 0 |- p.output) ++(0, -0.45) coordinate (E);
+            \dff{e}{(E)}{}
+            \foreach \i/\l in {1/s_1, 2/d, 3/\overline{s_0}} {
+                \draw (b.input \i) -- ++(-0.4, 0) node[left] {\small $\l$};
+            }
+            \draw (b.output) -- node[above] {$b$} (p.input 1);
+            \draw (p.input 2) -- ++(-0.3, 0) |- (1.1, -3.6) node[left] {$\overline{s_0}$};
+            \draw (p.output) -- (e-D);
+            \draw (e-Q) -- ++(0.5, 0) node[right] {$s_0$};
+            \draw (e-Qn) -- ++(0.5, 0) node[right] {$\overline{s_0}$};
+            % most significant bit
+            \node[xorgate] (c) at (0, -4.9) {};
+            \node[xorgate, anchor=input 1] (q) at (1.8, -4.9) {};
+            \path (4.4, 0 |- q.output) ++(0, -0.45) coordinate (F);
+            \dff{f}{(F)}{}
+            \draw (c.input 1) -- ++(-0.4, 0) node[above left, yshift=-5pt] {$s_1$};
+            \draw (c.input 2) -- ++(-0.4, 0) node[below left, yshift=5pt] {$d$};
+            \draw (c.output) -- node[above] {$c$} (q.input 1);
+            \draw (q.input 2) -- ++(-0.3, 0) |- (1.1, -5.8) node[left] {$s_0$};
+            \draw (q.output) -- (f-D);
+            \draw (f-Q) -- ++(0.5, 0) node[right] {$s_1$};
+        \end{tikzpicture}
+    \end{center}
+    The clock and an asynchronous active-low reset, which clears the three flip-flops, are not shown. Write a behavioral model of this circuit in Verilog, where the output is the vector \texttt{s}, and verify that it is a triangle counter.
+
+    \Answer
+    From the circuit, the inputs of the flip-flops are:
+    \begin{align*}
+        d_{\text{next}} &= s_1 d + a = s_1 d + s_1 \overline{d} \, \overline{s_0} \\
+        s_{0,\text{next}} &= \overline{s_0} + b = \overline{s_0} + s_1 d \, \overline{s_0} \\
+        s_{1,\text{next}} &= c \oplus s_0 = s_1 \oplus d \oplus s_0
+    \end{align*}
+    As usual, we use one block for the combinational logic and one block for the flip-flops:
+\begin{verilog}
+module triangle_counter (
+    input clk,
+    input reset,
+    output reg [1:0] s
+);
+    reg [1:0] s_next;
+    reg d, d_next;
+    reg a, b, c;
+
+    always @ (*) begin
+        a = s[1] & ~d & ~s[0];
+        b = s[1] & d & ~s[0];
+        c = s[1] ^ d;
+        d_next = (s[1] & d) | a;
+        s_next[0] = ~s[0] | b;
+        s_next[1] = c ^ s[0];
+    end
+
+    always @ (posedge clk or negedge reset) begin
+        if (!reset) begin
+            s <= 2'b00;
+            d <= 1'b0;
+        end
+        else begin
+            s <= s_next;
+            d <= d_next;
+        end
+    end
+endmodule
+\end{verilog}
+    Let's follow the states from the reset:
+    \[
+        \begin{array}{ccc|ccc}
+            d & s_1 & s_0 & d_{\text{next}} & s_{1,\text{next}} & s_{0,\text{next}} \\
+            \hline
+            0 & 0 & 0 & 0 & 0 & 1 \\
+            0 & 0 & 1 & 0 & 1 & 0 \\
+            0 & 1 & 0 & 1 & 1 & 1 \\
+            1 & 1 & 1 & 1 & 1 & 0 \\
+            1 & 1 & 0 & 1 & 0 & 1 \\
+            1 & 0 & 1 & 0 & 0 & 0
+        \end{array}
+    \]
+    The last line leads to the first state. Therefore, the sequence of $s_1s_0$ is:
+    \[
+        00 \to 01 \to 10 \to 11 \to 10 \to 01 \to 00 \to \cdots
+    \]
+    This is the sequence of a two-bit triangle counter. Remark that the bit $d$ is necessary: the count $01$ is followed by $10$ or by $00$, depending on the direction.
+\end{exercise}
+
+% Same exercise as Final Exam 2024, Question 11
+\begin{exercise}[Week 8 Assignment, Digital Design 6, Exercise 2]
+    In the Excess-3 code, a decimal digit $d$ is represented by the $4$-bit binary value of $d + 3$. For example, $0$ is represented by $0011_2$ and $9$ by $1100_2$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Write a behavioral Verilog module \texttt{Excess3Cnt} for a counter from $0$ to $9$ in Excess-3 code. It has a clock input (rising edge), a $4$-bit input \texttt{CIN}, a $4$-bit output \texttt{COUT} and the following synchronous inputs, from the highest to the lowest priority:
+        \begin{citemize}
+            \item \texttt{INIT}: the output is initialized to $0011_2$.
+            \item \texttt{LOAD}: the counter loads the Excess-3 representation of the digit \texttt{CIN}, which is given in binary.
+            \item \texttt{EN}: the output is incremented by one. After the maximum value $1100_2$, it returns to $0011_2$.
+        \end{citemize}
+        \item Write a module \texttt{TwoDigitCnt} with two instances of \texttt{Excess3Cnt}, one for the units and one for the tens. It has the inputs \texttt{EN}, \texttt{INIT} and \texttt{LOAD}, with the same meaning for the two-digit value: \texttt{LOAD} loads the digit of the $4$-bit input \texttt{DIN} in both counters, and the value after $(1100 \; 1100)_2$ is $(0011 \; 0011)_2$. The $4$-bit output \texttt{DOUT} shows the units if the asynchronous input \texttt{READ} is $0$, and the tens otherwise.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The order of the conditions gives the priorities. For the load, we add $3$ to the input:
+\begin{verilog}
+module Excess3Cnt (
+    input [3:0] CIN,
+    input clk, EN, INIT, LOAD,
+    output reg [3:0] COUT
+);
+    always @ (posedge clk) begin
+        if (INIT)
+            COUT <= 4'b0011;       // minimum value
+        else if (LOAD)
+            COUT <= CIN + 4'b0011; // convert to Excess-3
+        else if (EN) begin
+            if (COUT == 4'b1100)
+                COUT <= 4'b0011;   // wrap around
+            else
+                COUT <= COUT + 4'b0001;
+        end
+    end
+endmodule
+\end{verilog}
+        \item The units are incremented each time $EN = 1$. The tens are incremented only when $EN = 1$ and the units are at their maximum value, since the units return to $0$ at the same edge:
+\begin{verilog}
+module TwoDigitCnt (
+    input [3:0] DIN,
+    input READ, clk, EN, INIT, LOAD,
+    output reg [3:0] DOUT
+);
+    wire [3:0] w_units;
+    wire [3:0] w_tens;
+    reg w_tens_en;
+
+    Excess3Cnt units (.CIN(DIN), .clk(clk), .EN(EN),
+        .INIT(INIT), .LOAD(LOAD), .COUT(w_units));
+    Excess3Cnt tens (.CIN(DIN), .clk(clk), .EN(w_tens_en),
+        .INIT(INIT), .LOAD(LOAD), .COUT(w_tens));
+
+    // Output selection
+    always @ (*) begin
+        if (READ) DOUT = w_tens;
+        else DOUT = w_units;
+    end
+
+    // Enable signal of the tens
+    always @ (*) begin
+        w_tens_en = (w_units == 4'b1100) && EN;
+    end
+endmodule
+\end{verilog}
+        The input \texttt{READ} is asynchronous, thus the output is selected by a combinational block, which is a multiplexer.
+    \end{enumerate}
+\end{exercise}
