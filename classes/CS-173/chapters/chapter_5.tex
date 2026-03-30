@@ -1,0 +1,534 @@
+\chapter{Implementation Technology}
+Until now, we considered logic gates as ideal objects that compute their output instantly and for free. In this chapter, we see how gates are built from transistors, and why real gates need time and energy to change their output.
+
+\section{Transistors}
+\begin{definition}[MOS Transistor]
+    A metal-oxide-semiconductor (MOS) transistor is a switch controlled by a voltage. It has three terminals: the gate $G$, the drain $D$ and the source $S$. The voltage $V_G$ at the gate decides whether the switch between the drain and the source is open or closed. The resistance between the drain and the source is denoted by $R_{DS}$. We have:
+    \begin{citemize}
+        \item $R_{DS} \to 0$ if the switch is closed (the transistor is ON)
+        \item $R_{DS} \to \infty$ if the switch is open (the transistor is OFF)
+    \end{citemize}
+\end{definition}
+There are two types of MOS transistors, NMOS and PMOS, that react in opposite ways to the voltage at the gate. We denote by $V_{DD}$ the voltage of the supply and by $Gnd$ the ground, which is at $0\text{ V}$.
+
+\begin{definition}[NMOS Transistor]
+    An NMOS transistor controlled by an input variable $x$ is open if $x = 0$ and closed if $x = 1$. When it is used in a logic gate, its source is on the side of the ground. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \tikzset{nmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25); \draw (-0.37, 0) -- (-0.8, 0) coordinate (-G);},
+                ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);},
+                contact/.style={circle, draw, inner sep=0pt, minimum size=4pt}}
+            % Symbol
+            \pic (T) at (0, 0) {nmos};
+            \pic at (0, -0.9) {ground};
+            \draw (0, 0.6) -- (0, 1) node[above] {$V_D$} (0, -0.6) -- (0, -0.9);
+            \node[left] at (T-G) {$V_G$};
+            \node[below] at (0, -1.2) {$Gnd$};
+            \foreach \p/\n in {(0.1, 0.5)/drain, (-1.65, 0.45)/gate, (0.1, -0.5)/source} \node[right, secondary] at \p {\small \n};
+            % Closed switch
+            \begin{scope}[shift={(4, 0)}]
+                \node[contact] (a) at (0, 0.35) {}; \node[contact] (b) at (0, -0.35) {};
+                \draw[primary, thick] (a) -- (b);
+                \draw (0, 1) node[above] {$V_D = 0\text{ V}$} -- (a) (b) -- (0, -0.9);
+                \pic at (0, -0.9) {ground};
+                \node[right] at (0.2, 0) {$R_{DS} \to 0$};
+                \node[below] at (0, -1.2) {$V_G = V_{DD}$};
+            \end{scope}
+            % Open switch
+            \begin{scope}[shift={(7.8, 0)}]
+                \node[contact] (a) at (0, 0.35) {}; \node[contact] (b) at (0, -0.35) {};
+                \draw[primary, thick] (b) -- (-0.4, 0.2);
+                \draw (0, 1) node[above] {$V_D$} -- (a) (b) -- (0, -0.9);
+                \pic at (0, -0.9) {ground};
+                \node[right] at (0.2, 0) {$R_{DS} \to \infty$};
+                \node[below] at (0, -1.2) {$V_G = 0\text{ V}$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{definition}[PMOS Transistor]
+    A PMOS transistor controlled by an input variable $x$ is open if $x = 1$ and closed if $x = 0$. When it is used in a logic gate, its source is on the side of the supply. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \tikzset{pmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25) (-0.44, 0) circle (0.06); \draw (-0.5, 0) -- (-0.8, 0) coordinate (-G);},
+                contact/.style={circle, draw, inner sep=0pt, minimum size=4pt}}
+            % Symbol
+            \pic (T) at (0, 0) {pmos};
+            \draw[->] (0, 0.6) -- (0, 1) node[above] {$V_{DD}$};
+            \draw (0, -0.6) -- (0, -0.9) node[below] {$V_D$};
+            \node[left] at (T-G) {$V_G$};
+            \foreach \p/\n in {(0.1, 0.5)/source, (-1.65, 0.45)/gate, (0.1, -0.5)/drain} \node[right, secondary] at \p {\small \n};
+            % Closed switch
+            \begin{scope}[shift={(4, 0)}]
+                \node[contact] (a) at (0, 0.35) {}; \node[contact] (b) at (0, -0.35) {};
+                \draw[primary, thick] (a) -- (b);
+                \draw[->] (a) -- (0, 1) node[above] {$V_{DD}$};
+                \draw (b) -- (0, -0.9) node[below] {$V_D = V_{DD}$};
+                \node[right] at (0.2, 0) {$R_{DS} \to 0$};
+                \node[below] at (0, -1.4) {$V_G = 0\text{ V}$};
+            \end{scope}
+            % Open switch
+            \begin{scope}[shift={(7.8, 0)}]
+                \node[contact] (a) at (0, 0.35) {}; \node[contact] (b) at (0, -0.35) {};
+                \draw[primary, thick] (a) -- (-0.4, -0.2);
+                \draw[->] (a) -- (0, 1) node[above] {$V_{DD}$};
+                \draw (b) -- (0, -0.9) node[below] {$V_D$};
+                \node[right] at (0.2, 0) {$R_{DS} \to \infty$};
+                \node[below] at (0, -1.4) {$V_G = V_{DD}$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+Remark that the only difference between the two symbols is the small circle at the gate of the PMOS transistor. As for logic gates, it represents a complement.
+
+\subsection{CMOS Gates}
+\begin{definition}[CMOS Technology]
+    The complementary MOS (CMOS) technology combines PMOS and NMOS transistors in the same circuit. A CMOS gate with inputs $x_1, \ldots, x_n$ and one output $f$ consists of two networks of transistors:
+    \begin{citemize}
+        \item The pull-up network is composed of PMOS transistors. It connects the output to $V_{DD}$ when $f = 1$.
+        \item The pull-down network is composed of NMOS transistors. It connects the output to $Gnd$ when $f = 0$.
+    \end{citemize}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \tikzset{ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);}}
+            \node[block, minimum width=2.6cm, minimum height=1.2cm] (up) at (0, 1.9) {Pull-up\\network};
+            \node[block, minimum width=2.6cm, minimum height=1.2cm] (down) at (0, 0) {Pull-down\\network};
+            \draw[->] (up.north) -- ++(0, 0.4) node[above] {$V_{DD}$};
+            \draw (down.south) -- ++(0, -0.15) coordinate (g);
+            \pic at (g) {ground};
+            \draw (up.south) -- (down.north);
+            \node[junction] at (0, 0.95) {};
+            \draw (0, 0.95) -- (2.2, 0.95) node[right] {$V_f$};
+            \draw (-3.4, 0.3) node[left] {$V_{x_1}$} -- (-1.3, 0.3);
+            \draw (-3.4, -0.4) node[left] {$V_{x_n}$} -- (-1.3, -0.4);
+            \node at (-3.1, 0.03) {\small $\vdots$};
+            \foreach \p in {(-2.7, 0.3), (-2, -0.4)} \node[junction] at \p {};
+            \draw (-2.7, 0.3) |- (-1.3, 2.2);
+            \draw (-2, -0.4) |- (-1.3, 1.6);
+            \node[right, secondary] at (1.4, 2.2) {\small PMOS};
+            \node[right, secondary] at (1.4, -0.3) {\small NMOS};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The two networks have the same number of transistors and are dual to one another: transistors in series in one network correspond to transistors in parallel in the other one. Thus, for every input, exactly one of the two networks connects the output.
+
+\begin{eg}
+    Let's find the function of the following CMOS circuit, with one PMOS and one NMOS transistor:
+    \begin{center}
+        \begin{tikzpicture}[baseline=(current bounding box.center)]
+            \tikzset{nmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25); \draw (-0.37, 0) -- (-0.8, 0) coordinate (-G);},
+                pmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25) (-0.44, 0) circle (0.06); \draw (-0.5, 0) -- (-0.8, 0) coordinate (-G);},
+                ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);}}
+            \pic (T1) at (0, 1.3) {pmos};
+            \pic (T2) at (0, 0) {nmos};
+            \pic at (0, -0.6) {ground};
+            \draw[->] (0, 1.9) -- (0, 2.2) node[above] {$V_{DD}$};
+            \draw (0, 0.7) -- (0, 0.6) (T1-G) -- (T2-G);
+            \foreach \p in {(0, 0.65), (-0.8, 0.65)} \node[junction] at \p {};
+            \draw (-0.8, 0.65) -- (-1.4, 0.65) node[left] {$V_x$};
+            \draw (0, 0.65) -- (0.7, 0.65) node[right] {$V_f$};
+            \foreach \p/\n in {(0.05, 1.3)/1, (0.05, 0)/2} \node[right] at \p {\small $T_\n$};
+        \end{tikzpicture}
+        \hspace{0.7cm}
+        $\begin{array}{c|cc|c}
+            V_x & T_1 & T_2 & V_f \\
+            \hline
+            Gnd & \text{ON} & \text{OFF} & V_{DD} \\
+            V_{DD} & \text{OFF} & \text{ON} & Gnd
+        \end{array}$
+        \hspace{0.7cm}
+        $\begin{array}{c|cc|c}
+            x & T_1 & T_2 & f \\
+            \hline
+            0 & \text{ON} & \text{OFF} & 1 \\
+            1 & \text{OFF} & \text{ON} & 0
+        \end{array}$
+    \end{center}
+    When $x = 0$, the PMOS transistor $T_1$ connects the output to $V_{DD}$. When $x = 1$, the NMOS transistor $T_2$ connects the output to $Gnd$. Thus, we have $f = \overline{x}$. Therefore, this circuit is a NOT gate, also called a CMOS inverter.
+\end{eg}
+
+\begin{eg}
+    Let's find the function of the following CMOS gate, with two PMOS transistors in series and two NMOS transistors in parallel:
+    \begin{center}
+        \begin{tikzpicture}[baseline=(current bounding box.center)]
+            \tikzset{nmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25); \draw (-0.37, 0) -- (-0.8, 0) coordinate (-G);},
+                pmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25) (-0.44, 0) circle (0.06); \draw (-0.5, 0) -- (-0.8, 0) coordinate (-G);},
+                ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);}}
+            \pic (T1) at (0, 2.6) {pmos};
+            \pic (T2) at (0, 1.4) {pmos};
+            \pic (T3) at (-1.7, 0) {nmos};
+            \pic (T4) at (0, 0) {nmos};
+            \pic at (0, -0.6) {ground};
+            \draw[->] (0, 3.2) -- (0, 3.5) node[above] {$V_{DD}$};
+            \draw (0, 0.8) -- (0, 0.6) (-1.7, 0.6) -- (0.7, 0.6) node[right] {$V_f$};
+            \draw (-1.7, -0.6) -- (0, -0.6);
+            \foreach \p in {(0, 0.6), (0, -0.6)} \node[junction] at \p {};
+            \draw (T1-G) -- (-3.2, 2.6) node[left] {$V_{x_1}$};
+            \draw (T2-G) -- (-3.2, 1.4) node[left] {$V_{x_2}$};
+            \draw (-2.7, 2.6) |- (T3-G);
+            \draw (-1.1, 1.4) |- (T4-G);
+            \foreach \p in {(-2.7, 2.6), (-1.1, 1.4)} \node[junction] at \p {};
+            \foreach \p/\n in {(0.05, 2.6)/1, (0.05, 1.4)/2, (-1.7, 0)/3, (0.05, 0)/4} \node[right] at \p {\small $T_\n$};
+        \end{tikzpicture}
+        \hspace{0.5cm}
+        $\begin{array}{cc|cccc|c}
+            x_1 & x_2 & T_1 & T_2 & T_3 & T_4 & f \\
+            \hline
+            0 & 0 & \text{ON} & \text{ON} & \text{OFF} & \text{OFF} & 1 \\
+            0 & 1 & \text{ON} & \text{OFF} & \text{OFF} & \text{ON} & 0 \\
+            1 & 0 & \text{OFF} & \text{ON} & \text{ON} & \text{OFF} & 0 \\
+            1 & 1 & \text{OFF} & \text{OFF} & \text{ON} & \text{ON} & 0
+        \end{array}$
+    \end{center}
+    The output is connected to $V_{DD}$ only if both $T_1$ and $T_2$ are ON, which means that $x_1 = x_2 = 0$. In all the other cases, $T_3$ or $T_4$ connects the output to $Gnd$. Thus, we have $f = \overline{x_1 + x_2}$. Therefore, this circuit is a NOR gate, and it costs four transistors.
+\end{eg}
+The cost of a gate (its size, or area) is measured by its number of transistors.
+
+\begin{eg}
+    Now let's consider the dual circuit, with two PMOS transistors in parallel and two NMOS transistors in series:
+    \begin{center}
+        \begin{tikzpicture}[baseline=(current bounding box.center)]
+            \tikzset{nmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25); \draw (-0.37, 0) -- (-0.8, 0) coordinate (-G);},
+                pmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25) (-0.44, 0) circle (0.06); \draw (-0.5, 0) -- (-0.8, 0) coordinate (-G);},
+                ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);}}
+            \pic (T1) at (-1.7, 2.6) {pmos};
+            \pic (T2) at (0, 2.6) {pmos};
+            \pic (T3) at (0, 1.2) {nmos};
+            \pic (T4) at (0, 0) {nmos};
+            \pic at (0, -0.6) {ground};
+            \draw (-1.7, 3.2) -- (0, 3.2);
+            \draw[->] (0, 3.2) -- (0, 3.5) node[above] {$V_{DD}$};
+            \draw (-1.7, 2) -- (0.7, 2) node[right] {$V_f$} (0, 2) -- (0, 1.8);
+            \foreach \p in {(0, 3.2), (0, 2)} \node[junction] at \p {};
+            \draw (T3-G) -- (-3.2, 1.2) node[left] {$V_{x_1}$};
+            \draw (T4-G) -- (-3.2, 0) node[left] {$V_{x_2}$};
+            \draw (-2.7, 1.2) |- (T1-G);
+            \draw (-1.1, 0) |- (T2-G);
+            \foreach \p in {(-2.7, 1.2), (-1.1, 0)} \node[junction] at \p {};
+            \foreach \p/\n in {(-1.7, 2.6)/1, (0.05, 2.6)/2, (0.05, 1.2)/3, (0.05, 0)/4} \node[right] at \p {\small $T_\n$};
+        \end{tikzpicture}
+        \hspace{0.5cm}
+        $\begin{array}{cc|cccc|c}
+            x_1 & x_2 & T_1 & T_2 & T_3 & T_4 & f \\
+            \hline
+            0 & 0 & \text{ON} & \text{ON} & \text{OFF} & \text{OFF} & 1 \\
+            0 & 1 & \text{ON} & \text{OFF} & \text{OFF} & \text{ON} & 1 \\
+            1 & 0 & \text{OFF} & \text{ON} & \text{ON} & \text{OFF} & 1 \\
+            1 & 1 & \text{OFF} & \text{OFF} & \text{ON} & \text{ON} & 0
+        \end{array}$
+    \end{center}
+    The output is connected to $Gnd$ only if both $T_3$ and $T_4$ are ON, which means that $x_1 = x_2 = 1$. In all the other cases, $T_1$ or $T_2$ connects the output to $V_{DD}$. Thus, we have $f = \overline{x_1 x_2}$. Therefore, this circuit is a NAND gate, and it also costs four transistors.
+\end{eg}
+
+\begin{eg}
+    To build an AND gate, we place an inverter after a NAND gate:
+    \begin{center}
+        \begin{tikzpicture}
+            \tikzset{nmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25); \draw (-0.37, 0) -- (-0.8, 0) coordinate (-G);},
+                pmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25) (-0.44, 0) circle (0.06); \draw (-0.5, 0) -- (-0.8, 0) coordinate (-G);},
+                ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);}}
+            % NAND gate
+            \pic (T1) at (-1.7, 2.6) {pmos};
+            \pic (T2) at (0, 2.6) {pmos};
+            \pic (T3) at (0, 1.2) {nmos};
+            \pic (T4) at (0, 0) {nmos};
+            \pic at (0, -0.6) {ground};
+            \draw (-1.7, 3.2) -- (0, 3.2);
+            \draw[->] (0, 3.2) -- (0, 3.5) node[above] {$V_{DD}$};
+            \draw (-1.7, 2) -- (2.1, 2) (0, 2) -- (0, 1.8);
+            \foreach \p in {(0, 3.2), (0, 2)} \node[junction] at \p {};
+            \draw (T3-G) -- (-3.6, 1.2) node[left] {$V_{x_1}$};
+            \draw (T4-G) -- (-3.6, 0) node[left] {$V_{x_2}$};
+            \draw (-2.7, 1.2) |- (T1-G);
+            \draw (-1.1, 0) |- (T2-G);
+            \foreach \p in {(-2.7, 1.2), (-1.1, 0)} \node[junction] at \p {};
+            \foreach \p/\n in {(-1.7, 2.6)/1, (0.05, 2.6)/2, (0.05, 1.2)/3, (0.05, 0)/4} \node[right] at \p {\small $T_\n$};
+            % Inverter
+            \pic (T5) at (2.9, 2.6) {pmos};
+            \pic (T6) at (2.9, 1.2) {nmos};
+            \pic at (2.9, 0.6) {ground};
+            \draw[->] (2.9, 3.2) -- (2.9, 3.5) node[above] {$V_{DD}$};
+            \draw (T5-G) -- (T6-G) (2.9, 2) -- (2.9, 1.8) (2.9, 1.9) -- (4.2, 1.9) node[right] {$V_f$};
+            \foreach \p in {(2.1, 2), (2.9, 1.9)} \node[junction] at \p {};
+            \node[above] at (1.45, 2) {$V_y$};
+            \foreach \p/\n in {(2.95, 2.6)/5, (2.95, 1.2)/6} \node[right] at \p {\small $T_\n$};
+            % Frames
+            \draw[secondary, dashed, rounded corners=4pt] (-3, -1) rectangle (0.95, 3.4);
+            \draw[secondary, dashed, rounded corners=4pt] (1.85, 0.2) rectangle (3.65, 3.4);
+            \node[secondary, below] at (-1.05, -1) {\small NAND};
+            \node[secondary, below] at (2.75, 0.2) {\small NOT};
+        \end{tikzpicture}
+    \end{center}
+    We have $y = \overline{x_1 x_2}$ and $f = \overline{y} = x_1 x_2$. Therefore, an AND gate costs six transistors, which is two more than a NAND gate.
+\end{eg}
+
+\section{Real Voltage Waveforms}
+\begin{definition}[Logic Values as Voltage Levels]
+    In a digital circuit, the binary values are represented by voltage levels: $0$ is a low voltage (near $Gnd$) and $1$ is a high voltage (near $V_{DD}$). They are separated by two thresholds:
+    \begin{citemize}
+        \item $V_{0,\text{max}}$ is the maximum voltage that the circuit must interpret as low
+        \item $V_{1,\text{min}}$ is the minimum voltage that the circuit must interpret as high
+    \end{citemize}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            \draw[->] (0, -0.2) -- (0, 3.7) node[above] {$V$};
+            \draw[primary, line width=3pt] (0, 0) -- (0, 1.2) (0, 1.9) -- (0, 3.1);
+            \foreach \y/\l in {0/Gnd, 1.2/V_{0,\text{max}}, 1.9/V_{1,\text{min}}, 3.1/V_{DD}} {
+                \draw (-0.12, \y) -- (0.12, \y);
+                \node[left] at (-0.12, \y) {$\l$};
+                \draw[dashed] (0.2, \y) -- (1.9, \y);
+            }
+            \draw[<->, primary] (1.6, 0) -- (1.6, 1.2) node[midway, right] {Logic value $0$};
+            \draw[<->, secondary] (1.6, 1.2) -- (1.6, 1.9) node[midway, right] {Undefined};
+            \draw[<->, primary] (1.6, 1.9) -- (1.6, 3.1) node[midway, right] {Logic value $1$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The exact thresholds depend on the technology. Typically, we have $V_{0,\text{max}} \approx 0.4V_{DD}$ and $V_{1,\text{min}} \approx 0.6V_{DD}$. The range $(V_{0,\text{max}}, V_{1,\text{min}})$ is undefined: a logic signal takes these intermediate values only while it goes from one logic value to the other.
+
+\begin{definition}[Voltage Transfer Characteristic]
+    The voltage transfer characteristic of a CMOS inverter is the curve that gives its output voltage $V_f$ as a function of its input voltage $V_x$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.1]
+            \draw[->] (-0.3, 0) -- (5, 0) node[right] {$V_x$};
+            \draw[->] (0, -0.3) -- (0, 4.6) node[above] {$V_f$};
+            \draw[thick, primary] (0, 4) -- (1, 4) arc (90:0:1) -- (2, 1) arc (180:270:1) -- (4, 0);
+            % Points where the slope is -1
+            \draw[secondary, thick] (1.307, 4.107) -- (2.107, 3.307) (1.893, 0.693) -- (2.693, -0.107);
+            \draw[secondary, dashed] (1.707, 3.707) -- (1.707, 0) (2.293, 0.293) -- (2.293, 0);
+            \filldraw[secondary] (1.707, 3.707) circle (1.5pt) (2.293, 0.293) circle (1.5pt);
+            \node[secondary, right] at (2.1, 3.8) {slope $-1$};
+            \node[secondary, right] at (2.5, 0.5) {slope $-1$};
+            \node[left] at (0, 4) {$V_{DD}$};
+            \draw (4, 0.08) -- (4, -0.08) node[below] {$V_{DD}$};
+            \node[below left] at (1.85, 0) {$V_{0,\text{max}}$};
+            \node[below right] at (2.2, 0) {$V_{1,\text{min}}$};
+            \draw[->] (2, -0.8) node[below] {$\frac{V_{DD}}{2}$} -- (2, -0.05);
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The output is high for a low input, low for a high input, and it changes quickly around $V_x = \frac{V_{DD}}{2}$. The two points where the slope of the curve is $-1$ give the thresholds: $V_{0,\text{max}}$ is the maximum input voltage interpreted as low, and $V_{1,\text{min}}$ is the minimum input voltage interpreted as high.
+
+\subsection{Rise Time, Fall Time and Propagation Delay}
+\begin{definition}[Rise Time and Fall Time]
+    In a real circuit, the output of a gate does not change instantly from one logic level to the other:
+    \begin{citemize}
+        \item The rise time, denoted by $t_r$, is the time elapsed while the output goes from $0.1V_{DD}$ to $0.9V_{DD}$
+        \item The fall time, denoted by $t_f$, is the time elapsed while the output goes from $0.9V_{DD}$ to $0.1V_{DD}$
+    \end{citemize}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            \draw[dashed] (0, 0) node[left] {$Gnd$} -- (8.5, 0);
+            \draw[dashed] (0, 1.8) node[left] {$V_{DD}$} -- (8.5, 1.8);
+            \draw[thick, primary, rounded corners=4pt] (0.3, 0) -- (1.8, 0) -- (3.2, 1.8) -- (5.2, 1.8) -- (6.8, 0) -- (8.3, 0);
+            \draw[secondary, dashed] (1.94, 0.18) -- (1.94, -0.7) (3.06, 1.62) -- (3.06, -0.7) (5.36, 1.62) -- (5.36, -0.7) (6.64, 0.18) -- (6.64, -0.7);
+            \draw[<->, secondary, thick] (1.94, -0.55) -- (3.06, -0.55) node[midway, below] {$t_r$};
+            \draw[<->, secondary, thick] (5.36, -0.55) -- (6.64, -0.55) node[midway, below] {$t_f$};
+            \filldraw[secondary] (1.94, 0.18) circle (1.5pt) (3.06, 1.62) circle (1.5pt) (5.36, 1.62) circle (1.5pt) (6.64, 0.18) circle (1.5pt);
+            \node[left] at (1.9, 0.3) {\small $10\%$}; \node[left] at (3, 1.55) {\small $90\%$};
+            \node[right] at (5.42, 1.55) {\small $90\%$}; \node[right] at (6.7, 0.3) {\small $10\%$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{definition}[Propagation Delay]
+    The propagation delay of a gate, denoted by $t_p$, is the time between the moment when the input voltage reaches $50\%$ of $V_{DD}$ and the moment when the output voltage reaches the same level.
+\end{definition}
+
+\begin{eg}
+    Let's consider a NOT gate driven by a voltage pulse. With an ideal gate, the waveforms would look like this:
+    \begin{center}
+        \begin{tikzpicture}
+            \wave{1}{Input}{1}{2,4}{6}
+            \wave[secondary]{0}{Output}{0}{2,4}{6}
+            \draw[dashed] (2, -0.2) -- (2, 1.7) (4, -0.2) -- (4, 1.7);
+        \end{tikzpicture}
+    \end{center}
+    These waveforms are not realistic for two reasons. First, the transitions take some time. Second, the signal needs time to propagate from the input to the output. The real waveforms look like this:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            % Input
+            \draw[dashed] (0, 2.2) node[left] {$Gnd$} -- (8.6, 2.2);
+            \draw[dashed] (0, 3.6) node[left] {$V_{DD}$} -- (8.6, 3.6);
+            \draw[thick, primary, rounded corners=4pt] (0.2, 3.6) -- (1, 3.6) -- (2, 2.2) -- (4.4, 2.2) -- (5.4, 3.6) -- (8.4, 3.6);
+            \node[right] at (8.6, 2.9) {Input};
+            % Output
+            \draw[dashed] (0, 0) node[left] {$Gnd$} -- (8.6, 0);
+            \draw[dashed] (0, 1.4) node[left] {$V_{DD}$} -- (8.6, 1.4);
+            \draw[thick, primary, rounded corners=4pt] (0.2, 0) -- (2.2, 0) -- (3.4, 1.4) -- (5.8, 1.4) -- (7, 0) -- (8.4, 0);
+            \node[right] at (8.6, 0.7) {Output};
+            % Delays
+            \draw[secondary, dashed] (1.5, 2.9) -- (1.5, -0.5) (2.8, 0.7) -- (2.8, -0.5) (4.9, 2.9) -- (4.9, -0.5) (6.4, 0.7) -- (6.4, -0.5);
+            \draw[<->, secondary, thick] (1.5, -0.45) -- (2.8, -0.45) node[midway, below=2pt] {$t_{p,\text{low-to-high}}$};
+            \draw[<->, secondary, thick] (4.9, -0.45) -- (6.4, -0.45) node[midway, below=2pt] {$t_{p,\text{high-to-low}}$};
+            \filldraw[secondary] (1.5, 2.9) circle (1.5pt) (2.8, 0.7) circle (1.5pt) (4.9, 2.9) circle (1.5pt) (6.4, 0.7) circle (1.5pt);
+            \node[left] at (1.45, 2.8) {\small $50\%$}; \node[left] at (2.75, 0.8) {\small $50\%$};
+            \node[left] at (4.85, 2.95) {\small $50\%$}; \node[right] at (6.45, 0.8) {\small $50\%$};
+        \end{tikzpicture}
+    \end{center}
+    The delay depends on the direction in which the output changes. In general, we have:
+    \[
+        t_{p,\text{high-to-low}} \neq t_{p,\text{low-to-high}}
+    \]
+\end{eg}
+
+\section{Dynamic Operation}
+\begin{definition}[Fan-in]
+    The fan-in of a logic gate is the number of its input terminals.
+\end{definition}
+For example, a NOT gate has a fan-in of $1$, a three-input NOR gate has a fan-in of $3$ and a four-input XOR gate has a fan-in of $4$.
+
+\begin{definition}[Fan-out]
+    The fan-out of a logic gate is the number of gate inputs that it drives, called its output load.
+\end{definition}
+
+\begin{eg}
+    Let's find the fan-out of the gates of a full adder:
+    \begin{center}
+        \begin{tikzpicture}
+            \node[xorgate] (x1) at (2.6, 0) {};
+            \node[xorgate] (x2) at (5.6, 1) {};
+            \node[andgate] (a2) at (5.6, -0.5) {};
+            \node[andgate] (a1) at (2.6, -1.9) {};
+            \node[orgate] (o1) at (8, -1.2) {};
+            % Inputs
+            \draw (x2.input 1) -- (0.4, 0 |- x2.input 1) node[left] {$c_i$};
+            \draw (x1.input 1) -- (0.4, 0 |- x1.input 1) node[left] {$x_i$};
+            \draw (x1.input 2) -- (0.4, 0 |- x1.input 2) node[left] {$y_i$};
+            \draw (1.4, 0 |- x1.input 1) node[junction] {} |- (a1.input 1);
+            \draw (0.9, 0 |- x1.input 2) node[junction] {} |- (a1.input 2);
+            % Between the gates
+            \draw (x1.output) -- (3.8, 0 |- x1.output) node[junction] {} |- (x2.input 2);
+            \draw (3.8, 0 |- x1.output) |- (a2.input 2);
+            \draw (4.4, 0 |- x2.input 1) node[junction] {} |- (a2.input 1);
+            \draw (a2.output) -- ++(0.4, 0) |- (o1.input 1);
+            \draw (a1.output) -- ++(0.4, 0) |- (o1.input 2);
+            % Outputs
+            \draw (x2.output) -- (9.2, 0 |- x2.output) node[right] {$s_i$};
+            \draw (o1.output) -- (9.2, 0 |- o1.output) node[right] {$c_{i+1}$};
+            % Names
+            \foreach \p/\n in {(2.6, 0.65)/XOR_1, (5.6, 1.65)/XOR_2, (5.6, -1.15)/AND_2, (2.6, -2.55)/AND_1, (8, -1.85)/OR_1} \node[secondary] at \p {\small $\mathrm{\n}$};
+        \end{tikzpicture}
+    \end{center}
+    The gates $\text{AND}_1$ and $\text{AND}_2$ each drive one input of $\text{OR}_1$. Thus, their fan-out is $1$. The gate $\text{XOR}_1$ drives one input of $\text{XOR}_2$ and one input of $\text{AND}_2$. Thus, its fan-out is $2$. The fan-out of $\text{XOR}_2$ and $\text{OR}_1$ depends on the circuit connected to $s_i$ and $c_{i+1}$, which is not shown here.
+\end{eg}
+
+\subsection{Parasitic Capacitance}
+\begin{definition}[Input Parasitic Capacitance]
+    The gate of a transistor behaves like a small capacitor. This effect is not desired, but it cannot be avoided when transistors are fabricated. The input parasitic capacitance of a logic gate, denoted by $C_{\text{IN}}$, is the sum of the capacitances of all the transistor gates connected to this input.
+\end{definition}
+
+\begin{definition}[Load Capacitance]
+    The load capacitance of a logic gate, denoted by $C_{\text{LOAD}}$, is the sum of the input capacitances of all the gates that are connected to its output. For example, with two inverters in series, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \tikzset{nmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25); \draw (-0.37, 0) -- (-0.8, 0) coordinate (-G);},
+                pmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25) (-0.44, 0) circle (0.06); \draw (-0.5, 0) -- (-0.8, 0) coordinate (-G);},
+                ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);},
+                capacitor/.pic={\draw[secondary, thick] (0, 0) -- (0, -0.35) (-0.25, -0.35) -- (0.25, -0.35) (-0.25, -0.47) -- (0.25, -0.47) (0, -0.47) -- (0, -0.8);}}
+            \foreach \x/\n in {0/1, 5/2} {
+                \pic (P\n) at (\x, 1.3) {pmos};
+                \pic (N\n) at (\x, 0) {nmos};
+                \pic at (\x, -0.6) {ground};
+                \draw[->] (\x, 1.9) -- (\x, 2.2) node[above] {$V_{DD}$};
+                \draw (P\n-G) -- (N\n-G) (\x, 0.7) -- (\x, 0.6);
+                \foreach \p in {(\x, 0.65), (\x-0.8, 0.65)} \node[junction] at \p {};
+                \draw[secondary, dashed, rounded corners=4pt] (\x-1.05, -1) rectangle (\x+0.35, 2.1);
+                \node[secondary, below] at (\x-0.35, -1) {\small NOT $\n$};
+            }
+            \draw (-0.8, 0.65) -- (-1.8, 0.65) node[left] {$V_x$};
+            \draw (0, 0.65) -- (4.2, 0.65);
+            \draw (5, 0.65) -- (6, 0.65) node[right] {$V_f$};
+            \node[junction] at (2.1, 0.65) {};
+            \pic at (2.1, 0.65) {capacitor};
+            \pic at (2.1, -0.15) {ground};
+            \node[below] at (2.1, -0.5) {$C_{\text{LOAD}_1} = C_{\text{IN}_2}$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The input capacitance of the second inverter is a load for the first one, which has to charge or discharge it at each transition. The higher the load capacitance, the slower the gate that drives it.
+
+\begin{eg}
+    Let $C_{T_i}$ be the capacitance of the gate of the transistor $T_i$. Let's find the input capacitance of a CMOS inverter. The input $V_x$ is connected to the gates of $T_1$ (PMOS) and $T_2$ (NMOS), which act as two capacitors connected in parallel:
+    \begin{center}
+        \begin{tikzpicture}
+            \tikzset{ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);},
+                capacitor/.pic={\draw[secondary, thick] (0, 0) -- (0, -0.35) (-0.25, -0.35) -- (0.25, -0.35) (-0.25, -0.47) -- (0.25, -0.47) (0, -0.47) -- (0, -0.8);}}
+            \draw (-0.9, 0) node[left] {$V_x$} -- (1.8, 0);
+            \node[junction] at (0, 0) {};
+            \foreach \x/\l in {0/C_{T_1}, 1.8/C_{T_2}, 6.4/C_x = C_{T_1} + C_{T_2}} {
+                \pic at (\x, 0) {capacitor};
+                \pic at (\x, -0.8) {ground};
+                \node[right] at (\x+0.25, -0.4) {$\l$};
+            }
+            \draw[->, thick] (3.4, -0.4) -- (4.4, -0.4);
+            \draw (5.6, 0) node[left] {$V_x$} -- (6.4, 0);
+        \end{tikzpicture}
+    \end{center}
+    The equivalent capacitance of capacitors in parallel is the sum of their capacitances. Therefore, if all the transistors have the same gate capacitance $C_T$, we have:
+    \[
+        C_x = C_{T_1} + C_{T_2} = 2C_T
+    \]
+\end{eg}
+
+\begin{eg}
+    Let's find the input capacitances of the NOR gate from the previous section. The input $V_{x_1}$ is connected to the gates of $T_1$ and $T_3$, and the input $V_{x_2}$ to the gates of $T_2$ and $T_4$. Thus, we have:
+    \[
+        C_{x_1} = C_{T_1} + C_{T_3} \quad \text{and} \quad C_{x_2} = C_{T_2} + C_{T_4}
+    \]
+    For the AND gate, built from a NAND gate followed by an inverter, the inputs are connected to the same transistors, and the wire $V_y$ is connected to $T_5$ and $T_6$. Thus, we have the same $C_{x_1}$ and $C_{x_2}$, and:
+    \[
+        C_y = C_{T_5} + C_{T_6}
+    \]
+    Here, $C_y$ is the input capacitance of the inverter, and it acts as the load capacitance of the NAND gate.
+\end{eg}
+
+\subsection{Charging and Discharging the Load Capacitance}
+\begin{definition}[Dynamic Current Flow]
+    When the input of an inverter changes, a current $I_D$ flows to charge or discharge the load capacitance:
+    \begin{citemize}
+        \item When $V_x$ goes from $0$ to $V_{DD}$, the PMOS is OFF and the load capacitance is discharged through the resistance $R_{DS}$ of the NMOS.
+        \item When $V_x$ goes from $V_{DD}$ to $0$, the NMOS is OFF and the load capacitance is charged through the resistance $R_{DS}$ of the PMOS.
+    \end{citemize}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \tikzset{nmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25); \draw (-0.37, 0) -- (-0.8, 0) coordinate (-G);},
+                pmos/.pic={\draw[primary, thick] (0, 0.6) |- (-0.25, 0.25) (0, -0.6) |- (-0.25, -0.25) (-0.25, 0.35) -- (-0.25, -0.35) (-0.37, 0.25) -- (-0.37, -0.25) (-0.44, 0) circle (0.06); \draw (-0.5, 0) -- (-0.8, 0) coordinate (-G);},
+                ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);},
+                capacitor/.pic={\draw[thick] (0, 0) -- (0, -0.35) (-0.25, -0.35) -- (0.25, -0.35) (-0.25, -0.47) -- (0.25, -0.47) (0, -0.47) -- (0, -0.8);}}
+            % Discharge
+            \pic (N) at (0, 0) {nmos};
+            \pic at (0, -0.6) {ground};
+            \node[left] at (N-G) {$V_x$};
+            \draw[dotted, thick] (0, 0.9) -- (0, 1.4);
+            \draw (0, 0.6) -- (0, 0.9) (0, 0.8) -- (1.5, 0.8);
+            \node[junction] at (0, 0.8) {};
+            \pic at (1.5, 0.8) {capacitor};
+            \pic at (1.5, 0) {ground};
+            \node[right] at (1.75, 0.4) {$C_{\text{LOAD}}$};
+            \draw[->, secondary, thick, rounded corners=4pt] (1.3, 0.65) -- (0.25, 0.65) -- (0.25, -0.6);
+            \node[secondary, right] at (0.25, -0.1) {$I_D$};
+            \node[below] at (0.6, -1) {Discharge};
+            % Charge
+            \begin{scope}[shift={(6, 0)}]
+                \pic (P) at (0, 0.8) {pmos};
+                \node[left] at (P-G) {$V_x$};
+                \draw[->] (0, 1.4) -- (0, 1.7) node[above] {$V_{DD}$};
+                \draw (0, 0.2) -- (0, -0.1) (0, 0) -- (1.5, 0);
+                \draw[dotted, thick] (0, -0.1) -- (0, -0.6);
+                \node[junction] at (0, 0) {};
+                \pic at (1.5, 0) {capacitor};
+                \pic at (1.5, -0.8) {ground};
+                \node[right] at (1.75, -0.4) {$C_{\text{LOAD}}$};
+                \draw[->, secondary, thick, rounded corners=4pt] (0.25, 1.4) -- (0.25, 0.15) -- (1.3, 0.15);
+                \node[secondary, right] at (0.25, 0.7) {$I_D$};
+                \node[below] at (0, -1) {Charge};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
