@@ -532,3 +532,339 @@ The input capacitance of the second inverter is a load for the first one, which 
         \end{tikzpicture}
     \end{center}
 \end{definition}
+
+\begin{definition}[RC Circuit]
+    An RC circuit is a closed circuit with a resistance $R$ and a capacitor of capacitance $C$. We denote by $V_c(t)$ the voltage of the capacitor and by $i(t)$ the current at time $t$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \tikzset{ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);},
+                resistor/.pic={\draw[primary, thick] (0, 0) -- (0.08, 0.13) -- (0.24, -0.13) -- (0.4, 0.13) -- (0.56, -0.13) -- (0.72, 0.13) -- (0.8, 0);}}
+            \foreach \x in {0, 6.3} {
+                \begin{scope}[shift={(\x, 0)}]
+                    \pic at (0.9, 1.8) {resistor};
+                    \node[above] at (1.3, 1.95) {$R$};
+                    \draw (1.7, 1.8) -- (3, 1.8) -- (3, 1.06) (3, 0.94) -- (3, 0) -- (0, 0);
+                    \draw[primary, thick] (2.7, 1.06) -- (3.3, 1.06) (2.7, 0.94) -- (3.3, 0.94);
+                    \node[left] at (2.75, 1) {$C$};
+                    \draw[->] (3.5, 0.5) -- (3.5, 1.5) node[midway, right] {$V_c$};
+                    \node[junction] at (1.5, 0) {};
+                    \pic at (1.5, 0) {ground};
+                \end{scope}
+            }
+            % Discharge
+            \draw (0, 0) -- (0, 1.8) -- (0.9, 1.8);
+            \draw[->, secondary, thick] (1.7, 1.55) -- (0.9, 1.55) node[midway, below] {$i$};
+            \node[below] at (1.5, -0.4) {Discharge};
+            % Charge
+            \begin{scope}[shift={(6.3, 0)}]
+                \draw (0, 0) -- (0, 0.85) (0, 1) -- (0, 1.8) -- (0.9, 1.8);
+                \draw[thick] (-0.12, 0.85) -- (0.12, 0.85) (-0.28, 1) -- (0.28, 1);
+                \node[left] at (-0.3, 0.92) {$V_{DD}$};
+                \draw[->, secondary, thick] (0.9, 1.55) -- (1.7, 1.55) node[midway, below] {$i$};
+                \node[below] at (1.5, -0.4) {Charge};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+A gate that drives a load capacitance is an RC circuit, where $R$ is the resistance $R_{DS}$ of the transistor that is ON. To find $V_c(t)$, we use Kirchhoff's voltage law: the total voltage drop in a closed circuit is zero.
+
+% TODO: source says i(t) = C dV_c/dt for the discharge too, which gives a growing exponential, corrected - w7c2, slide 38
+\begin{theorem}
+    If a capacitor charged at $V_c(0) = V_{DD}$ is discharged through a resistance $R$, then:
+    \[
+        V_c(t) = V_{DD} e^{-\frac{t}{RC}}
+    \]
+\end{theorem}
+\begin{proof}
+    By Kirchhoff's voltage law, we have:
+    \[
+        V_c(t) - R \cdot i(t) = 0
+    \]
+    The current that leaves the capacitor decreases its voltage. Thus, it is given by:
+    \[
+        i(t) = -C \frac{dV_c(t)}{dt}
+    \]
+    By substituting the current in the first equation, we have:
+    \[
+        V_c(t) + RC \frac{dV_c(t)}{dt} = 0 \Implies \int \frac{dV_c}{V_c} = -\int \frac{dt}{RC} \Implies \ln V_c(t) = -\frac{t}{RC} + K
+    \]
+    Since $V_c(0) = V_{DD}$, we have $K = \ln V_{DD}$. Therefore, $V_c(t) = V_{DD} e^{-\frac{t}{RC}}$.
+\end{proof}
+
+\begin{theorem}
+    If a capacitor with $V_c(0) = 0$ is charged by a supply $V_{DD}$ through a resistance $R$, then:
+    \[
+        V_c(t) = V_{DD} \left( 1 - e^{-\frac{t}{RC}} \right)
+    \]
+\end{theorem}
+\begin{proof}
+    By Kirchhoff's voltage law, we have:
+    \[
+        V_{DD} - R \cdot i(t) - V_c(t) = 0 \quad \text{with} \quad i(t) = C \frac{dV_c(t)}{dt}
+    \]
+    By substituting the current in the first equation, we have:
+    \[
+        RC \frac{dV_c}{dt} = V_{DD} - V_c \Implies \int \frac{dV_c}{V_{DD} - V_c} = \int \frac{dt}{RC} \Implies -\ln(V_{DD} - V_c) = \frac{t}{RC} + K
+    \]
+    Since $V_c(0) = 0$, we have $K = -\ln V_{DD}$. Thus, $V_{DD} - V_c(t) = V_{DD} e^{-\frac{t}{RC}}$, which implies that $V_c(t) = V_{DD} \left( 1 - e^{-\frac{t}{RC}} \right)$.
+\end{proof}
+
+\begin{eg}
+    Let's compute the voltage after a time $RC$. While discharging, we have $V_c(RC) = \frac{V_{DD}}{e} \approx 0.37V_{DD}$. While charging, we have $V_c(RC) = V_{DD} - \frac{V_{DD}}{e} \approx 0.63V_{DD}$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            % Discharge
+            \draw[->] (-0.2, 0) -- (4.3, 0) node[right] {$t$};
+            \draw[->] (0, -0.2) -- (0, 3) node[above] {$V_c(t)$};
+            \draw[thick, primary, domain=0:4, samples=60] plot (\x, {2.5*exp(-\x/1.2)});
+            \node[left] at (0, 2.5) {$V_{DD}$};
+            \foreach \k/\l in {1/RC, 2/2RC, 3/3RC} {
+                \draw[secondary, dashed] ({1.2*\k}, 0) -- ({1.2*\k}, {2.5*exp(-\k)});
+                \node[below] at ({1.2*\k}, 0) {\small $\l$};
+            }
+            \draw[secondary, dashed] (0, {2.5*exp(-1)}) node[left] {$\frac{V_{DD}}{e}$} -- (1.2, {2.5*exp(-1)});
+            % Charge
+            \begin{scope}[shift={(6.7, 0)}]
+                \draw[->] (-0.2, 0) -- (4.3, 0) node[right] {$t$};
+                \draw[->] (0, -0.2) -- (0, 3) node[above] {$V_c(t)$};
+                \draw[dashed] (0, 2.5) node[left] {$V_{DD}$} -- (4, 2.5);
+                \draw[thick, primary, domain=0:4, samples=60] plot (\x, {2.5*(1 - exp(-\x/1.2))});
+                \foreach \k/\l in {1/RC, 2/2RC, 3/3RC} {
+                    \draw[secondary, dashed] ({1.2*\k}, 0) -- ({1.2*\k}, {2.5*(1 - exp(-\k))});
+                    \node[below] at ({1.2*\k}, 0) {\small $\l$};
+                }
+                \draw[secondary, dashed] (0, {2.5*(1 - exp(-1))}) node[left] {$V_{DD} - \frac{V_{DD}}{e}$} -- (1.2, {2.5*(1 - exp(-1))});
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    After $3RC$, only $e^{-3} \approx 5\%$ of the transition remains.
+\end{eg}
+
+\subsection{Gate Delay}
+The speed of a logic circuit depends on how fast the load capacitances are charged and discharged through the resistance $R_{DS}$ of the transistors. The following theorem compares two different loads.
+
+\begin{theorem}
+    Let $t_1$ and $t_2$ be the times that a gate needs to bring the voltage of a load capacitance $C_1$ and $C_2$, respectively, to the same level. Then:
+    \[
+        t_2 = \frac{C_2}{C_1} t_1
+    \]
+\end{theorem}
+\begin{proof}
+    Let $V_{\text{low}}$ be the level to reach while discharging. We have:
+    \[
+        V_{\text{low}} = V_{DD} e^{-\frac{t_1}{RC_1}} = V_{DD} e^{-\frac{t_2}{RC_2}} \Implies \frac{t_1}{RC_1} = \frac{t_2}{RC_2} \Implies t_2 = \frac{C_2}{C_1} t_1
+    \]
+    Similarly, let $V_{\text{high}}$ be the level to reach while charging. We have:
+    \[
+        V_{\text{high}} = V_{DD} \left( 1 - e^{-\frac{t_1}{RC_1}} \right) = V_{DD} \left( 1 - e^{-\frac{t_2}{RC_2}} \right) \Implies t_2 = \frac{C_2}{C_1} t_1
+    \]
+\end{proof}
+In other words, the delay of a gate is proportional to its load capacitance. Therefore, the fan-in and the fan-out matter:
+% TODO: with identical transistors the per-input capacitance is 2C_T for any fan-in, the source only states that it grows, check the reason - w7c2, slide 41
+\begin{citemize}
+    \item The higher the fan-in of a gate, the higher its per-input capacitance, which slows down the gates that drive it.
+    \item The higher the fan-out of a gate, the higher its load capacitance, which slows down the gate itself.
+\end{citemize}
+
+\begin{eg}
+    Let's consider an inverter with a fan-out of $n$, that drives $n$ other identical inverters:
+    \begin{center}
+        \begin{tikzpicture}
+            \tikzset{ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);},
+                capacitor/.pic={\draw[secondary, thick] (0, 0) -- (0, -0.35) (-0.25, -0.35) -- (0.25, -0.35) (-0.25, -0.47) -- (0.25, -0.47) (0, -0.47) -- (0, -0.8);}}
+            % Inverter with n loads
+            \node[notgate] (g) at (0, 0) {};
+            \draw (g.input) -- ++(-0.5, 0) node[left] {$V_x$};
+            \draw (g.output) -- (1.2, 0);
+            \draw (1.2, 1) -- (1.2, -0.4) (1.2, -0.9) -- (1.2, -1.1);
+            \draw[dotted, thick] (1.2, -0.4) -- (1.2, -0.9);
+            \foreach \y in {1, 0.3, -0.4, -1.1} {
+                \node[notgate, minimum height=0.4cm, minimum width=0.4cm] (l) at (2, \y) {};
+                \draw (1.2, \y) -- (l.input);
+            }
+            \foreach \p in {(1.2, 0), (1.2, 0.3), (1.2, -0.4)} \node[junction] at \p {};
+            \draw[decorate, decoration={brace, amplitude=5pt}] (2.5, 1.2) -- (2.5, -1.3) node[midway, right=5pt] {$n$};
+            % Equivalent circuit
+            \draw[->, thick] (3.7, 0) -- (4.7, 0);
+            \begin{scope}[shift={(6.7, 0)}]
+                \node[notgate] (h) at (0, 0) {};
+                \draw (h.input) -- ++(-0.5, 0) node[left] {$V_x$};
+                \draw (h.output) -- (2.4, 0) node[right] {$V_f$};
+                \node[junction] at (1.3, 0) {};
+                \pic at (1.3, 0) {capacitor};
+                \pic at (1.3, -0.8) {ground};
+                \node[right] at (1.55, -0.4) {$C_n = nC_1$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    The propagation delay of the inverter is $t_p = 0.2\text{ ns}$ when $n = 1$. Let's find its propagation delay when $n = 5$. Let $C_1$ be the input capacitance of one inverter. The input capacitances of the five inverters are in parallel. Thus, the load capacitance is $C_5 = 5C_1$. By the previous theorem, we have:
+    \[
+        t_{p,n=5} = \frac{5C_1}{C_1} \cdot t_{p,n=1} = 5 \cdot 0.2\text{ ns} = 1\text{ ns}
+    \]
+    Therefore, the inverter becomes five times slower. Graphically, its output during a transition from $0$ to $1$ is:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            \draw[->] (-0.2, 0) -- (8, 0) node[right] {$t$};
+            \draw[->] (0, -0.2) -- (0, 2.6) node[above] {$V_f$};
+            \draw[dashed] (0, 2) node[left] {$V_{DD}$} -- (7.7, 2);
+            \draw[secondary, dashed] (0, 1) node[left] {$\frac{V_{DD}}{2}$} -- (3, 1);
+            \draw[thick, primary, domain=0:7.7, samples=120] plot (\x, {2*(1 - exp(-0.6931*\x/0.6))});
+            \draw[thick, primary, domain=0:7.7, samples=80] plot (\x, {2*(1 - exp(-0.6931*\x/3))});
+            \draw[secondary, dashed] (0.6, 1) -- (0.6, 0) node[below] {$t_{p,n=1}$};
+            \draw[secondary, dashed] (3, 1) -- (3, 0) node[below] {$t_{p,n=5}$};
+            \node[above] at (2, 2) {$n = 1$};
+            \node[below right] at (4.6, 1.3) {$n = 5$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+Note that this is a simplified model. In reality, there are other parasitic components (capacitors, inductors and resistors), and the expressions are more complex.
+
+\section{Power Dissipation}
+Power dissipation matters in all applications of logic circuits, especially in devices that run on a battery. Each time the output of a gate changes, some energy is used to charge or discharge the load capacitance.
+
+% TODO: source computes the discharged energy with i(t) = C dV_c/dt and V_c from 0 to V_DD, corrected with the signs of a discharge (same result) - w7c2, slide 47
+\begin{theorem}
+    The energy stored in a capacitor of capacitance $C$ charged to the voltage $V_{DD}$ is:
+    \[
+        E_c = \frac{1}{2} C V_{DD}^2
+    \]
+\end{theorem}
+\begin{proof}
+    Let's compute the energy that the capacitor gives back when it is completely discharged. The current is $i(t) = -C \frac{dV_c(t)}{dt}$, and the instantaneous power is $P(t) = i(t) V_c(t)$. The energy is the integral of the power over time. Since $V_c$ goes from $V_{DD}$ to $0$, we have:
+    \begin{align*}
+        E_c &= \int_0^{\infty} P(t) \, dt = \int_0^{\infty} i(t) V_c(t) \, dt = -\int_0^{\infty} C \frac{dV_c(t)}{dt} V_c(t) \, dt \\
+            &= -C \int_{V_{DD}}^0 V_c \, dV_c = C \int_0^{V_{DD}} V_c \, dV_c = \frac{1}{2} C V_{DD}^2
+    \end{align*}
+\end{proof}
+
+\begin{definition}[Switching Frequency and Dynamic Power]
+    The switching frequency $f$ of a gate is the number of times per second that its load capacitance is charged and discharged. The dynamic power $P_D$ is the power dissipated by the gate because of these transitions.
+\end{definition}
+
+\begin{theorem}
+    The dynamic power of a gate with a load capacitance $C$ and a switching frequency $f$ is:
+    \[
+        P_D = f C V_{DD}^2
+    \]
+\end{theorem}
+\begin{proof}
+    % TODO: proof completed from an outline, the source only gives the sum of the two energies, check - w7c2, slide 48
+    During a charge, the supply provides the charge $CV_{DD}$ at the voltage $V_{DD}$, thus the energy $CV_{DD}^2$. By the previous theorem, one half of it is stored in the capacitor. The other half is dissipated in the resistance of the PMOS transistor. During the discharge, the stored energy is dissipated in the resistance of the NMOS transistor. Thus, the total energy dissipated during one cycle is:
+    \[
+        E = E_{\text{charge}} + E_{\text{discharge}} = 2 \cdot \frac{1}{2} C V_{DD}^2 = C V_{DD}^2
+    \]
+    Power is energy over time, and there are $f$ cycles per second. Therefore, $P_D = fE = fCV_{DD}^2$.
+\end{proof}
+Remark that the dynamic power grows linearly with the load capacitance and the switching frequency, but quadratically with the supply voltage. To save power, we lower the operating frequency, the supply voltage, or both.
+
+\section{Hazards}
+Since gates have a delay, the output of a circuit can take a wrong value for a short time after its inputs change. Let's first see what happens with ideal gates.
+
+\begin{eg}
+    Let's consider the circuit $Z = \overline{X}Y + X\overline{Y} = X \oplus Y$:
+    \begin{center}
+        \begin{tikzpicture}
+            \node[notgate] (nx) at (1.8, 1.8) {};
+            \node[notgate] (ny) at (1.8, 0) {};
+            \node[andgate] (p) at (4.4, 1.6) {};
+            \node[andgate] (q) at (4.4, 0.2) {};
+            \node[orgate] (z) at (6.8, 0.9) {};
+            \draw (nx.input) -- (0, 1.8) node[left] {$X$};
+            \draw (ny.input) -- (0, 0) node[left] {$Y$};
+            \draw (nx.output) -- (nx.output -| p.input 1) node[midway, above] {$\overline{X}$};
+            \draw (ny.output) -- (ny.output -| q.input 2) node[midway, below] {$\overline{Y}$};
+            \draw (0.5, 1.8) node[junction] {} |- (q.input 1);
+            \draw (1, 0) node[junction] {} |- (p.input 2);
+            \draw (p.output) -- ++(0.5, 0) node[above] {$P$} |- (z.input 1);
+            \draw (q.output) -- ++(0.5, 0) node[below] {$Q$} |- (z.input 2);
+            \draw (z.output) -- ++(0.5, 0) node[right] {$Z$};
+        \end{tikzpicture}
+    \end{center}
+    In the zero-delay model, the changes propagate instantly, thus $Z$ is always equal to $X \oplus Y$:
+    \begin{center}
+        \begin{tikzpicture}[x=0.14cm]
+            \foreach \t in {10, 20, ..., 60} {
+                \draw[dotted] (\t, -0.1) -- (\t, 2.2);
+                \node[below] at (\t, -0.1) {\small $\t$};
+            }
+            \wave[secondary]{1.6}{$X$}{0}{10,20,30,40,50,60}{70}
+            \wave[secondary]{0.8}{$Y$}{0}{20,40,60}{70}
+            \wave{0}{$Z$}{0}{10,30,50}{70}
+            \node[below right] at (67, -0.1) {\small $t$ (ns)};
+        \end{tikzpicture}
+    \end{center}
+    This behavior is not realistic, because real gates have delays.
+\end{eg}
+
+\begin{eg}
+    Let's consider the same circuit and the same inputs, with the following delays:
+    \[
+        d(\text{NOT}) = 1\text{ ns}, \quad d(\text{AND}) = 2\text{ ns} \quad \text{and} \quad d(\text{OR}) = 3\text{ ns}
+    \]
+    We assume that the wires have no delay. Let's draw the signals one by one, from the inputs to the output:
+    \begin{citemize}
+        \item $\overline{X}$ and $\overline{Y}$ change $1\text{ ns}$ after $X$ and $Y$.
+        \item $P = \overline{X} \cdot Y$, delayed by $2\text{ ns}$. Since $\overline{X} = Y = 1$ from $21$ to $31$ and from $61$, we have $P = 1$ from $23$ to $33$ and from $63$.
+        \item $Q = X \cdot \overline{Y}$, delayed by $2\text{ ns}$. Since $X = \overline{Y} = 1$ from $10$ to $20$ and from $50$ to $60$, we have $Q = 1$ from $12$ to $22$ and from $52$ to $62$.
+        \item $Z = P + Q$, delayed by $3\text{ ns}$. Thus, $Z = 1$ from $15$ to $25$, from $26$ to $36$, from $55$ to $65$ and from $66$.
+    \end{citemize}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[x=0.14cm]
+            \foreach \t in {10, 20, ..., 60} {
+                \draw[dotted] (\t, -0.1) -- (\t, 5.4);
+                \node[below] at (\t, -0.1) {\small $\t$};
+            }
+            \wave[secondary]{4.8}{$X$}{0}{10,20,30,40,50,60}{70}
+            \wave[secondary]{4}{$Y$}{0}{20,40,60}{70}
+            \wave{3.2}{$\overline{X}$}{1}{11,21,31,41,51,61}{70}
+            \wave{2.4}{$\overline{Y}$}{1}{21,41,61}{70}
+            \wave{1.6}{$P$}{0}{23,33,63}{70}
+            \wave{0.8}{$Q$}{0}{12,22,52,62}{70}
+            \wave{0}{$Z$}{0}{15,25,26,36,55,65,66}{70}
+            \draw[secondary, thick] (25.5, 0.25) ellipse (1.6 and 0.45);
+            \draw[secondary, thick] (65.5, 0.25) ellipse (1.6 and 0.45);
+            \node[below right] at (67, -0.1) {\small $t$ (ns)};
+        \end{tikzpicture}
+    \end{center}
+    When both inputs change at $t = 20\text{ ns}$, the output should stay at $1$. However, $Q$ falls at $22\text{ ns}$, before $P$ rises at $23\text{ ns}$, because the signal $X$ goes through one more gate to reach $P$. During this time, both inputs of the OR gate are $0$. Therefore, $Z$ falls to $0$ for $1\text{ ns}$. The same happens after $t = 60\text{ ns}$.
+\end{eg}
+
+\begin{definition}[Hazard]
+    A hazard, also called a timing hazard or a glitch, is an unwanted change of the level of a signal that is caused by the delays of the gates.
+\end{definition}
+Hazards often cannot be avoided. Thus, we must keep in mind that they can happen in every real circuit.
+
+\begin{definition}[Static Hazard]
+    A static hazard happens when a signal should stay at the same logic value while an input variable changes, but it takes the other value for a short moment.
+\end{definition}
+The hazards of the previous example are static hazards.
+
+\begin{eg}
+    Let's consider the circuit $F = AB + \overline{A}C$ with $B = C = 1$. Then $F = A + \overline{A} = 1$, thus $F$ should stay at $1$ when $A$ changes from $1$ to $0$. However, the signal $A$ goes through one more gate, the inverter, on the path of $\overline{A}C$. If the path of $AB$ is faster, its output falls before the output of the other path rises:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \wave[secondary]{2.4}{$A$}{1}{2}{8}
+            \wave{1.6}{$AB$}{1}{3}{8}
+            \wave{0.8}{$\overline{A}C$}{0}{4}{8}
+            \wave{0}{$F$}{1}{4,5}{8}
+            \draw[dotted] (3, -0.2) -- (3, 3.1) (4, -0.2) -- (4, 3.1);
+        \end{tikzpicture}
+    \end{center}
+    Between these two moments, both inputs of the OR gate are $0$. Therefore, after the delay of the OR gate, the output goes from $1$ to $0$ and then back to $1$.
+\end{eg}
+
+\begin{definition}[Dynamic Hazard]
+    A dynamic hazard happens when a signal should change its logic value once, from $0$ to $1$ or from $1$ to $0$, but it oscillates for a short moment before it settles to its new level. Graphically, we can compare the two types of hazards:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \wave{0}{}{1}{1.6,2}{4}
+            \node[below] at (2, -0.1) {Static hazard};
+            \begin{scope}[shift={(6, 0)}]
+                \wave{0}{}{0}{1.4,1.8,2.2}{4}
+                \node[below] at (2, -0.1) {Dynamic hazard};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+Dynamic hazards appear in multilevel circuits, where a signal can go through several gates before it reaches the output. A glitch created at one level can propagate to the next one, and interact there with other delayed signals.
