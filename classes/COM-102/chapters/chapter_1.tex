@@ -9,12 +9,12 @@ This section will review some basic concepts of probability theory that were cov
 \end{definition}
 
 \begin{definition}[Event]
-    An event is a subset $E \subseteq \Omega$ of the sample space $\Omega$. The probability of an event $E$ is denoted:
+    An event is a subset $E \subseteq \Omega$ of the sample space $\Omega$. When all the outcomes are equally likely, the probability of $E$ is:
     \[
         P(E) = \frac{|E|}{|\Omega|}
     \]
 \end{definition}
-Note that this definition of probability assumes that all outcomes in the sample space are equally likely, which is often the case in simple experiments.
+Note that this formula only works when all the outcomes are equally likely, which is often the case in simple experiments.
 
 \begin{eg}
     Consider the experiment of tossing a fair coin three times. The sample space is:
@@ -47,7 +47,10 @@ Thus we can also define the probability of an event $E$ as:
     \]
     provided that $P(F) > 0$.
 \end{definition}
-Is it often useful to see $F$ as the "new" sample space, and $E \cap F$ as the "new" event we are interested in. It can also be translated into english as: the probability of $E$ given that $F$ has occurred.
+It is often useful to see $F$ as the "new" sample space, and $E \cap F$ as the "new" event we are interested in. In plain English, $P(E|F)$ is the probability of $E$ given that $F$ has occurred. When all the outcomes are equally likely, the formula becomes:
+\[
+    P(E|F) = \frac{|E \cap F|}{|F|}
+\]
 
 \begin{definition}[Independence]
     Two events $E$ and $F$ are said to be independent if:
@@ -83,7 +86,7 @@ Is it often useful to see $F$ as the "new" sample space, and $E \cap F$ as the "
     \]
     and
     \[
-        P(E \cap F) = P(\{\text{4, 6}\}) = \frac{2}{6} = \frac{1}{3}
+        P(E \cap F) = P(\{4, 6\}) = \frac{2}{6} = \frac{1}{3}
     \]
     Since $P(E)P(F) = \frac{1}{2} \cdot \frac{1}{2} = \frac{1}{4}$, we see that $P(E \cap F) \neq P(E)P(F)$, so $E$ and $F$ are not independent.
 \end{eg}
@@ -109,7 +112,7 @@ Is it often useful to see $F$ as the "new" sample space, and $E \cap F$ as the "
 \end{definition}
 
 \begin{theorem}[Law of Total Probability]
-    Let $\{B_1, B_2, \ldots, B_n\}$ be a partition of the sample space $\Omega$, meaning that $B_i \cap B_j = \emptyset$ for $i \neq j$ and $\bigcup_{i=1}^n B_i = \Omega$. Then for any event $E$, we have:
+    Let $\{B_1, B_2, \ldots, B_n\}$ be a partition of the sample space $\Omega$, with $P(B_i) > 0$ for all $i$. Then, for any event $E$, we have:
     \[
         P(E) = \sum_{i=1}^n P(E|B_i)P(B_i)
     \]
@@ -156,7 +159,7 @@ Is it often useful to see $F$ as the "new" sample space, and $E \cap F$ as the "
 Sometimes we are interested in the reverse problem: given that a bulb works for over $5000$ hours, what is the probability that it was produced by factory A? This is where Bayes' theorem comes into play.
 
 \begin{theorem}[Bayes' Theorem]
-    Let $F, E \in \Omega$ be two events such that $P(E) > 0$. Then we have:
+    Let $E, F \subseteq \Omega$ be two events such that $P(E) > 0$ and $P(F) > 0$. Then we have:
     \[
         P(F|E) = \frac{P(E|F)P(F)}{P(E)}
     \]
@@ -183,8 +186,28 @@ Sometimes we are interested in the reverse problem: given that a bulb works for 
     \]
     Substituting the values we computed earlier, we get:
     \[
-        P(B_A|\text{works}) = \frac{(0.99)(0.60)}{0.974} \approx 0.609
+        P(B_A|\text{works}) = \frac{(0.99)(0.60)}{0.974} \approx 0.610
     \]
+\end{eg}
+
+\begin{eg}
+    Let $\Omega$ be a population of drivers. Let $A$ be the event "the driver has an accident" and $D$ be the event "the driver is drunk". Suppose that the police knows, from observations, that:
+    \[
+        P(A) = 10^{-6}, \quad P(D) = 0.1, \quad P(D|A) = 0.8
+    \]
+    The probability $P(A|D)$ cannot be easily observed, but we can compute it with Bayes' Theorem:
+    \[
+        P(A|D) = \frac{P(D|A)P(A)}{P(D)} = \frac{0.8 \cdot 10^{-6}}{0.1} = 8 \cdot 10^{-6}
+    \]
+    Similarly, for a driver who is not drunk, we have:
+    \[
+        P(A|D^c) = \frac{P(D^c|A)P(A)}{P(D^c)} = \frac{(1 - 0.8) \cdot 10^{-6}}{1 - 0.1} = \frac{2}{9} \cdot 10^{-6}
+    \]
+    Thus, the ratio between the two probabilities is:
+    \[
+        \frac{P(A|D)}{P(A|D^c)} = 8 \cdot \frac{9}{2} = 36
+    \]
+    Therefore, with these (made up) numbers, a drunk driver is $36$ times more likely to have an accident.
 \end{eg}
 
 \subsection{Random Variables and Probability Distributions}
@@ -238,7 +261,7 @@ Instead of computing the probability that $X$ takes a specific value, we can com
 \end{citemize}
 
 \begin{eg}
-    Lisa rolls two dices and annouces the sum $L$. We want to compute the distribution of $L$. The sample space is:
+    Lisa rolls two dice and announces the sum $L$. We want to compute the distribution of $L$. The sample space is:
     \[
         \Omega = \{(i,j) : i,j \in \{1,2,3,4,5,6\}\}
     \]
@@ -258,8 +281,8 @@ Instead of computing the probability that $X$ takes a specific value, we can com
     \end{align*}
 \end{eg}
 
-% TODO: add more explanations here when possible (to get slowly twoards two randoms variables and their joint distribution, marginal distribution, etc.)
-% TODO: maybe also add examples of why is it useful to have two random variables defined on the same sample space (e.g. the sum of two dice and the first die, etc.)
+Often, a single experiment gives more than one random variable. For example, when we roll two dice, the value of the first die and the sum of the two dice are both random variables defined on the same sample space $\Omega$. To describe how they are related, it is not enough to know the distribution of each one: we need the probability of each pair of values.
+
 \begin{definition}[Joint Distribution]
     Let $X$ and $Y$ be two random variables defined on the same sample space $\Omega$. The joint distribution of $X$ and $Y$ is the probability distribution of the pair $(X,Y)$, which assigns a probability to each possible pair of values $(x,y)$ that $X$ and $Y$ can take. Formally, it is defined as:
     \[
@@ -276,13 +299,17 @@ Instead of computing the probability that $X$ takes a specific value, we can com
 \end{definition}
 
 \begin{eg}
-    Continuing with the example of Lisa rolling two dice, where $L = L_1 L_2$ is the sum written as two digit number. The alphabet of $L$ is:
+    Let's continue with the example of Lisa rolling two dice, where $L = L_1 L_2$ is the sum written as a two-digit number. The alphabet of $L$ is:
     \[
-        L = \{02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12\}
+        \{02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12\}
     \]
     Thus, the alphabet of $L_1$ is $\{0,1\}$ and the alphabet of $L_2$ is $\{0,1,2,3,4,5,6,7,8,9\}$. Let's compute the probability $P_{L_1}$, knowing $P_L$. We marginalize:
     \[
-        P_{L_1}(1) = \sum_{x} P_{L_1, L_2}(1,x) = P_L(10) + P_L(11) + P_L(12) = \frac{3}{36} + \frac{2}{36} + \frac{1}{36} = \frac{6}{36} = \frac{1}{6}
+        P_{L_1}(1) = \sum_{x} P_{L_1, L_2}(1,x) = P_L(10) + P_L(11) + P_L(12) = \frac{3}{36} + \frac{2}{36} + \frac{1}{36} = \frac{1}{6}
+    \]
+    Since $L_1$ can only take the values $0$ and $1$, we also have:
+    \[
+        P_{L_1}(0) = 1 - P_{L_1}(1) = \frac{5}{6}
     \]
 \end{eg}
 
@@ -316,18 +343,13 @@ Let's show that these two definitions are equivalent. We have:
     \]
 \end{theorem}
 \begin{proof}
-    We can write the expected value of the linear combination of the random variables as:
-    \[
-        \mathbb{E}[\alpha_1 X_1 + \alpha_2 X_2 + \dots + \alpha_n X_n] = \sum_{\omega} (\alpha_1 X_1(\omega) + \alpha_2 X_2(\omega) + \dots + \alpha_n X_n(\omega)) P(\omega)
-    \]
-    We can distribute the sum over the linear combination:
-    \[
-        = \alpha_1 \sum_{\omega} X_1(\omega) P(\omega) + \alpha_2 \sum_{\omega} X_2(\omega) P(\omega) + \dots + \alpha_n \sum_{\omega} X_n(\omega) P(\omega)
-    \]
-    Recognizing that each sum is the expected value of the corresponding random variable, we get:
-    \[
-        = \alpha_1 \mathbb{E}[X_1] + \alpha_2 \mathbb{E}[X_2] + \dots + \alpha_n \mathbb{E}[X_n]
-    \]
+    We write the expected value as a sum over the outcomes and distribute it over the linear combination:
+    \begin{align*}
+        \mathbb{E}[\alpha_1 X_1 + \dots + \alpha_n X_n] &= \sum_{\omega} (\alpha_1 X_1(\omega) + \dots + \alpha_n X_n(\omega)) P(\omega) \\
+        &= \alpha_1 \sum_{\omega} X_1(\omega) P(\omega) + \dots + \alpha_n \sum_{\omega} X_n(\omega) P(\omega) \\
+        &= \alpha_1 \mathbb{E}[X_1] + \dots + \alpha_n \mathbb{E}[X_n]
+    \end{align*}
+    where, in the last step, each sum is the expected value of the corresponding random variable.
 \end{proof}
 
 \begin{definition}[Independence of Random Variables]
@@ -348,16 +370,40 @@ This definition can be generalized to $n$ random variables $X_1, X_2, \dots, X_n
     \]
     provided that $P(Y = y) \neq 0$.
 \end{definition}
-Note that if $x$ cannot happen (i.e. $P(X = x) = 0$), then the conditional distribution $P_{X|Y}(x|y)$ is not defined, since we cannot condition on an event that cannot happen.
+Note that if $y$ cannot happen (i.e. $P(Y = y) = 0$), then the conditional distribution $P_{X|Y}(x|y)$ is not defined, since we cannot condition on an event that cannot happen. \\
+The following statements are all equivalent to the independence of $X$ and $Y$:
+\begin{citemize}
+    \item $P_{X,Y}(x,y) = P_X(x)P_Y(y)$ for all $x$ and $y$
+    \item $P_{Y|X}(y|x) = P_Y(y)$ for all $y$ and all $x$ for which it is defined
+    \item $P_{Y|X}(y|x)$ is not a function of $x$
+    \item $P_{X|Y}(x|y) = P_X(x)$ for all $x$ and all $y$ for which it is defined
+    \item $P_{X|Y}(x|y)$ is not a function of $y$
+\end{citemize}
 
 \begin{eg}
-    Let's show that the expected value of a product of two independent random variables is NOT always the product of the expected values. Consider $X = Y \in \{-1, 1\}$, uniformly distributed. We have:
+    Let's show that the two digits $L_1$ and $L_2$ announced by Lisa are not independent. We already know that $P_{L_1}(1) = \frac{1}{6}$. The second digit is $3$ only when the sum is $03$, so we have:
     \[
-        \mathbb{E}[XY] = 1 \quad \text{and} \quad \mathbb{E}[X]\mathbb{E}[Y] = 0
+        P_{L_2}(3) = P_L(03) = \frac{2}{36}
     \]
-    However, if $X$ and $Y$ are independent, then we have:
+    However, the sum of two dice is never $13$. Hence:
+    \[
+        P_{L_1, L_2}(1, 3) = P_L(13) = 0 \neq P_{L_1}(1)P_{L_2}(3)
+    \]
+    Therefore, $L_1$ and $L_2$ are not independent.
+\end{eg}
+
+% TODO: proof not given - w1c1, slide 58
+\begin{theorem}
+    If $X$ and $Y$ are two independent random variables, then:
     \[
         \mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]
+    \]
+\end{theorem}
+
+\begin{eg}
+    Let's show that this is not always true when the random variables are not independent. Consider $X = Y \in \{-1, 1\}$, uniformly distributed. Since $XY = X^2 = 1$, we have:
+    \[
+        \mathbb{E}[XY] = 1 \quad \text{and} \quad \mathbb{E}[X]\mathbb{E}[Y] = 0 \cdot 0 = 0
     \]
 \end{eg}
 
@@ -366,16 +412,17 @@ In the digital world, we communicate by revealing the value of a sequence of var
 \begin{citemize}
     \item the intensity of the pixel at position $i$ of a black and white image,
     \item your score in your $i$-th exam,
-    \item the $i$-th letter of a text,
+    \item the $i$-th bit of a binary file,
+    \item the $i$-th letter of a text.
 \end{citemize}
 
 \subsection{Primitive Definitions of Entropy}
-In an article published in 1928 by Hartley (Bell Labs), he wrote that the value of a symbol provides information only if the symbol is a (non-constant) random variable. He the gives a tentative answer to the question, how much information is carried by a symbol such as $S$:
+In an article published in 1928 by Hartley (Bell Labs), he wrote that the value of a symbol provides information only if the symbol is a (non-constant) random variable. He then gives a tentative answer to the following question: how much information is carried by a symbol such as $S$?
 \begin{citemize}
     \item Suppose that $S \in \mathcal{A}$ is a symbol that can take $|\mathcal{A}|$ different values.
     \item The amount of information conveyed by $n$ such symbols should be $n$ times the information conveyed by one symbol.
     \item There are $|\mathcal{A}|^n$ possible values for the $n$ symbols.
-    \item This suggest that $\log|\mathcal{A}|^n = n \log |\mathcal{A}|$ is the appropriate measure for information, where we are free to choose the base for the logarithm.
+    \item This suggests that $\log|\mathcal{A}|^n = n \log |\mathcal{A}|$ is the appropriate measure for information, where we are free to choose the base for the logarithm.
 \end{citemize}
 
 \begin{eg}
@@ -385,28 +432,32 @@ In an article published in 1928 by Hartley (Bell Labs), he wrote that the value 
 
 \begin{eg}
     The world population in 2024 is estimated to be $8.1$ billion. \\
-    Hence it takes $\log_2(8.1 \cdot 10^9) = 32.9$ bits of information to identify a person. A person is represented by a uniformly distributed random variable $S \in \mathcal{A} = \{1, 2, \ldots, 8.1 \cdot 10^9\}$.
+    Hence it takes $\log_2(8.1 \cdot 10^9) \approx 32.9$ bits of information to identify a person. A person is represented by a uniformly distributed random variable $S \in \mathcal{A} = \{1, 2, \ldots, 8.1 \cdot 10^9\}$. In 1970, the population was estimated to be $3.7$ billion, so it took only $\log_2(3.7 \cdot 10^9) \approx 31.8$ bits.
 \end{eg}
 Another example shows that something is not right with Hartley's measure of information:
 
 \begin{eg}
-    Suppose that $S_n = \{\text{sunny}, \text{rainy}\}$ is the weather prognosis for day $n + 1$, revealed on day $n$. Suppose that $S_n = \text{rainy}$ has a probability of $\frac{5}{365}$. \\
-    Hartley's measure assings $\log_2(2) = 1$ bits of information to both, $S_n = \text{sunny}$ and $S_n = \text{rainy}$.
+    Suppose that $S_n \in \{\text{sunny}, \text{rainy}\}$ is the weather prognosis for day $n + 1$, revealed on day $n$. Suppose that $S_n = \text{rainy}$ has a probability of $\frac{5}{365}$. \\
+    Hartley's measure assigns $\log_2(2) = 1$ bit of information to both, $S_n = \text{sunny}$ and $S_n = \text{rainy}$.
 \end{eg}
-It seems intuitively obvious that the amount of information provided by $S_n = \text{rainy}$ is much higher than that provided by $S_n = \text{sunny}$ since the likelyhood of rain might be very low. In an article that appeared in 1948, Shannon fixes the problem by defining the notion of uncertainty or entropy $H(S)$ associated to a discrete random variable $S$.
+However, the amount of information provided by $S_n = \text{rainy}$ should be much higher than the one provided by $S_n = \text{sunny}$, since rain is very unlikely. In an article that appeared in 1948, Shannon fixes the problem by defining the notion of uncertainty or entropy $H(S)$ associated to a discrete random variable $S$.
 
 \begin{definition}[Entropy]
     The entropy (or uncertainty) is defined as follows:
     \[
-        H_b(S) = - \sum_{s \in supp(P_S)} P_S(s) \log_b(P_S(s))
+        H_b(S) = - \sum_{s \in \text{supp}(P_S)} P_S(s) \log_b(P_S(s))
     \]
-    where $supp(P_S) = \{s: P_S(s) > 0\}$.
+    where $\text{supp}(P_S) = \{s: P_S(s) > 0\}$.
 \end{definition}
-The support ($supp$) is to remove the event with a probability of $0$, since $\log$ of $0$ is not defined. Another way to see it more simply is to defined $P_S(s)\log_b(P_S(s)) = 0$ when $P_S(s) = 0$. This convention allows us to simplify the notation to:
+The support ($\text{supp}$) removes the values with a probability of $0$, since $\log 0$ is not defined. A simpler way to see it is to define $P_S(s)\log_b(P_S(s)) = 0$ when $P_S(s) = 0$. This convention allows us to simplify the notation to:
 \[
     H_b(S) = - \sum_{s \in \mathcal{A}} P_S(s) \log_b(P_S(s))
 \]
-Note that typically $b = 2$ and in this case the unit is the bit.
+Note that typically $b = 2$ and in this case the unit is the bit. When we write $H(S)$ without the base, we mean $b = 2$. \\
+We can also see the entropy as the average of $-\log_b(P_S(s))$ over all the values of $S$. Hence we can write:
+\[
+    H_b(S) = \mathbb{E}\left[-\log_b P_S(S)\right]
+\]
 
 \begin{eg}
     When $P_S$ is the uniform distribution over the alphabet $\mathcal{A}$, $P_S(s) = \frac{1}{|\mathcal{A}|}$ and we have:
@@ -415,21 +466,31 @@ Note that typically $b = 2$ and in this case the unit is the bit.
     \]
     which is constant. In this case, we have:
     \[
-        H(s) = \mathbb{E}[\log |\mathcal{A}|] = \log |\mathcal{A}|
+        H(S) = \mathbb{E}[\log |\mathcal{A}|] = \log |\mathcal{A}|
     \]
     which is Hartley's information measure.
 \end{eg}
-Hence Shannon's entropy equals Hartley's measure of information if and only if the random variable has uniform distribution.
+Hence Shannon's entropy equals Hartley's measure of information if the random variable has a uniform distribution. We will see that this is also the only case where they are equal.
 
 \begin{eg}
-    A sequence of $4$ decimal digits representing the number to open Anne's lock can be seen as the output of a source $S \in \mathcal{A} = \{1, 2, \ldots, 9998, 9999\}$. If Anne picks the number at random, then we have:
+    The number to open Anne's lock is a sequence of $4$ decimal digits. It can be seen as the output of a source $S \in \mathcal{A} = \{0000, 0001, \ldots, 9998, 9999\}$. If Anne picks the number at random, then we have:
     \[
-        P(s) = \frac{1}{10^4} \quad \text{for all $4$-digit numbers}
+        P_S(s) = \frac{1}{10^4} \quad \text{for all $4$-digit numbers $s$}
     \]
     Since the distribution is uniform over the alphabet, we have:
     \[
         H(S) = \log_2 |\mathcal{A}| = \log_2 10^4 \approx 13.3 \text{ bits}
     \]
+    We could also see it as a source $S_1, S_2, S_3, S_4$ with $S_i \in \{0, 1, \ldots, 9\}$. If each digit is picked at random and independently, then all the sequences have the same probability $\frac{1}{10^4}$, and the result is the same.
+\end{eg}
+
+% TODO: source says H = 3.9425, the table of the slide gives 3.954 - w1c2, slide 74
+\begin{eg}
+    Suppose that a monkey produces a text by selecting letters at random from a French text. The most frequent letters are E ($17.7\%$), S ($8.9\%$) and A ($8.1\%$), and the least frequent are K ($0.02\%$) and W ($0.06\%$). With the frequencies of all the $26$ letters, we get:
+    \[
+        H(S) \approx 3.95 \text{ bits}
+    \]
+    This is less than the entropy of a source that selects the $26$ letters uniformly, which is $\log_2 26 \approx 4.70$ bits.
 \end{eg}
 
 \begin{definition}[Binary Entropy Function]
@@ -437,30 +498,44 @@ Hence Shannon's entropy equals Hartley's measure of information if and only if t
     \[
         h(p) = -p \log_2 p - (1-p)\log_2 (1-p)
     \]
-    $h(p)$ is called the binary entropy function.
+    $h(p)$ is called the binary entropy function. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[xscale=5, yscale=2.5]
+            % Axes
+            \draw[->] (-0.1, 0) -- (1.2, 0) node[right] {$p$};
+            \draw[->] (0, -0.2) -- (0, 1.25) node[above] {$h(p)$};
+            % Maximum
+            \draw[secondary, dashed] (0, 1) node[left] {$1$} -- (0.5, 1) -- (0.5, 0) node[below] {$\frac{1}{2}$};
+            \node[below left] at (0, 0) {$0$};
+            \node[below] at (1, 0) {$1$};
+            % Curve
+            \draw[thick, primary, domain=0.0005:0.9995, samples=200] plot (\x, {-\x*log2(\x) - (1-\x)*log2(1-\x)});
+            \filldraw[secondary] (0.5, 1) ellipse (0.3pt and 0.6pt);
+        \end{tikzpicture}
+    \end{center}
 \end{definition}
 Note that:
 \begin{citemize}
     \item For $p = 0$ and for $p = 1$, $h(p) = 0$.
     \item For $p = \frac{1}{2}$, $h(p) = 1$.
-    \item For $p \in \{0.000001, 0.99999\}$, $H(S) \approx 0.001$.
+    \item For $p \in \{0.0001, 0.9999\}$, $h(p) \approx 0.001$.
 \end{citemize}
-% TODO: maybe add graph (see slide 76)
 
+% TODO: source says 0.072 bits, which is the value in nats (natural logarithm), corrected - w1c2, slide 76
 \begin{eg}
-    Let $S_n$ be, like in the previous example, the weather forecast. The probability of $S_n$ are $p = \frac{5}{365}$ and $(1-p) = \frac{360}{365}$. We have:
+    Let $S_n$ be the weather forecast of the previous example. Its two probabilities are $p = \frac{5}{365}$ and $1-p = \frac{360}{365}$. We have:
     \[
-        H_2(S_n) = h(\frac{5}{365}) = - \frac{5}{365} \log_2 \frac{5}{365} - \frac{360}{365} \log_2 \frac{360}{365} \approx 0.072 \text{ bits}
+        H(S_n) = h\left(\frac{5}{365}\right) = - \frac{5}{365} \log_2 \frac{5}{365} - \frac{360}{365} \log_2 \frac{360}{365} \approx 0.104 \text{ bits}
     \]
 \end{eg}
 
 \begin{eg}
-    Taking the previous example, with Anne's lock, the answer to the question "Is $6767$ the lock's number?" can only be $S \in \{\text{YES}, \text{NO}\}$ which is a binary random variable with $P_S(\text{YES}) = \frac{1}{10^4}$. Hence:
+    Let's take the example of Anne's lock again. The answer to the question "Is $6767$ the lock's number?" can only be $S \in \{\text{YES}, \text{NO}\}$ which is a binary random variable with $P_S(\text{YES}) = \frac{1}{10^4}$. Hence:
     \[
         H(S) = h\left(\frac{1}{10^4}\right) \approx 0.001 \text{ bits}
     \]
 \end{eg}
-This can be also view as, the answer to the question gives us almost no more information since there is still $9999$ possible combinations.
+In other words, the answer to this question gives us almost no information, since it is almost always "no" and there are still $9999$ possible combinations.
 
 \begin{definition}[Crazy Distribution]
     The Crazy Distribution is, for a given $a \in \mathcal{A}$:
@@ -468,9 +543,18 @@ This can be also view as, the answer to the question gives us almost no more inf
         P_S (a) = 1 \quad \text{and} \quad P_S(s) = 0 \text{ for all $s \neq a$}
     \]
 \end{definition}
-Remark that often, we use the crazy distribution or the uniform distribution as edge cases.
+Remark that we often use the crazy distribution and the uniform distribution as edge cases.
 
-\subsection{Entropy Bounds and Information-Theory Inequality}
+\begin{eg}
+    Let $S$ be the lock number of Anne's grandmother. She always picks $S = 0000$, so $S$ has a crazy distribution. Hence, we have:
+    \[
+        H(S) = -1 \cdot \log_2(1) = 0
+    \]
+    There is no uncertainty about her lock number.
+\end{eg}
+
+\subsection{Entropy Bounds and Information Theory Inequality}
+Many results in information theory are a direct consequence of the following inequality.
 
 \begin{theorem}[IT Inequality]
     For a positive real number $r$, we have:
@@ -484,18 +568,35 @@ Remark that often, we use the crazy distribution or the uniform distribution as 
     \[
         \log_b (r) = \ln (r) \log_b(e)
     \]
-    we can simply show that $\ln(r) \leq (r - 1)$ with equality if $r = 1$. Graphically this is easy to prove since:
+    it is enough to show that $\ln(r) \leq (r - 1)$ with equality if and only if $r = 1$. This is true since:
     \begin{citemize}
-        \item the function $\ln r$ and $r -1$ coincide at $r = 1$,
-        \item the function $r - 1$ has a slope $1$ throughout,
+        \item the functions $\ln(r)$ and $r - 1$ coincide at $r = 1$,
+        \item the function $r - 1$ has a slope of $1$ everywhere,
         \item $\frac{d}{dr} \ln(r) = \frac{1}{r} < 1$, for $r > 1$,
         \item $\frac{d}{dr} \ln(r) = \frac{1}{r} > 1$, for $r < 1$.
     \end{citemize}
+    Hence, when we move away from $r = 1$ in either direction, $\ln(r)$ stays strictly below $r - 1$.
 \end{proof}
-% TODO: add graph of ln(r) and (r - 1)
+
+\begin{eg}
+    Graphically, we can see that the line $r - 1$ is the tangent of $\ln(r)$ at $r = 1$ and always stays above it:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.2]
+            % Axes
+            \draw[->] (-0.5, 0) -- (4, 0) node[right] {$r$};
+            \draw[->] (0, -2) -- (0, 2.3);
+            % Curves
+            \draw[thick, secondary, domain=-0.7:3.1] plot (\x, {\x - 1}) node[right] {$r - 1$};
+            \draw[thick, primary, domain=0.14:3.8, samples=100] plot (\x, {ln(\x)}) node[right] {$\ln(r)$};
+            % Tangent point
+            \filldraw (1, 0) circle (1.5pt) node[below right] {$1$};
+            \node[above left] at (0, -1) {$-1$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
 
 \begin{theorem}[Entropy Bounds]
-    The entropy of a discrete random variable $S \in |\mathcal{A}|$ satisfies:
+    The entropy of a discrete random variable $S \in \mathcal{A}$ satisfies:
     \[
         0 \leq H_b(S) \leq \log_b |\mathcal{A}|
     \]
@@ -504,23 +605,23 @@ Remark that often, we use the crazy distribution or the uniform distribution as 
 \begin{proof}
     Let's prove the left side first. Recall that:
     \[
-        H(S) = \sum_{s \in |\mathcal{A}|} - P_S(s) \log_b (P_S(s))
+        H_b(S) = \sum_{s \in \mathcal{A}} - P_S(s) \log_b (P_S(s))
     \]
     and we have:
     \[
-        -P_S(s) \log_b (P_S(s)) = \begin{cases*}
-            0, & if $P_S(s) \in \{0,1\}$ \\
-            > 0, & if $0 < P_S(s) < 1$
-        \end{cases*}
+        -P_S(s) \log_b (P_S(s)) = \begin{cases}
+            0 & \text{if } P_S(s) \in \{0,1\} \\
+            > 0 & \text{if } 0 < P_S(s) < 1
+        \end{cases}
     \]
-    Thus we have that $H(S) \geq 0$, with equality if and only if $P_S(s) \in \{0,1\}$ for all $s \in |\mathcal{A}|$. \\
-    To prove the right side, we use a trick that often works in inequalities involving entropies. To prove $A \leq B$ we prove that $A - B \leq 0$ by using the IT Inequality. Thus we have:
+    Thus we have that $H_b(S) \geq 0$, with equality if and only if $P_S(s) \in \{0,1\}$ for all $s \in \mathcal{A}$. Since the probabilities sum to $1$, this happens if and only if $P_S(s) = 1$ for some $s$. \\
+    To prove the right side, we use a trick that often works in inequalities involving entropies: to prove $A \leq B$, we prove that $A - B \leq 0$ by using the IT Inequality. We have:
     \begin{align*}
         H(S) - \log |\mathcal{A}| &= \mathbb{E}\left[- \log P_S(S)\right] - \log |\mathcal{A}| \\
         &= \mathbb{E}\left[- \log P_S(S) - \log |\mathcal{A}|\right] \\
-        &= \mathbb{E}\left[\log \frac{1}{P_S(s) |\mathcal{A}|}\right] \\
+        &= \mathbb{E}\left[\log \frac{1}{P_S(S) |\mathcal{A}|}\right] \\
         &= \sum_{s \in \mathcal{A}} P_S(s) \left[\log \frac{1}{P_S(s) |\mathcal{A}|}\right] \\
-        &\leq \sum_{s \in \mathcal{A}} P_S(s) \left[\frac{1}{P_S(s) |\mathcal{A}|} - 1\right] \log(e) \\
+        &\leq \sum_{s \in \mathcal{A}} P_S(s) \left[\frac{1}{P_S(s) |\mathcal{A}|} - 1\right] \log(e) & \text{(IT Inequality)} \\
         &= \log(e) \sum_{s \in \mathcal{A}} \left[\frac{1}{|\mathcal{A}|} - P_S(s)\right] \\
         &= \log(e)(1-1) = 0
     \end{align*}
@@ -535,14 +636,15 @@ Remark that often, we use the crazy distribution or the uniform distribution as 
 \end{eg}
 
 \subsection{Entropy of Multiple Random Variables}
-The formula for the entropy of a random variable can be extended to any number of random variables. If $X$ and $Y$ are two discrete random variable, with (joint) probability distribution $P_{X,Y}$ then:
-\[
-    H(X, Y) = \mathbb{E}\left[- \log P_{X, Y}(X,Y)\right]
-\]
-which means:
-\[
-    H(X,Y) = - \sum_{(x, y) \in \mathcal{X} \times \mathcal{Y}} P_{X, Y}(x, y) \log P_{X, Y}(x,y)
-\]
+The formula for the entropy of a random variable can be extended to any number of random variables.
+
+\begin{definition}[Joint Entropy]
+    Let $X$ and $Y$ be two discrete random variables with joint probability distribution $P_{X,Y}$. The joint entropy of $X$ and $Y$ is defined as:
+    \[
+        H_b(X, Y) = \mathbb{E}\left[- \log_b P_{X, Y}(X,Y)\right] = - \sum_{(x, y) \in \mathcal{X} \times \mathcal{Y}} P_{X, Y}(x, y) \log_b P_{X, Y}(x,y)
+    \]
+\end{definition}
+In the same way, the entropy $H(S_1, \ldots, S_n)$ of a collection of random variables only depends on their joint distribution $P_{S_1, \ldots, S_n}$.
 
 \begin{eg}
     Let $P_{X,Y}$ be given by:
@@ -551,32 +653,61 @@ which means:
     \]
     Thus we can compute the entropy:
     \[
-        H(X,Y) = -\frac{1}{8} \log_2\frac{1}{8} - \frac{3}{8} \log_2 \frac{3}{8} - \frac{1}{4} \log_2 \frac{1}{4} - \frac{1}{4} - \log_2 \frac{1}{4}
+        H(X,Y) = -\frac{1}{8} \log_2\frac{1}{8} - \frac{3}{8} \log_2 \frac{3}{8} - \frac{1}{4} \log_2 \frac{1}{4} - \frac{1}{4} \log_2 \frac{1}{4} \approx 1.906 \text{ bits}
     \]
 \end{eg}
-We are mainly intrested in sources that emit a large number of random variables. The sequence of random variables can be:
+We are mainly interested in sources that emit a large number of random variables. The sequence of random variables can be:
 \begin{citemize}
     \item Finite, like in $(S_1, \ldots, S_n)$ (random vector).
     \item Infinite, like in $S_1, S_2, \ldots$ (random sequence, random process), also denoted by $\{S_i\}_{i = 1}^\infty$.
-    \item Sometimes it is convenient to consider $\ldots, S_{-1}, S_0, S_1, \ldots$, also denoted by $\{S_i\}$.
+    \item Infinite in both directions, like in $\ldots, S_{-1}, S_0, S_1, \ldots$, also denoted by $\{S_i\}$.
 \end{citemize}
 
 \begin{eg}
-    A sequence of coin flips can be seen as the output of a source $S_1, S_2, \ldots, S_n$ with $S_i \in \mathcal{A} = \{\text{H}, \text{T}\}$, where H stands for head, and T for tail, for $i = 1,\ldots, n$. If the coin is fair, all sequence are equally likely:
+    A sequence of coin flips can be seen as the output of a source $S_1, S_2, \ldots, S_n$ with $S_i \in \mathcal{A} = \{\text{H}, \text{T}\}$, where H stands for heads and T for tails, for $i = 1,\ldots, n$. If the coin is fair, all the sequences are equally likely:
     \[
-        P(s_1, s_2, \ldots, s_n) = \prod_{i}P(s_i) = \frac{1}{2^n} \text{ for all } (s_1, s_2, \ldots, s_n) \in \mathcal{A}^n
+        P(s_1, s_2, \ldots, s_n) = \prod_{i=1}^n P(s_i) = \frac{1}{2^n} \quad \text{for all } (s_1, s_2, \ldots, s_n) \in \mathcal{A}^n
+    \]
+    where $\mathcal{A}^n$ is the $n$-fold Cartesian product of $\mathcal{A}$.
+\end{eg}
+
+\begin{theorem}
+    Let $S_1, \ldots, S_n$ be discrete random variables. Then:
+    \[
+        H(S_1, S_2, \ldots, S_n) \leq H(S_1) + H(S_2) + \ldots + H(S_n)
+    \]
+    with equality if and only if $S_1, \ldots, S_n$ are independent.
+\end{theorem}
+We will prove this theorem in the next chapter, once we have the conditional entropy.
+
+\begin{eg}
+    Let $S_1$ and $S_2$ be the results of two dice rolls. The distributions of $S_1$, $S_2$ and $(S_1, S_2)$ are all uniform, so we have:
+    \[
+        H(S_1) = H(S_2) = \log_2 6 \quad \text{and} \quad H(S_1, S_2) = \log_2 36
+    \]
+    Since the two rolls are independent, we have an equality:
+    \[
+        H(S_1, S_2) = \log_2 36 = \log_2 6^2 = 2 \log_2 6 = H(S_1) + H(S_2)
     \]
 \end{eg}
 
+\begin{eg}
+    For the two digits $L_1$ and $L_2$ announced by Lisa, we can compute from their distributions that:
+    \[
+        H(L_1) \approx 0.65 \text{ bits}, \quad H(L_2) \approx 3.22 \text{ bits}, \quad H(L_1, L_2) \approx 3.27 \text{ bits}
+    \]
+    We have $H(L_1, L_2) < H(L_1) + H(L_2) \approx 3.87$. Hence, we see again that $L_1$ and $L_2$ are not independent.
+\end{eg}
+
 \section{The Fundamental Compression Theorem}
-Our first concrete application of the notion of entropy is in source coding (i.e. data compression). Source coding is the art of representing the output of a source (i.e. a sequence of random variables) using as few bits as possible. 
+Our first concrete application of the notion of entropy is source coding (i.e. data compression). Source coding is the art of representing the output of a source (i.e. a sequence of random variables) using as few bits as possible.
 
 \begin{definition}[Source]
-    The source is specified by the source alphabet $\mathcal{A}$ and by the distribution statistics.
+    A source is specified by the source alphabet $\mathcal{A}$ and by the source statistics, i.e. the probability distribution of the symbols that it emits.
 \end{definition}
 
 \begin{eg}
-    The source alphabet is $\mathcal{A} = \{a, \ldots, z, 0, \ldots, 9\}$ and the source symbol are independent and identically distributed (i.i.d.) over $\mathcal{A}$.
+    We can have a source with the alphabet $\mathcal{A} = \{a, \ldots, z, 0, \ldots, 9\}$ and source symbols that are independent and identically distributed (i.i.d.) over $\mathcal{A}$.
 \end{eg}
 
 \begin{definition}[Encoder]
@@ -584,41 +715,41 @@ Our first concrete application of the notion of entropy is in source coding (i.e
     \begin{citemize}
         \item the input alphabet $\mathcal{A}$ (the same as the source alphabet),
         \item the output alphabet $\mathcal{D}$ (typically $\mathcal{D} = \{0, 1\}$),
-        \item the codebook $\mathcal{C}$ which consists of a finite sequence over $\mathcal{C}$,
-        \item by the one-to-one encoding map (encoding function) $\Gamma: \mathcal{A}^k \to \mathcal{C}$, where $k$ is a positive integer. 
+        \item the codebook $\mathcal{C}$, which consists of finite sequences over $\mathcal{D}$ called codewords,
+        \item the one-to-one encoding map (encoding function) $\Gamma: \mathcal{A}^k \to \mathcal{C}$, where $k$ is a positive integer.
     \end{citemize}
+    When $|\mathcal{D}| = D$, the code is called a $D$-ary code.
 \end{definition}
-For now, $k = 1$.
+For now, we take $k = 1$.
 
 \begin{eg}
     The source alphabet is $\mathcal{A} = \{a,b,c,d\}$, with the following encoding maps:
     \[
-        \Gamma_O(a) = 00, \quad \Gamma_O(b) = 01, \quad \Gamma_O(c) = 10, \quad \Gamma_O(d) = 11
+        \begin{array}{c|c|c|c|c}
+            \mathcal{A} & \Gamma_O & \Gamma_A & \Gamma_B & \Gamma_C \\
+            \hline
+            a & 00 & 0 & 0 & 0 \\
+            b & 01 & 01 & 10 & 01 \\
+            c & 10 & 10 & 110 & 011 \\
+            d & 11 & 11 & 1110 & 0111
+        \end{array}
     \]
+    Thus, for example, if we want to encode the word "dac", we have:
     \[
-        \Gamma_A(a) = 0, \quad \Gamma_A(b) = 01, \quad \Gamma_A(c) = 10, \quad \Gamma_A(d) = 11
+        \Gamma_O(dac) = 110010, \quad \Gamma_A(dac) = 11010, \quad \Gamma_B(dac) = 11100110, \quad \Gamma_C(dac) = 01110011
     \]
-    \[
-        \Gamma_B(a) = 0, \quad \Gamma_B(b) = 10, \quad \Gamma_B(c) = 110, \quad \Gamma_B(d) = 1110
-    \]
-    \[
-        \Gamma_C(a) = 0, \quad \Gamma_C(b) = 01, \quad \Gamma_C(c) = 011, \quad \Gamma_C(d) = 0111
-    \]
-    Thus for example, if we want to encode the word "dac", we have:
-    \[
-        \Gamma_O(dac) = 111010, \quad \Gamma_A(dac) = 11010, \quad \Gamma_B(dac) = 11100110, \quad \Gamma_C(dac) = 01110011
-    \]
-    The source alphabet $\mathcal{A}$, the $k$, the code alphabet $\mathcal{D}$ and the codebook $\mathcal{C}$ are implicitly defined by the encoding maps $\Gamma_O, \Gamma_A, \Gamma_B, \Gamma_C$.
+    The source alphabet $\mathcal{A}$, the integer $k$, the code alphabet $\mathcal{D}$ and the codebook $\mathcal{C}$ are implicitly defined by the encoding maps.
 \end{eg}
 
 \subsection{Decodability}
 We want to avoid the following situation.
+
 \begin{eg}
-    If we use the encoding map $\Gamma_A$ from the previous example, the word "cbaad" is encoded as $10010011$ which can be decoded as "cbaad" but also as "cacad". 
+    If we use the encoding map $\Gamma_A$ from the previous example, the word "cbaad" is encoded as $10010011$, which can be decoded as "cbaad" but also as "cacad".
 \end{eg}
 
 \begin{definition}[Uniquely Decodable Code]
-    The code is uniquely decodable if every concatenation of codewords has a unique parsing into a sequence of codewords.
+    A code is uniquely decodable if every concatenation of codewords has a unique parsing into a sequence of codewords.
 \end{definition}
 Uniquely decodable codes allow us to store (or transmit) a sequence of symbols without ambiguity and without separators between codewords.
 
@@ -627,73 +758,137 @@ Uniquely decodable codes allow us to store (or transmit) a sequence of symbols w
     \[
         \Gamma_A(bc) = 0110 = \Gamma_A(ada)
     \]
-    the same happens for $0100$.
+    The same happens for $0100$, which is both $\Gamma_A(baa)$ and $\Gamma_A(aca)$.
 \end{eg}
 
 \begin{eg}
-    The code $\Gamma_B$ is uniquely decodable since every $0$ marks the end of a codeword (i.e. the $0$ plays the role of a separator). The same can be said for $\Gamma_C$ since every codeword starts with $0$.
+    The code $\Gamma_B$ is uniquely decodable since every $0$ marks the end of a codeword (i.e. the $0$ plays the role of a separator). For example, the sequence $10111010110$ can only be parsed as:
+    \[
+        10, \; 1110, \; 10, \; 110 \Implies \text{"bdbc"}
+    \]
+    Similarly, $\Gamma_C$ is uniquely decodable since every $0$ marks the beginning of a codeword.
 \end{eg}
 
 \begin{eg}
-    The code $\Gamma_O$ is uniquely decodable. A fixed-length code is always uniquely decodable.
+    The code $\Gamma_O$ is uniquely decodable. More generally, a fixed-length code is always uniquely decodable.
 \end{eg}
 
 \begin{definition}[Prefix-Free Code]
     If no codeword is a prefix of another codeword, then the code is called prefix-free.
 \end{definition}
-
-\begin{eg}
-    The codeword $01$ is a prefix of the codeword $011$ hence $\Gamma_C$ is not prefix-free. On the other hand, $10$ is not a prefix of $110$.
-\end{eg}
 Note that:
 \begin{citemize}
-    \item A prefix-free code is always uniquely decodable,
+    \item A prefix-free code is always uniquely decodable.
     \item A uniquely decodable code is not necessarily prefix-free.
 \end{citemize}
 
 \begin{eg}
-    The code $\Gamma_C$ is not prefix-free (since $01$ is a prefix of $011$) but it is uniquely decodable since every codeword starts with $0$. It's reverse (i.e. $\Gamma_B$) is prefix-free.
+    The code $\Gamma_O$ is prefix-free, and so is $\Gamma_B$ because of the $0$ that marks the end of a codeword. The codes $\Gamma_A$ and $\Gamma_C$ are not prefix-free. Indeed, the codeword $0$ is a prefix of $01$. \\
+    However, $\Gamma_C$ is uniquely decodable, as we saw in the previous examples. Its reverse, where we read every codeword from right to left, is $\Gamma_B$, which is prefix-free.
 \end{eg}
-Remark that a code is uniquely decodable if and only if its reverse is uniquely decodable. A prefix-free code is also called instantaneous code since it can be decoded as soon as the last bit of a codeword is received. 
-
-\subsection{Codes for One Random Variable}
-We start by considering codes that encode one single random variable $S \in \mathcal{A}$. To encode a sequence $S_1, S_2, \ldots$ of random variables, we encode one random variable at a time.
-
-\subsection{Tree of a Code}
+Remark that a code is uniquely decodable if and only if its reverse is uniquely decodable. A prefix-free code is also called an instantaneous code, since each codeword can be decoded as soon as its last symbol is received. This minimizes the decoding delay, which is important in streaming for example.
 
 \begin{eg}
-    The codes $\Gamma_O$ and $\Gamma_A$, on the alphabet $\mathcal{A} = \{a,b,c,d\}$, where:
-    \[
-        \Gamma_O(a) = 00, \quad \Gamma_O(b) = 01, \quad \Gamma_O(c) = 10, \quad \Gamma_O(d) = 11
-    \]
-    \[
-        \Gamma_A(a) = 0, \quad \Gamma_A(b) = 01, \quad \Gamma_A(c) = 10, \quad \Gamma_A(d) = 11
-    \]
-    They can be represented by the following trees:
-    % TODO: make the trees
+    With the code $\Gamma_C$, a decoder that receives a $0$ does not know if it is looking at the codeword of $a$ or at the beginning of a longer codeword. It has to look past the end of the codeword before it can decode. For some uniquely decodable codes, the decoder even has to wait for the end of the transmission, which can lead to unbounded delays. \\
+    The same happens in natural languages. When someone reads the number $83$ in French, "quatre-vingt" could already be a complete number, but it is followed by "trois".
+\end{eg}
+
+\subsection{Tree of a Code}
+We start by considering codes that encode one single random variable $S \in \mathcal{A}$. To encode a sequence $S_1, S_2, \ldots$ of random variables, we encode one random variable at a time. \\
+Every code can be represented by a tree, where each branch is labeled with a symbol of $\mathcal{D}$ and each codeword is the path from the root to a node.
+
+\begin{definition}[Complete Tree]
+    The complete tree of a $D$-ary code is the tree where every node has $D$ children, up to a depth equal to the length of the longest codeword.
+\end{definition}
+
+\begin{eg}
+    The codes $\Gamma_O$ and $\Gamma_A$ are represented by the following complete trees, where a left branch is a $0$ and a right branch is a $1$:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            % Tree of O
+            \node[above] at (0, 0.15) {$\Gamma_O$};
+            \foreach \s in {-1, 1}{
+                \draw (0, 0) -- (\s, -1);
+                \foreach \t in {-0.5, 0.5} \draw (\s, -1) -- (\s + \t, -2);
+            }
+            \node[above left] at (-0.4, -0.5) {$0$};
+            \node[above right] at (0.4, -0.5) {$1$};
+            \foreach \x/\l in {-1.5/a, -0.5/b, 0.5/c, 1.5/d} \filldraw[primary] (\x, -2) circle (2pt) node[below] {$\l$};
+            % Tree of A
+            \node[above] at (5, 0.15) {$\Gamma_A$};
+            \foreach \s in {-1, 1}{
+                \draw (5, 0) -- (5 + \s, -1);
+                \foreach \t in {-0.5, 0.5} \draw (5 + \s, -1) -- (5 + \s + \t, -2);
+            }
+            \node[above left] at (4.6, -0.5) {$0$};
+            \node[above right] at (5.4, -0.5) {$1$};
+            \filldraw[primary] (4, -1) circle (2pt) node[left] {$a$};
+            \foreach \x/\l in {4.5/b, 5.5/c, 6.5/d} \filldraw[primary] (\x, -2) circle (2pt) node[below] {$\l$};
+        \end{tikzpicture}
+    \end{center}
+    The code $\Gamma_O$ is prefix-free, hence all its codewords are leaves. In the tree of $\Gamma_A$, the node of $b$ is below the node of $a$, since the codeword of $a$ is a prefix of the one of $b$.
 \end{eg}
 
 \begin{definition}[Decoding Tree]
-    A decoding tree can be constructed from a complete tree by keeping only the branches that form a codeword.
+    The decoding tree of a code is obtained from its complete tree by keeping only the branches that form a codeword.
 \end{definition}
+
+\begin{eg}
+    The decoding trees of $\Gamma_B$ and $\Gamma_C$ are:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            % Tree of B
+            \node[above] at (0, 0.15) {$\Gamma_B$};
+            \foreach \i/\l in {0/a, 1/b, 2/c, 3/d}{
+                \draw (0.7*\i, -\i) -- (0.7*\i - 0.7, -\i - 1) node[midway, above left] {$0$};
+                \filldraw[primary] (0.7*\i - 0.7, -\i - 1) circle (2pt) node[left] {$\l$};
+            }
+            \foreach \i in {0, 1, 2} \draw (0.7*\i, -\i) -- (0.7*\i + 0.7, -\i - 1) node[midway, above right] {$1$};
+            % Tree of C
+            \node[above] at (6, 0.15) {$\Gamma_C$};
+            \draw (6, 0) -- (5.3, -1) node[midway, above left] {$0$};
+            \foreach \i in {0, 1, 2} \draw (5.3 + 0.7*\i, -\i - 1) -- (6 + 0.7*\i, -\i - 2) node[midway, above right] {$1$};
+            \foreach \i/\l in {0/a, 1/b, 2/c, 3/d} \filldraw[primary] (5.3 + 0.7*\i, -\i - 1) circle (2pt) node[left] {$\l$};
+        \end{tikzpicture}
+    \end{center}
+    We see directly that $\Gamma_B$ is prefix-free (all the codewords are leaves) and that $\Gamma_C$ is not (all the codewords are on the same path).
+\end{eg}
+To decode a sequence with a prefix-free code, we follow the branches from the root. When we reach a leaf, we output its symbol and go back to the root.
 
 \begin{definition}[Codeword Length]
-    The length of a codeword is the number of branches that we need to follow in the decoding tree to reach the codeword.
+    The length of a codeword is the number of symbols that it contains. It is also the number of branches that we need to follow in the decoding tree to reach the codeword.
 \end{definition}
-% TODO: add example of codeword length for the previous example
+
+\begin{eg}
+    For the code $\Gamma_B$, the codeword lengths are:
+    \[
+        l(0) = 1, \quad l(10) = 2, \quad l(110) = 3, \quad l(1110) = 4
+    \]
+\end{eg}
+We would like the codewords to be, on average, as short as possible. We will first see which codeword lengths are possible.
 
 \subsection{Kraft-McMillan}
-
 \begin{theorem}[Kraft Inequality]
-    If a $D$-ary code is uniquely decodable then its codeword lengths $l_1, \ldots, l_M$ satisfy:
+    If a $D$-ary code is uniquely decodable, then its codeword lengths $l_1, \ldots, l_M$ satisfy:
     \[
         D^{-l_1} + \ldots + D^{-l_M} \leq 1
     \]
 \end{theorem}
-% \begin{proof}
-%     We will prove a slightly weaker result, namely that the codeword lengths of prefix-free codes satisfy the Kraft inequality.
-% \end{proof}
-Note that the Kraft inequality is a necessary condition for unique decodability but not a sufficient condition.
+% TODO: only proved for prefix-free codes, the full proof is in the textbook - w2c1, slide 123
+\begin{proof}
+    We will prove a slightly weaker result, namely that the codeword lengths of prefix-free codes satisfy the inequality. Let $L = \max_i l_i$ be the depth of the complete tree of the code. We have:
+    \begin{citemize}
+        \item The complete tree has $D^L$ terminal leaves.
+        \item There are $D^{L - l_i}$ terminal leaves below a codeword of length $l_i$.
+        \item No two codewords share a terminal leaf, since the code is prefix-free.
+    \end{citemize}
+    Hence, by counting the terminal leaves, we have:
+    \[
+        D^{L - l_1} + D^{L - l_2} + \ldots + D^{L - l_M} \leq D^L
+    \]
+    By dividing both sides by $D^L$, we obtain the inequality.
+\end{proof}
+Note that the Kraft inequality is a necessary condition for unique decodability, but not a sufficient one.
 
 \begin{eg}
     For the code $\Gamma_O$, we have:
@@ -704,50 +899,68 @@ Note that the Kraft inequality is a necessary condition for unique decodability 
 \end{eg}
 
 \begin{eg}
-    For the code $\Gamma_C$, which is given by:
-    \[
-        \Gamma_C(a) = 0, \quad \Gamma_C(b) = 01, \quad \Gamma_C(c) = 011, \quad \Gamma_C(d) = 0111
-    \]
-    the codeword lengths are $l_a = 1$, $l_b = 2$, $l_c = 3$ and $l_d = 4$. Hence we have:
+    The codes $\Gamma_B$ and $\Gamma_C$ have the same codeword lengths $1$, $2$, $3$ and $4$. Hence, for both of them, we have:
     \[
         2^{-1} + 2^{-2} + 2^{-3} + 2^{-4} = \frac{15}{16} = 0.9375 < 1
     \]
-    Thus Kraft's inequality is fulfilled but $\Gamma_C$ is not uniquely decodable.
+    Thus Kraft's inequality is fulfilled, as it must be since both codes are uniquely decodable. Remark that $\Gamma_C$ is not prefix-free, but that there is a prefix-free code with the same codeword lengths, which is $\Gamma_B$.
 \end{eg}
-Note that the contrapositive of Kraft's inequality is a sufficient condition to prove that a code is not uniquely decodable. 
 
 \begin{eg}
-    For the code $\Gamma_A$, which is given by:
+    Let's show that the converse of the theorem is not true. Consider the code with the two codewords $01$ and $0101$. We have:
     \[
-        \Gamma_A(a) = 0, \quad \Gamma_A(b) = 01, \quad \Gamma_A(c) = 10, \quad \Gamma_A(d) = 11
+        2^{-2} + 2^{-4} = \frac{5}{16} \leq 1
     \]
-    the codeword lengths are $l_a = 1$, $l_b = 2$, $l_c = 2$ and $l_d = 2$. Hence we have:
+    However, this code is not uniquely decodable, since $0101$ can be parsed as one codeword or as twice the codeword $01$.
+\end{eg}
+Note that the contrapositive of the theorem gives us a way to prove that a code is not uniquely decodable: if the codeword lengths do not satisfy Kraft's inequality, then the code is not uniquely decodable.
+
+\begin{eg}
+    For the code $\Gamma_A$, the codeword lengths are $l_a = 1$ and $l_b = l_c = l_d = 2$. Hence we have:
     \[
         2^{-1} + 2^{-2} + 2^{-2} + 2^{-2} = \frac{5}{4} = 1.25 > 1
     \]
     Thus Kraft's inequality is not fulfilled and there exists no uniquely decodable code with the same codeword lengths as $\Gamma_A$.
 \end{eg}
+Even if the converse is not true, the following statement is almost as good.
 
 \begin{theorem}[Kraft-McMillan Theorem]
-    For a given set of codeword lengths $l_1, \ldots, l_M$, there exists a uniquely decodable code with these codeword lengths if and only if the Kraft inequality is satisfied i.e. if and only if:
+    If the positive integers $l_1, \ldots, l_M$ satisfy Kraft's inequality for some positive integer $D$, i.e. if:
     \[
         D^{-l_1} + \ldots + D^{-l_M} \leq 1
     \]
+    then there exists a $D$-ary prefix-free code (hence a uniquely decodable code) that has the codeword lengths $l_1, \ldots, l_M$.
 \end{theorem}
+% TODO: proof completed from an outline, check - w2c1, slides 127-128
+\begin{proof}
+    Without loss of generality, let $l_1 \leq l_2 \leq \ldots \leq l_M$. We start with a full $D$-ary tree of depth $L = l_M$, and we choose the codewords one after the other, from the shortest to the longest. \\
+    For the first codeword, we choose any node at depth $l_1$ and we delete the subtree below it. This guarantees that the next codewords do not have the first one as a prefix. \\
+    Now suppose that we have already chosen the codewords of lengths $l_1, \ldots, l_i$ for some $i < M$. Together, they use the following number of terminal leaves:
+    \[
+        D^{L - l_1} + \ldots + D^{L - l_i} = D^L \left(D^{-l_1} + \ldots + D^{-l_i}\right) < D^L
+    \]
+    The inequality is strict, since Kraft's inequality contains at least one more positive term. Hence there is at least one unused terminal leaf. The path from the root to this leaf passes through a node at depth $l_{i+1}$. This node is not below any of the chosen codewords, otherwise the leaf would be used, and no chosen codeword is below it, since they all have a length of at most $l_{i+1}$. Thus, we can choose this node as the next codeword and delete its subtree. \\
+    By repeating this until $i = M$, we obtain a prefix-free code with the desired codeword lengths.
+\end{proof}
 
 \begin{eg}
     Let $l_1 = 1$, $l_2 = 2$, $l_3 = 3$ and $l_4 = 4$. We have:
     \[
         2^{-1} + 2^{-2} + 2^{-3} + 2^{-4} = \frac{15}{16} < 1
     \]
-    Hence there exists a uniquely decodable code with these codeword lengths. For example, we can use the code $\Gamma_C$ from the previous example, which is given by:
-    \[
-        \Gamma_C(a) = 0, \quad \Gamma_C(b) = 01, \quad \Gamma_C(c) = 011, \quad \Gamma_C(d) = 0111
-    \]
+    Hence there exists a binary prefix-free code with these codeword lengths. Let's construct it by following the proof:
+    \begin{citemize}
+        \item We choose the codeword $0$ and delete everything below it. All the other codewords start with $1$.
+        \item We choose the codeword $10$. All the other codewords start with $11$.
+        \item We choose the codeword $110$. The last codeword starts with $111$.
+        \item We choose the codeword $1110$.
+    \end{citemize}
+    This is exactly the code $\Gamma_B$.
 \end{eg}
+An important consequence of these two theorems is that any uniquely decodable code can be replaced by a prefix-free code with the same codeword lengths. Therefore, we can focus on prefix-free codes without any loss: they are as short as any uniquely decodable code, and they are decoded without delay.
 
 \subsection{Average Codeword Length}
-The typical use of a code is the encode a sequence of random variables into the corresponding codeword sequence. We are interested in minimizing the average number of bits per symbol in the codeword sequence.
+The typical use of a code is to encode a sequence of random variables into the corresponding sequence of codewords. We are interested in minimizing the average number of code symbols that we use.
 
 \begin{definition}[Average Codeword Length]
     Let $l(\Gamma(s))$ be the length of the codeword $\Gamma(s)$ corresponding to the symbol $s$. The average codeword length is defined as:
@@ -755,118 +968,121 @@ The typical use of a code is the encode a sequence of random variables into the 
         L(S, \Gamma) = \sum_{s \in \mathcal{A}} P_S(s) l(\Gamma(s))
     \]
 \end{definition}
-The units of $L(S, \Gamma)$ are code symbols, when $D = 2$ the units are bits.
+The units of $L(S, \Gamma)$ are code symbols. When $D = 2$, the units are bits.
 
 \begin{eg}
-    For the following codes:
+    Consider the codes $\Gamma_O$, $\Gamma_B$ and $\Gamma_C$ from before, together with a new code $\Gamma_{B'}$, for the following random variable:
     \[
-        \Gamma_O(a) = 00, \quad \Gamma_O(b) = 01, \quad \Gamma_O(c) = 10, \quad \Gamma_O(d) = 11
+        \begin{array}{c|c|c|c|c|c}
+            \mathcal{A} & P_S(s) & \Gamma_O & \Gamma_B & \Gamma_{B'} & \Gamma_C \\
+            \hline
+            a & 0.05 & 00 & 0 & 1110 & 0 \\
+            b & 0.05 & 01 & 10 & 110 & 01 \\
+            c & 0.1 & 10 & 110 & 10 & 011 \\
+            d & 0.8 & 11 & 1110 & 0 & 0111
+        \end{array}
     \]
-    \[
-        \Gamma_B(a) = 0, \quad \Gamma_B(b) = 10, \quad \Gamma_B(c) = 110, \quad \Gamma_B(d) = 1110
-    \]
-    \[
-        \Gamma_B(a) = 1110, \quad \Gamma_B(b) = 110, \quad \Gamma_B(c) = 10, \quad \Gamma_B(d) = 0
-    \]
-    \[
-        \Gamma_{B'}(a) = 0, \quad \Gamma_{B'}(b) = 10, \quad \Gamma_{B'}(c) = 110, \quad \Gamma_{B'}(d) = 1110
-    \]
-    associated to the alphabet $\mathcal{A} = \{a,b,c,d\}$, with the following probabilities:
-    \[
-        P_S(a) = 0.05, \quad P_S(b) = 0.05, \quad P_S(c) = 0.1, \quad P_S(d) = 0.8
-    \]
-    we have:
-    \[
-        L(S, \Gamma_B) = 0.05 \cdot 1 + 0.05 \cdot 2 + 0.1 \cdot 3 + 0.8 \cdot 4 = 3.65
-    \]
-    \[
-        L(S, \Gamma_{B'}) = 0.05 \cdot 4 + 0.05 \cdot 3 + 0.1 \cdot 2 + 0.8 \cdot 1 = 1.35
-    \]
+    We have $L(S, \Gamma_O) = 2$, since all its codewords have length $2$. For the others, we have:
+    \begin{align*}
+        L(S, \Gamma_B) = L(S, \Gamma_C) &= 0.05 \cdot 1 + 0.05 \cdot 2 + 0.1 \cdot 3 + 0.8 \cdot 4 = 3.65 \\
+        L(S, \Gamma_{B'}) &= 0.05 \cdot 4 + 0.05 \cdot 3 + 0.1 \cdot 2 + 0.8 \cdot 1 = 1.35
+    \end{align*}
     Thus we have:
     \[
-        L(\Gamma_{B'}) < L(\Gamma_O) < L(\Gamma_B)
+        L(S, \Gamma_{B'}) < L(S, \Gamma_O) < L(S, \Gamma_B) = L(S, \Gamma_C)
     \]
+    The code $\Gamma_{B'}$ is the best one, since it gives the shortest codeword to the most likely symbol.
 \end{eg}
-We now want to find a lower bound on the average codeword length. 
+We now want to find a lower bound on the average codeword length.
 
 \begin{theorem}
-    Let $\Gamma: \mathcal{A} \to \mathcal{C}$ be the encoding map of a D-ary code for the random variable $S \in \mathcal{A}$. If the code is uniquely decodable, then the average codeword length is lower bounded by the entropy of $S$, namely:
+    Let $\Gamma: \mathcal{A} \to \mathcal{C}$ be the encoding map of a $D$-ary code for the random variable $S \in \mathcal{A}$. If the code is uniquely decodable, then the average codeword length is lower bounded by the entropy of $S$, namely:
     \[
         H_D(S) \leq L(S, \Gamma)
     \]
     with equality if and only if $P_S(s) = D^{-l(\Gamma(s))}$ for all $s \in \mathcal{A}$. An equivalent condition is $l(\Gamma(s)) = \log_D \frac{1}{P_S(s)}$.
 \end{theorem}
 \begin{proof}
-    We have:
+    Let $P_i$ be the probability of the $i$-th symbol and $l_i$ be the length of its codeword. We have:
     \begin{align*}
         H_D(S) - L(S, \Gamma) &= \sum_{i} P_i \log_D \frac{1}{P_i} - \sum_{i} P_i \log_D D^{l_i} \\
         &= \sum_{i} P_i \log_D \frac{1}{P_i D^{l_i}} \\
-        &\leq \log_D (e) \sum_{i} P_i \left(\frac{1}{P_i D^{l_i}} - 1\right) & \text{(IT inequality)} \\
+        &\leq \log_D (e) \sum_{i} P_i \left(\frac{1}{P_i D^{l_i}} - 1\right) & \text{(IT Inequality)} \\
         &= \log_D (e) \sum_{i} \left(\frac{1}{D^{l_i}} - P_i\right) \\
         &= \log_D (e) \left(\sum_{i} \frac{1}{D^{l_i}} - 1\right) \\
         &\leq 0 & \text{(Kraft's inequality)}
     \end{align*}
-    The first inequalities hold with equality if and only if, for all $i$, we have:
+    The first inequality holds with equality if and only if, for all $i$, we have:
     \[
         P_i = \frac{1}{D^{l_i}}
     \]
-    When this is the case, the second inequality holds with equality.
+    When this is the case, the second inequality also holds with equality, since the $P_i$ sum to $1$.
 \end{proof}
 
 \begin{eg}
-    Using the same codes as in the previous example, we have:
+    With the random variable of the previous example, we have:
     \[
         H(S) = -2 \cdot 0.05 \log_2 0.05 - 0.1 \log_2 0.1 - 0.8 \log_2 0.8 \approx 1.022 \text{ bits}
     \]
-    Hence we have:
+    Hence we verify that:
     \[
         H(S) < L(S, \Gamma_{B'}) < L(S, \Gamma_O) < L(S, \Gamma_B)
     \]
 \end{eg}
 
-\subsection{Shannon-Fanno Codes}
-A good observation from the previous theorem is that the right side of both equations are similar:
+\subsection{Shannon-Fano Codes}
+Let's compare the average codeword length and the entropy:
 \[
     L(S, \Gamma) = \sum_{s \in \mathcal{A}} P_S(s) l(\Gamma(s)) \quad \text{and} \quad H_D(S) = \sum_{s \in \mathcal{A}} P_S(s) \log_D \frac{1}{P_S(s)}
 \]
-and thus are equal if and only if $l(\Gamma(s)) = \log_D \frac{1}{P_S(s)}$ for all $s \in \mathcal{A}$.
+They are equal if $l(\Gamma(s)) = \log_D \frac{1}{P_S(s)}$ for all $s \in \mathcal{A}$. Unfortunately, this is often not possible, since $\log_D \frac{1}{P_S(s)}$ is not always an integer. Hence the idea of rounding it up.
 
 \begin{definition}[Shannon-Fano Code]
-    A Shannon-Fano code is a code such that for all $s \in \mathcal{A}$, we have:
+    A $D$-ary Shannon-Fano code for the random variable $S \in \mathcal{A}$ is a $D$-ary prefix-free code such that, for all $s \in \mathcal{A}$, we have:
     \[
-        l(\Gamma(s)) = \lceil \log_D \frac{1}{P_S(s)} \rceil
+        l(\Gamma(s)) = \left\lceil \log_D \frac{1}{P_S(s)} \right\rceil
     \]
 \end{definition}
 
+\begin{theorem}
+    For every random variable $S \in \mathcal{A}$ and every integer $D \geq 2$, there exists a $D$-ary Shannon-Fano code for $S$.
+\end{theorem}
+\begin{proof}
+    By the Kraft-McMillan Theorem, we only need to check that the lengths $l_i = \lceil -\log_D P_i \rceil$ satisfy Kraft's inequality. Since $D^{-x}$ is a decreasing function of $x$ for $D > 1$, we have:
+    \[
+        \sum_i D^{-l_i} = \sum_i D^{-\lceil -\log_D P_i \rceil} \leq \sum_i D^{\log_D P_i} = \sum_i P_i = 1
+    \]
+    Hence a prefix-free code with these lengths exists.
+\end{proof}
+
 \begin{eg}
-    Let's build a Shannon-Fano code for the random variable $S \in \mathcal{A} = \{a,b,c,d\}$ with the following probabilities:
+    Let's build a binary Shannon-Fano code for the random variable $S \in \mathcal{A} = \{a,b,c,d\}$ with the following probabilities:
     \[
         P_S(a) = 0.05, \quad P_S(b) = 0.05, \quad P_S(c) = 0.1, \quad P_S(d) = 0.8
     \]
     We have:
     \[
-        l(\Gamma(a)) = \lceil \log_2 \frac{1}{0.05} \rceil = 5, \quad l(\Gamma(b)) = \lceil \log_2 \frac{1}{0.05} \rceil = 5
+        l(\Gamma(a)) = l(\Gamma(b)) = \left\lceil \log_2 \frac{1}{0.05} \right\rceil = \lceil 4.32 \rceil = 5
     \]
     \[
-        l(\Gamma(c)) = \lceil \log_2 \frac{1}{0.1} \rceil = 4, \quad l(\Gamma(d)) = \lceil \log_2 \frac{1}{0.8} \rceil = 1
+        l(\Gamma(c)) = \left\lceil \log_2 \frac{1}{0.1} \right\rceil = \lceil 3.32 \rceil = 4, \quad l(\Gamma(d)) = \left\lceil \log_2 \frac{1}{0.8} \right\rceil = \lceil 0.32 \rceil = 1
     \]
-    Hence we can use the following code:
+    Hence we can use the following prefix-free code:
     \[
         \Gamma(a) = 00000, \quad \Gamma(b) = 00001, \quad \Gamma(c) = 0001, \quad \Gamma(d) = 1
     \]
 \end{eg}
-Note that the Shannon-Fano code is not necessarily optimal, since it does not necessarily minimize the average codeword length.
 
 \begin{theorem}
-    The average codeword length of a Shannon-Fano code for the random variable $S$ furfills:
+    The average codeword length of a $D$-ary Shannon-Fano code for the random variable $S$ fulfills:
     \[
         H_D(S) \leq L(S, \Gamma_{SF}) < H_D(S) + 1
     \]
 \end{theorem}
 \begin{proof}
-    We will only prove the upper bound, since the lower bound is trivial. We have that:
+    The lower bound was already proved, since a Shannon-Fano code is uniquely decodable. For the upper bound, we have that:
     \[
-        l_i = \lceil \log_D \frac{1}{P_i} \rceil < \log_D \frac{1}{P_i} + 1
+        l_i = \left\lceil \log_D \frac{1}{P_i} \right\rceil < \log_D \frac{1}{P_i} + 1
     \]
     Hence we have:
     \begin{align*}
@@ -875,6 +1091,21 @@ Note that the Shannon-Fano code is not necessarily optimal, since it does not ne
         &= H_D(S) + 1
     \end{align*}
 \end{proof}
+
+\begin{eg}
+    Let's show that Shannon-Fano codes are not always optimal. For the random variable of the previous example, the Shannon-Fano code has the average length:
+    \[
+        L(S, \Gamma_{SF}) = 0.05 \cdot 5 + 0.05 \cdot 5 + 0.1 \cdot 4 + 0.8 \cdot 1 = 1.7 \text{ bits}
+    \]
+    However, the following prefix-free code is shorter:
+    \[
+        \Gamma(a) = 111, \quad \Gamma(b) = 110, \quad \Gamma(c) = 10, \quad \Gamma(d) = 0
+    \]
+    Indeed, its average length is:
+    \[
+        L(S, \Gamma) = 0.05 \cdot 3 + 0.05 \cdot 3 + 0.1 \cdot 2 + 0.8 \cdot 1 = 1.3 \text{ bits}
+    \]
+\end{eg}
 
 \subsection{Huffman Codes}
 Unlike Shannon-Fano codes, Huffman codes are optimal, meaning that they minimize the average codeword length. To build a Huffman code, we start
