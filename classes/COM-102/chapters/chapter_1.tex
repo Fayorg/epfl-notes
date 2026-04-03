@@ -1108,4 +1108,215 @@ They are equal if $l(\Gamma(s)) = \log_D \frac{1}{P_S(s)}$ for all $s \in \mathc
 \end{eg}
 
 \subsection{Huffman Codes}
-Unlike Shannon-Fano codes, Huffman codes are optimal, meaning that they minimize the average codeword length. To build a Huffman code, we start
+Unlike Shannon-Fano codes, Huffman codes are optimal, meaning that they minimize the average codeword length. The construction also goes in the other direction: a Huffman code is built from the leaves of the tree to the root.
+
+\begin{definition}[Huffman Code]
+    A binary Huffman code for the random variable $S$ is a prefix-free code whose tree is built as follows:
+    \begin{citemize}
+        \item Start with one leaf for each symbol, with its probability.
+        \item Take the two nodes with the smallest probabilities and join them under a new node, whose probability is the sum of the two.
+        \item Repeat the previous step with the remaining nodes and the new one, until only the root is left.
+        \item Label the two branches below each node with $0$ and $1$.
+    \end{citemize}
+\end{definition}
+
+\begin{eg}
+    Let's build a Huffman code for the random variable of the previous examples:
+    \begin{citemize}
+        \item The two smallest probabilities are $0.05$ and $0.05$. We join $a$ and $b$ into a node of probability $0.1$.
+        \item The two smallest are now $0.1$ and $0.1$. We join this node and $c$ into a node of probability $0.2$.
+        \item We join this node and $d$ into the root, which has a probability of $1$.
+    \end{citemize}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            % Branches
+            \draw (0, 0) -- (0.7, 1) node[midway, left] {$0$};
+            \draw (1.4, 0) -- (0.7, 1) node[midway, right] {$1$};
+            \draw (0.7, 1) -- (1.75, 2) node[midway, above left] {$0$};
+            \draw (2.8, 0) -- (1.75, 2) node[midway, right] {$1$};
+            \draw (1.75, 2) -- (2.975, 3) node[midway, above left] {$0$};
+            \draw (4.2, 0) -- (2.975, 3) node[midway, right] {$1$};
+            % Leaves
+            \foreach \x/\l/\p in {0/a/.05, 1.4/b/.05, 2.8/c/.1, 4.2/d/.8} {
+                \filldraw[primary] (\x, 0) circle (2pt);
+                \node[primary] at (\x, -0.35) {$\l$};
+                \node at (\x, -0.8) {$\p$};
+            }
+            % Intermediate nodes
+            \filldraw[secondary] (0.7, 1) circle (2pt) node[left] {$0.1$};
+            \filldraw[secondary] (1.75, 2) circle (2pt) node[left=0.1cm] {$0.2$};
+            \filldraw[secondary] (2.975, 3) circle (2pt) node[above] {$1$};
+        \end{tikzpicture}
+    \end{center}
+    Thus, we have the following code:
+    \[
+        \Gamma_H(a) = 000, \quad \Gamma_H(b) = 001, \quad \Gamma_H(c) = 01, \quad \Gamma_H(d) = 1
+    \]
+    Its average length is $0.05 \cdot 3 + 0.05 \cdot 3 + 0.1 \cdot 2 + 0.8 \cdot 1 = 1.3$ bits.
+\end{eg}
+To prove that Huffman codes are optimal, we need a simple way to compute the average codeword length from the tree.
+
+\begin{definition}[Tree with Probabilities]
+    A tree with probabilities is a tree where each leaf has a probability, and where the probability of each intermediate node (root included) is the sum of the probabilities of the leaves below it.
+\end{definition}
+
+\begin{theorem}[Path-Length Lemma]
+    The average path length of a tree with probabilities is the sum of the probabilities of the intermediate nodes (root included):
+    \[
+        \sum_i P_i l_i = \sum_j q_j
+    \]
+    where $P_i$ and $l_i$ are the probability and the depth of the $i$-th leaf, and $q_j$ is the probability of the $j$-th intermediate node.
+\end{theorem}
+\begin{proof}
+    Let's define the following indicator function:
+    \[
+        I_{j,i} = \begin{cases}
+            1 & \text{if the node $j$ is on the path to the leaf $i$} \\
+            0 & \text{otherwise}
+        \end{cases}
+    \]
+    The probability of an intermediate node is the sum of the probabilities of the leaves below it, so we have $q_j = \sum_i P_i I_{j,i}$. Moreover, the path from the root to the leaf $i$ passes through exactly $l_i$ intermediate nodes (root included). Hence we have:
+    \begin{align*}
+        \sum_j q_j &= \sum_j \sum_i P_i I_{j,i} \\
+        &= \sum_i P_i \sum_j I_{j,i} \\
+        &= \sum_i P_i l_i
+    \end{align*}
+\end{proof}
+
+\begin{eg}
+    Consider a tree with four leaves at depths $1$, $2$, $3$ and $3$, and with the intermediate nodes $q_1$, $q_2$ and $q_3$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            % Branches
+            \foreach \i in {0, 1, 2}{
+                \draw (\i, -\i) -- (\i - 1, -\i - 1);
+                \draw (\i, -\i) -- (\i + 1, -\i - 1);
+            }
+            % Intermediate nodes
+            \foreach \i/\j in {0/1, 1/2, 2/3} \filldraw[secondary] (\i, -\i) circle (2pt) node[above right] {$q_\j$};
+            % Leaves
+            \foreach \x/\y/\j in {-1/-1/1, 0/-2/2, 1/-3/3, 3/-3/4} \filldraw[primary] (\x, \y) circle (2pt) node[below] {$P_\j$};
+        \end{tikzpicture}
+    \end{center}
+    We have:
+    \begin{align*}
+        q_1 &= P_1 + P_2 + P_3 + P_4 \\
+        q_2 &= P_2 + P_3 + P_4 \\
+        q_3 &= P_3 + P_4
+    \end{align*}
+    Thus, by summing the three equations, we obtain:
+    \[
+        q_1 + q_2 + q_3 = 1 \cdot P_1 + 2 \cdot P_2 + 3 \cdot P_3 + 3 \cdot P_4
+    \]
+    which is the average path length.
+\end{eg}
+
+\begin{eg}
+    Let's build a Huffman code for a random variable with the probabilities $0.1$, $0.1$, $0.2$, $0.2$ and $0.4$, and compute its average codeword length:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            % Branches
+            \draw (0, 0) -- (0.6, 1) -- (1.2, 0);
+            \draw (2.4, 0) -- (3, 1) -- (3.6, 0);
+            \draw (0.6, 1) -- (1.8, 2) -- (3, 1);
+            \draw (1.8, 2) -- (3.3, 3) -- (4.8, 0);
+            % Leaves
+            \foreach \x/\l/\p in {0/a/.1, 1.2/b/.1, 2.4/c/.2, 3.6/d/.2, 4.8/e/.4} {
+                \filldraw[primary] (\x, 0) circle (2pt);
+                \node[primary] at (\x, -0.35) {$\l$};
+                \node at (\x, -0.8) {$\p$};
+            }
+            % Intermediate nodes
+            \filldraw[secondary] (0.6, 1) circle (2pt) node[left] {$0.2$};
+            \filldraw[secondary] (3, 1) circle (2pt) node[above right] {$0.4$};
+            \filldraw[secondary] (1.8, 2) circle (2pt) node[above left] {$0.6$};
+            \filldraw[secondary] (3.3, 3) circle (2pt) node[above] {$1$};
+        \end{tikzpicture}
+    \end{center}
+    By the Path-Length Lemma, we only need to sum the probabilities of the intermediate nodes:
+    \[
+        L(S, \Gamma_H) = 0.2 + 0.4 + 0.6 + 1 = 2.2 \text{ bits}
+    \]
+\end{eg}
+
+\begin{theorem}
+    If $\Gamma_H$ is a Huffman code and $\Gamma$ is another uniquely decodable code for the same source $S$, then:
+    \[
+        L(S, \Gamma_H) \leq L(S, \Gamma)
+    \]
+\end{theorem}
+\begin{proof}
+    For simplicity, we only consider binary codes. By the Kraft-McMillan Theorem, we can also restrict ourselves to prefix-free codes. Let $P_1 \geq P_2 \geq \ldots \geq P_M$ be the probabilities of the symbols and $L = \max_i l_i$ be the depth of the decoding tree. The proof is based on the following three facts. \\
+    Fact 1: In the decoding tree of an optimal binary code, each intermediate node has exactly two children. Otherwise, we could remove a node with only one child and obtain a shorter code. In particular, any leaf at depth $L$ has a sibling. \\
+    Fact 2: An optimal code assigns shorter codewords to more likely symbols. Otherwise, we could exchange two codewords and obtain a shorter code. With Fact 1, this implies that two of the least likely symbols have codewords of length $L$. \\
+    Fact 3: Without loss of optimality, we can require that two of the least likely symbols are siblings at depth $L$. Indeed, exchanging two leaves at the same depth does not change the average length. \\
+    Let's now consider the first step of the construction. We join the two least likely symbols under a new node of probability $q_1 = P_{M-1} + P_M$. Let $\tilde{\Gamma}$ be a code for the $M - 1$ probabilities $q_1, P_{M-2}, \ldots, P_1$. By extending the leaf $q_1$ of $\tilde{\Gamma}$ with two branches, we obtain a code $\Gamma$ for $P_1, \ldots, P_M$. By Fact 3, there exists a code $\tilde{\Gamma}$ such that $\Gamma$ is optimal. \\
+    Except for $q_1$, the two codes have the same intermediate nodes. Hence, by the Path-Length Lemma, their average lengths satisfy:
+    \[
+        L(\Gamma) = L(\tilde{\Gamma}) + q_1
+    \]
+    Since $q_1$ does not depend on the choice of the code, $L(\Gamma)$ is as small as possible if and only if $L(\tilde{\Gamma})$ is as small as possible. Thus, we have reduced the problem from $M$ symbols to $M - 1$ symbols. \\
+    By continuing in the same way, after $M - 2$ steps we only need an optimal code for two symbols, which is to assign $0$ to one and $1$ to the other. This is exactly the construction of a Huffman code.
+\end{proof}
+
+\subsection{Coding Blocks of Symbols}
+Let's summarize what we have for one random variable. The average codeword length of a uniquely decodable code $\Gamma$ for $S$ satisfies $H_D(S) \leq L(S, \Gamma)$, and there exists a uniquely decodable code $\Gamma_{SF}$ satisfying $L(S, \Gamma_{SF}) < H_D(S) + 1$. \\
+When $H_D(S)$ is small, losing up to one code symbol per source symbol is a lot. The solution is to pack several symbols into one "supersymbol" $(S_1, S_2, \ldots, S_n)$ and to encode it with a single codeword. This corresponds to an encoding map $\Gamma: \mathcal{A}^k \to \mathcal{C}$ with $k = n$.
+
+\begin{theorem}
+    The average codeword length of a uniquely decodable $D$-ary code $\Gamma$ for $(S_1, S_2, \ldots, S_n)$ satisfies:
+    \[
+        H_D(S_1, S_2, \ldots, S_n) \leq L((S_1, S_2, \ldots, S_n), \Gamma)
+    \]
+    and there exists a uniquely decodable code $\Gamma_{SF}$ satisfying:
+    \[
+        L((S_1, S_2, \ldots, S_n), \Gamma_{SF}) < H_D(S_1, S_2, \ldots, S_n) + 1
+    \]
+\end{theorem}
+\begin{proof}
+    The supersymbol $(S_1, S_2, \ldots, S_n)$ is itself a random variable, with values in $\mathcal{A}^n$. Hence, we can apply the bounds that we have already proved for one random variable.
+\end{proof}
+To understand why this is useful, we need to know the entropy of a supersymbol. Let's start with the simplest case.
+
+\begin{theorem}
+    If $X$ and $Y$ are two independent discrete random variables, then:
+    \[
+        H_D(X, Y) = H_D(X) + H_D(Y)
+    \]
+\end{theorem}
+\begin{proof}
+    Since $X$ and $Y$ are independent, we have $P_{X,Y}(x,y) = P_X(x)P_Y(y)$. Thus:
+    \begin{align*}
+        H_D(X, Y) &= - \sum_{(x,y)} P_X(x)P_Y(y) \log_D \left(P_X(x)P_Y(y)\right) \\
+        &= - \sum_{(x,y)} P_X(x)P_Y(y) \log_D P_X(x) - \sum_{(x,y)} P_X(x)P_Y(y) \log_D P_Y(y) \\
+        &= - \sum_{x} P_X(x) \log_D P_X(x) \underbrace{\sum_{y} P_Y(y)}_{= 1} - \sum_{y} P_Y(y) \log_D P_Y(y) \underbrace{\sum_{x} P_X(x)}_{= 1} \\
+        &= H_D(X) + H_D(Y)
+    \end{align*}
+\end{proof}
+Hence, if $S_1, \ldots, S_n$ are independent and follow the same distribution as $S$, then $H_D(S_1, \ldots, S_n) = n H_D(S)$.
+
+\begin{theorem}[Source Coding Theorem]
+    Suppose that $S_1, S_2, \ldots, S_n$ are independent and follow the same distribution as $S$. The average codeword length per source symbol of a uniquely decodable $D$-ary code $\Gamma$ for $(S_1, S_2, \ldots, S_n)$ satisfies:
+    \[
+        H_D(S) \leq \frac{L((S_1, S_2, \ldots, S_n), \Gamma)}{n}
+    \]
+    and there exists a uniquely decodable code $\Gamma_{SF}$ satisfying:
+    \[
+        \frac{L((S_1, S_2, \ldots, S_n), \Gamma_{SF})}{n} < H_D(S) + \frac{1}{n}
+    \]
+\end{theorem}
+\begin{proof}
+    We have $H_D(S_1, S_2, \ldots, S_n) = n H_D(S)$. By replacing it in the previous bounds and dividing by $n$, we obtain the result.
+\end{proof}
+Remark that the additional term $\frac{1}{n}$ goes to $0$ when $n$ grows. Therefore, the entropy $H_D(S)$ is exactly the average number of code symbols per source symbol that we need to compress a long sequence, and no uniquely decodable code can do better.
+
+% Example added, not from the course
+\begin{eg}
+    Let $S \in \{a, b\}$ with $P_S(a) = 0.9$ and $P_S(b) = 0.1$, so that $H(S) = h(0.1) \approx 0.469$ bits. If we encode one symbol at a time, the best code uses $1$ bit per symbol. \\
+    Let's now encode blocks of two symbols, whose probabilities are $0.81$, $0.09$, $0.09$ and $0.01$. The Huffman code has the intermediate nodes $0.1$, $0.19$ and $1$, so by the Path-Length Lemma, we have:
+    \[
+        \frac{L((S_1, S_2), \Gamma_H)}{2} = \frac{0.1 + 0.19 + 1}{2} = 0.645 \text{ bits per symbol}
+    \]
+    This is already closer to the entropy.
+\end{eg}
