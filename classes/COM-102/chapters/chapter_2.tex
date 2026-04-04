@@ -1,0 +1,271 @@
+\chapter{Conditional Entropy and Applications}
+
+In the previous chapter, we saw that packing symbols into supersymbols $(S_1, S_2, \ldots, S_n)$ helps to compress a source, and that the limit is given by the entropy $H_D(S_1, S_2, \ldots, S_n)$. We know how to compute this entropy when the symbols are independent. However, this is rarely the case in practice. For example, in a standard text, the letter "q" is almost always followed by the letter "u". The same holds for audio, images and videos. To study such sources, we need the notion of conditional entropy.
+
+\section{Conditional Entropy}
+Recall that the conditional distribution of $X$ given $Y$ is defined, for all $y$ with $P_Y(y) > 0$, as:
+\[
+    P_{X \mid Y}(x \mid y) = \frac{P_{X,Y}(x,y)}{P_Y(y)}
+\]
+
+\begin{eg}
+    The bit flipper channel is a channel that takes an input bit $Y$ and gives an output bit $X$. The input $0$ is flipped with probability $\epsilon$ and the input $1$ is flipped with probability $\delta$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.2]
+            % Input and output
+            \node at (0, 2.6) {$Y$};
+            \node at (4, 2.6) {$X$};
+            \node (a) at (0, 2) {$0$};
+            \node (b) at (0, 0) {$1$};
+            \node (c) at (4, 2) {$0$};
+            \node (d) at (4, 0) {$1$};
+            % Transitions
+            \draw[thick, ->, primary] (a) -- (c) node[midway, above] {$1 - \epsilon$};
+            \draw[thick, ->, primary] (b) -- (d) node[midway, below] {$1 - \delta$};
+            \draw[thick, ->, secondary] (a) -- (d) node[pos=0.25, below left] {$\epsilon$};
+            \draw[thick, ->, secondary] (b) -- (c) node[pos=0.25, above left] {$\delta$};
+        \end{tikzpicture}
+    \end{center}
+    In other words, the conditional distribution of the output given the input is:
+    \[
+        \begin{array}{c|cc}
+            P_{X \mid Y}(x \mid y) & y = 0 & y = 1 \\
+            \hline
+            x = 0 & 1 - \epsilon & \delta \\
+            x = 1 & \epsilon & 1 - \delta
+        \end{array}
+    \]
+    Suppose now that $Y$ is uniformly distributed. Then the joint distribution $P_{X,Y}(x,y) = P_Y(y)P_{X \mid Y}(x \mid y)$ and the marginal distribution of $X$ are:
+    \[
+        \begin{array}{c|cc|c}
+            P_{X,Y}(x,y) & y = 0 & y = 1 & P_X(x) \\
+            \hline
+            x = 0 & \frac{1}{2}(1 - \epsilon) & \frac{1}{2}\delta & \frac{1}{2}(1 - \epsilon + \delta) \\
+            x = 1 & \frac{1}{2}\epsilon & \frac{1}{2}(1 - \delta) & \frac{1}{2}(1 - \delta + \epsilon)
+        \end{array}
+    \]
+    Let's find the conditional distribution of the input given the output. By dividing each row by $P_X(x)$, we obtain:
+    \[
+        \begin{array}{c|cc}
+            P_{Y \mid X}(y \mid x) & y = 0 & y = 1 \\
+            \hline
+            x = 0 & \frac{1 - \epsilon}{1 - \epsilon + \delta} & \frac{\delta}{1 - \epsilon + \delta} \\
+            x = 1 & \frac{\epsilon}{1 - \delta + \epsilon} & \frac{1 - \delta}{1 - \delta + \epsilon}
+        \end{array}
+    \]
+    Each row sums to $1$, so $P_{Y \mid X}(\cdot \mid x)$ is indeed a probability distribution for each fixed value of $x$.
+\end{eg}
+
+\subsection{Conditioning on an Event}
+For a fixed $y$, the function $P_{X \mid Y}(\cdot \mid y)$ is a probability distribution on the alphabet of $X$, just like $P_X$. Hence, everything that we defined for $P_X$ can also be defined for $P_{X \mid Y}(\cdot \mid y)$.
+
+\begin{definition}[Conditional Expectation]
+    The conditional expectation of $X$ given $Y = y$ is defined as:
+    \[
+        \mathbb{E}[X \mid Y = y] = \sum_{x \in \mathcal{X}} x P_{X \mid Y}(x \mid y)
+    \]
+\end{definition}
+
+\begin{eg}
+    For the bit flipper channel, we have:
+    \begin{align*}
+        \mathbb{E}[X \mid Y = 0] &= 0 \cdot (1 - \epsilon) + 1 \cdot \epsilon = \epsilon \\
+        \mathbb{E}[X \mid Y = 1] &= 0 \cdot \delta + 1 \cdot (1 - \delta) = 1 - \delta
+    \end{align*}
+\end{eg}
+
+\begin{definition}[Conditional Entropy of $X$ Given $Y = y$]
+    The conditional entropy of $X$ given $Y = y$ is the entropy of the distribution $P_{X \mid Y}(\cdot \mid y)$:
+    \[
+        H_D(X \mid Y = y) = - \sum_{x \in \mathcal{X}} P_{X \mid Y}(x \mid y) \log_D P_{X \mid Y}(x \mid y)
+    \]
+\end{definition}
+
+\begin{eg}
+    For the bit flipper channel, the two distributions $P_{X \mid Y}(\cdot \mid 0)$ and $P_{X \mid Y}(\cdot \mid 1)$ are over two values, so we can use the binary entropy function $h$. We have:
+    \[
+        H(X \mid Y = 0) = h(\epsilon) \quad \text{and} \quad H(X \mid Y = 1) = h(\delta)
+    \]
+    With a uniform input, we can do the same for the input given the output:
+    \[
+        H(Y \mid X = 0) = h\left(\frac{\delta}{1 - \epsilon + \delta}\right) \quad \text{and} \quad H(Y \mid X = 1) = h\left(\frac{\epsilon}{1 - \delta + \epsilon}\right)
+    \]
+\end{eg}
+
+\begin{theorem}
+    The conditional entropy of a discrete random variable $X \in \mathcal{X}$ given $Y = y$ satisfies:
+    \[
+        0 \leq H_D(X \mid Y = y) \leq \log_D |\mathcal{X}|
+    \]
+    with equality on the left side if and only if $P_{X \mid Y}(x \mid y) = 1$ for some $x$, and with equality on the right side if and only if $P_{X \mid Y}(x \mid y) = \frac{1}{|\mathcal{X}|}$ for all $x$.
+\end{theorem}
+\begin{proof}
+    Since $H_D(X \mid Y = y)$ is the entropy of the distribution $P_{X \mid Y}(\cdot \mid y)$ on $\mathcal{X}$, this is exactly the theorem on the entropy bounds applied to this distribution.
+\end{proof}
+
+\begin{eg}
+    For the bit flipper channel, we have $\log_2 |\mathcal{X}| = \log_2 2 = 1$ and $H(X \mid Y = 0) = h(\epsilon)$. Hence the bounds become:
+    \[
+        0 \leq h(\epsilon) \leq 1
+    \]
+    The lower bound is reached for $\epsilon = 0$ and $\epsilon = 1$, since the output is then fully determined by the input. The upper bound is reached for $\epsilon = \frac{1}{2}$.
+\end{eg}
+We could also expect that knowing $Y = y$ always reduces the uncertainty about $X$, i.e. that $H_D(X \mid Y = y) \leq H_D(X)$. This is false.
+
+\begin{eg}
+    Consider the bit flipper channel with a uniform input and $\delta = 0$. We have:
+    \[
+        H(X \mid Y = 0) = h(\epsilon) \quad \text{and} \quad H(X \mid Y = 1) = h(0) = 0
+    \]
+    Since $P_X(0) = \frac{1}{2}(1 - \epsilon)$, we also have:
+    \[
+        H(X) = h\left(\frac{1 - \epsilon}{2}\right)
+    \]
+    Let's now choose $\epsilon = \frac{3}{8}$, so that $\frac{1 - \epsilon}{2} = \frac{5}{16}$. We obtain:
+    \[
+        H(X \mid Y = 0) = h\left(\frac{3}{8}\right) \approx 0.954 > 0.896 \approx h\left(\frac{5}{16}\right) = H(X)
+    \]
+    Therefore, learning that $Y = 0$ increases the uncertainty about $X$.
+\end{eg}
+
+\subsection{Conditioning on a Random Variable}
+The most useful definition is the average of $H_D(X \mid Y = y)$ over all the values of $y$.
+
+\begin{definition}[Conditional Entropy]
+    The conditional entropy of $X$ given $Y$ is defined as:
+    \[
+        H_D(X \mid Y) = \sum_{y \in \mathcal{Y}} P_Y(y) H_D(X \mid Y = y) = - \sum_{y \in \mathcal{Y}} P_Y(y) \sum_{x \in \mathcal{X}} P_{X \mid Y}(x \mid y) \log_D P_{X \mid Y}(x \mid y)
+    \]
+\end{definition}
+Since $P_Y(y)P_{X \mid Y}(x \mid y) = P_{X,Y}(x,y)$, we can also write the conditional entropy as an expected value:
+\[
+    H_D(X \mid Y) = \mathbb{E}\left[- \log_D P_{X \mid Y}(X \mid Y)\right]
+\]
+
+\begin{eg}
+    For the bit flipper channel, we have:
+    \begin{align*}
+        H(X \mid Y) &= P_Y(0) H(X \mid Y = 0) + P_Y(1) H(X \mid Y = 1) \\
+        &= P_Y(0) h(\epsilon) + P_Y(1) h(\delta)
+    \end{align*}
+    For example, when $Y$ is uniform, we have:
+    \[
+        H(X \mid Y) = \frac{h(\epsilon) + h(\delta)}{2}
+    \]
+\end{eg}
+
+\begin{theorem}
+    The conditional entropy of a discrete random variable $X \in \mathcal{X}$ given $Y$ satisfies:
+    \[
+        0 \leq H_D(X \mid Y) \leq \log_D |\mathcal{X}|
+    \]
+    with equality on the left side if and only if for every $y$ there exists an $x$ such that $P_{X \mid Y}(x \mid y) = 1$, and with equality on the right side if and only if $P_{X \mid Y}(x \mid y) = \frac{1}{|\mathcal{X}|}$ for all $x$ and all $y$.
+\end{theorem}
+\begin{proof}
+    By the previous theorem, each $H_D(X \mid Y = y)$ is between $0$ and $\log_D |\mathcal{X}|$. Since $H_D(X \mid Y)$ is an average of these values, it satisfies the same bounds. The average is equal to a bound if and only if every $H_D(X \mid Y = y)$ is equal to it, which gives the two conditions.
+\end{proof}
+Remark that $P_{X \mid Y}(x \mid y) = \frac{1}{|\mathcal{X}|}$ for all $x$ and all $y$ implies that $X$ and $Y$ are independent.
+
+\begin{eg}
+    For the bit flipper channel with a uniform input, the bounds are:
+    \[
+        0 \leq \frac{h(\epsilon) + h(\delta)}{2} \leq 1
+    \]
+    The lower bound is reached when $\epsilon, \delta \in \{0, 1\}$, which means that the output is a function of the input. The upper bound is reached when $\epsilon = \delta = \frac{1}{2}$, which means that the output does not depend on the input.
+\end{eg}
+
+\subsection{Conditioning Reduces Entropy}
+\begin{theorem}[Conditioning Reduces Entropy]
+    For any two discrete random variables $X$ and $Y$, we have:
+    \[
+        H_D(X \mid Y) \leq H_D(X)
+    \]
+    with equality if and only if $X$ and $Y$ are independent.
+\end{theorem}
+\begin{proof}
+    We use the same trick as for the entropy bounds and show that the difference is at most $0$. We have:
+    \begin{align*}
+        H_D(X \mid Y) - H_D(X) &= \mathbb{E}\left[\log_D \frac{1}{P_{X \mid Y}(X \mid Y)}\right] + \mathbb{E}\left[\log_D P_X(X)\right] \\
+        &= \mathbb{E}\left[\log_D \frac{P_X(X)}{P_{X \mid Y}(X \mid Y)}\right] \\
+        &= \mathbb{E}\left[\log_D \frac{P_X(X)P_Y(Y)}{P_{X,Y}(X,Y)}\right] \\
+        &\leq \mathbb{E}\left[\frac{P_X(X)P_Y(Y)}{P_{X,Y}(X,Y)} - 1\right] \log_D(e) & \text{(IT Inequality)} \\
+        &= \sum_{(x,y) \in \mathcal{X} \times \mathcal{Y}} \left[P_X(x)P_Y(y) - P_{X,Y}(x,y)\right] \log_D(e) \\
+        &= (1 - 1) \log_D(e) = 0
+    \end{align*}
+    We have equality if and only if $\frac{P_X(x)P_Y(y)}{P_{X,Y}(x,y)} = 1$ for all $x$ and $y$, i.e. if and only if $X$ and $Y$ are independent.
+\end{proof}
+In plain English, on average, the uncertainty about $X$ can only become smaller if we know $Y$. As we have seen, this is only true on average: we may have $H_D(X \mid Y = y) > H_D(X)$ for some values of $y$.
+
+\begin{eg}
+    Let $X \in \{0, 1\}$ be uniformly distributed and let $Y = X$. Knowing $Y$ removes all the uncertainty about $X$:
+    \[
+        H(X \mid Y) = 0 \quad \text{and} \quad H(X) = 1
+    \]
+    Let now $X \in \{0,1\}$ and $Y \in \{0,1\}$ be uniformly distributed and independent. Knowing $Y$ does not help at all:
+    \[
+        H(X \mid Y) = 1 \quad \text{and} \quad H(X) = 1
+    \]
+\end{eg}
+The theorem can be generalized to the case where another random variable $Z$ is already known.
+
+\begin{theorem}
+    For any three discrete random variables $X$, $Y$ and $Z$, we have:
+    \[
+        H_D(X \mid Y, Z) \leq H_D(X \mid Z)
+    \]
+    with equality if and only if $X$ and $Y$ are conditionally independent given $Z$, i.e. if and only if $P_{X,Y \mid Z}(x,y \mid z) = P_{X \mid Z}(x \mid z)P_{Y \mid Z}(y \mid z)$ for all $x$, $y$ and $z$.
+\end{theorem}
+\begin{proof}
+    We follow the same steps. We have:
+    \begin{align*}
+        H_D(X \mid Y, Z) - H_D(X \mid Z) &= \mathbb{E}\left[\log_D \frac{P_{X \mid Z}(X \mid Z)}{P_{X \mid Y,Z}(X \mid Y,Z)}\right] \\
+        &= \mathbb{E}\left[\log_D \frac{P_{X \mid Z}(X \mid Z)P_{Y \mid Z}(Y \mid Z)P_Z(Z)}{P_{X \mid Y,Z}(X \mid Y,Z)P_{Y \mid Z}(Y \mid Z)P_Z(Z)}\right] \\
+        &= \mathbb{E}\left[\log_D \frac{P_{X \mid Z}(X \mid Z)P_{Y \mid Z}(Y \mid Z)P_Z(Z)}{P_{X,Y,Z}(X,Y,Z)}\right]
+    \end{align*}
+    By the IT Inequality, this is at most:
+    \[
+        \sum_{x,y,z} \left[P_{X \mid Z}(x \mid z)P_{Y \mid Z}(y \mid z)P_Z(z) - P_{X,Y,Z}(x,y,z)\right] \log_D(e) = (1 - 1) \log_D(e) = 0
+    \]
+    We have equality if and only if $P_{X,Y,Z}(x,y,z) = P_{X \mid Z}(x \mid z)P_{Y \mid Z}(y \mid z)P_Z(z)$ for all $x$, $y$ and $z$. By dividing both sides by $P_Z(z)$, we obtain the condition of the theorem.
+\end{proof}
+
+\begin{eg}
+    Let's go back to Lisa, who rolls two dice and announces the sum $L = L_1L_2$ written as a two-digit number. Recall that the joint distribution of $L_1$ and $L_2$ is:
+    \[
+        \begin{array}{c|cc|c}
+            P_{L_1,L_2}(i,j) & i = 0 & i = 1 & P_{L_2}(j) \\
+            \hline
+            j = 0 & 0 & 3/36 & 3/36 \\
+            j = 1 & 0 & 2/36 & 2/36 \\
+            j = 2 & 1/36 & 1/36 & 2/36 \\
+            j = 3 & 2/36 & 0 & 2/36 \\
+            j = 4 & 3/36 & 0 & 3/36 \\
+            j = 5 & 4/36 & 0 & 4/36 \\
+            j = 6 & 5/36 & 0 & 5/36 \\
+            j = 7 & 6/36 & 0 & 6/36 \\
+            j = 8 & 5/36 & 0 & 5/36 \\
+            j = 9 & 4/36 & 0 & 4/36 \\
+            \hline
+            P_{L_1}(i) & 5/6 & 1/6 &
+        \end{array}
+    \]
+    The probability that $L_2 = 2$, knowing that $L_1 = 1$, is:
+    \[
+        P_{L_2 \mid L_1}(2 \mid 1) = \frac{P_{L_1,L_2}(1,2)}{P_{L_1}(1)} = \frac{1/36}{1/6} = \frac{1}{6}
+    \]
+    By doing the same for the other values, we find that the distribution $P_{L_2 \mid L_1}(\cdot \mid 1)$ is $\frac{3}{6}$, $\frac{2}{6}$ and $\frac{1}{6}$ for $j = 0, 1, 2$, and that the distribution $P_{L_2 \mid L_1}(\cdot \mid 0)$ is $\frac{1}{30}, \frac{2}{30}, \frac{3}{30}, \frac{4}{30}, \frac{5}{30}, \frac{6}{30}, \frac{5}{30}, \frac{4}{30}$ for $j = 2, \ldots, 9$. Thus:
+    \[
+        H(L_2 \mid L_1 = 1) = \frac{3}{6} \log_2 \frac{6}{3} + \frac{2}{6} \log_2 \frac{6}{2} + \frac{1}{6} \log_2 6 \approx 1.459 \text{ bits}
+    \]
+    and in the same way:
+    \[
+        H(L_2 \mid L_1 = 0) = \sum_{j=2}^{9} P_{L_2 \mid L_1}(j \mid 0) \log_2 \frac{1}{P_{L_2 \mid L_1}(j \mid 0)} \approx 2.857 \text{ bits}
+    \]
+    Hence the conditional entropy is:
+    \begin{align*}
+        H(L_2 \mid L_1) &= P_{L_1}(0) H(L_2 \mid L_1 = 0) + P_{L_1}(1) H(L_2 \mid L_1 = 1) \\
+        &\approx \frac{5}{6} \cdot 2.857 + \frac{1}{6} \cdot 1.459 \\
+        &\approx 2.624 \text{ bits}
+    \end{align*}
+    We verify that $H(L_2 \mid L_1) \approx 2.62 \leq 3.22 \approx H(L_2)$, as stated by the theorem.
+\end{eg}
