@@ -1,0 +1,317 @@
+\begin{exercise}[Week 7 Assignment, Digital Design 5, Exercise 1]
+    Consider the following circuit, whose inputs become available at $t = 0$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.95, transform shape]
+            \tikzset{ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);},
+                capacitor/.pic={\draw[secondary, thick] (0, 0) -- (0, -0.35) (-0.25, -0.35) -- (0.25, -0.35) (-0.25, -0.47) -- (0.25, -0.47) (0, -0.47) -- (0, -0.8);}}
+            \node[orgate] (o1) at (4.4, 3.4) {};
+            \node[notgate] (n1) at (2.2, 2.7) {};
+            \node[notgate] (n2) at (2.2, 1.1) {};
+            \node[notgate] (n3) at (2.2, -0.6) {};
+            \node[andgate] (g1) at (6.4, 2.1) {};
+            \node[andgate, logic gate inputs=nnn] (g2) at (6.4, 0.25) {};
+            \node[orgate] (o2) at (8.6, 1.2) {};
+            % Inputs
+            \draw (0, 0 |- o1.input 1) node[left] {$a$} -- (o1.input 1);
+            \draw (0, 2.7) node[left] {$b$} -- (n1.input);
+            \draw (0, 0 |- g1.input 2) node[left] {$c$} -- (g1.input 2);
+            \draw (1.4, 0 |- o1.input 1) node[junction] {} |- (n2.input);
+            \draw (0.95, 2.7) node[junction] {} |- (g2.input 2);
+            \draw (0.5, 0 |- g1.input 2) node[junction] {} |- (n3.input);
+            % Wires
+            \draw (n1.output) -- ++(0.5, 0) node[midway, below] {$p_1$} |- (o1.input 2);
+            \draw (o1.output) -- ++(0.5, 0) node[midway, above] {$p_4$} |- (g1.input 1);
+            \draw (n2.output) -- ++(0.9, 0) node[midway, above] {$p_2$} |- (g2.input 1);
+            \draw (n3.output) -- ++(0.9, 0) node[midway, below] {$p_3$} |- (g2.input 3);
+            \draw (g1.output) -- ++(0.5, 0) node[midway, above] {$p_5$} |- (o2.input 1);
+            \draw (g2.output) -- ++(0.5, 0) node[midway, below] {$p_6$} |- (o2.input 2);
+            \draw (o2.output) -- (10.4, 1.2) node[right] {$F$};
+            \node[junction] at (9.9, 1.2) {};
+            \pic at (9.9, 1.2) {capacitor};
+            \pic at (9.9, 0.4) {ground};
+            \node[right] at (10.15, 0.79) {$1\text{ fF}$};
+        \end{tikzpicture}
+    \end{center}
+    If a logic gate drives a load capacitance $C_{\text{load}} = 1\text{ fF}$, its propagation delay is $10\text{ ns}$. The capacitance of an input depends on the fan-in of the gate: it is $1\text{ fF}$ for a NOT gate, $2\text{ fF}$ for a two-input gate and $3\text{ fF}$ for a three-input gate. The load capacitance of the last OR gate is $1\text{ fF}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute the delay of every gate, and the worst-case delay (the critical path delay) of the circuit.
+        \item Which path is the critical path?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The delay of a gate is proportional to its load capacitance. Thus, it is $10\text{ ns}$ for each $\text{fF}$. The output of a gate is ready after its delay, counted from the moment when its last input is ready. For the inverters, we have:
+        \begin{citemize}
+            \item The one of $p_1$ drives a two-input gate. Its delay is $2 \cdot 10 = 20\text{ ns}$, and $p_1$ is ready at $20\text{ ns}$.
+            \item The ones of $p_2$ and $p_3$ drive a three-input gate. Their delay is $3 \cdot 10 = 30\text{ ns}$, and $p_2$ and $p_3$ are ready at $30\text{ ns}$.
+        \end{citemize}
+        The gates of $p_4$, $p_5$ and $p_6$ all drive a two-input gate. Thus, they have a delay of $20\text{ ns}$, and the last OR gate has a delay of $1 \cdot 10 = 10\text{ ns}$. We have:
+        \begin{align*}
+            t(p_4) &= 20 + \max(t(a), t(p_1)) = 20 + \max(0, 20) = 40\text{ ns} \\
+            t(p_5) &= 20 + \max(t(p_4), t(c)) = 20 + \max(40, 0) = 60\text{ ns} \\
+            t(p_6) &= 20 + \max(t(p_2), t(b), t(p_3)) = 20 + \max(30, 0, 30) = 50\text{ ns} \\
+            t(F) &= 10 + \max(t(p_5), t(p_6)) = 10 + \max(60, 50) = 70\text{ ns}
+        \end{align*}
+        Therefore, the worst-case delay of the circuit is $70\text{ ns}$.
+        \item We go back from the output and follow the input that is ready last at each gate: $F$ waits for $p_5$, which waits for $p_4$, which waits for $p_1$, which comes from $b$. Therefore, there is one critical path: $b \to p_1 \to p_4 \to p_5 \to F$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 7 Assignment, Digital Design 5, Exercise 2]
+    Consider the following circuit, whose inputs become available at $t = 0$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.82, transform shape]
+            \tikzset{ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);},
+                capacitor/.pic={\draw[secondary, thick] (0, 0) -- (0, -0.35) (-0.25, -0.35) -- (0.25, -0.35) (-0.25, -0.47) -- (0.25, -0.47) (0, -0.47) -- (0, -0.8);}}
+            \node[andgate] (g4) at (7, 3.6) {};
+            \node[andgate, logic gate inputs=nnn] (g5) at (7, 2.3) {};
+            \node[andgate, logic gate inputs=nnnn, minimum height=1.1cm] (g6) at (7, 0.8) {};
+            \node[andgate] (g7) at (7, -0.6) {};
+            \node[orgate, logic gate inputs=nnn, minimum height=1cm] (g8) at (9.6, 2.7) {};
+            \node[orgate, logic gate inputs=nnn, minimum height=1cm] (g9) at (9.6, 0.4) {};
+            \node[andgate] (f) at (11.6, 1.55) {};
+            % Input rails
+            \foreach \x/\n/\m/\e in {0/a/1/5.input 1, 1.9/b/2/6.input 2, 4.5/d/3/7.input 2} {
+                \draw (\x, 5.6) node[above] {$\n$} -- (\x, 0 |- g\e);
+                \node[notgate] (n) at (\x+0.65, 4.9) {};
+                \draw (\x, 4.9) node[junction] {} -- (n.input);
+                \draw (n.output) -- (\x+1.3, 4.9);
+                \node[above] at (\x+1.3, 4.9) {$p_\m$};
+            }
+            \draw (3.85, 5.6) node[above] {$c$} |- (g6.input 3);
+            \draw (1.3, 4.9) |- (g6.input 1);
+            \draw (3.2, 4.9) |- (g7.input 1);
+            \draw (5.8, 4.9) |- (g6.input 4);
+            \draw (0, 0 |- g5.input 1) -- (g5.input 1) (1.9, 0 |- g6.input 2) -- (g6.input 2) (4.5, 0 |- g7.input 2) -- (g7.input 2);
+            \draw (1.3, 0 |- g4.input 1) node[junction] {} -- (g4.input 1);
+            \draw (4.5, 0 |- g4.input 2) node[junction] {} -- (g4.input 2);
+            \draw (1.9, 0 |- g5.input 2) node[junction] {} -- (g5.input 2);
+            \draw (4.5, 0 |- g5.input 3) node[junction] {} -- (g5.input 3);
+            % Second and third level
+            \draw (g4.output) -- (8.6, 3.6) node[midway, above] {$p_4$} |- (g8.input 1);
+            \draw (g5.output) -- (8.2, 2.3) node[midway, above] {$p_5$} node[junction] {} |- (g8.input 2);
+            \draw (8.2, 2.3) |- (g9.input 1);
+            \draw (g6.output) -- (8.6, 0.8) node[pos=0.35, above] {$p_6$} node[junction] {} |- (g8.input 3);
+            \draw (8.6, 0.8) |- (g9.input 2);
+            \draw (g7.output) -- (8.2, -0.6) node[midway, below] {$p_7$} |- (g9.input 3);
+            \draw (g8.output) -- ++(0.4, 0) node[above] {$p_8$} |- (f.input 1);
+            \draw (g9.output) -- ++(0.4, 0) node[below] {$p_9$} |- (f.input 2);
+            \draw (f.output) -- (13.2, 1.55) node[right] {$f$};
+            \node[junction] at (12.7, 1.55) {};
+            \pic at (12.7, 1.55) {capacitor};
+            \pic at (12.7, 0.75) {ground};
+            \node[below] at (12.7, 0.4) {$5\text{ fF}$};
+        \end{tikzpicture}
+    \end{center}
+    If a logic gate drives a load capacitance $C_{\text{load}} = 1\text{ fF}$, its propagation delay is $10\text{ ns}$. The capacitance of an input is $1\text{ fF}$ for a NOT gate, and $k\text{ fF}$ for an AND or an OR gate with $k$ inputs. If a gate drives several gates, its load capacitance is the sum of the capacitances of the inputs that it drives. The load capacitance of the last AND gate is $5\text{ fF}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute the delay of every gate, and the worst-case delay of the circuit.
+        \item Which path is the critical path? If several paths have the same delay, give them all.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item For each gate, we find its load capacitance, its delay, and the moment when its output is ready. All the capacitances are in $\text{fF}$ and all the times are in $\text{ns}$:
+        \[
+            \begin{array}{c|c|c|l}
+                \text{Output} & C_{\text{load}} & \text{Delay} & \text{Ready at} \\
+                \hline
+                p_1 & 2 + 4 = 6 & 60 & 0 + 60 = 60 \\
+                p_2 & 2 & 20 & 0 + 20 = 20 \\
+                p_3 & 4 & 40 & 0 + 40 = 40 \\
+                p_4 & 3 & 30 & \max(t(p_1), t(d)) + 30 = 60 + 30 = 90 \\
+                p_5 & 3 + 3 = 6 & 60 & \max(t(a), t(b), t(d)) + 60 = 0 + 60 = 60 \\
+                p_6 & 3 + 3 = 6 & 60 & \max(t(p_1), t(b), t(c), t(p_3)) + 60 = 60 + 60 = 120 \\
+                p_7 & 3 & 30 & \max(t(p_2), t(d)) + 30 = 20 + 30 = 50 \\
+                p_8 & 2 & 20 & \max(t(p_4), t(p_5), t(p_6)) + 20 = 120 + 20 = 140 \\
+                p_9 & 2 & 20 & \max(t(p_5), t(p_6), t(p_7)) + 20 = 120 + 20 = 140 \\
+                f & 5 & 50 & \max(t(p_8), t(p_9)) + 50 = 140 + 50 = 190
+            \end{array}
+        \]
+        For example, the inverter of $p_1$ has a fan-out of $2$: it drives a two-input AND gate and a four-input AND gate. Therefore, the worst-case delay of the circuit is $190\text{ ns}$.
+        \item At the last gate, $p_8$ and $p_9$ are ready at the same time, and both of them wait for $p_6$, which waits for $p_1$. Therefore, there are two critical paths: $a \to p_1 \to p_6 \to p_8 \to f$ and $a \to p_1 \to p_6 \to p_9 \to f$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Final Exam 2025, Part I, Questions 1 and 2]
+    Consider three types of two-input NAND gates: small, medium and large. Their propagation delay when they drive a capacitance $C_{\text{load}} = 1\text{ fF}$ and the capacitance of each of their two inputs are:
+    \[
+        \begin{array}{c|c|c}
+            \text{Type} & \text{Delay when } C_{\text{load}} = 1\text{ fF} & \text{Per-input capacitance} \\
+            \hline
+            \text{small} & 4\text{ ns} & 1\text{ fF} \\
+            \text{medium} & 2\text{ ns} & 2\text{ fF} \\
+            \text{large} & 1\text{ ns} & 4\text{ fF}
+        \end{array}
+    \]
+    We build four circuits. The circuits (i) and (iii) have the structure on the left, with $C = 16\text{ fF}$ for (i) and $C = 1\text{ fF}$ for (iii). The circuits (ii) and (iv) have the structure on the right, with $C = 16\text{ fF}$ for (ii) and $C = 1\text{ fF}$ for (iv):
+    \begin{center}
+        \begin{tikzpicture}[scale=0.95, transform shape]
+            \tikzset{ground/.pic={\draw (0, 0) -- (0, -0.15) (-0.2, -0.15) -- (0.2, -0.15) (-0.13, -0.21) -- (0.13, -0.21) (-0.06, -0.27) -- (0.06, -0.27);},
+                capacitor/.pic={\draw[secondary, thick] (0, 0) -- (0, -0.35) (-0.25, -0.35) -- (0.25, -0.35) (-0.25, -0.47) -- (0.25, -0.47) (0, -0.47) -- (0, -0.8);}}
+            \node[nandgate, minimum height=0.6cm, minimum width=0.6cm] (a) at (0, 0) {};
+            \node[nandgate, minimum height=0.6cm, minimum width=0.6cm] (b) at (5, 0) {};
+            \node[nandgate, minimum height=0.9cm, minimum width=0.9cm] (c) at (6.7, 0) {};
+            \node[nandgate, minimum height=1.3cm, minimum width=1.2cm] (d) at (8.8, 0) {};
+            \foreach \g in {a, b, c, d} {
+                \draw (\g.input 1) -- ++(-0.2, 0) |- (\g.input 2);
+                \node[junction] (j\g) at ($(\g.input 1)!0.5!(\g.input 2) + (-0.2, 0)$) {};
+            }
+            \draw (ja) -- ++(-0.4, 0) node[left] {IN} (jb) -- ++(-0.4, 0) node[left] {IN};
+            \draw (b.output) -- (jc) (c.output) -- (jd);
+            \draw (a.output) -- (1.6, 0) node[right] {OUT} (d.output) -- (10.6, 0) node[right] {OUT};
+            \foreach \x in {1.1, 10.1} {
+                \node[junction] at (\x, 0) {};
+                \pic at (\x, 0) {capacitor};
+                \pic at (\x, -0.8) {ground};
+                \node[right] at (\x+0.25, -0.41) {$C$};
+            }
+            \foreach \x/\y/\l in {0/0.35/small, 5/0.35/small, 6.7/0.5/medium, 8.8/0.7/large} \node[above, secondary] at (\x, \y) {\small \l};
+        \end{tikzpicture}
+    \end{center}
+    Let $t_{\text{i}}$, $t_{\text{ii}}$, $t_{\text{iii}}$ and $t_{\text{iv}}$ be the delays from IN to OUT of the four circuits. Compute these delays. Which of the following relationships is true?
+    \begin{citemize}
+        \item $t_{\text{i}} > t_{\text{ii}} > t_{\text{iv}} > t_{\text{iii}}$
+        \item $t_{\text{ii}} > t_{\text{i}} > t_{\text{iv}} > t_{\text{iii}}$
+        \item $t_{\text{i}} > t_{\text{ii}} > t_{\text{iii}} > t_{\text{iv}}$
+        \item $t_{\text{ii}} > t_{\text{i}} > t_{\text{iii}} > t_{\text{iv}}$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the first one. The delay of a gate is proportional to its load capacitance. In the circuits (i) and (iii), the small gate drives the capacitance $C$. Thus, we have:
+    \[
+        t_{\text{i}} = 4\text{ ns} \cdot \frac{16\text{ fF}}{1\text{ fF}} = 64\text{ ns} \quad \text{and} \quad t_{\text{iii}} = 4\text{ ns} \cdot \frac{1\text{ fF}}{1\text{ fF}} = 4\text{ ns}
+    \]
+    In the circuits (ii) and (iv), the small gate drives the two inputs of the medium gate, thus its load capacitance is $2 \cdot 2 = 4\text{ fF}$. Similarly, the load capacitance of the medium gate is $2 \cdot 4 = 8\text{ fF}$. The large gate drives the capacitance $C$. Thus, we have:
+    \begin{align*}
+        t_{\text{ii}} &= 4 \cdot 4 + 2 \cdot 8 + 1 \cdot 16 = 16 + 16 + 16 = 48\text{ ns} \\
+        t_{\text{iv}} &= 4 \cdot 4 + 2 \cdot 8 + 1 \cdot 1 = 16 + 16 + 1 = 33\text{ ns}
+    \end{align*}
+    Therefore, $t_{\text{i}} > t_{\text{ii}} > t_{\text{iv}} > t_{\text{iii}}$. Remark that for a large load, it is faster to use a chain of larger and larger gates than a single small gate, although the signal goes through more gates. For a small load, the additional gates only make the circuit slower.
+\end{exercise}
+
+\begin{exercise}[Exercise Book, Part II, Exercise 16]
+    Consider a CMOS inverter with a load capacitance of $100\text{ fF}$, a supply of $1.05\text{ V}$ and a switching frequency of $320\text{ MHz}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Find its dynamic power $P_1$.
+        \item Find its dynamic power $P_2$ if the load capacitance is $300\text{ fF}$ instead.
+        \item Find its dynamic power $P_3$ if the switching frequency is $1\text{ GHz}$ instead.
+        \item Find its dynamic power $P_4$ if the supply is $0.9\text{ V}$ instead.
+    \end{enumerate}
+    In each case, what is the impact of the parameter on the dynamic power?
+
+    \Answer
+    We use the formula $P_D = fCV_{DD}^2$ with $100\text{ fF} = 10^{-13}\text{ F}$ and $320\text{ MHz} = 3.2 \cdot 10^8\text{ Hz}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item We have:
+        \[
+            P_1 = 3.2 \cdot 10^8 \cdot 10^{-13} \cdot 1.05^2 = 3.528 \cdot 10^{-5}\text{ W} = 35.28\ \mu\text{W}
+        \]
+        \item We have:
+        \[
+            P_2 = 3.2 \cdot 10^8 \cdot 3 \cdot 10^{-13} \cdot 1.05^2 = 1.0584 \cdot 10^{-4}\text{ W} = 105.84\ \mu\text{W} = 3P_1
+        \]
+        The dynamic power is proportional to the load capacitance: it is multiplied by $3$, like the capacitance.
+        \item We have:
+        \[
+            P_3 = 10^9 \cdot 10^{-13} \cdot 1.05^2 = 1.1025 \cdot 10^{-4}\text{ W} = 110.25\ \mu\text{W} = 3.125P_1
+        \]
+        The dynamic power is proportional to the switching frequency: it is multiplied by $\frac{1000}{320} = 3.125$, like the frequency.
+        \item We have:
+        \[
+            P_4 = 3.2 \cdot 10^8 \cdot 10^{-13} \cdot 0.9^2 = 2.592 \cdot 10^{-5}\text{ W} = 25.92\ \mu\text{W}
+        \]
+        The dynamic power is proportional to the square of the supply voltage: it is divided by $\left( \frac{1.05}{0.9} \right)^2 \approx 1.36$, although the voltage is only divided by $1.17$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Exercise Book, Part II, Exercise 13]
+    Consider the following two circuits:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.85, transform shape]
+            % First circuit
+            \node[andgate] (p2) at (3.4, 1.3) {};
+            \node[notgate, minimum height=0.4cm, minimum width=0.4cm] (n) at (1.4, 0 |- p2.input 2) {};
+            \node[andgate] (p3) at (3.4, -0.1) {};
+            \node[orgate] (f) at (5.3, 0.6) {};
+            \draw (0, 0 |- p2.input 1) node[left] {$a$} -- (p2.input 1);
+            \draw (n.output) -- (p2.input 2) node[midway, below] {$p_1$};
+            \draw (0, 0.6) node[left] {$c$} -- (0.6, 0.6) node[junction] {} |- (n.input);
+            \draw (0.6, 0.6) |- (p3.input 1);
+            \draw (0, 0 |- p3.input 2) node[left] {$b$} -- (p3.input 2);
+            \draw (p2.output) -- ++(0.35, 0) node[above] {$p_2$} |- (f.input 1);
+            \draw (p3.output) -- ++(0.35, 0) node[below] {$p_3$} |- (f.input 2);
+            \draw (f.output) -- ++(0.3, 0) node[right] {$f$};
+            \node at (2.9, -2.2) {First circuit};
+            % Second circuit
+            \begin{scope}[shift={(7.2, 0)}]
+                \node[andgate] (q2) at (3.7, 1.3) {};
+                \node[notgate, minimum height=0.4cm, minimum width=0.4cm] (m) at (1.7, 0 |- q2.input 2) {};
+                \node[andgate] (q3) at (3.7, -0.1) {};
+                \node[andgate] (q4) at (3.7, -1.3) {};
+                \node[orgate, logic gate inputs=nnn, minimum height=1cm] (g) at (6, -0.1) {};
+                \draw (0, 0 |- q2.input 1) node[left] {$a$} -- (q2.input 1);
+                \draw (m.output) -- (q2.input 2) node[midway, below] {$p_1$};
+                \draw (0, 0.6) node[left] {$c$} -- (0.9, 0.6) node[junction] {} |- (m.input);
+                \draw (0.9, 0.6) |- (q3.input 1);
+                \draw (0, 0 |- q3.input 2) node[left] {$b$} -- (q3.input 2);
+                \draw (0.4, 0 |- q2.input 1) node[junction] {} |- (q4.input 2);
+                \draw (0.9, 0 |- q3.input 2) node[junction] {} |- (q4.input 1);
+                \draw (q2.output) -- ++(0.8, 0) node[midway, above] {$p_2$} |- (g.input 1);
+                \draw (q3.output) -- ++(0.8, 0) node[midway, above] {$p_3$} -- (g.input 2);
+                \draw (q4.output) -- ++(0.8, 0) node[midway, above] {$p_4$} |- (g.input 3);
+                \draw (g.output) -- ++(0.3, 0) node[right] {$f$};
+                \node at (3.2, -2.2) {Second circuit};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    The inputs $a$ and $b$ stay at $1$, and $c$ changes from $1$ to $0$ at $t = 2$. For each circuit:
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the Boolean expression of $f$. Are the two circuits equivalent?
+        \item Draw the timing diagram with gates that have no delay.
+        \item Draw the timing diagram with a delay of $1$ time unit for each gate. Is the output correct at all times?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item For the first circuit, we have $p_1 = \overline{c}$, $p_2 = ap_1$ and $p_3 = bc$. Thus, $f = p_2 + p_3 = a\overline{c} + bc$. The second circuit has one more AND gate, with $p_4 = ab$. Thus, we have:
+        \begin{align*}
+            f &= a\overline{c} + bc + ab \\
+              &= a\overline{c} + bc + ab(c + \overline{c}) && (c + \overline{c} = 1) \\
+              &= a\overline{c} + bc + abc + ab\overline{c} && \text{(Distributivity)} \\
+              &= a\overline{c}(1 + b) + bc(1 + a) && \text{(Distributivity)} \\
+              &= a\overline{c} + bc && (1 + x = 1)
+        \end{align*}
+        Therefore, the two circuits are equivalent.
+        \item Without delays, $p_1$ and $p_2$ rise at $t = 2$ and $p_3$ falls at the same time. In the second circuit, $p_4 = ab = 1$ at all times. Thus, in both circuits, $f$ stays at $1$. For the first circuit, we have the diagram on the left:
+        \begin{center}
+            \begin{tikzpicture}[x=0.6cm]
+                \foreach \t in {0, ..., 7} {
+                    \draw[dotted] (\t, -0.1) -- (\t, 4.7);
+                    \node[below] at (\t, -0.1) {\small $\t$};
+                }
+                \wave[secondary]{4.2}{$a, b$}{1}{}{7}
+                \wave[secondary]{3.36}{$c$}{1}{2}{7}
+                \wave{2.52}{$p_1$}{0}{2}{7}
+                \wave{1.68}{$p_2$}{0}{2}{7}
+                \wave{0.84}{$p_3$}{1}{2}{7}
+                \wave{0}{$f$}{1}{}{7}
+                \begin{scope}[shift={(9.5, 0)}]
+                    \foreach \t in {0, ..., 7} {
+                        \draw[dotted] (\t, -0.1) -- (\t, 4.7);
+                        \node[below] at (\t, -0.1) {\small $\t$};
+                    }
+                    \wave[secondary]{4.2}{$a, b$}{1}{}{7}
+                    \wave[secondary]{3.36}{$c$}{1}{2}{7}
+                    \wave{2.52}{$p_1$}{0}{3}{7}
+                    \wave{1.68}{$p_2$}{0}{4}{7}
+                    \wave{0.84}{$p_3$}{1}{3}{7}
+                    \wave{0}{$f$}{1}{4,5}{7}
+                \end{scope}
+            \end{tikzpicture}
+        \end{center}
+        \item With delays, the first circuit has the diagram on the right. When $c$ falls at $t = 2$, $p_3$ falls at $t = 3$, but $p_2$ only rises at $t = 4$, since $c$ also goes through the inverter. Thus, both inputs of the OR gate are $0$ between $t = 3$ and $t = 4$, and the output is wrong between $t = 4$ and $t = 5$. This glitch appears because there are two parallel paths from $c$ to the output, with different delays. \\
+        In the second circuit, the signals $p_1$, $p_2$ and $p_3$ are the same, but $p_4 = 1$ at all times, since it does not depend on $c$. Thus, one input of the OR gate is always $1$, and $f$ stays at $1$. Therefore, the output of the second circuit is correct at all times: the redundant term $ab$ removes the hazard.
+    \end{enumerate}
+    In general, it is not easy to avoid all the hazards. However, in a synchronous circuit, the inputs of the combinational logic change at a given moment, and its outputs are only used once they had the time to settle. Therefore, the hazards of most parts of the circuit do not matter.
+\end{exercise}
