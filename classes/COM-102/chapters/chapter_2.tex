@@ -693,3 +693,112 @@ The entropy also tells us how to choose the weighings such that $3$ of them are 
     Therefore, $3$ weighings are always enough.
 \end{eg}
 Note that it is because the numbers were carefully chosen ($27$ values and $3$ outcomes per weighing) that a strategy matches the lower bound exactly. In general, the lower bound given by the entropy is not always reached.
+
+\section{Prediction and Cross-Entropy Loss}
+Let's finish with the role of the entropy in machine learning. We consider the problem of classification: we are given an image $x$ and we want to find its label $l$ (e.g. "Ibex", "Kangaroo", "Dog").
+
+\begin{definition}[Classifier]
+    A classifier is a neural network that takes an image $x$ as input and outputs a probability distribution $Q(l \mid x)$ over all the possible labels $l$.
+\end{definition}
+
+\begin{eg}
+    For the image of an ibex, a neural network could output the following distribution:
+    \[
+        \begin{array}{c|c}
+            \text{Label } l & Q(l \mid x) \\
+            \hline
+            \text{Ibex} & 0.98 \\
+            \text{Kangaroo} & 0.005 \\
+            \text{Lynx} & 0.002 \\
+            \text{Wombat} & 0.002 \\
+            \text{Other} & 0.011
+        \end{array}
+    \]
+\end{eg}
+For simplicity, we assume that each image has a single correct label. Hence the true distribution is:
+\[
+    P(l \mid x) = \begin{cases}
+        1 & \text{if } l \text{ is the correct label for } x \\
+        0 & \text{otherwise}
+    \end{cases}
+\]
+Ideally, we would like to have $Q(l \mid x) = P(l \mid x)$ for every image $x$ and every label $l$. This is not possible in practice, so we need a way to measure how far $Q$ is from $P$. A first idea is to choose the most likely label and to count the errors, but the number of errors is not a differentiable function of the parameters of the network, which makes it difficult to minimize. This is why we use another loss.
+
+\begin{definition}[Cross-Entropy Loss]
+    Let $P$ and $Q$ be two probability distributions over the same alphabet. The cross-entropy loss between $P$ and $Q$ is defined as:
+    \[
+        L(P, Q) = - \sum_{y} P(y) \log_D Q(y)
+    \]
+    where $P$ is the true distribution and $Q$ is our approximation.
+\end{definition}
+If the correct label of $x$ is $l$, then the loss for this image is $- \log_D Q(l \mid x)$. It is $0$ if the network gives a probability of $1$ to the correct label, and it goes to infinity when this probability goes to $0$.
+
+\subsection{Theoretical Properties}
+\begin{theorem}
+    For a fixed probability distribution $P$, the minimum of $L(P, Q)$ over all the probability distributions $Q$ is attained if and only if $Q = P$. In this case, we have:
+    \[
+        L(P, P) = H(P)
+    \]
+    where $H(P)$ is the entropy of the distribution $P$.
+\end{theorem}
+\begin{proof}
+    By the definition of the entropy, we have $L(P,P) = - \sum_y P(y) \log_D P(y) = H(P)$. Let's show that $L(P,P) - L(P,Q) \leq 0$ for all $Q$. We have:
+    \begin{align*}
+        L(P,P) - L(P,Q) &= - \sum_{y} P(y) \log_D P(y) + \sum_{y} P(y) \log_D Q(y) \\
+        &= \sum_{y} P(y) \log_D \frac{Q(y)}{P(y)} \\
+        &\leq \sum_{y} P(y) \left(\frac{Q(y)}{P(y)} - 1\right) \log_D(e) & \text{(IT Inequality)} \\
+        &= \left(\sum_{y} Q(y) - \sum_{y} P(y)\right) \log_D(e) \\
+        &\leq (1 - 1) \log_D(e) = 0
+    \end{align*}
+    where the sums are over all $y$ such that $P(y) > 0$. By the IT Inequality, we have equality if and only if $\frac{Q(y)}{P(y)} = 1$ for all these $y$. Since both distributions sum to $1$, this means that $Q = P$.
+\end{proof}
+Hence, minimizing the cross-entropy loss brings $Q$ as close as possible to the true distribution.
+
+% Example added, not from the course
+\begin{eg}
+    Let $P$ be the distribution $(\frac{1}{2}, \frac{1}{2})$ and $Q$ be the distribution $(\frac{1}{4}, \frac{3}{4})$. With $D = 2$, we have:
+    \[
+        L(P,P) = H(P) = 1 \quad \text{and} \quad L(P,Q) = - \frac{1}{2} \log_2 \frac{1}{4} - \frac{1}{2} \log_2 \frac{3}{4} \approx 1.208
+    \]
+    We verify that $L(P,P) < L(P,Q)$.
+\end{eg}
+
+\subsection{Training with the Cross-Entropy Loss}
+Let's see how a simple neural network is trained. We consider only two labels: "Ibex" ($l = 0$) and "Kangaroo" ($l = 1$).
+
+\begin{definition}[Weights and Biases]
+    In simplified terms, the neural network computes, for an image $x \in \R^d$, the following values:
+    \[
+        z_0 = w_0 \cdot x + b_0 \quad \text{and} \quad z_1 = w_1 \cdot x + b_1
+    \]
+    where $w_0, w_1 \in \R^d$ are called the weights and $b_0, b_1 \in \R$ are called the biases. The output of the network is then:
+    \[
+        Q(0 \mid x) = \frac{e^{z_0}}{e^{z_0} + e^{z_1}} \quad \text{and} \quad Q(1 \mid x) = \frac{e^{z_1}}{e^{z_0} + e^{z_1}} = 1 - Q(0 \mid x)
+    \]
+\end{definition}
+The exponentials ensure that the outputs are positive, and the division ensures that they sum to $1$. With more than two labels, we have one value $z_l$ per label and we divide $e^{z_l}$ by the sum of all the exponentials. \\
+The goal is to choose the weights and the biases such that the network makes good predictions. This is done with training data.
+
+\begin{definition}[Training Loss]
+    Let $(x_1, l_1), \ldots, (x_n, l_n)$ be training images with their correct labels. For fixed weights and biases, the training loss is the sum of the cross-entropy losses over all the training images:
+    \[
+        L_{\text{training}} = \sum_{i=1}^{n} L(P(\cdot \mid x_i), Q(\cdot \mid x_i)) = - \sum_{i=1}^{n} \sum_{l} P(l \mid x_i) \log_D Q(l \mid x_i)
+    \]
+\end{definition}
+
+\begin{eg}
+    Suppose that the images $x_1, \ldots, x_k$ are ibexes (label $0$) and that the images $x_{k+1}, \ldots, x_n$ are kangaroos (label $1$). Since $P(l \mid x_i) = 0$ for the wrong label, only one term remains for each image, and we have:
+    \[
+        L_{\text{training}} = - \sum_{i=1}^{k} \log_D \frac{e^{w_0 \cdot x_i + b_0}}{e^{w_0 \cdot x_i + b_0} + e^{w_1 \cdot x_i + b_1}} - \sum_{i=k+1}^{n} \log_D \frac{e^{w_1 \cdot x_i + b_1}}{e^{w_0 \cdot x_i + b_0} + e^{w_1 \cdot x_i + b_1}}
+    \]
+    We now have to minimize this function over all the weights $w_0, w_1$ and all the biases $b_0, b_1$.
+\end{eg}
+
+\begin{definition}[Gradient Descent]
+    Gradient descent is an iterative method to minimize a differentiable function $L$. We start with a random choice $w^{(0)}$ of the parameters and we proceed in small steps against the gradient:
+    \[
+        w^{(k+1)} = w^{(k)} - \mu \nabla L(w^{(k)})
+    \]
+    where $\mu > 0$ is the size of the steps.
+\end{definition}
+The cross-entropy loss is popular because it works well with gradient descent. Indeed, unlike the number of errors, it is a differentiable function of the weights and the biases.
