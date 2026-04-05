@@ -526,3 +526,170 @@ This code is also prefix-free. Since $c_1$ is prefix-free, we can identify the f
     \]
 \end{eg}
 When the source alphabet is finite but the source distribution is not known, we speak of universal source coding. The Lempel-Ziv algorithms (LZ77 and LZ78) are the most used ones in practice.
+
+\section{Entropy and Algorithms}
+The entropy is also useful outside of data compression. In many problems, an algorithm has to identify an unknown object by asking questions or by making comparisons. The sequence of answers is then a code for this object, and the entropy gives a lower bound on the number of questions.
+
+\subsection{The 20 Questions Problem}
+\begin{definition}[20 Questions Problem]
+    Let $X \in \mathcal{X}$ be a random variable. The 20 questions problem consists in finding the realization of $X$ by asking as few yes/no questions as possible on average.
+\end{definition}
+The solution is to use a binary prefix-free code $\Gamma$ for $X$. Once $\Gamma$ is fixed, knowing $x$ is the same as knowing the codeword $\Gamma(x)$. Hence, we ask the $i$-th question such that the answer gives the $i$-th bit of $\Gamma(x)$. The average number of questions is $L(X, \Gamma)$, which is minimized if $\Gamma$ is a Huffman code.
+
+\begin{eg}
+    Let $X \in \{a,b,c,d,e\}$ with the probabilities $0.1$, $0.1$, $0.2$, $0.2$ and $0.4$. In the previous chapter, we built a Huffman tree for these probabilities. By labeling its branches, we obtain the code:
+    \[
+        \Gamma_H(a) = 000, \quad \Gamma_H(b) = 001, \quad \Gamma_H(c) = 010, \quad \Gamma_H(d) = 011, \quad \Gamma_H(e) = 1
+    \]
+    Suppose that the realization is $X = b$, but that we do not know it. The questions are:
+    \begin{citemize}
+        \item Is $X \in \{e\}$? The answer is no, so the first bit is $0$.
+        \item Is $X \in \{c, d\}$? The answer is no, so the second bit is $0$.
+        \item Is $X = b$? The answer is yes, so the third bit is $1$.
+    \end{citemize}
+    The codeword is $001$, hence we know that $X = b$. The average number of questions is $L(X, \Gamma_H) = 2.2$, while the entropy is $H(X) \approx 2.122$ bits.
+\end{eg}
+
+\begin{theorem}
+    No strategy for the 20 questions problem needs, on average, fewer questions than the strategy based on a Huffman code. In particular, the average number of questions is at least $H(X)$.
+\end{theorem}
+\begin{proof}
+    We have seen that a prefix-free code gives a strategy. Let's show that, conversely, every deterministic strategy gives a binary prefix-free code for $X$. \\
+    Before the first question, we only know that $x \in \mathcal{X}$. Without loss of generality, the first question is "Is $x \in \mathcal{A}$?" for some $\mathcal{A} \subset \mathcal{X}$ that is determined by the strategy. If the answer is yes, then we know that $x \in \mathcal{A}$. Otherwise, we know that $x \in \mathcal{A}^c$. Either way, we have reduced the size of the set that contains $x$. We continue with similar questions until $x$ is fully determined, and then we stop. \\
+    The sequence of yes/no answers is a binary codeword associated to $x$. Since we stop exactly when $x$ is determined, the codewords are the leaves of a binary tree. Thus, the code obtained by considering all the values of $x$ is prefix-free, and its average length is the average number of questions. This average length cannot be smaller than the one of a Huffman code, which is itself at least $H(X)$.
+\end{proof}
+
+\subsection{Sorting}
+Suppose that we have an unordered list of $n$ objects that we want to sort by using only pairwise comparisons, where the answer to each comparison is either "$>$" or "$\leq$". How many comparisons do we need?
+
+\begin{definition}[Compare and Swap]
+    A sorting algorithm based on pairwise comparisons repeats the following steps:
+    \begin{citemize}
+        \item Select two positions $1 \leq i < j \leq n$.
+        \item If $x_i > x_j$, swap the two elements. Otherwise, do nothing.
+    \end{citemize}
+\end{definition}
+
+\begin{eg}
+    For $n = 3$, we can compare and swap the positions $(1,3)$, then $(2,3)$, and then $(1,2)$. If we write $1$ when we swap and $0$ when we do nothing, the algorithm is represented by the following tree:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            % Comparisons
+            \node (a) at (0, 0) {$x_1 > x_3$?};
+            \node (b) at (-3, -1.5) {$x_2 > x_3$?};
+            \node (c) at (3, -1.5) {$x_2 > x_3$?};
+            \foreach \x/\n in {-4.5/d, -1.5/e, 1.5/f, 4.5/g} \node (\n) at (\x, -3) {$x_1 > x_2$?};
+            % Branches
+            \draw (a) -- (b) node[midway, above left] {$1$};
+            \draw (a) -- (c) node[midway, above right] {$0$};
+            \draw (b) -- (d) node[midway, above left] {$1$};
+            \draw (b) -- (e) node[midway, above right] {$0$};
+            \draw (c) -- (f) node[midway, above left] {$1$};
+            \draw (c) -- (g) node[midway, above right] {$0$};
+            \foreach \n in {d, e, f, g}{
+                \draw (\n) -- ++(-0.6, -1.2) node[midway, left] {$1$};
+                \draw (\n) -- ++(0.6, -1.2) node[midway, right] {$0$};
+            }
+            % Example
+            \draw[thick, primary] (a) -- (b);
+            \draw[thick, primary] (b) -- (e);
+            \draw[thick, primary] (e) -- ++(-0.6, -1.2);
+        \end{tikzpicture}
+    \end{center}
+    For example, let's sort the list $c, a, b$. The path is drawn in the figure:
+    \begin{citemize}
+        \item We have $c > b$, so we swap the positions $1$ and $3$. The list becomes $b, a, c$.
+        \item We have $a \leq c$, so we do nothing. The list is still $b, a, c$.
+        \item We have $b > a$, so we swap the positions $1$ and $2$. The list becomes $a, b, c$.
+    \end{citemize}
+    The sequence of comparisons is $101$. If we know this sequence, we can undo the swaps and find the unsorted list.
+\end{eg}
+
+\begin{theorem}
+    A sorting algorithm based on pairwise comparisons that works for every list of $n$ distinct objects needs, on average over all the lists, at least $\log_2 n!$ comparisons.
+\end{theorem}
+\begin{proof}
+    Let $X$ be the unsorted list. Its alphabet $\mathcal{X}$ is the set of all permutations, so we have $|\mathcal{X}| = n!$. We observe that:
+    \begin{citemize}
+        \item The sequence of comparisons identifies the exact order of the unsorted list.
+        \item The sequence of comparisons is a prefix-free binary code for $X$, as for the 20 questions problem.
+    \end{citemize}
+    Therefore, for every distribution of $X$, the average number of comparisons is at least $H(X)$. The entropy is maximal when all the lists are equally likely, and in this case we have:
+    \[
+        \mathbb{E}[\text{number of comparisons}] \geq \max_{P_X} H(X) = \log_2 |\mathcal{X}| = \log_2 n!
+    \]
+\end{proof}
+To see how fast this bound grows, we can use the following bounds on the factorial:
+\[
+    \frac{n^n}{e^{n-1}} \leq n! \leq \frac{n^{n+1}}{e^{n-1}}
+\]
+With the lower bound, we obtain:
+\[
+    \log_2 n! \geq \log_2 \frac{n^n}{e^{n-1}} = n \log_2 n - (n - 1) \log_2 e
+\]
+Hence, a sorting algorithm based on comparisons needs in the order of $n \log_2 n$ comparisons.
+
+\begin{eg}
+    For $n = 3$, the bound is $\log_2 3! = \log_2 6 \approx 2.585$. The algorithm of the previous example always uses $3$ comparisons, so it is close to the bound. Remark that only $6$ of the $8$ leaves of the tree can be reached, since there are only $6$ permutations.
+\end{eg}
+
+\subsection{The Billiard Balls Problem}
+\begin{eg}[Billiard Balls Problem]
+    There are $14$ billiard balls numbered from $0$ to $13$. Among the balls $1$ to $13$, at most one is heavier or lighter than the others. We have a balance that can compare the weight of two groups of balls. What is the minimum number of weighings to determine if one ball is different, which one, and if it is heavier or lighter? \\
+    Let's formalize the problem with a random variable $X$:
+    \begin{citemize}
+        \item $X = 0$ if all the balls are equal,
+        \item $X = i$ if the ball $i$ is heavier,
+        \item $X = -i$ if the ball $i$ is lighter.
+    \end{citemize}
+    Thus we have $\mathcal{X} = \{-13, \ldots, -1, 0, 1, \ldots, 13\}$ and $|\mathcal{X}| = 27$. \\
+    We cannot directly use the approach of the 20 questions problem, since the questions that we can ask with a balance are limited. For example, we cannot ask "is $1$ or $2$ heavier?". However, the results of the weighings must uniquely specify the value of $X$. Since a weighing has three possible outcomes (left side heavier, right side heavier, balanced), the results form a ternary code for $X$. Hence, the number $N$ of weighings satisfies $N \geq H_3(X)$. This must be true for every distribution of $X$, so we have:
+    \[
+        N \geq \max_{P_X} H_3(X) = \log_3 |\mathcal{X}| = \log_3 27 = 3
+    \]
+    Therefore, we need at least $3$ weighings.
+\end{eg}
+The entropy also tells us how to choose the weighings such that $3$ of them are enough.
+
+\begin{theorem}
+    Let $S_1$, $S_2$ and $S_3$ be the outcomes of three weighings that uniquely specify $X$, and suppose that $X$ is uniformly distributed. Then $S_1$, $S_2$ and $S_3$ are independent, and each of them is uniformly distributed over the three possible outcomes.
+\end{theorem}
+\begin{proof}
+    The outcomes specify $X$, so we have $H_3(X \mid S_1, S_2, S_3) = 0$. Conversely, once $X$ is known, the outcomes of the weighings are determined, so we have $H_3(S_1, S_2, S_3 \mid X) = 0$. By using the chain rule in both orders, we obtain:
+    \[
+        H_3(X) + \underbrace{H_3(S_1, S_2, S_3 \mid X)}_{= 0} = H_3(S_1, S_2, S_3) + \underbrace{H_3(X \mid S_1, S_2, S_3)}_{= 0}
+    \]
+    Therefore, since $X$ is uniform, we have:
+    \begin{align*}
+        3 = \log_3 27 = H_3(X) &= H_3(S_1, S_2, S_3) \\
+        &\leq H_3(S_1) + H_3(S_2) + H_3(S_3) \\
+        &\leq \log_3 3 + \log_3 3 + \log_3 3 = 3
+    \end{align*}
+    Both inequalities must be equalities. The first one implies that $S_1$, $S_2$ and $S_3$ are independent, and the second one implies that each of them is uniform.
+\end{proof}
+
+\begin{eg}
+    Let's find a strategy for the $14$ balls. The first weighing must split the $27$ values of $X$ into three sets of $9$ values. For example, if we weigh $\{0,1,2\}$ against $\{3,4,5\}$, then the left side is heavier for $X \in \{1, 2, -3, -4, -5\}$. The outcomes have the probabilities $\frac{5}{27}$, $\frac{5}{27}$ and $\frac{17}{27}$, so this weighing is not a good choice. \\
+    Let's instead weigh $\{0,1,2,3,4\}$ against $\{5,6,7,8,9\}$:
+    \begin{citemize}
+        \item The left side is heavier if $X \in \{1,2,3,4,-5,-6,-7,-8,-9\}$.
+        \item The right side is heavier if $X \in \{-1,-2,-3,-4,5,6,7,8,9\}$.
+        \item The scale is balanced if $X \in \{0, \pm 10, \pm 11, \pm 12, \pm 13\}$.
+    \end{citemize}
+    Each outcome has a probability of $\frac{9}{27} = \frac{1}{3}$. The second weighing must split each of these sets into three sets of $3$ values, and the third one must identify $X$. \\
+    Suppose that the left side was heavier. We weigh $\{1,2,5\}$ against $\{3,4,6\}$:
+    \begin{citemize}
+        \item If the left side is heavier, then $X \in \{1, 2, -6\}$. We weigh $1$ against $2$.
+        \item If the right side is heavier, then $X \in \{3, 4, -5\}$. We weigh $3$ against $4$.
+        \item If it is balanced, then $X \in \{-7, -8, -9\}$. We weigh $7$ against $8$.
+    \end{citemize}
+    In each case, the three outcomes of the last weighing correspond to the three remaining values. The case where the right side was heavier is the same with the opposite signs. \\
+    Suppose now that the first weighing was balanced. We weigh $\{0, 10\}$ against $\{11, 12\}$:
+    \begin{citemize}
+        \item If the left side is heavier, then $X \in \{10, -11, -12\}$. We weigh $11$ against $12$.
+        \item If the right side is heavier, then $X \in \{-10, 11, 12\}$. We weigh $11$ against $12$.
+        \item If it is balanced, then $X \in \{0, 13, -13\}$. We weigh $0$ against $13$.
+    \end{citemize}
+    Therefore, $3$ weighings are always enough.
+\end{eg}
+Note that it is because the numbers were carefully chosen ($27$ values and $3$ outcomes per weighing) that a strategy matches the lower bound exactly. In general, the lower bound given by the entropy is not always reached.
