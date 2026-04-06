@@ -1,0 +1,247 @@
+\chapter{Introduction to Cryptography}
+
+Cryptography serves two purposes: privacy, which prevents sensitive information from landing in the wrong hands, and authenticity, which prevents information from being falsified. Before the Internet, it was mostly a tool for diplomats and generals. A letter was signed for authenticity and put in an envelope for privacy. Now, sensitive information is sent over public channels every day, so we need tools to authenticate the sender and the receiver, to verify the integrity of a message and to keep it confidential. We start with confidentiality.
+
+\section{Symmetric-Key Cryptography}
+
+\subsection{Basic Setup}
+\begin{definition}[Cryptosystem]
+    Alice wants to send a message $t$, called the plaintext, to Bob over a public channel:
+    \begin{citemize}
+        \item Alice encrypts $t$ with her key $k_A$. The result $c = E_{k_A}(t)$ is called the ciphertext (or cryptogram).
+        \item Alice sends $c$ to Bob over the public channel.
+        \item Bob decrypts $c$ with his key $k_B$. The result is $D_{k_B}(c) = D_{k_B}(E_{k_A}(t)) = t$.
+    \end{citemize}
+    For Trudy, who listens to the public channel, it must be nearly impossible to recover $t$ from $c$ without knowing $k_B$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            % Alice and Bob
+            \node[draw, thick, primary, minimum height=0.8cm] (e) at (0, 0) {Encryption};
+            \node[draw, thick, primary, minimum height=0.8cm] (d) at (6, 0) {Decryption};
+            \node (t) at (-2.5, 0) {$t$};
+            \node (u) at (8.5, 0) {$t$};
+            \node (ka) at (0, -1.5) {$k_A$};
+            \node (kb) at (6, -1.5) {$k_B$};
+            \node at (0, 1) {Alice};
+            \node at (6, 1) {Bob};
+            % Channel
+            \draw[->] (t) -- (e);
+            \draw[->] (e) -- (d) node[midway, above] {$c$};
+            \draw[->] (d) -- (u);
+            \draw[->] (ka) -- (e);
+            \draw[->] (kb) -- (d);
+            % Trudy
+            \draw[->, secondary, thick] (3, 0) -- (3, -1.2) node[below] {Trudy};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{definition}[Cryptography and Cryptanalysis]
+    Cryptography is the art of composing cryptograms. Cryptanalysis is the art of breaking them. A cryptanalyst (or attacker) has broken a system when they can quickly determine the plaintext from the cryptogram, no matter which key is used.
+\end{definition}
+
+\begin{definition}[Symmetric-Key Cryptosystem]
+    A cryptosystem is called symmetric if both ends use the same key, i.e. if $k_A = k_B = k$.
+\end{definition}
+
+\subsection{Ancient Ciphers}
+In this subsection, we use the English alphabet augmented by the characters space, comma and period. This gives $29$ characters, which are represented by the integers $0, 1, \ldots, 28$.
+
+\begin{definition}[Caesar's Cipher]
+    The key $k$ is an integer between $0$ and $28$. The encryption algorithm replaces the $i$-th letter of the alphabet with the $(i + k)$-th letter, modulo $29$. The decryption algorithm replaces the $j$-th letter with the $(j - k)$-th letter, modulo $29$.
+\end{definition}
+
+\begin{eg}
+    With the key $k = 1$, each character is replaced by the next one in the alphabet A, B, \ldots, Z, space, comma, period:
+    \begin{center}
+        I CAME, I SAW, I CONQUERED. \\
+        $\downarrow$ \\
+        J,DBNF.,J,TBX.,J,DPORVFSFEA
+    \end{center}
+    For example, the space becomes a comma, and the period, which is the last character, becomes an A.
+\end{eg}
+
+\begin{definition}[Monoalphabetic Cipher]
+    A monoalphabetic cipher replaces each letter by using a fixed substitution table over the entire message. The key is an arbitrary permutation of the alphabet.
+\end{definition}
+Caesar's cipher is the special case where the permutation is a shift.
+
+\begin{eg}
+    Consider the following permutation, restricted to the characters that we need:
+    \[
+        \begin{array}{c|ccccccccccccc}
+            \text{Plaintext} & \text{A} & \text{C} & \text{D} & \text{E} & \text{I} & \text{M} & \text{N} & \text{O} & \text{R} & \text{S} & \text{T} & \text{W} & \text{Y} \\
+            \hline
+            \text{Ciphertext} & \text{P} & \text{X} & \text{K} & \text{D} & \text{L} & \text{G} & \text{M} & \text{T} & \text{F} & \text{I} & \text{A} & \text{H} & \text{Q}
+        \end{array}
+    \]
+    and the space is replaced by B. Then the message "COWARDS DIE MANY TIMES" is encrypted as "XTHPFKIBKLDBGPMQBALGDI".
+\end{eg}
+
+\begin{definition}[Polyalphabetic Cipher]
+    A polyalphabetic cipher uses several substitution tables. The key specifies which table is used for which position of the message.
+\end{definition}
+
+\begin{definition}[Vigenère's Cipher]
+    Vigenère's cipher is a polyalphabetic cipher that uses several Caesar ciphers. The key is a sequence of $n$ offsets. The $i$-th letter of the message is shifted by the $i$-th offset, and we start over with the first offset when we reach the end of the key.
+\end{definition}
+
+\begin{eg}
+    Let the key be $5, 9, 20$. The first letter is shifted by $5$, the second one by $9$, the third one by $20$, the fourth one by $5$ again, etc. Let's encrypt the word "CRYPTO":
+    \[
+        \begin{array}{c|cccccc}
+            \text{Plaintext} & \text{C} & \text{R} & \text{Y} & \text{P} & \text{T} & \text{O} \\
+            i & 2 & 17 & 24 & 15 & 19 & 14 \\
+            \text{Offset} & 5 & 9 & 20 & 5 & 9 & 20 \\
+            \hline
+            (i + \text{offset}) \text{ mod } 29 & 7 & 26 & 15 & 20 & 28 & 5 \\
+            \text{Ciphertext} & \text{H} & \text{space} & \text{P} & \text{U} & \text{period} & \text{F}
+        \end{array}
+    \]
+\end{eg}
+
+\subsection{Security of a Cryptosystem}
+In modern cryptography, the security is based on the secret key, and not on the secrecy of the algorithm. Caesar was evidently relying on the secrecy of the algorithm, since there are only $29$ possible keys. We distinguish between the following attacks.
+
+\begin{definition}[Types of Attacks]
+    The attacks on a cryptosystem are classified by what is available to the cryptanalyst:
+    \begin{citemize}
+        \item Ciphertext-only attack: one or more cryptograms that were encrypted with the same key.
+        \item Known plaintext attack: one or more plaintexts with the resulting cryptograms, all encrypted with the same key.
+        \item Chosen plaintext attack: the cryptogram under the same key of any plaintext of their choice.
+    \end{citemize}
+\end{definition}
+Ideally, a cryptographic system should be secure against a chosen plaintext attack. At the very least, it should be secure against a ciphertext-only attack.
+
+\begin{eg}
+    Caesar's cipher is not secure at all:
+    \begin{citemize}
+        \item Chosen plaintext attack: encrypting one letter gives the key.
+        \item Known plaintext attack: comparing one letter with its cryptogram gives the key.
+        \item Ciphertext-only attack: there are only $29$ keys to try.
+    \end{citemize}
+\end{eg}
+
+\begin{eg}
+    Let's consider a generic monoalphabetic cipher:
+    \begin{citemize}
+        \item Chosen plaintext attack: encrypting each letter of the alphabet gives the key.
+        \item Known plaintext attack: comparing the plaintext and the cryptogram of a text that uses all the letters gives the key.
+        \item Ciphertext-only attack, by brute force: there are $29! \approx 8.84 \cdot 10^{30}$ permutations to try, which is challenging.
+        \item Ciphertext-only attack, by letter frequency: for a given language, we know the frequency of each letter. Since each letter is always replaced by the same one, the most frequent letters of the cryptogram correspond to the most frequent letters of the language.
+    \end{citemize}
+    With a modern computer, the key can easily be found with the letter frequencies.
+\end{eg}
+
+\begin{eg}
+    Let's consider Vigenère's cipher with a key of length $n$:
+    \begin{citemize}
+        \item Chosen plaintext attack: encrypting the same letter $n$ times gives the key.
+        \item Known plaintext attack: comparing $n$ consecutive letters gives the key.
+        \item Ciphertext-only attack, by brute force: if $n$ is known, there are $29^n$ keys to try. This gives $5.13 \cdot 10^{30}$ keys for $n = 21$ and $1.74 \cdot 10^{146}$ keys for $n = 100$.
+        \item Ciphertext-only attack, by letter frequency: if $n$ is known, we can split the cryptogram into $n$ parts, where each part is a Caesar cipher with its own key. This works if the plaintext is much longer than the key.
+    \end{citemize}
+\end{eg}
+Hence, to make the letter frequencies useless, we should use a key as long as the plaintext.
+
+\section{Perfect Secrecy}
+
+\subsection{The One-Time Pad}
+\begin{definition}[One-Time Pad]
+    The plaintext $t$, the key $k$ and the cryptogram $c$ are binary sequences of length $n$. Each bit of the key is chosen independently and with a uniform distribution. Alice and Bob exchange the key ahead of time over a private channel. We have:
+    \begin{citemize}
+        \item Encryption: $c = t \oplus k$
+        \item Decryption: $t = c \oplus k$
+    \end{citemize}
+    where $\oplus$ is the componentwise addition modulo $2$.
+\end{definition}
+The decryption works since $b \oplus b = 0$ for $b \in \{0,1\}$. Indeed, we have:
+\[
+    c \oplus k = (t \oplus k) \oplus k = t \oplus (k \oplus k) = t
+\]
+
+\begin{eg}
+    Let $t = 101101$ and $k = 010001$. The encryption and the decryption are:
+    \[
+        \begin{array}{rl}
+            & 101101 \\
+            \oplus & 010001 \\
+            \hline
+            c = & 111100
+        \end{array}
+        \qquad \qquad
+        \begin{array}{rl}
+            & 111100 \\
+            \oplus & 010001 \\
+            \hline
+            t = & 101101
+        \end{array}
+    \]
+\end{eg}
+The one-time pad can be generalized to a non-binary alphabet by using the addition modulo the size of the alphabet for the encryption and the subtraction, denoted by $\ominus$, for the decryption.
+
+\begin{definition}[Perfect Secrecy]
+    A cryptosystem has perfect secrecy if the plaintext $T$ and the cryptogram $C$ are statistically independent.
+\end{definition}
+Perfect secrecy is the best possible security against a ciphertext-only attack. The attacker cannot do better than guessing the plaintext without looking at the cryptogram.
+
+\begin{theorem}
+    If the key $K$ is uniformly distributed over $\{0,1\}^n$ and independent of the plaintext $T$, then the one-time pad has perfect secrecy.
+\end{theorem}
+\begin{proof}
+    The cryptogram $c$ is obtained from the plaintext $t$ exactly when the key is $c \ominus t$. Hence, for all $c$ and $t$, we have:
+    \begin{align*}
+        P_{C \mid T}(c \mid t) &= P_{K \mid T}(c \ominus t \mid t) \\
+        &= P_K(c \ominus t) & \text{($K$ and $T$ are independent)} \\
+        &= \frac{1}{2^n} & \text{($K$ is uniform)}
+    \end{align*}
+    This does not depend on $t$, so $C$ and $T$ are independent.
+\end{proof}
+However, the one-time pad has a weakness. If a cryptanalyst has the plaintext $t$ and the corresponding cryptogram $c$, they immediately get the key:
+\[
+    k = c \ominus t
+\]
+This is why the key must be used only once. The advantages of the one-time pad are the following:
+\begin{citemize}
+    \item The algorithm is very simple.
+    \item It is as secure as possible against a ciphertext-only attack, if the key is used once.
+    \item It proves that perfect secrecy is possible.
+\end{citemize}
+And its drawbacks are:
+\begin{citemize}
+    \item The key is as long as the plaintext.
+    \item The key needs to be exchanged ahead of time over a private channel.
+    \item A ciphertext-only attack can break the system if the key is used twice.
+    \item A known plaintext attack reveals the key.
+\end{citemize}
+
+\subsection{Entropy of the Key}
+Let's show that the length of the key is not specific to the one-time pad. The following theorem makes no assumption about the encryption algorithm.
+
+\begin{theorem}
+    If a cryptosystem has perfect secrecy, then:
+    \[
+        H(T) \leq H(K)
+    \]
+\end{theorem}
+\begin{proof}
+    By the chain rule, applied in two different orders, we have:
+    \begin{align*}
+        H(T,K,C) &= H(C) + H(T \mid C) + H(K \mid T,C) \\
+        &= H(C) + H(K \mid C) + H(T \mid K,C)
+    \end{align*}
+    By perfect secrecy, $T$ and $C$ are independent, so we have $H(T \mid C) = H(T)$. Moreover, Bob can decrypt the cryptogram with the key, so we have $H(T \mid K,C) = 0$. Therefore:
+    \[
+        H(T) + \underbrace{H(K \mid T,C)}_{\geq 0} = H(K \mid C) \leq H(K)
+    \]
+    where the last inequality holds since conditioning reduces entropy. Thus, we have $H(T) \leq H(K)$.
+\end{proof}
+
+\begin{eg}
+    Let's determine the minimum average length of the binary key of a cryptosystem that has perfect secrecy, when the message is an incompressible binary string of length $n$. \\
+    Since the message cannot be compressed, its entropy $H(T)$ is (essentially) $n$ bits. By the previous theorem, we have:
+    \[
+        H(K) \geq H(T) = n
+    \]
+    Therefore, the average length of the binary key is at least $n$ bits. In this sense, the one-time pad is optimal.
+\end{eg}
