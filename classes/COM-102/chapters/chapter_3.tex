@@ -245,3 +245,181 @@ Let's show that the length of the key is not specific to the one-time pad. The f
     \]
     Therefore, the average length of the binary key is at least $n$ bits. In this sense, the one-time pad is optimal.
 \end{eg}
+
+\section{Public-Key Cryptography}
+
+\subsection{The Key-Distribution Problem}
+There exist fast and secure symmetric-key cryptosystems. However, they all have the same problems:
+\begin{citemize}
+    \item Anybody who has the key can encrypt and decrypt.
+    \item The key cannot be sent over an insecure channel.
+    \item In a network of $n$ users, each user needs $n - 1$ keys to communicate privately with every other user. Moreover, the keys have to be changed frequently.
+\end{citemize}
+Is there a way to distribute keys over a public channel? In 1976, Diffie and Hellman found a solution. It is based on powers modulo a prime number.
+
+\begin{definition}[Generator]
+    Let $p$ be a prime number. A number $g$ is called a generator if the powers $g^i$ modulo $p$ generate all the elements of $\{1, 2, \ldots, p - 1\}$ when $i = 0, 1, \ldots, p - 2$.
+\end{definition}
+We will see later that a generator always exists, once we have introduced cyclic groups.
+
+\begin{eg}
+    Let $p = 5$. Then $g = 2$ is a generator. Indeed, modulo $5$, we have:
+    \[
+        2^0 = 1, \quad 2^1 = 2, \quad 2^2 = 4, \quad 2^3 = 3
+    \]
+\end{eg}
+
+\begin{eg}
+    Let $p = 7$. The powers of $3$ and $2$ modulo $7$ are:
+    \[
+        \begin{array}{c|cccccc}
+            i & 0 & 1 & 2 & 3 & 4 & 5 \\
+            \hline
+            3^i \text{ mod } 7 & 1 & 3 & 2 & 6 & 4 & 5 \\
+            2^i \text{ mod } 7 & 1 & 2 & 4 & 1 & 2 & 4
+        \end{array}
+    \]
+    Hence $3$ is a generator, but $2$ is not, since its powers never reach $3$, $5$ and $6$.
+\end{eg}
+
+\begin{definition}[Diffie-Hellman Key Exchange]
+    Fix a large prime number $p$ and a generator $g$, which are known to everyone. All the numbers are in $\{0, 1, \ldots, p - 1\}$ and the arithmetic is modulo $p$. Alice and Bob obtain a shared key as follows:
+    \begin{citemize}
+        \item Alice chooses a number $a$, that she keeps secret, and publishes $A = g^a$ in a public directory.
+        \item Bob chooses a number $b$, that he keeps secret, and publishes $B = g^b$ in the public directory.
+        \item Alice reads $B$ in the directory and computes $k = B^a = g^{ba}$.
+        \item Bob reads $A$ in the directory and computes $k = A^b = g^{ab}$.
+    \end{citemize}
+\end{definition}
+Alice and Bob now have the same key $k$ and can use it in a symmetric-key cryptosystem. Remark that the public directory can be read by everyone, and that no private channel was needed. This works since we can reduce the intermediate results modulo $p$ without changing the final result, as we will prove in the next chapter:
+\[
+    B^a \text{ mod } p = (g^b \text{ mod } p)^a \text{ mod } p = g^{ab} \text{ mod } p = (g^a \text{ mod } p)^b \text{ mod } p = A^b \text{ mod } p
+\]
+
+\begin{eg}
+    Let $p = 67$ and $g = 2$. Alice chooses $a = 25$ and Bob chooses $b = 42$. They publish:
+    \[
+        A = 2^{25} \text{ mod } 67 = 28 \quad \text{and} \quad B = 2^{42} \text{ mod } 67 = 24
+    \]
+    Then both compute the shared key:
+    \[
+        k = A^b = 28^{42} \text{ mod } 67 = 22 \quad \text{and} \quad k = B^a = 24^{25} \text{ mod } 67 = 22
+    \]
+\end{eg}
+Suppose now that Eve wants to listen in. She knows $p$, $g$, $A$ and $B$. In general, there seems to be no better way than finding the number $a$ for which $g^a = A$, and then computing $k = B^a$.
+
+\begin{definition}[Discrete Exponentiation and Discrete Logarithm]
+    The map $a \mapsto g^a$ modulo $p$ is called the discrete exponentiation to the base $g$. The inverse map $g^a \mapsto a$ is called the discrete logarithm to the base $g$.
+\end{definition}
+
+\begin{eg}
+    Let's compare the cost of these two operations when $p$ is a number of $2048$ bits. The discrete exponentiation takes about:
+    \[
+        2 \log_2 p = 4096 \text{ multiplications}
+    \]
+    With a computer that performs $10^{10}$ multiplications per second, this is instantaneous. The discrete logarithm takes about:
+    \[
+        \exp\left(\left(\frac{64}{9}\right)^{\frac{1}{3}} (\ln p)^{\frac{1}{3}} (\ln \ln p)^{\frac{2}{3}}\right) \approx 10^{35} \text{ multiplications}
+    \]
+    With the same computer, this takes about $10^{25}$ seconds, which is about $7 \cdot 10^7$ times the age of the Earth.
+\end{eg}
+Hence, the key exchange of Diffie and Hellman is efficient and seems to be secure.
+
+\begin{definition}[Computational Security]
+    A cryptosystem has computational security if its security relies on a problem that is considered to be difficult to solve.
+\end{definition}
+Even if it seems unlikely, someone could find a very fast algorithm to compute the discrete logarithm, and the Diffie-Hellman key exchange would instantly become insecure. In contrast, perfect secrecy is provable, even against an enemy with infinite time and computing power. However, most cryptographic systems rely on computational security.
+
+\subsection{One-Way Functions}
+\begin{definition}[One-Way Function]
+    A one-way function is a function for which a fast algorithm exists, but for which no fast algorithm is known for its inverse.
+\end{definition}
+The discrete exponentiation is believed to be a one-way function. More precisely, the modulus $p$ needs to be a large prime number such that $p - 1$ has a large prime factor.
+
+\begin{eg}
+    In the Diffie-Hellman key exchange, Alice uses the function $f_a: g \mapsto g^a$ and Bob uses the function $f_b: g \mapsto g^b$, where $a$ and $b$ are secret. These functions commute:
+    \[
+        f_a(f_b(g)) = (g^b)^a = (g^a)^b = f_b(f_a(g))
+    \]
+    Hence, we have $f_a(B) = f_b(A)$, which is the shared key. An attacker needs to invert the map $a \mapsto g^a$, which is hard since it is a one-way function.
+\end{eg}
+
+\begin{eg}
+    One-way functions are also used to store passwords. If a computer saved the names and the passwords of its users, a system manager would have access to both. Instead, the operating system stores the name with $f(k)$, where $f$ is a one-way function and $k$ is the password. When a user logs in, the system computes $f(k)$ and compares it with the stored value. The password itself is never stored.
+\end{eg}
+
+\begin{definition}[Trapdoor One-Way Function]
+    A trapdoor one-way function is a one-way function with an additional information, called the trapdoor information, that makes the inverse computation easy.
+\end{definition}
+Diffie and Hellman realized that the key-distribution problem would disappear with such a function.
+
+\begin{definition}[Public-Key Cryptosystem]
+    In a public-key (or asymmetric) cryptosystem, Bob has a trapdoor one-way function, implemented by an algorithm $E_B$ that he publishes in an open directory. He is the only one who has the trapdoor information $k_B$, hence the only one who has the algorithm $D_B$ that implements the inverse function. To send a plaintext $t$ to Bob, Alice sends $c = E_B(t)$, and Bob computes $D_B(c) = t$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            % Alice and Bob
+            \node[draw, thick, primary, minimum height=0.8cm, minimum width=1cm] (e) at (0, 0) {$E_B$};
+            \node[draw, thick, primary, minimum height=0.8cm, minimum width=1cm] (d) at (5, 0) {$D_B$};
+            \node (t) at (-2, 0) {$t$};
+            \node (u) at (7, 0) {$t$};
+            \node[secondary] (kb) at (5, -1.4) {$k_B$};
+            \node at (-1, 1) {Alice};
+            \node at (6, 1) {Bob};
+            % Channel
+            \draw[->] (t) -- (e);
+            \draw[->] (e) -- (d) node[midway, above] {$c$} node[midway, below] {Public channel};
+            \draw[->] (d) -- (u);
+            \draw[->, secondary] (kb) -- (d);
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+Alice and Bob no longer need a shared key.
+
+\subsection{ElGamal's Encryption Scheme}
+The first trapdoor one-way function was found by Rivest, Shamir and Adleman in 1978. We start with the one of ElGamal since, as for the Diffie-Hellman key exchange, it only relies on the assumption that the discrete exponentiation is a one-way function.
+
+\begin{definition}[ElGamal's Encryption Scheme]
+    Fix a large prime number $p$ and a generator $g$, which are known to everyone. The arithmetic is modulo $p$. Alice sends a plaintext $t \in \{0, 1, \ldots, p - 1\}$ to Bob as follows:
+    \begin{citemize}
+        \item Bob chooses a random number $x$, that he keeps secret, and publishes $B = g^x$.
+        \item Alice chooses a random number $y$, that she keeps secret, and sends the cryptogram $(g^y, B^y t)$ to Bob.
+        \item Bob computes $(g^y)^x = g^{xy} = B^y$ and multiplies $B^y t$ by the inverse of this number. The result is $t$.
+    \end{citemize}
+\end{definition}
+Here, the trapdoor information is $x$. The inverse of $B^y$ is the number $C \in \{1, \ldots, p - 1\}$ such that $C \cdot B^y \text{ mod } p = 1$. We will see in the next chapter that it always exists when $p$ is prime. With this number, Bob indeed finds:
+\[
+    C \cdot (B^y t) = (C \cdot B^y) t = t \quad \text{modulo } p
+\]
+Note that the random number $y$ has to be different for each message.
+
+\begin{eg}
+    Let's look at the numbers modulo $7$ that have an inverse. We have:
+    \[
+        \begin{array}{c|cccccc}
+            a & 1 & 2 & 3 & 4 & 5 & 6 \\
+            \hline
+            \text{Inverse of } a & 1 & 4 & 5 & 2 & 3 & 6
+        \end{array}
+    \]
+    For example, $3 \cdot 5 = 15 = 2 \cdot 7 + 1$, so $5$ is the inverse of $3$. However, this does not always work when the modulus is not prime. Modulo $6$, the number $2$ has no inverse, since $2a$ is always even and can never be of the form $6q + 1$.
+\end{eg}
+
+\begin{eg}
+    Let $p = 31$ and $g = 3$. Bob chooses $x = 5$ and publishes:
+    \[
+        B = 3^5 \text{ mod } 31 = 243 \text{ mod } 31 = 26
+    \]
+    Alice wants to send $t = 23$. She chooses $y = 4$ and computes:
+    \begin{align*}
+        g^y &= 3^4 \text{ mod } 31 = 81 \text{ mod } 31 = 19 \\
+        B^y &= 26^4 \text{ mod } 31 = (-5)^4 \text{ mod } 31 = 625 \text{ mod } 31 = 5 \\
+        B^y t &= 5 \cdot 23 \text{ mod } 31 = 115 \text{ mod } 31 = 22
+    \end{align*}
+    Thus, she sends the cryptogram $(19, 22)$ to Bob. \\
+    Bob computes $(g^y)^x = 19^5 \text{ mod } 31 = 5$, which is indeed $B^y$. Since $25 \cdot 5 = 125 = 4 \cdot 31 + 1$, the inverse of $5$ is $25$. Finally, Bob computes:
+    \[
+        25 \cdot 22 \text{ mod } 31 = 550 \text{ mod } 31 = 23
+    \]
+    which is the plaintext.
+\end{eg}
+Several questions remain open. Why are we allowed to reduce the intermediate results modulo $p$? When does an inverse exist, and how do we find it? Why does $p$ have to be prime, and which numbers $g$ are generators? To answer them, and to study the cryptosystem of Rivest, Shamir and Adleman, we first need some number theory and some algebra.
