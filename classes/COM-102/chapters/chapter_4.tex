@@ -1,0 +1,223 @@
+\chapter{Number Theory and Modular Arithmetic}
+
+Much of public-key cryptography is based on number theory. More generally, in the digital world, the information is represented by the elements of a finite set, and we would like to do math with them. In this chapter, we develop the tools that are needed to compute with integers modulo $m$.
+
+\section{Integers and Congruence}
+
+\subsection{Euclidean Division}
+In $\Z$, we can add, subtract and multiply, but we cannot divide. For example, $\frac{7}{2}$ is not an integer. What comes closest to the usual division is the Euclidean division.
+
+\begin{theorem}[Euclidean Division]
+    Let $a$ and $m \neq 0$ be integers. There exist unique integers $q$ (the quotient) and $r$ (the remainder) such that:
+    \[
+        a = mq + r \quad \text{and} \quad 0 \leq r < |m|
+    \]
+\end{theorem}
+% TODO: proof completed from an outline, check - w6c1, slide 316
+\begin{proof}
+    The multiples of $|m|$ split the integers into the disjoint intervals:
+    \[
+        \ldots, \quad [-|m|, 0), \quad [0, |m|), \quad [|m|, 2|m|), \quad \ldots
+    \]
+    The integer $a$ belongs to exactly one of them. In other words, there is exactly one integer $k$ such that $k|m| \leq a < (k+1)|m|$. By taking $r = a - k|m|$, we have $0 \leq r < |m|$, and by taking $q = k$ if $m > 0$ and $q = -k$ if $m < 0$, we have $mq = k|m|$. Hence $a = mq + r$, and $q$ and $r$ are unique since $k$ is unique.
+\end{proof}
+
+\begin{eg}
+    Graphically, $mq$ is the multiple of $m$ that is directly to the left of $a$, both when $a$ is positive and when $a$ is negative:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            % Positive case
+            \draw[->] (-0.5, 0) -- (10.5, 0) node[right] {$\Z$};
+            \foreach \x/\l in {0/0, 2/|m|, 4/2|m|, 6/3|m|, 8/4|m|, 10/5|m|} \draw (\x, 0.1) -- (\x, -0.1) node[below] {$\l$};
+            \filldraw[primary] (7.2, 0) circle (2pt) node[above right] {$a > 0$};
+            \draw[thick, <->, secondary] (6, 0.3) -- (7.2, 0.3) node[midway, above] {$r$};
+            % Negative case
+            \draw[->] (-0.5, -2) -- (10.5, -2) node[right] {$\Z$};
+            \foreach \x/\l in {0/-4|m|, 2/-3|m|, 4/-2|m|, 6/-|m|, 8/0, 10/|m|} \draw (\x, -1.9) -- (\x, -2.1) node[below] {$\l$};
+            \filldraw[primary] (3.2, -2) circle (2pt) node[above right] {$a < 0$};
+            \draw[thick, <->, secondary] (2, -1.7) -- (3.2, -1.7) node[midway, above] {$r$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{eg}
+    Let's compute the Euclidean division of $\pm 8$ by $\pm 3$. The remainder must be in $\{0, 1, 2\}$, so we have:
+    \begin{align*}
+        8 &= 3 \cdot 2 + 2 \\
+        -8 &= 3 \cdot (-3) + 1 \\
+        8 &= -3 \cdot (-2) + 2 \\
+        -8 &= -3 \cdot 3 + 1
+    \end{align*}
+\end{eg}
+In most programming languages, the operator $\%$ computes the remainder. However, if $a$ or $m$ is negative, the languages behave differently:
+\begin{citemize}
+    \item In C, C++ and Java, the result of $a \, \% \, m$ has the same sign as $a$.
+    \item In Python, the result of $a \, \% \, m$ has the same sign as $m$.
+\end{citemize}
+In both cases, if the result is nonnegative, then $r = a \, \% \, m$. Otherwise, we have $r = a \, \% \, m + |m|$.
+
+\begin{eg}
+    For the four divisions of the previous example, we obtain:
+    \[
+        \begin{array}{cc|cc|c}
+            a & m & a \, \% \, m \text{ in C, C++, Java} & a \, \% \, m \text{ in Python} & r \\
+            \hline
+            8 & 3 & 2 & 2 & 2 \\
+            -8 & 3 & -2 & 1 & 1 \\
+            8 & -3 & 2 & -1 & 2 \\
+            -8 & -3 & -2 & -2 & 1
+        \end{array}
+    \]
+\end{eg}
+From now on, unless otherwise specified, the divisor $m$ is a positive integer.
+
+\begin{definition}[Modulo Operation]
+    The remainder of the Euclidean division of the integer $a$ by $m$ is denoted by:
+    \[
+        r = a \text{ mod } m
+    \]
+\end{definition}
+
+\begin{eg}
+    If a trip starts at 13h and lasts $40$ hours, then the arrival time is:
+    \[
+        (13 + 40) \text{ mod } 24 = 53 \text{ mod } 24 = 5
+    \]
+    Hence, we arrive at 5h.
+\end{eg}
+
+\subsection{Congruence}
+\begin{definition}[Congruence]
+    Two integers $a$ and $b$ are said to be congruent modulo $m$, denoted by:
+    \[
+        a \equiv b \pmod{m}
+    \]
+    if $m \mid a - b$ (read "$m$ divides $a - b$").
+\end{definition}
+Do not confuse the relation $a \equiv b \pmod{m}$ with the function $a \mapsto a \text{ mod } m$. They are linked by the following equivalent statements:
+\begin{citemize}
+    \item $a \equiv b \pmod{m}$
+    \item $(a - b) \text{ mod } m = 0$
+    \item $a \text{ mod } m = b \text{ mod } m$
+\end{citemize}
+In plain English, two integers are congruent modulo $m$ if they have the same remainder when they are divided by $m$.
+
+\begin{eg}
+    We have $23 \equiv 21 \pmod{2}$ since $23 - 21 = 2$, and $23 \equiv 3 \pmod{5}$ since $23 - 3 = 20$. Moreover, $x \equiv 0 \pmod{5}$ means that $x$ is a multiple of $5$. Let's now decide if the following statements are true:
+    \begin{citemize}
+        \item If $x \equiv 3 \pmod{5}$, then $x$ is not a multiple of $5$. This is true, since the remainder of $x$ is $3$.
+        \item If $x \equiv 25 \pmod{5}$, then $x$ is not a multiple of $5$. This is false. Since $x - 25$ is divisible by $5$, so is $x$.
+    \end{citemize}
+\end{eg}
+
+\begin{theorem}
+    The congruence modulo $m$ is an equivalence relation on $\Z$.
+\end{theorem}
+\begin{proof}
+    We need to check three properties. For all $a, b, c \in \Z$, we have:
+    \begin{citemize}
+        \item $a \equiv a \pmod{m}$, since $m \mid 0$ (reflexivity).
+        \item If $a \equiv b \pmod{m}$, then $m \mid a - b$. Hence $m \mid b - a$ and $b \equiv a \pmod{m}$ (symmetry).
+        \item If $a \equiv b \pmod{m}$ and $b \equiv c \pmod{m}$, then $m \mid (a - b) + (b - c) = a - c$. Hence $a \equiv c \pmod{m}$ (transitivity).
+    \end{citemize}
+\end{proof}
+A consequence is that the integers are split into equivalence classes, and that we can work with one representative of each class. We will use this in the section about $\Z/m\Z$.
+
+\begin{theorem}
+    If $a \equiv a' \pmod{m}$ and $b \equiv b' \pmod{m}$, then:
+    \begin{citemize}
+        \item $a + b \equiv a' + b' \pmod{m}$
+        \item $ab \equiv a'b' \pmod{m}$
+        \item $a^n \equiv (a')^n \pmod{m}$ for every positive integer $n$
+    \end{citemize}
+\end{theorem}
+\begin{proof}
+    Since $a \equiv a' \pmod{m}$ and $b \equiv b' \pmod{m}$, there exist integers $k$ and $l$ such that $a = a' + mk$ and $b = b' + ml$. For the sum, we have:
+    \[
+        a + b = a' + b' + m(k + l) \Implies a + b \equiv a' + b' \pmod{m}
+    \]
+    For the product, we have:
+    \[
+        ab = (a' + mk)(b' + ml) = a'b' + m(a'l + kb' + mkl) \Implies ab \equiv a'b' \pmod{m}
+    \]
+    The last statement follows by applying the second one $n - 1$ times with $b = a$ and $b' = a'$.
+\end{proof}
+In particular, we can take $a' = a \text{ mod } m$ and $b' = b \text{ mod } m$, which gives:
+\begin{align*}
+    (a + b) \text{ mod } m &= \left((a \text{ mod } m) + (b \text{ mod } m)\right) \text{ mod } m \\
+    (ab) \text{ mod } m &= \left((a \text{ mod } m)(b \text{ mod } m)\right) \text{ mod } m \\
+    a^n \text{ mod } m &= (a \text{ mod } m)^n \text{ mod } m
+\end{align*}
+In other words, if the final result is modulo $m$, then all the intermediate results can be reduced modulo $m$.
+
+\begin{eg}
+    Modulo $2$, we only need to look at the parity of the numbers. We have:
+    \begin{align*}
+        (123 + 97) \text{ mod } 2 &= (1 + 1) \text{ mod } 2 = 0 \\
+        (123 \cdot 97) \text{ mod } 2 &= (1 \cdot 1) \text{ mod } 2 = 1 \\
+        \left((1234 \cdot 333) + 41 (76 + 5)\right) \text{ mod } 2 &= \left((0 \cdot 1) + 1 (0 + 1)\right) \text{ mod } 2 = 1
+    \end{align*}
+\end{eg}
+
+\begin{eg}
+    Let's compute $28^{42} \text{ mod } 67$, which we used in the Diffie-Hellman key exchange. We start by computing the powers of $28$ whose exponents are powers of $2$. We have:
+    \begin{align*}
+        28^2 &\equiv 784 \equiv 47 \equiv -20 \pmod{67} \\
+        28^4 &\equiv (-20)^2 \equiv 400 \equiv 65 \equiv -2 \pmod{67} \\
+        28^8 &\equiv (-2)^2 \equiv 4 \pmod{67} \\
+        28^{16} &\equiv 4^2 \equiv 16 \pmod{67} \\
+        28^{32} &\equiv 16^2 \equiv 256 \equiv 55 \equiv -12 \pmod{67}
+    \end{align*}
+    Since $42 = 32 + 8 + 2$, we have:
+    \begin{align*}
+        28^{42} &\equiv 28^{32} \cdot 28^{8} \cdot 28^{2} \\
+        &\equiv (-12) \cdot 4 \cdot (-20) \\
+        &\equiv 960 \equiv 22 \pmod{67}
+    \end{align*}
+    Hence $28^{42} \text{ mod } 67 = 22$. Remark that using negative numbers often keeps the calculations small.
+\end{eg}
+
+\begin{eg}
+    Let's show that $2 + 2^{1000}$ is divisible by $3$. We have $2 \equiv -1 \pmod{3}$, thus:
+    \[
+        2 + 2^{1000} \equiv -1 + (-1)^{1000} \equiv -1 + 1 \equiv 0 \pmod{3}
+    \]
+    Is $9^{1000} + 9^{106}$ divisible by $5$? We have $9 \equiv -1 \pmod{5}$, thus:
+    \[
+        9^{1000} + 9^{106} \equiv (-1)^{1000} + (-1)^{106} \equiv 1 + 1 \equiv 2 \pmod{5}
+    \]
+    Hence it is not divisible by $5$.
+\end{eg}
+Note that we cannot reduce the exponent modulo $m$. For example, we have $2^2 \text{ mod } 2 = 0$, but $2^0 \text{ mod } 2 = 1$.
+
+\subsection{Divisibility Rules}
+The congruences explain the well-known divisibility rules of numbers in decimal notation.
+
+\begin{eg}
+    Since $10 \equiv 0 \pmod{2}$, we have $10^n \equiv 0 \pmod{2}$ for every positive integer $n$. Thus:
+    \begin{align*}
+        1234 &= 1 \cdot 10^3 + 2 \cdot 10^2 + 3 \cdot 10^1 + 4 \\
+        &\equiv 1 \cdot 0 + 2 \cdot 0 + 3 \cdot 0 + 4 \\
+        &\equiv 4 \equiv 0 \pmod{2}
+    \end{align*}
+    Hence, a number is divisible by $2$ if and only if its last digit is divisible by $2$.
+\end{eg}
+
+\begin{theorem}
+    The remainder of the division of a number by $9$ is the same as the one of the sum of its decimal digits.
+\end{theorem}
+\begin{proof}
+    Let $a = \sum_{i=0}^{n} d_i 10^i$ where $d_0, \ldots, d_n$ are the digits of $a$. Since $10 \equiv 1 \pmod{9}$, we have $10^i \equiv 1^i \equiv 1 \pmod{9}$ for all $i$. Therefore:
+    \[
+        a = \sum_{i=0}^{n} d_i 10^i \equiv \sum_{i=0}^{n} d_i \pmod{9}
+    \]
+\end{proof}
+
+\begin{eg}
+    Let's compute some remainders modulo $9$. We have:
+    \begin{align*}
+        1234 &\equiv 1 + 2 + 3 + 4 \equiv 10 \equiv 1 \pmod{9} \\
+        1234567890 &\equiv 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 0 \equiv 45 \equiv 0 \pmod{9}
+    \end{align*}
+    Hence $1234567890$ is divisible by $9$, but $1234$ is not.
+\end{eg}
