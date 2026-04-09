@@ -221,3 +221,190 @@ The congruences explain the well-known divisibility rules of numbers in decimal 
     \end{align*}
     Hence $1234567890$ is divisible by $9$, but $1234$ is not.
 \end{eg}
+
+\subsection{Check Digits}
+Congruences are also used to detect mistakes when someone writes down a long number, such as a phone number or a bank account.
+
+\begin{definition}[Check Digits Modulo 97]
+    Let $n$ be a number in decimal notation. We compute the remainder $n \text{ mod } 97$ and we append it to the number, as two check digits. To verify a number, we recompute the remainder and compare it with the check digits.
+\end{definition}
+
+\begin{eg}
+    Consider the phone number 021 235 1234. We have:
+    \[
+        212351234 \text{ mod } 97 = 95
+    \]
+    Thus, with its check digits, the number becomes 021 235 1234 95. A common mistake is to transpose two digits, for example 021 253 1234 95. In this case, the check digits are no longer consistent:
+    \[
+        212531234 \text{ mod } 97 = 63 \neq 95
+    \]
+    Hence the mistake is detected.
+\end{eg}
+
+\begin{definition}[MOD 97-10 Procedure]
+    The MOD 97-10 procedure is the following variant:
+    \begin{citemize}
+        \item Append $00$ to the number $n$, i.e. multiply it by $100$.
+        \item Compute the remainder $r = 100n \text{ mod } 97$.
+        \item Replace $00$ by the check digits $c = 98 - r$, written with two digits (e.g. $03$).
+    \end{citemize}
+    The check is passed if the resulting number is equal to $1$ modulo $97$.
+\end{definition}
+
+\begin{theorem}
+    A number obtained by the MOD 97-10 procedure always passes the check.
+\end{theorem}
+\begin{proof}
+    The resulting number is $100n + 98 - (100n \text{ mod } 97)$. Since we can add and remove the reductions modulo $97$, we have:
+    \begin{align*}
+        \left(100n + 98 - (100n \text{ mod } 97)\right) \text{ mod } 97 &= (100n + 98 - 100n) \text{ mod } 97 \\
+        &= 98 \text{ mod } 97 = 1
+    \end{align*}
+\end{proof}
+
+\begin{eg}
+    Let $n = 212351234$. We have $21235123400 \text{ mod } 97 = 91$, so the check digits are $98 - 91 = 7$, written $07$. The resulting number is $21235123407$, and we verify that:
+    \[
+        21235123407 \text{ mod } 97 = 1
+    \]
+    If two digits are transposed, we obtain for example:
+    \[
+        21253123407 \text{ mod } 97 = 2 \neq 1
+    \]
+    Hence the mistake is detected.
+\end{eg}
+We will see later in this chapter why this procedure always detects a transposition.
+
+\begin{eg}
+    The IBAN (International Bank Account Number) uses the MOD 97-10 procedure, but the check digits are in positions $3$ and $4$. Let's construct the IBAN of the Swiss account 0001 2345 6789 at the bank 00243:
+    \begin{citemize}
+        \item We write the bank, the account and the letters of the country: 00243 0001 2345 6789 CH.
+        \item We convert the letters into numbers with A $\to 10$, B $\to 11$, \ldots, Z $\to 35$. Here, C becomes $12$ and H becomes $17$: 00243 0001 2345 6789 1217.
+        \item We apply the MOD 97-10 procedure. The remainder is $44$, so the check digits are $98 - 44 = 54$: 00243 0001 2345 6789 1217 54.
+        \item We move the country and the check digits to the front: CH54 00243 0001 2345 6789.
+    \end{citemize}
+    To verify an IBAN, we undo the last step and we check that the number is equal to $1$ modulo $97$.
+\end{eg}
+
+\subsection{Solving Congruences}
+We can add a number to both sides of a congruence, and multiply both sides by a number, as we do when we solve equations over the reals. However, we have to be careful with divisions.
+
+\begin{eg}
+    Let's decide if the following implication is true:
+    \[
+        2 + x \equiv 2 + y \pmod{12} \Implies x \equiv y \pmod{12}
+    \]
+    By adding $-2$ on both sides, we obtain $x \equiv y \pmod{12}$. Hence it is true. What about the following one?
+    \[
+        2x \equiv 2y \pmod{12} \Implies x \equiv y \pmod{12}
+    \]
+    This is false. For example, we have $2 \cdot 9 = 18 \equiv 6 = 2 \cdot 3 \pmod{12}$, but $9 \not\equiv 3 \pmod{12}$. We cannot multiply both sides by $\frac{1}{2}$, since it is not an integer.
+\end{eg}
+To know when we can simplify a congruence, we need to study the divisors of $m$.
+
+\section{Prime Numbers and Divisibility}
+
+\subsection{Prime Factorization}
+\begin{definition}[Prime Number]
+    A prime number is an integer greater than $1$ that has no positive divisors other than $1$ and itself. The integers greater than $1$ that are not prime are called composite.
+\end{definition}
+The first prime numbers are $2, 3, 5, 7, 11, 13, 17, 19, 23, 29, \ldots$
+
+% TODO: proof not given - w6c2, slide 349
+\begin{theorem}[Prime Factorization]
+    Every integer greater than $1$ has a unique prime factorization, except for the order of the factors.
+\end{theorem}
+Remark that this is why $1$ is not a prime number. Otherwise, the factorization would not be unique, since we could multiply by $1$ as many times as we want.
+
+\begin{eg}
+    Let's find the prime factorization of $100$. We have:
+    \[
+        100 = 2 \cdot 50 = 2 \cdot 2 \cdot 25 = 2 \cdot 2 \cdot 5 \cdot 5 = 2^2 \cdot 5^2
+    \]
+\end{eg}
+For large numbers, finding the prime factorization is a difficult task. The most difficult numbers to factor are the products of two primes of similar size, which is why they are used in cryptography. The largest number of this type that was factored is a number of $829$ bits, in 2020, and it took about $2700$ core-years of computing. A generic number of $1000$ bits cannot be factored with today's technology.
+
+% TODO: proof not given - w6c2, slide 352
+\begin{theorem}
+    Let $a$ and $b$ be positive integers. Then $a$ divides $b$ if and only if all the prime factors of $a$ are present in the prime factorization of $b$ with an equal or greater exponent.
+\end{theorem}
+
+\begin{eg}
+    We have $168 = 2^3 \cdot 3 \cdot 7$ and $12 = 2^2 \cdot 3$. Hence $12$ divides $168$. However, $30 = 2 \cdot 3 \cdot 5$ only contains $2$ with the exponent $1$, hence $12$ does not divide $30$.
+\end{eg}
+
+\subsection{Greatest Common Divisor}
+\begin{definition}[Greatest Common Divisor]
+    Let $a$ and $b$ be integers, not both zero. The largest integer that divides both of them is called the greatest common divisor of $a$ and $b$, denoted by $\gcd(a,b)$.
+\end{definition}
+
+% TODO: proof not given - w6c2, slide 355
+\begin{theorem}
+    Let $a$ and $b$ be positive integers and let $p_1 < p_2 < \ldots < p_k$ be the prime numbers that divide $a$ or $b$. We write:
+    \[
+        a = p_1^{\alpha_1} \cdots p_k^{\alpha_k} \quad \text{and} \quad b = p_1^{\beta_1} \cdots p_k^{\beta_k}
+    \]
+    with $\alpha_i \geq 0$ and $\beta_i \geq 0$. Then:
+    \[
+        \gcd(a,b) = p_1^{\gamma_1} \cdots p_k^{\gamma_k} \quad \text{with } \gamma_i = \min(\alpha_i, \beta_i)
+    \]
+\end{theorem}
+
+\begin{eg}
+    Let's compute $\gcd(12, 30)$. We have:
+    \[
+        12 = 2^2 \cdot 3^1 \cdot 5^0 \quad \text{and} \quad 30 = 2^1 \cdot 3^1 \cdot 5^1
+    \]
+    Thus, by taking the smallest exponents, we have:
+    \[
+        \gcd(12, 30) = 2^1 \cdot 3^1 \cdot 5^0 = 6
+    \]
+\end{eg}
+
+\begin{definition}[Coprime Integers]
+    Two integers $a$ and $b$ are said to be coprime (or relatively prime) if $\gcd(a,b) = 1$, i.e. if they have no common prime factor.
+\end{definition}
+
+\begin{eg}
+    We have $9 = 3^2$ and $100 = 2^2 \cdot 5^2$. They have no common prime factor, so $\gcd(9, 100) = 1$. Remark that two numbers can be coprime even if none of them is prime.
+\end{eg}
+
+\begin{theorem}
+    Let $p$ be a prime number and let $a$ be an integer such that $0 < a < p$. Then:
+    \[
+        \gcd(a, p) = 1
+    \]
+\end{theorem}
+\begin{proof}
+    The only positive divisors of $p$ are $1$ and $p$. Since $0 < a < p$, $p$ does not divide $a$. Hence the only positive common divisor is $1$.
+\end{proof}
+
+\subsection{Divisibility by a Product}
+\begin{eg}
+    Let's decide if the following statements are true for all positive integers $a$, $b$, $c$ and $d$:
+    \begin{citemize}
+        \item If $ab \mid c$, then $a \mid c$ and $b \mid c$. This is true. We can write $c = abk$ for some integer $k$, and both $a$ and $b$ divide $abk$.
+        \item If $a \mid c$ and $b \mid c$, then $ab \mid c$. This is false. For example, with $a = b = c = 2$, we have $ab = 4$, which does not divide $2$.
+        \item If $a \mid c$ and $a \mid c + d$, then $a \mid d$. This is true. We have $0 \equiv c + d \equiv 0 + d \equiv d \pmod{a}$.
+    \end{citemize}
+\end{eg}
+The second statement becomes true if $a$ and $b$ are coprime.
+
+\begin{theorem}
+    If $a \mid c$, $b \mid c$ and $\gcd(a,b) = 1$, then $ab \mid c$.
+\end{theorem}
+\begin{proof}
+    Let $p_1, \ldots, p_k$ be the prime numbers that divide $a$, $b$ or $c$. We write:
+    \[
+        a = p_1^{\alpha_1} \cdots p_k^{\alpha_k}, \quad b = p_1^{\beta_1} \cdots p_k^{\beta_k}, \quad c = p_1^{\gamma_1} \cdots p_k^{\gamma_k}
+    \]
+    Since $a \mid c$ and $b \mid c$, we have $\alpha_i \leq \gamma_i$ and $\beta_i \leq \gamma_i$ for all $i$. Moreover, since $\gcd(a,b) = 1$, at least one of $\alpha_i$ and $\beta_i$ is $0$. Therefore, we have:
+    \[
+        \alpha_i + \beta_i = \max(\alpha_i, \beta_i) \leq \gamma_i \quad \text{for all } i
+    \]
+    These are the exponents of $ab$, so $ab \mid c$.
+\end{proof}
+
+\begin{eg}
+    Let $a = 2 \cdot 3$, $b = 5 \cdot 7$ and $c = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 11$. We have $a \mid c$, $b \mid c$ and $\gcd(a,b) = 1$. Indeed, $ab = 2 \cdot 3 \cdot 5 \cdot 7$ divides $c$.
+\end{eg}
