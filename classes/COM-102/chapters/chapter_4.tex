@@ -408,3 +408,250 @@ The second statement becomes true if $a$ and $b$ are coprime.
 \begin{eg}
     Let $a = 2 \cdot 3$, $b = 5 \cdot 7$ and $c = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 11$. We have $a \mid c$, $b \mid c$ and $\gcd(a,b) = 1$. Indeed, $ab = 2 \cdot 3 \cdot 5 \cdot 7$ divides $c$.
 \end{eg}
+
+\section{Modular Arithmetic}
+Instead of writing congruences modulo $m$, we would like to write usual equations like $a + b = c$ or $a \cdot b = d$. This is possible if we give a new meaning to $a$, $b$, $c$ and $d$: they are no longer integers, but sets of integers.
+
+\subsection{The Set $\Z/m\Z$}
+\begin{definition}[Congruence Class]
+    Let $m > 1$ be an integer, called the modulus. The set of all integers congruent to $a$ modulo $m$ is called the congruence class of $a$ modulo $m$, denoted by $[a]_m$. Formally:
+    \[
+        [a]_m = \{b \in \Z : b \equiv a \pmod{m}\}
+    \]
+\end{definition}
+
+\begin{eg}
+    For $m = 2$, the class $[24]_2$ is the set of the even integers, and $[23]_2$ is the set of the odd integers. The same set can be written in many ways:
+    \[
+        [24]_2 = [2]_2 = [0]_2 \quad \text{and} \quad [23]_2 = [3]_2 = [1]_2
+    \]
+\end{eg}
+
+\begin{definition}[Set of Congruence Classes]
+    The set of all congruence classes modulo $m$ is denoted by $\Z/m\Z$ (read "$\Z$ mod $m$").
+\end{definition}
+
+\begin{eg}
+    We have $\Z/2\Z = \{[0]_2, [1]_2\}$ and $\Z/3\Z = \{[0]_3, [1]_3, [2]_3\}$. More generally, we have:
+    \[
+        \Z/m\Z = \{[0]_m, [1]_m, \ldots, [m-1]_m\}
+    \]
+    Hence $|\Z/m\Z| = m$.
+\end{eg}
+An element of $\Z/m\Z$ can be written in many ways, since:
+\[
+    [a]_m = [a + m]_m = [a + 2m]_m = \ldots
+\]
+More precisely, we have $[a]_m = [b]_m$ if and only if $a \equiv b \pmod{m}$.
+
+\begin{definition}[Reduced Form]
+    We say that $[r]_m$ is in reduced form if $0 \leq r \leq m - 1$.
+\end{definition}
+Every element of $\Z/m\Z$ has a unique reduced form. Indeed, if $a = mq + r$ is the Euclidean division of $a$ by $m$, then $[a]_m = [r]_m$.
+
+\begin{eg}
+    Let's decide which of the following statements are true:
+    \begin{citemize}
+        \item $[-13]_9 = [5]_9$ is true, since $9$ divides $-13 - 5 = -18$.
+        \item $[13]_9 = [-5]_9$ is true, since $9$ divides $13 + 5 = 18$.
+        \item $[13]_9 = [5]_9$ is false, since $9$ does not divide $13 - 5 = 8$.
+        \item $[-13]_9 = [-5]_9$ is false, since $9$ does not divide $-13 + 5 = -8$.
+    \end{citemize}
+\end{eg}
+
+\begin{definition}[Sum and Product in $\Z/m\Z$]
+    The sum and the product of two elements of $\Z/m\Z$ are defined as:
+    \[
+        [a]_m + [b]_m = [a + b]_m \quad \text{and} \quad [a]_m [b]_m = [ab]_m
+    \]
+\end{definition}
+The result does not depend on the choice of the representatives. For example, if we choose $[a + km]_m$ instead of $[a]_m$ and $[b + lm]_m$ instead of $[b]_m$, then we have:
+\[
+    [a + km]_m + [b + lm]_m = [a + b + (k + l)m]_m = [a + b]_m
+\]
+The same holds for the product. This is exactly what we proved for congruences.
+
+\begin{eg}
+    When the value of $m$ is clear, we write $a$ instead of $[a]_m$. The addition and multiplication tables of $\Z/3\Z$ are:
+    \[
+        \begin{array}{c|ccc}
+            + & 0 & 1 & 2 \\
+            \hline
+            0 & 0 & 1 & 2 \\
+            1 & 1 & 2 & 0 \\
+            2 & 2 & 0 & 1
+        \end{array}
+        \qquad \qquad
+        \begin{array}{c|ccc}
+            \cdot & 0 & 1 & 2 \\
+            \hline
+            0 & 0 & 0 & 0 \\
+            1 & 0 & 1 & 2 \\
+            2 & 0 & 2 & 1
+        \end{array}
+    \]
+    and the ones of $\Z/4\Z$ are:
+    \[
+        \begin{array}{c|cccc}
+            + & 0 & 1 & 2 & 3 \\
+            \hline
+            0 & 0 & 1 & 2 & 3 \\
+            1 & 1 & 2 & 3 & 0 \\
+            2 & 2 & 3 & 0 & 1 \\
+            3 & 3 & 0 & 1 & 2
+        \end{array}
+        \qquad \qquad
+        \begin{array}{c|cccc}
+            \cdot & 0 & 1 & 2 & 3 \\
+            \hline
+            0 & 0 & 0 & 0 & 0 \\
+            1 & 0 & 1 & 2 & 3 \\
+            2 & 0 & 2 & 0 & 2 \\
+            3 & 0 & 3 & 2 & 1
+        \end{array}
+    \]
+\end{eg}
+The two operations have the same properties as in $\Z$. For the sum, we have:
+\begin{citemize}
+    \item $[a]_m + ([b]_m + [c]_m) = ([a]_m + [b]_m) + [c]_m$ (associativity)
+    \item $[a]_m + [0]_m = [0]_m + [a]_m = [a]_m$ (additive identity)
+    \item $[a]_m + [-a]_m = [-a]_m + [a]_m = [0]_m$ (additive inverse)
+    \item $[a]_m + [b]_m = [b]_m + [a]_m$ (commutativity)
+\end{citemize}
+For the product, we have:
+\begin{citemize}
+    \item $[a]_m ([b]_m [c]_m) = ([a]_m [b]_m) [c]_m$ (associativity)
+    \item $[a]_m [1]_m = [1]_m [a]_m = [a]_m$ (multiplicative identity)
+    \item $[a]_m [b]_m = [b]_m [a]_m$ (commutativity)
+    \item $[a]_m ([b]_m + [c]_m) = [a]_m [b]_m + [a]_m [c]_m$ (distributivity)
+\end{citemize}
+
+\begin{definition}[Multiples and Powers in $\Z/m\Z$]
+    For a positive integer $k$, we write:
+    \[
+        k[a]_m = \underbrace{[a]_m + [a]_m + \ldots + [a]_m}_{k \text{ times}} \quad \text{and} \quad ([a]_m)^k = \underbrace{[a]_m [a]_m \cdots [a]_m}_{k \text{ times}}
+    \]
+    By convention, $([a]_m)^0 = [1]_m$.
+\end{definition}
+Note that $k[a]_m = [ka]_m = [k]_m [a]_m$.
+
+\begin{eg}
+    Let's compute $([3]_7)^{12}$ by reducing the intermediate results. We have:
+    \[
+        ([3]_7)^{12} = \left(([3]_7)^2\right)^6 = ([2]_7)^6 = \left(([2]_7)^3\right)^2 = ([1]_7)^2 = [1]_7
+    \]
+\end{eg}
+
+\subsection{Multiplicative Inverse}
+\begin{definition}[Multiplicative Inverse]
+    The multiplicative inverse of $[a]_m$, if it exists, is an element $[b]_m$ such that:
+    \[
+        [a]_m [b]_m = [b]_m [a]_m = [1]_m
+    \]
+    It is denoted by $([a]_m)^{-1}$.
+\end{definition}
+
+\begin{theorem}
+    If the multiplicative inverse of $[a]_m$ exists, then it is unique. Moreover, the inverse of $([a]_m)^{-1}$ is $[a]_m$.
+\end{theorem}
+\begin{proof}
+    Suppose that $[a]_m [b]_m = [1]_m$ and $[a]_m [c]_m = [1]_m$. Then we have:
+    \[
+        [b]_m = [b]_m [1]_m = [b]_m ([a]_m [c]_m) = ([b]_m [a]_m) [c]_m = [1]_m [c]_m = [c]_m
+    \]
+    Hence the inverse is unique. For the second part, if $[b]_m$ is the inverse of $[a]_m$, then $[a]_m [b]_m = [b]_m [a]_m = [1]_m$. This also means that $[a]_m$ is the inverse of $[b]_m$.
+\end{proof}
+
+\begin{eg}
+    Let's find the elements of $\Z/4\Z$ that have an inverse. In the multiplication table of $\Z/4\Z$, we look for the value $1$. We have:
+    \[
+        [1]_4 [1]_4 = [1]_4 \quad \text{and} \quad [3]_4 [3]_4 = [9]_4 = [1]_4
+    \]
+    Hence $[1]_4$ and $[3]_4$ are their own inverses. The row of $[2]_4$ only contains $0$ and $2$, so $[2]_4$ has no inverse. The element $[0]_m$ never has an inverse, for any $m$.
+\end{eg}
+
+\subsection{Solving Equations}
+If $[a]_m$ has an inverse, then the equation $[a]_m x = [b]_m$ has the unique solution $x = ([a]_m)^{-1} [b]_m$. The following theorem says even more.
+
+\begin{theorem}
+    In $\Z/m\Z$, the following statements are equivalent:
+    \begin{citemize}
+        \item $[a]_m$ has a multiplicative inverse.
+        \item For all $[b]_m$, the equation $[a]_m x = [b]_m$ has a unique solution.
+        \item There exists a $[b]_m$ such that the equation $[a]_m x = [b]_m$ has a unique solution.
+    \end{citemize}
+\end{theorem}
+\begin{proof}
+    Let's prove that (1) and (2) are equivalent, and then that (2) and (3) are equivalent. \\
+    (1) implies (2): By multiplying both sides of $[a]_m x = [b]_m$ by $([a]_m)^{-1}$, we obtain the equivalent equation $x = ([a]_m)^{-1} [b]_m$. Hence there is a solution and it is unique. \\
+    (2) implies (1): For $[b]_m = [1]_m$, the equation $[a]_m x = [1]_m$ has a solution by assumption. This solution is the inverse of $[a]_m$. \\
+    (2) implies (3): This is true since (3) is a weaker statement than (2). \\
+    (3) implies (2): Let's prove the contrapositive. Assume that there is a $[\tilde{b}]_m$ such that $[a]_m x = [\tilde{b}]_m$ has no solution or has several solutions. Then the map $x \mapsto [a]_m x$ from $\Z/m\Z$ to $\Z/m\Z$ is not surjective or not injective. By the Pigeonhole Principle, since the domain and the codomain are finite and have the same size, it is neither surjective nor injective. Hence there are two elements $x_1 \neq x_2$ such that $[a]_m x_1 = [a]_m x_2$. Let $x_3 = x_1 - x_2 \neq [0]_m$. We have:
+    \[
+        [a]_m x_3 = [a]_m x_1 - [a]_m x_2 = [0]_m
+    \]
+    Let now $[b]_m$ be arbitrary. If the equation $[a]_m x = [b]_m$ has a solution $x_4$, then $x_4 + x_3$ is another solution, since:
+    \[
+        [a]_m (x_4 + x_3) = [a]_m x_4 + [a]_m x_3 = [b]_m + [0]_m = [b]_m
+    \]
+    Therefore, there is no $[b]_m$ for which the equation has a unique solution, which is the negation of (3).
+\end{proof}
+
+\begin{eg}
+    Let's solve $[4]_9 x = [3]_9$. We can compute all the multiples of $[4]_9$:
+    \[
+        \begin{array}{c|ccccccccc}
+            x & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+            \hline
+            [4]_9 x & 0 & 4 & 8 & 3 & 7 & 2 & 6 & 1 & 5
+        \end{array}
+    \]
+    The solution is $x = [3]_9$. A better way is to use the inverse of $[4]_9$, which is $[7]_9$ since $4 \cdot 7 = 28 = 3 \cdot 9 + 1$. We have:
+    \[
+        x = ([4]_9)^{-1} [3]_9 = [7]_9 [3]_9 = [21]_9 = [3]_9
+    \]
+    We will see how to find the inverse without constructing the table.
+\end{eg}
+
+\begin{eg}
+    Let's solve $[2]_7 x + [3]_7 = [1]_7$. By adding the additive inverse of $[3]_7$, which always exists, we have:
+    \[
+        [2]_7 x = [1]_7 + [-3]_7 = [-2]_7 = [5]_7
+    \]
+    Since $2 \cdot 4 = 8 = 7 + 1$, we have $([2]_7)^{-1} = [4]_7$. By multiplying both sides by $[4]_7$, we obtain:
+    \[
+        x = [4]_7 [5]_7 = [20]_7 = [6]_7
+    \]
+\end{eg}
+
+\begin{eg}
+    Let's solve $[3]_9 x + [2]_9 = [5]_9$. We have:
+    \[
+        [3]_9 x = [5]_9 + [-2]_9 = [3]_9
+    \]
+    The multiples of $[3]_9$ are:
+    \[
+        \begin{array}{c|ccccccccc}
+            x & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+            \hline
+            [3]_9 x & 0 & 3 & 6 & 0 & 3 & 6 & 0 & 3 & 6
+        \end{array}
+    \]
+    The value $1$ does not appear, so $[3]_9$ has no inverse. However, the equation has three solutions, which are $x = [1]_9$, $x = [4]_9$ and $x = [7]_9$.
+\end{eg}
+
+\begin{theorem}
+    Let $m > 1$ be an integer. The element $[a]_m \in \Z/m\Z$ has a multiplicative inverse if and only if $\gcd(a, m) = 1$.
+\end{theorem}
+We will prove this theorem in the next section, with the identity of Bézout.
+
+\begin{eg}
+    In $\Z/4\Z$, we have $\gcd(1, 4) = \gcd(3, 4) = 1$, whereas $\gcd(2, 4) = 2$ and $\gcd(0, 4) = 4$. Hence only $[1]_4$ and $[3]_4$ have an inverse, as we saw in the multiplication table.
+\end{eg}
+
+\begin{theorem}
+    If $p$ is prime, all the elements of $\Z/p\Z$ except $[0]_p$ have a multiplicative inverse.
+\end{theorem}
+\begin{proof}
+    Since $p$ is prime, we have $\gcd(a, p) = 1$ for $a = 1, 2, \ldots, p - 1$, and $\gcd(0, p) = p$. By the previous theorem, only $[0]_p$ has no inverse.
+\end{proof}
