@@ -655,3 +655,213 @@ We will prove this theorem in the next section, with the identity of Bézout.
 \begin{proof}
     Since $p$ is prime, we have $\gcd(a, p) = 1$ for $a = 1, 2, \ldots, p - 1$, and $\gcd(0, p) = p$. By the previous theorem, only $[0]_p$ has no inverse.
 \end{proof}
+
+\subsection{Detecting Transpositions}
+We can now come back to the MOD 97-10 procedure, where a number $n$ is replaced by $m = 100n + 98 - (100n \text{ mod } 97)$. With the new notation, a number $m$ passes the check if $[m]_{97} = [1]_{97}$.
+
+\begin{theorem}
+    The MOD 97-10 procedure detects every transposition of two consecutive digits that are different.
+\end{theorem}
+\begin{proof}
+    Two consecutive digits $b$ and $a$ of a decimal number are worth $10^k (10b + a)$ for some nonnegative integer $k$. After the transposition, they are worth $10^k (10a + b)$. Let $\tilde{m}$ be the number after the transposition. We have:
+    \[
+        \tilde{m} = m - 10^k (10b + a) + 10^k (10a + b) = m + 10^k \cdot 9(a - b)
+    \]
+    Since $[m]_{97} = [1]_{97}$, the number $\tilde{m}$ passes the check if and only if:
+    \[
+        \left([10]_{97}\right)^k [9]_{97} [a - b]_{97} = [0]_{97}
+    \]
+    Since $97$ is prime, $[10]_{97}$ and $[9]_{97}$ have an inverse. By multiplying both sides by these inverses, we obtain $[a - b]_{97} = [0]_{97}$. Since $a$ and $b$ are digits, we have $-9 \leq a - b \leq 9$. Thus, the check is passed if and only if $a = b$, i.e. if there is no transposition.
+\end{proof}
+
+\begin{eg}
+    What happens if we transpose two digits that are not consecutive? If the digits $b$ and $a$ are $l$ positions apart, the same calculation gives:
+    \[
+        \tilde{m} = m + 10^k (10^l - 1)(a - b)
+    \]
+    Hence, the transposition is not detected if and only if $a = b$ or $[10^l - 1]_{97} = [0]_{97}$, i.e. $([10]_{97})^l = [1]_{97}$. By computing the powers of $[10]_{97}$, we find that the smallest such $l$ is $96$. Therefore, all the transpositions are detected for numbers of at most $96$ digits.
+\end{eg}
+
+\section{Euclid and Bézout}
+We know that $[a]_m$ has an inverse if and only if $\gcd(a,m) = 1$. We now want a fast way to compute the greatest common divisor, and a way to find the inverse. The prime factorization is not a good method, since it is hard to do for large numbers.
+
+\subsection{The Euclidean Algorithm}
+\begin{theorem}[Euclid]
+    Let $a$ and $b$ be integers, not both zero. Then, for any integer $k$, we have:
+    \[
+        \gcd(a, b) = \gcd(b, a - kb)
+    \]
+\end{theorem}
+\begin{proof}
+    If $d$ divides $a$ and $b$, then it divides $b$ and $a - kb$. Conversely, if $d$ divides $b$ and $a - kb$, then it divides $b$ and $a - kb + kb = a$. Hence, the set of the common divisors of $a$ and $b$ is the same as the set of the common divisors of $b$ and $a - kb$. In particular, the greatest one is the same.
+\end{proof}
+Moreover, we have $\gcd(a, 0) = a$ for $a > 0$, and $\gcd(\pm a, \pm b) = \gcd(a, b) = \gcd(b, a)$. Hence, we can suppose that $0 \leq b \leq a$.
+
+\begin{definition}[Euclidean Algorithm]
+    Let $0 < b \leq a$. By the previous theorem, if $a = bq + r$ is the Euclidean division of $a$ by $b$, then $\gcd(a,b) = \gcd(b, a - qb) = \gcd(b,r)$. The Euclidean algorithm repeats this step until the remainder is $0$:
+    \[
+        \gcd(a,b) = \gcd(b, r_1) = \gcd(r_1, r_2) = \ldots = \gcd(r_n, 0) = r_n
+    \]
+\end{definition}
+The algorithm always stops, since the remainders are nonnegative integers and become strictly smaller at each step: $b > r_1 > r_2 > \ldots \geq 0$.
+
+\begin{eg}
+    Let's compute $\gcd(122, 22)$. We have:
+    \begin{align*}
+        122 &= 22 \cdot 5 + 12 & \gcd(122, 22) &= \gcd(22, 12) \\
+        22 &= 12 \cdot 1 + 10 & &= \gcd(12, 10) \\
+        12 &= 10 \cdot 1 + 2 & &= \gcd(10, 2) \\
+        10 &= 2 \cdot 5 + 0 & &= \gcd(2, 0) = 2
+    \end{align*}
+    Similarly, for $\gcd(150, 27)$, we have:
+    \begin{align*}
+        150 &= 27 \cdot 5 + 15 & \gcd(150, 27) &= \gcd(27, 15) \\
+        27 &= 15 \cdot 1 + 12 & &= \gcd(15, 12) \\
+        15 &= 12 \cdot 1 + 3 & &= \gcd(12, 3) \\
+        12 &= 3 \cdot 4 + 0 & &= \gcd(3, 0) = 3
+    \end{align*}
+\end{eg}
+
+\begin{eg}
+    The Euclidean algorithm is very fast, even for large numbers whose prime factorization is hard to find. For example:
+    \[
+        \gcd(12345678906, 12345678901) = \gcd(12345678901, 5) = \gcd(5, 1) = \gcd(1, 0) = 1
+    \]
+    where we used that $12345678901 \text{ mod } 5 = 1$, since $12345678900$ is divisible by $5$.
+\end{eg}
+
+\begin{eg}
+    The Euclidean algorithm can be written as a recursive function. In pseudocode:
+    \begin{algorithmic}
+        \Function{gcd}{$a, b$: nonnegative integers, not both zero}
+            \If{$a < b$}
+                \State \Return \Call{gcd}{$b, a$}
+            \ElsIf{$b = 0$}
+                \State \Return $a$
+            \Else
+                \State \Return \Call{gcd}{$b, a \text{ mod } b$}
+            \EndIf
+        \EndFunction
+    \end{algorithmic}
+\end{eg}
+
+\subsection{Bézout's Identity}
+\begin{theorem}[Bézout's Identity]
+    Let $a$ and $b$ be integers, not both zero. There exist integers $u$ and $v$ such that:
+    \[
+        \gcd(a,b) = au + bv
+    \]
+\end{theorem}
+\begin{proof}
+    Let's first remark that if $\gcd(a,b) = au + bv$, then $\gcd(-a, b) = (-a)(-u) + bv$, and similarly for $-b$. Hence we can suppose that $a \geq b \geq 0$. We follow the steps of the Euclidean algorithm from the end to the beginning. \\
+    For the last step, we have $\gcd(a, 0) = a = a \cdot 1 + 0 \cdot 0$. Hence we can take $u = 1$ and $v = 0$. \\
+    For the other steps, let $a = bq + r$ be the Euclidean division of $a$ by $b$, and suppose that we have already found $\tilde{u}$ and $\tilde{v}$ such that $\gcd(b, r) = b \tilde{u} + r \tilde{v}$. Since $r = a - bq$, we have:
+    \begin{align*}
+        \gcd(a,b) = \gcd(b,r) &= b\tilde{u} + r\tilde{v} \\
+        &= b\tilde{u} + (a - bq)\tilde{v} \\
+        &= a\tilde{v} + b(\tilde{u} - q\tilde{v})
+    \end{align*}
+    Hence we can take $u = \tilde{v}$ and $v = \tilde{u} - q\tilde{v}$. By repeating this, we eventually reach the first step of the algorithm, which gives $u$ and $v$ for the initial numbers.
+\end{proof}
+Note that $u$ and $v$ are not unique. The proof gives us an algorithm to find them.
+
+\begin{definition}[Extended Euclidean Algorithm]
+    The extended Euclidean algorithm finds $\gcd(a,b)$ and two integers $u$ and $v$ such that $\gcd(a,b) = au + bv$:
+    \begin{citemize}
+        \item Run the Euclidean algorithm and keep the quotients $q$ of all the steps.
+        \item Start with $u = 1$ and $v = 0$ for the last pair $(d, 0)$, where $d = \gcd(a,b)$.
+        \item Go back from the last step to the first one. If $\tilde{u}$ and $\tilde{v}$ are the values of the next pair, then take $u = \tilde{v}$ and $v = \tilde{u} - q\tilde{v}$.
+    \end{citemize}
+\end{definition}
+
+\begin{eg}
+    Let's find $u$ and $v$ for $a = 122$ and $b = 22$. The first two columns are filled from top to bottom, and the last two are filled from bottom to top:
+    \[
+        \begin{array}{c|c|c|c}
+            \gcd(a,b) & a = bq + r & u = \tilde{v} & v = \tilde{u} - q\tilde{v} \\
+            \hline
+            \gcd(122, 22) & 122 = 22 \cdot 5 + 12 & 2 & -1 - 5 \cdot 2 = -11 \\
+            \gcd(22, 12) & 22 = 12 \cdot 1 + 10 & -1 & 1 - 1 \cdot (-1) = 2 \\
+            \gcd(12, 10) & 12 = 10 \cdot 1 + 2 & 1 & 0 - 1 \cdot 1 = -1 \\
+            \gcd(10, 2) & 10 = 2 \cdot 5 + 0 & 0 & 1 - 5 \cdot 0 = 1 \\
+            \gcd(2, 0) & & 1 & 0
+        \end{array}
+    \]
+    We can check any row. For example, the second one gives $22 \cdot (-1) + 12 \cdot 2 = 2$. Therefore, we have:
+    \[
+        \gcd(122, 22) = 2 = 122 \cdot 2 + 22 \cdot (-11)
+    \]
+\end{eg}
+
+\begin{eg}
+    Let's do the same for $a = 150$ and $b = 33$. We have:
+    \[
+        \begin{array}{c|c|c|c}
+            \gcd(a,b) & a = bq + r & u = \tilde{v} & v = \tilde{u} - q\tilde{v} \\
+            \hline
+            \gcd(150, 33) & 150 = 33 \cdot 4 + 18 & 2 & -1 - 4 \cdot 2 = -9 \\
+            \gcd(33, 18) & 33 = 18 \cdot 1 + 15 & -1 & 1 - 1 \cdot (-1) = 2 \\
+            \gcd(18, 15) & 18 = 15 \cdot 1 + 3 & 1 & 0 - 1 \cdot 1 = -1 \\
+            \gcd(15, 3) & 15 = 3 \cdot 5 + 0 & 0 & 1 - 5 \cdot 0 = 1 \\
+            \gcd(3, 0) & & 1 & 0
+        \end{array}
+    \]
+    Therefore, we have $\gcd(150, 33) = 3 = 150 \cdot 2 + 33 \cdot (-9)$.
+\end{eg}
+
+\begin{eg}
+    The extended Euclidean algorithm can also be written as a recursive function. In pseudocode:
+    \begin{algorithmic}
+        \Function{euclid}{$a, b$: nonnegative integers, not both zero}
+            \If{$a < b$}
+                \State $(u, v, d) \gets$ \Call{euclid}{$b, a$}
+                \State \Return $(v, u, d)$
+            \ElsIf{$b = 0$}
+                \State \Return $(1, 0, a)$
+            \Else
+                \State $q, r \gets$ quotient and remainder of the division of $a$ by $b$
+                \State $(u, v, d) \gets$ \Call{euclid}{$b, r$}
+                \State \Return $(v, u - qv, d)$
+            \EndIf
+        \EndFunction
+    \end{algorithmic}
+\end{eg}
+
+\subsection{Finding the Multiplicative Inverse}
+We can now prove the theorem that we stated earlier.
+
+\begin{theorem}
+    Let $m > 1$ be an integer. The element $[a]_m \in \Z/m\Z$ has a multiplicative inverse if and only if $\gcd(a, m) = 1$.
+\end{theorem}
+\begin{proof}
+    ($\Leftarrow$) Suppose that $\gcd(a, m) = 1$. By Bézout's identity, there exist integers $u$ and $v$ such that $1 = au + mv$. Hence we have:
+    \[
+        [1]_m = [au + mv]_m = [au]_m = [a]_m [u]_m
+    \]
+    Thus, $[u]_m$ is the inverse of $[a]_m$. \\
+    ($\Rightarrow$) Suppose that $[a]_m$ has an inverse $[u]_m$. We have $[au]_m = [1]_m$, which implies that $au + mv = 1$ for some integer $v$. If $d$ is a positive divisor of both $a$ and $m$, then we can write:
+    \[
+        \frac{a}{d} u + \frac{m}{d} v = \frac{1}{d}
+    \]
+    The left side is an integer, so the right side must also be an integer. Thus $d = 1$, which means that $\gcd(a, m) = 1$.
+\end{proof}
+
+% Example added, not from the course
+\begin{eg}
+    Let's find the inverse of $[4]_9$. The Euclidean algorithm gives $9 = 4 \cdot 2 + 1$ and $4 = 1 \cdot 4 + 0$. Hence $\gcd(9, 4) = 1$, and we directly have:
+    \[
+        1 = 9 \cdot 1 + 4 \cdot (-2)
+    \]
+    Therefore, we have $([4]_9)^{-1} = [-2]_9 = [7]_9$, as we found before with the table.
+\end{eg}
+
+\begin{theorem}
+    We have $\gcd(a, m) = 1$ if and only if there exist integers $u$ and $v$ such that:
+    \[
+        1 = au + mv
+    \]
+\end{theorem}
+\begin{proof}
+    ($\Rightarrow$) If $\gcd(a, m) = 1$, then $u$ and $v$ exist by Bézout's identity. \\
+    ($\Leftarrow$) If $1 = au + mv$, then $[1]_m = [a]_m [u]_m$. Hence $[a]_m$ has an inverse and, by the previous theorem, we have $\gcd(a, m) = 1$.
+\end{proof}
