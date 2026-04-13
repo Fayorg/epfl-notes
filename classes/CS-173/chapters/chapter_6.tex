@@ -1,0 +1,418 @@
+\chapter{Timing Analysis of Synchronous Circuits}
+In the previous chapter, we saw that real gates have delays. Flip-flops are also built from gates, thus they need time to work correctly. In this chapter, we study the constraints that this puts on a synchronous circuit, and we use them to find the highest frequency at which its clock can run.
+
+\section{Timing Parameters of Flip-Flops}
+\begin{definition}[Source and Destination Flip-Flops]
+    In a synchronous circuit, the outputs of flip-flops are connected to the inputs of other flip-flops, usually through combinational logic. A path from an output $Q$ to an input $D$ starts at the source flip-flop $\text{FF}_S$ and ends at the destination flip-flop $\text{FF}_D$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \dff{s}{(0, 0)}{$\text{FF}_S$}
+            \dff{d}{(6.6, 0)}{$\text{FF}_D$}
+            \node[block, minimum width=2.4cm] (c) at (3.3, 0.45) {Combinational\\logic};
+            \draw (-1.4, 0.45) -- (s-D);
+            \draw[->] (s-Q) -- (c.west) node[midway, above] {$Q_S$};
+            \draw[->] (c.east) -- (d-D) node[midway, above] {$D_D$};
+            \draw (d-Q) -- ++(0.8, 0);
+            \draw (-1.8, -1.4) node[left] {$Clk$} -- (5.5, -1.4) |- (d-clk);
+            \draw (-1.1, -1.4) node[junction] {} |- (s-clk);
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The source and the destination can be the same flip-flop, for example in a counter. The combinational logic implements the function of the circuit, and it always introduces a delay, that we denote by $t_{\text{comb}}$.
+
+\begin{definition}[Setup Time and Hold Time]
+    The input $D$ of a flip-flop must be stable around the active edge of the clock:
+    \begin{citemize}
+        \item The setup time $t_{\text{setup}}$ is the time during which $D$ must be stable before the active edge
+        \item The hold time $t_{\text{hold}}$ is the time during which $D$ must be stable after the active edge
+    \end{citemize}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \wave[secondary]{1.4}{$Clk$}{1}{1.2,4,6.8}{8}
+            \unknownwave{0.4}{0}{2.7}
+            \unknownwave{0.4}{5}{8}
+            \draw[thick, primary] (2.7, 0.9) -- (5, 0.9) (2.7, 0.4) -- (5, 0.4);
+            \node[left] at (0, 0.65) {$D$};
+            \node at (3.4, 0.65) {\small stable};
+            \draw[dashed] (2.7, 0.4) -- (2.7, -0.5) (4, 1.4) -- (4, -0.5) (5, 0.4) -- (5, -0.5);
+            \draw[<->, thick] (2.7, -0.3) -- (4, -0.3) node[midway, below] {$t_{\text{setup}}$};
+            \draw[<->, thick] (4, -0.3) -- (5, -0.3) node[midway, below] {$t_{\text{hold}}$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+If $D$ changes during this interval, the timing constraints of the flip-flop are violated, and its output can become metastable. We study this phenomenon at the end of the chapter.
+
+\begin{definition}[Clock-to-Q Delay]
+    The output $Q$ of a flip-flop does not change exactly at the active edge of the clock. The time between the edge and the change of $Q$ is called the clock-to-Q delay, denoted by $t_{cQ}$. It lies between two bounds:
+    \begin{citemize}
+        \item The contamination delay $t_{cQ,\text{min}} = t_{ccQ}$ is the earliest time after the edge at which $Q$ starts changing
+        \item The propagation delay $t_{cQ,\text{max}} = t_{pcQ}$ is the latest time after the edge at which $Q$ stops changing
+    \end{citemize}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \wave[secondary]{1.4}{$Clk$}{0}{1.5}{8}
+            \draw[thick, primary] (0, 0.9) -- (3, 0.9) (0, 0.4) -- (3, 0.4) (5.5, 0.9) -- (8, 0.9) (5.5, 0.4) -- (8, 0.4);
+            \unknownwave{0.4}{3}{5.5}
+            \node[left] at (0, 0.65) {$Q$};
+            \node at (0.75, 0.65) {\small old value};
+            \node at (6.75, 0.65) {\small new value};
+            \draw[dashed] (1.5, 1.4) -- (1.5, -1) (3, 0.4) -- (3, -0.4) (5.5, 0.4) -- (5.5, -1);
+            \draw[<->, thick] (1.5, -0.1) -- (3, -0.1) node[midway, below] {$t_{ccQ}$};
+            \draw[<->, thick] (1.5, -0.8) -- (5.5, -0.8) node[midway, below] {$t_{pcQ}$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The clock-to-Q delay is not constant: at each edge, it can take any value between $t_{cQ,\text{min}}$ and $t_{cQ,\text{max}}$.
+
+\begin{eg}
+    Let's consider a flip-flop with $t_{cQ,\text{min}} = 0.2\text{ ns}$ and $t_{cQ,\text{max}} = 0.4\text{ ns}$, and a clock period $T_{\text{clk}} = 1.6\text{ ns}$. For an arbitrary sequence of values at the input, the output could look like this:
+    \begin{center}
+        \begin{tikzpicture}[x=1.7cm]
+            \clockwave{1}{$Clk$}{1.6}{4}
+            \buswave{0}{$Q$}{0/1.1/, 1.1/2.6/, 2.6/4.4/, 4.4/5.9/, 5.9/6.4/}
+            \foreach \x/\d in {0.8/0.3, 2.4/0.2, 4/0.4, 5.6/0.3} {
+                \draw[dashed] (\x, 1) -- (\x, -0.5) (\x+\d, 0.25) -- (\x+\d, -0.5);
+                \draw[thick, primary] (\x, -0.4) -- (\x+\d, -0.4);
+                \node[below] at (\x+\d/2, -0.45) {\small $\d\text{ ns}$};
+            }
+            \draw[<->, thick] (0.8, 1.8) -- (2.4, 1.8) node[midway, above] {$T_{\text{clk}} = 1.6\text{ ns}$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\section{Meeting the Timing Constraints}
+For a circuit to work correctly, every path from an output $Q$ to an input $D$ must respect the setup time and the hold time of its destination flip-flop. Let's first see how a value goes through a path.
+
+\begin{eg}
+    Let $F$ be the function of the combinational logic. Let's follow a value $b$ from the source to the destination flip-flop, during one clock period $T_{\text{clk}}$:
+    \begin{citemize}
+        \item At the active edge, the source flip-flop captures $b$. It appears at $Q_S$ after the clock-to-Q delay $t_{cQ}$.
+        \item It goes through the combinational logic, which takes a time $t_{\text{comb}}$. Thus, $F(b)$ arrives at $D_D$ after a total time $t_{cQ} + t_{\text{comb}}$.
+        \item It waits at $D_D$ for the next active edge. This must last at least $t_{\text{setup}}$.
+        \item At the next active edge, the destination flip-flop captures $F(b)$.
+        \item It waits at $D_D$ until the next value $F(c)$ replaces it. This must last at least $t_{\text{hold}}$.
+    \end{citemize}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.92]
+            \clockwave{2}{$Clk$}{4}{3}
+            \buswave{1.1}{$Q_S$}{0/2.7/$a$, 2.7/6.7/$b$, 6.7/10.7/$c$, 10.7/12/}
+            \buswave{0.2}{$D_D$}{0/3.7/, 3.7/7.7/, 7.7/11.7/$F(c)$}
+            \node at (1, 0.45) {\scriptsize $F(a)$};
+            \node at (4.4, 0.45) {\scriptsize $F(b)$};
+            \draw[dashed] (2, 3.1) -- (2, -0.4) (6, 3.1) -- (6, -0.4);
+            \draw[dashed] (2.7, 1.1) -- (2.7, -0.4) (3.7, 0.2) -- (3.7, -0.4);
+            \draw[<->, thick] (2, 2.9) -- (6, 2.9) node[midway, above] {$T_{\text{clk}}$};
+            \draw[<->] (2, -0.35) -- (2.7, -0.35) node[midway, below] {\small $t_{cQ}$};
+            \draw[<->] (2.7, -0.35) -- (3.7, -0.35) node[midway, below] {\small $t_{\text{comb}}$};
+            \fill[secondary, opacity=0.4] (5, 0.2) rectangle (6, 0.7);
+            \fill[primary, opacity=0.4] (6, 0.2) rectangle (6.9, 0.7);
+            \draw[<->, secondary, thick] (5, -0.35) -- (6, -0.35) node[midway, below] {\small $t_{\text{setup}}$};
+            \draw[<->, primary, thick] (6, -0.35) -- (6.9, -0.35) node[midway, below] {\small $t_{\text{hold}}$};
+            \draw[secondary, dashed] (5, 0.2) -- (5, -0.4);
+            \draw[primary, dashed] (6.9, 0.2) -- (6.9, -0.4);
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+Remark that $t_{\text{comb}}$ is not always the same either, since there can be several ways through the combinational logic. We denote by $t_{\text{comb,min}}$ and $t_{\text{comb,max}}$ the delays of the shortest and of the longest one.
+
+\subsection{Setup Time Constraint}
+\begin{theorem}
+    The setup time constraint of a path is satisfied if and only if:
+    \[
+        t_{cQ,\text{max}} + t_{\text{comb,max}} + t_{\text{setup}} \leq T_{\text{clk}} = \frac{1}{f_{\text{clk}}}
+    \]
+\end{theorem}
+\begin{proof}
+    Assume that the source flip-flop captures a value at $t = 0$. This value arrives at the destination at $t = t_{cQ} + t_{\text{comb}}$, and it is captured by the next active edge, at $t = T_{\text{clk}}$. It must be stable for at least $t_{\text{setup}}$ before this edge. Thus, for all the possible values of $t_{cQ}$ and $t_{\text{comb}}$, we must have:
+    \[
+        T_{\text{clk}} - (t_{cQ} + t_{\text{comb}}) \geq t_{\text{setup}}
+    \]
+    The worst case is the one with the longest delays. Therefore, the constraint is satisfied if and only if $t_{cQ,\text{max}} + t_{\text{comb,max}} + t_{\text{setup}} \leq T_{\text{clk}}$.
+\end{proof}
+In other words, the clock period must be long enough for the slowest signal to arrive in time. This limits the frequency of the clock.
+
+\begin{definition}[Maximum Clock Frequency]
+    The maximum clock frequency $f_{\text{max}}$ of a circuit is the highest frequency for which the setup time constraints of all its paths are satisfied. To find it, we follow these steps:
+    \begin{citemize}
+        \item Identify all the paths from an output $Q$ to an input $D$.
+        \item For each path, compute its longest combinational delay, then the shortest clock period that satisfies its setup time constraint.
+        \item Take the shortest clock period $T_{\text{clk}}$ that satisfies the constraints of all the paths, which is the maximum of the periods of the previous step.
+        \item Compute $f_{\text{max}} = \frac{1}{T_{\text{clk}}}$.
+    \end{citemize}
+\end{definition}
+
+\begin{definition}[Critical Path]
+    The critical path of a circuit is the path that needs the longest clock period to satisfy its setup time constraint. It determines the maximum clock frequency. A circuit can have several critical paths.
+\end{definition}
+
+\subsection{Hold Time Constraint}
+\begin{theorem}
+    The hold time constraint of a path is satisfied if and only if:
+    \[
+        t_{cQ,\text{min}} + t_{\text{comb,min}} \geq t_{\text{hold}}
+    \]
+\end{theorem}
+\begin{proof}
+    Consider an active edge at $t = 0$. The destination flip-flop captures the value that is at its input. At the same time, the source flip-flop captures a new value, which arrives at the destination at $t = t_{cQ} + t_{\text{comb}}$ and replaces the previous one. The previous value must stay stable for at least $t_{\text{hold}}$ after the edge. Thus, for all the possible values of $t_{cQ}$ and $t_{\text{comb}}$, we must have:
+    \[
+        t_{cQ} + t_{\text{comb}} \geq t_{\text{hold}}
+    \]
+    The worst case is the one with the shortest delays. Therefore, the constraint is satisfied if and only if $t_{cQ,\text{min}} + t_{\text{comb,min}} \geq t_{\text{hold}}$.
+\end{proof}
+Remark that the clock period does not appear in this constraint. Therefore, if a circuit has a hold time violation, it does not work correctly at any frequency.
+
+\begin{definition}[Hold Time Violation]
+    A circuit has a hold time violation if at least one of its paths does not satisfy the hold time constraint. To check that there are none, we follow these steps:
+    \begin{citemize}
+        \item Identify all the paths from an output $Q$ to an input $D$.
+        \item For each path, compute its shortest combinational delay, then verify that its hold time constraint is satisfied.
+    \end{citemize}
+\end{definition}
+
+\begin{eg}
+    Let's analyze the following four-bit counter with an enable input $EN$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.72, transform shape]
+            \coordinate (c) at (0.6, 0);
+            \foreach \i in {0, 1, 2, 3} {
+                \pgfmathsetmacro{\y}{-2.3*\i}
+                \dff{f\i}{(6.8, \y)}{}
+                \node[xorgate] (x\i) at (4.2, \y+0.45) {};
+                % AND gate, its left input is aligned with the previous stage
+                \node[andgate, rotate=-90, anchor=input 2] (a\i) at (c |- 0, \y-0.15) {};
+                \draw (c) -- (a\i.input 2);
+                \draw (c |- x\i.input 2) node[junction] {} -- (x\i.input 2);
+                % Feedback of the output
+                \draw (f\i-Q) -- (8.8, \y+0.45) node[right] {$Q_\i$};
+                \draw (8, \y+0.45) node[junction] {} |- (3.2, \y+1.15) node[junction] {} -| (a\i.input 1);
+                \draw (3.2, \y+1.15) |- (x\i.input 1);
+                \draw (x\i.output) -- (f\i-D) node[pos=0.25, above] {$D_\i$};
+                \draw (5.7, \y-0.45) -- (f\i-clk);
+                \coordinate (c) at (a\i.output);
+            }
+            \draw (0.6, 0) |- (-0.4, 0 |- x0.input 2) node[left] {$EN$};
+            \draw (c) |- (8.8, -8.4);
+            \draw (5.7, -0.45) -- (5.7, -8.9) -- (-0.4, -8.9) node[left] {$Clk$};
+            \foreach \y in {-2.75, -5.05, -7.35} \node[junction] at (5.7, \y) {};
+        \end{tikzpicture}
+    \end{center}
+    The timing parameters of the flip-flops and the delays of the gates are:
+    \[
+        t_{\text{setup}} = 0.6\text{ ns}, \quad t_{\text{hold}} = 0.4\text{ ns}, \quad 0.8\text{ ns} \leq t_{cQ} \leq 1\text{ ns}, \quad t_{\text{AND}} = 1.2\text{ ns}, \quad t_{\text{XOR}} = 1.3\text{ ns}
+    \]
+    For simplicity, we assume that $EN$ is available without delay. Let's first identify the paths. The output $Q_i$ is connected to $D_i$ through a XOR gate. It is also connected to $D_j$ for $j > i$, through $j - i$ AND gates and a XOR gate. Thus, for all $0 \leq i \leq j \leq 3$, there is exactly one path from $Q_i$ to $D_j$, with the delay:
+    \[
+        t_{\text{comb}}(Q_i, D_j) = (j - i) \cdot t_{\text{AND}} + t_{\text{XOR}}
+    \]
+    Since the path is unique, its shortest and its longest combinational delays are equal. For the $10$ paths, we have, in $\text{ns}$:
+    \[
+        \begin{array}{c|c|c|c}
+            \text{Path} & t_{\text{comb}} & t_{cQ,\text{max}} + t_{\text{comb}} + t_{\text{setup}} & t_{cQ,\text{min}} + t_{\text{comb}} \\
+            \hline
+            Q_0 \to D_0 & t_{\text{XOR}} = 1.3 & 1 + 1.3 + 0.6 = 2.9 & 0.8 + 1.3 = 2.1 \\
+            Q_0 \to D_1 & t_{\text{AND}} + t_{\text{XOR}} = 2.5 & 1 + 2.5 + 0.6 = 4.1 & 0.8 + 2.5 = 3.3 \\
+            Q_0 \to D_2 & 2t_{\text{AND}} + t_{\text{XOR}} = 3.7 & 1 + 3.7 + 0.6 = 5.3 & 0.8 + 3.7 = 4.5 \\
+            Q_0 \to D_3 & 3t_{\text{AND}} + t_{\text{XOR}} = 4.9 & 1 + 4.9 + 0.6 = 6.5 & 0.8 + 4.9 = 5.7 \\
+            Q_1 \to D_1 & t_{\text{XOR}} = 1.3 & 1 + 1.3 + 0.6 = 2.9 & 0.8 + 1.3 = 2.1 \\
+            Q_1 \to D_2 & t_{\text{AND}} + t_{\text{XOR}} = 2.5 & 1 + 2.5 + 0.6 = 4.1 & 0.8 + 2.5 = 3.3 \\
+            Q_1 \to D_3 & 2t_{\text{AND}} + t_{\text{XOR}} = 3.7 & 1 + 3.7 + 0.6 = 5.3 & 0.8 + 3.7 = 4.5 \\
+            Q_2 \to D_2 & t_{\text{XOR}} = 1.3 & 1 + 1.3 + 0.6 = 2.9 & 0.8 + 1.3 = 2.1 \\
+            Q_2 \to D_3 & t_{\text{AND}} + t_{\text{XOR}} = 2.5 & 1 + 2.5 + 0.6 = 4.1 & 0.8 + 2.5 = 3.3 \\
+            Q_3 \to D_3 & t_{\text{XOR}} = 1.3 & 1 + 1.3 + 0.6 = 2.9 & 0.8 + 1.3 = 2.1
+        \end{array}
+    \]
+    For the setup time constraints, the shortest clock period that satisfies all the paths is:
+    \[
+        T_{\text{clk}} = \max(2.9, 4.1, 5.3, 6.5) = 6.5\text{ ns} \Implies f_{\text{max}} = \frac{1}{6.5\text{ ns}} \approx 153\text{ MHz}
+    \]
+    For the hold time constraints, all the values of the last column are greater than $t_{\text{hold}} = 0.4\text{ ns}$. Therefore, there are no hold time violations in this circuit, and it works correctly up to $153\text{ MHz}$.
+\end{eg}
+Note that the maximum frequency is always rounded down, since the setup time constraint of the critical path is not satisfied for a higher frequency.
+
+\section{Clock Skew}
+\begin{definition}[Clock Skew]
+    In a real circuit, the clock signal does not arrive at all the flip-flops at the same time, because the wires that carry it have different delays. Let $\Delta_i$ be the arrival time of the clock edge at the flip-flop $\text{FF}_i$. The clock skew between a source $\text{FF}_S$ and a destination $\text{FF}_D$ is defined as:
+    \[
+        t_{\text{skew}} = \Delta_D - \Delta_S
+    \]
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \dff{s}{(0, 0)}{$\text{FF}_S$}
+            \dff{d}{(6.6, 0)}{$\text{FF}_D$}
+            \node[block, minimum width=2.4cm] (c) at (3.3, 0.45) {Combinational\\logic};
+            \draw (-1.7, 0.45) -- (s-D);
+            \draw[->] (s-Q) -- (c.west) node[midway, above] {$Q_S$};
+            \draw[->] (c.east) -- (d-D) node[midway, above] {$D_D$};
+            \draw (d-Q) -- ++(0.8, 0);
+            \node[draw=secondary, thick, minimum size=0.6cm] (ds) at (-1.3, -1.3) {\small $\Delta_S$};
+            \node[draw=secondary, thick, minimum size=0.6cm] (dd) at (5.3, -1.3) {\small $\Delta_D$};
+            \draw (-2.3, -2.1) node[left] {$Clk$} -| (dd.south);
+            \draw (ds.south) -- (-1.3, -2.1) node[junction] {};
+            \draw (ds.north) |- (s-clk);
+            \draw (dd.north) |- (d-clk);
+            \node[left] at (-1.3, -0.7) {$Clk_S$};
+            \node[left] at (5.3, -0.7) {$Clk_D$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{definition}[Positive and Negative Clock Skew]
+    The clock skew is positive if the edge of $Clk_D$ is late with respect to the edge of $Clk_S$, and negative if it is early. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \fill[secondary, opacity=0.3] (2, -0.2) rectangle (2.5, 1.6);
+            \wave{0.9}{$Clk_S$}{1}{0.7,2,3.3}{4.2}
+            \wave{0}{$Clk_D$}{1}{1.2,2.5,3.8}{4.2}
+            \draw[dashed] (2, -0.2) -- (2, 1.6) (2.5, -0.2) -- (2.5, 1.6);
+            \node[above] at (2.25, 1.6) {$t_{\text{skew}} > 0$};
+            \begin{scope}[shift={(6, 0)}]
+                \fill[secondary, opacity=0.3] (2, -0.2) rectangle (2.5, 1.6);
+                \wave{0.9}{$Clk_S$}{1}{1.2,2.5,3.8}{4.2}
+                \wave{0}{$Clk_D$}{1}{0.7,2,3.3}{4.2}
+                \draw[dashed] (2, -0.2) -- (2, 1.6) (2.5, -0.2) -- (2.5, 1.6);
+                \node[above] at (2.25, 1.6) {$t_{\text{skew}} < 0$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{eg}
+    Let's follow a value through a path again, with $\Delta_S < \Delta_D$. It leaves the source flip-flop after an edge of $Clk_S$, but it is captured by an edge of $Clk_D$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.92]
+            \clockwave{3.6}{$Clk$}{4}{3}
+            \wave{2.7}{$Clk_S$}{0}{2.4,4.4,6.4,8.4,10.4}{12}
+            \wave{1.8}{$Clk_D$}{0}{3,5,7,9,11}{12}
+            \buswave{0.2}{$D_D$}{0/4.1/, 4.1/8.1/, 8.1/12/$F(c)$}
+            \node at (1.2, 0.45) {\scriptsize $F(a)$};
+            \node at (4.9, 0.45) {\scriptsize $F(b)$};
+            \draw[dashed] (2, 4.7) -- (2, 1.25) (6, 4.7) -- (6, 1.05) (2.4, 2.7) -- (2.4, -0.45) (7, 1.8) -- (7, -0.45) (4.1, 0.2) -- (4.1, -0.45);
+            \draw[<->, thick] (2, 4.5) -- (6, 4.5) node[midway, above] {$T_{\text{clk}}$};
+            \draw[<->] (2, 1.4) node[left] {\small $\Delta_S$} -- (2.4, 1.4);
+            \draw[<->] (6, 1.2) -- (7, 1.2) node[midway, above] {\small $\Delta_D$};
+            \draw[<->] (2.4, -0.4) -- (4.1, -0.4) node[midway, below] {\small $t_{cQ} + t_{\text{comb}}$};
+            \fill[secondary, opacity=0.4] (6, 0.2) rectangle (7, 0.7);
+            \fill[primary, opacity=0.4] (7, 0.2) rectangle (7.9, 0.7);
+            \draw[secondary, dashed] (6, 0.2) -- (6, -0.45);
+            \draw[primary, dashed] (7.9, 0.2) -- (7.9, -0.45);
+            \draw[<->, secondary, thick] (6, -0.4) -- (7, -0.4) node[midway, below] {\small $t_{\text{setup}}$};
+            \draw[<->, primary, thick] (7, -0.4) -- (7.9, -0.4) node[midway, below] {\small $t_{\text{hold}}$};
+        \end{tikzpicture}
+    \end{center}
+    With respect to the clock source, $F(b)$ arrives at $D_D$ at $\Delta_S + t_{cQ} + t_{\text{comb}}$ and it is captured at $T_{\text{clk}} + \Delta_D$.
+\end{eg}
+Thus, the clock skew changes both timing constraints.
+
+\begin{theorem}
+    With a clock skew $t_{\text{skew}} = \Delta_D - \Delta_S$, the timing constraints of a path are satisfied if and only if:
+    \begin{citemize}
+        \item $t_{cQ,\text{max}} + t_{\text{comb,max}} + t_{\text{setup}} - t_{\text{skew}} \leq T_{\text{clk}}$ (setup time)
+        \item $t_{cQ,\text{min}} + t_{\text{comb,min}} - t_{\text{skew}} \geq t_{\text{hold}}$ (hold time)
+    \end{citemize}
+\end{theorem}
+\begin{proof}
+    Consider an edge of the clock source at $t = 0$. The source flip-flop captures a value at $t = \Delta_S$, which arrives at the destination at $t = \Delta_S + t_{cQ} + t_{\text{comb}}$. \\
+    Setup time: The value is captured by the next edge of $Clk_D$, at $t = T_{\text{clk}} + \Delta_D$. For all the possible values of $t_{cQ}$ and $t_{\text{comb}}$, we must have:
+    \[
+        T_{\text{clk}} + \Delta_D - (\Delta_S + t_{cQ} + t_{\text{comb}}) \geq t_{\text{setup}} \Iff t_{cQ} + t_{\text{comb}} + t_{\text{setup}} - t_{\text{skew}} \leq T_{\text{clk}}
+    \]
+    The worst case is the one with the longest delays. \\
+    Hold time: The value replaces the one that the destination flip-flop captured at $t = \Delta_D$. For all the possible values of $t_{cQ}$ and $t_{\text{comb}}$, we must have:
+    \[
+        \Delta_S + t_{cQ} + t_{\text{comb}} - \Delta_D \geq t_{\text{hold}} \Iff t_{cQ} + t_{\text{comb}} - t_{\text{skew}} \geq t_{\text{hold}}
+    \]
+    The worst case is the one with the shortest delays.
+\end{proof}
+We did not use the sign of the skew in this proof. Therefore, both constraints also hold if $\Delta_D < \Delta_S$. If there is no skew, we find the constraints of the previous section.
+
+\subsection{Implications of Clock Skew}
+Let's consider the critical path of a circuit, and let $f_{\text{max,skew}=0}$ be the maximum frequency without skew. By the previous theorem, we have:
+\[
+    \frac{1}{f_{\text{max}}} = \underbrace{t_{cQ,\text{max}} + t_{\text{comb,max}} + t_{\text{setup}}}_{= \frac{1}{f_{\text{max,skew}=0}}} - t_{\text{skew}}
+\]
+Thus, the skew has opposite effects on the two constraints:
+\begin{citemize}
+    \item A positive skew improves the maximum frequency, since $\frac{1}{f_{\text{max}}} < \frac{1}{f_{\text{max,skew}=0}}$ implies that $f_{\text{max}} > f_{\text{max,skew}=0}$. However, it makes the hold time constraint harder to satisfy.
+    \item A negative skew makes the maximum frequency worse, since $f_{\text{max}} < f_{\text{max,skew}=0}$. However, it makes the hold time constraint easier to satisfy.
+\end{citemize}
+The two constraints also tell us how to repair a circuit:
+\begin{citemize}
+    \item If the circuit does not work at the desired frequency because of the setup time, we can redesign the combinational logic to reduce its longest delay, or increase the clock skew.
+    \item If there is a hold time violation, we can insert buffers on the short combinational paths to increase their delay, or reduce the clock skew.
+\end{citemize}
+In practice, this is done by computer-aided design tools.
+
+\begin{eg}
+    Let's consider the four-bit counter from the previous section again, with the same timing parameters. The clock now arrives late at the last flip-flop:
+    \[
+        \Delta_0 = \Delta_1 = \Delta_2 = 0\text{ ns} \quad \text{and} \quad \Delta_3 = 2\text{ ns}
+    \]
+    Only the paths that start or end at $\text{FF}_3$ are affected by the skew. These are the four paths that end at $D_3$. For $Q_0$, $Q_1$ and $Q_2$, we have $t_{\text{skew}} = 2 - 0 = 2\text{ ns}$. For $Q_3$, the source and the destination are the same flip-flop, thus $t_{\text{skew}} = 2 - 2 = 0\text{ ns}$. We have, in $\text{ns}$:
+    % TODO: source uses t_comb = 4.7 for the hold time of Q0 to D3 and finds 3.5, corrected with 4.9 - w8c1, slide 65
+    \[
+        \begin{array}{l|c|c|c}
+            \text{Path} & t_{\text{comb}} & t_{cQ,\text{max}} + t_{\text{comb}} + t_{\text{setup}} - t_{\text{skew}} & t_{cQ,\text{min}} + t_{\text{comb}} - t_{\text{skew}} \\
+            \hline
+            Q_0 \to D_3 & 4.9 & 1 + 4.9 + 0.6 - 2 = 4.5 & 0.8 + 4.9 - 2 = 3.7 \\
+            Q_1 \to D_3 & 3.7 & 1 + 3.7 + 0.6 - 2 = 3.3 & 0.8 + 3.7 - 2 = 2.5 \\
+            Q_2 \to D_3 & 2.5 & 1 + 2.5 + 0.6 - 2 = 2.1 & 0.8 + 2.5 - 2 = 1.3 \\
+            Q_3 \to D_3 & 1.3 & 1 + 1.3 + 0.6 - 0 = 2.9 & 0.8 + 1.3 - 0 = 2.1
+        \end{array}
+    \]
+    Among the paths that are not affected, the longest one is from $Q_0$ to $D_2$, which needs a period of $5.3\text{ ns}$. Therefore, the shortest clock period that satisfies all the paths is:
+    \[
+        T_{\text{clk}} = \max(4.5, 3.3, 2.1, 2.9, 5.3) = 5.3\text{ ns} \Implies f_{\text{max}} = \frac{1}{5.3\text{ ns}} \approx 188\text{ MHz}
+    \]
+    For the hold time constraints, all the values of the last column are greater than $t_{\text{hold}} = 0.4\text{ ns}$, and the other paths have not changed. Therefore, there are no hold time violations.
+\end{eg}
+Remark that the positive skew improves the maximum frequency from $153\text{ MHz}$ to $188\text{ MHz}$. The path from $Q_0$ to $D_3$ is not the critical path anymore, thus the frequency is now limited by the path from $Q_0$ to $D_2$.
+
+% Example added, not from the course
+\begin{eg}
+    Let's consider two flip-flops of a shift register, with the same timing parameters. The output of the first one is directly connected to the input of the second one. Thus, $t_{\text{comb}} = 0\text{ ns}$. Without skew, the hold time constraint is satisfied:
+    \[
+        t_{cQ,\text{min}} + t_{\text{comb,min}} = 0.8 + 0 = 0.8\text{ ns} \geq 0.4\text{ ns} = t_{\text{hold}}
+    \]
+    If the clock arrives $0.5\text{ ns}$ later at the second flip-flop, we have $0.8 + 0 - 0.5 = 0.3\text{ ns} < t_{\text{hold}}$. Therefore, there is a hold time violation. To repair the circuit, we can insert a buffer with a delay of at least $0.1\text{ ns}$ between the two flip-flops.
+\end{eg}
+
+\section{Metastability}
+\begin{definition}[Metastability]
+    If the input $D$ of a flip-flop is not stable during the setup time or the hold time, its output can become metastable. First, the output gets stuck at a voltage level between $0$ and $1$. Later, it settles to $0$ or to $1$ in a random way. Graphically, some possible outputs are:
+    \begin{center}
+        \begin{tikzpicture}
+            \wave[secondary]{2.2}{$Clk$}{0}{1.5}{8}
+            \draw[dashed] (0, 0) node[left] {$0$} -- (8, 0);
+            \draw[dashed] (0, 1.5) node[left] {$1$} -- (8, 1.5);
+            \draw[dotted] (1.5, 2.2) -- (1.5, 0);
+            \draw[thick, primary] (0, 1.5) -- (1.8, 1.5) to[out=0, in=180] (2.6, 0.75) -- (3, 0.75);
+            \draw[thick, primary] (3, 0.75) to[out=0, in=180] (4.2, 1.5) -- (8, 1.5);
+            \draw[thick, primary] (3, 0.75) -- (3.4, 0.75) to[out=0, in=180] (4.8, 0) -- (8, 0);
+            \draw[thick, primary] (3.4, 0.75) -- (3.8, 0.75) to[out=0, in=180] (5.2, 1.5);
+            \draw[thick, primary] (3.8, 0.75) -- (4.2, 0.75) to[out=0, in=180] (5.8, 0);
+            \draw[<->, secondary, thick] (2.4, -0.35) -- (4.2, -0.35) node[midway, below] {metastable};
+            \node[right] at (8, 0.75) {$Q$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+In a synchronous circuit, we avoid metastability by respecting the timing constraints. However, this is not possible for an input signal that is not synchronous with the clock, for example a button pressed by a person: such a signal can change at any time.
+
+\begin{definition}[Synchronizer]
+    A synchronizer is a shift register placed on the path of an external asynchronous signal, in front of the rest of the circuit. With two flip-flops, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \dff{a}{(0, 0)}{$\text{FF}_1$}
+            \dff{b}{(3.2, 0)}{$\text{FF}_2$}
+            \draw (-2, 0.45) node[left, align=right] {External signal\\(asynchronous)} -- (a-D);
+            \draw (a-Q) -- (b-D) node[midway, above] {$Q_1$};
+            \draw (b-Q) -- (5.2, 0.45) node[right, align=left] {Internal signal\\(synchronous)};
+            \draw (-2, -1.3) node[left] {$Clk$} -- (2, -1.3) |- (b-clk);
+            \draw (-1.2, -1.3) node[junction] {} |- (a-clk);
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+The first flip-flop captures a signal that can change at any time, thus there is a high probability that $Q_1$ becomes metastable. However, if the clock period is long enough, $Q_1$ has enough time to settle to $0$ or $1$ before the next edge. Then, the second flip-flop works correctly, and the metastability does not propagate to the other flip-flops of the system. In other words, the probability that the internal signal is metastable is low.
