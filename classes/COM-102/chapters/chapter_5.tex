@@ -1,0 +1,330 @@
+\chapter{Commutative Groups}
+
+We now study finite sets with one operation, like $(\Z/m\Z, +)$. They lead to exponentiation and logarithms, which are the building blocks of many cryptographic algorithms, such as the Diffie-Hellman key exchange, ElGamal's encryption scheme and RSA.
+
+\section{Groups}
+\begin{definition}[Commutative Group]
+    A commutative (or Abelian) group is a set $G$ with a binary operation $\star$ that satisfies the following axioms:
+    \begin{citemize}
+        \item For all $a, b \in G$, we have $a \star b \in G$ (closure).
+        \item For all $a, b, c \in G$, we have $a \star (b \star c) = (a \star b) \star c$ (associativity).
+        \item There exists an element $e \in G$ such that $a \star e = e \star a = a$ for all $a \in G$ (identity element).
+        \item For all $a \in G$, there exists $b \in G$ such that $a \star b = b \star a = e$ (inverse element).
+        \item For all $a, b \in G$, we have $a \star b = b \star a$ (commutativity).
+    \end{citemize}
+    It is denoted by $(G, \star)$.
+\end{definition}
+
+\begin{eg}
+    Let's decide which of the following are commutative groups. With the addition, we have:
+    \begin{citemize}
+        \item $(\R, +)$, $(\C, +)$, $(\Z, +)$ and $(\Z/m\Z, +)$ are commutative groups. The identity is $0$ and the inverse of $a$ is $-a$.
+        \item $(\N, +)$ is not a group, since for example $1$ has no inverse.
+    \end{citemize}
+    With the multiplication, we have:
+    \begin{citemize}
+        \item $(\R, \cdot)$ is not a group, since $0$ has no inverse.
+        \item $(\R \setminus \{0\}, \cdot)$ is a commutative group. The identity is $1$ and the inverse of $a$ is $\frac{1}{a}$.
+        \item $(\Z \setminus \{0\}, \cdot)$ is not a group, since only $1$ and $-1$ have an inverse.
+        \item $(\Z/m\Z, \cdot)$ is not a group, since $[0]_m$ has no inverse.
+        \item $(\Z/m\Z \setminus \{[0]_m\}, \cdot)$ is a commutative group if and only if $m$ is prime.
+    \end{citemize}
+\end{eg}
+
+\subsection{The Group $\Z/m\Z^*$}
+To obtain a commutative group with the multiplication modulo $m$, we only keep the elements that have an inverse.
+
+\begin{definition}[Set of Invertible Elements]
+    The set of the elements of $\Z/m\Z$ that have a multiplicative inverse is denoted by $\Z/m\Z^*$. In other words:
+    \[
+        \Z/m\Z^* = \{[a]_m \in \Z/m\Z : \gcd(a, m) = 1\}
+    \]
+\end{definition}
+
+\begin{theorem}
+    For every integer $m > 1$, $(\Z/m\Z^*, \cdot)$ is a commutative group.
+\end{theorem}
+% TODO: proof completed from an outline, check - w8c1, slide 427
+\begin{proof}
+    Let's check the axioms. The associativity and the commutativity hold for all the elements of $\Z/m\Z$. For the others, we have:
+    \begin{citemize}
+        \item Closure: if $a$ and $b$ have the inverses $a^{-1}$ and $b^{-1}$, then $(ab)(b^{-1}a^{-1}) = a(bb^{-1})a^{-1} = aa^{-1} = [1]_m$. Hence $ab$ also has an inverse.
+        \item Identity element: $[1]_m$ is its own inverse, so it is in the set.
+        \item Inverse element: the inverse of $a$ exists by definition, and it is in the set since its inverse is $a$.
+    \end{citemize}
+\end{proof}
+Do not forget that the identity element of $(\Z/m\Z, +)$ is $[0]_m$, but that the one of $(\Z/m\Z^*, \cdot)$ is $[1]_m$.
+
+\begin{definition}[Euler's Totient Function]
+    Euler's totient function $\phi(n)$ is the number of positive integers in $\{1, \ldots, n\}$ that are coprime to $n$.
+\end{definition}
+Hence, $\phi(m)$ is the cardinality of $\Z/m\Z^*$.
+
+\begin{eg}
+    For the first values, we have:
+    \[
+        \begin{array}{c|c|c}
+            m & \Z/m\Z^* & \phi(m) \\
+            \hline
+            2 & \{1\} & 1 \\
+            3 & \{1, 2\} & 2 \\
+            4 & \{1, 3\} & 2 \\
+            5 & \{1, 2, 3, 4\} & 4 \\
+            6 & \{1, 5\} & 2 \\
+            7 & \{1, 2, 3, 4, 5, 6\} & 6
+        \end{array}
+    \]
+    We also have $\phi(1) = 1$.
+\end{eg}
+
+\begin{theorem}
+    Let $p$ and $q$ be distinct prime numbers and let $k$ be a positive integer. Then:
+    \begin{citemize}
+        \item $\phi(p) = p - 1$
+        \item $\phi(p^k) = p^k - p^{k-1}$
+        \item $\phi(pq) = \phi(p)\phi(q) = (p - 1)(q - 1)$
+    \end{citemize}
+\end{theorem}
+\begin{proof}
+    The first statement is the second one with $k = 1$. \\
+    For the second statement, an integer is coprime to $p^k$ if and only if it is not divisible by $p$. In $\{1, 2, \ldots, p^k\}$, the multiples of $p$ are $p, 2p, 3p, \ldots, p^{k-1}p$. There are $p^{k-1}$ of them, so $p^k - p^{k-1}$ integers are not divisible by $p$. \\
+    For the third statement, an integer is coprime to $pq$ if and only if it is divisible neither by $p$ nor by $q$. In $\{1, 2, \ldots, pq\}$, there are $q$ multiples of $p$ and $p$ multiples of $q$, and only $pq$ is a multiple of both. Hence:
+    \[
+        \phi(pq) = pq - q - p + 1 = (p - 1)(q - 1)
+    \]
+\end{proof}
+
+\begin{eg}
+    We have $\phi(9) = 3^2 - 3 = 6$ and $\phi(33) = \phi(3 \cdot 11) = 2 \cdot 10 = 20$. Hence, $6$ elements of $\Z/9\Z$ and $20$ elements of $\Z/33\Z$ have a multiplicative inverse.
+\end{eg}
+
+\begin{eg}
+    Consider the multiplication table of $(\Z/5\Z^*, \cdot)$:
+    \[
+        \begin{array}{c|cccc}
+            \cdot & 1 & 2 & 4 & 3 \\
+            \hline
+            1 & 1 & 2 & 4 & 3 \\
+            2 & 2 & 4 & 3 & 1 \\
+            4 & 4 & 3 & 1 & 2 \\
+            3 & 3 & 1 & 2 & 4
+        \end{array}
+    \]
+    Every element appears exactly once in every row and in every column. This is not surprising. Since $a$ has an inverse, the equation $ax = b$ has a unique solution for every $b$. In other words, the map $x \mapsto ax$, which gives the row of $a$, is a bijection.
+\end{eg}
+
+\subsection{Product Groups}
+Recall that the Cartesian product of two sets $A_1$ and $A_2$ is $A_1 \times A_2 = \{(a_1, a_2) : a_1 \in A_1, a_2 \in A_2\}$.
+
+\begin{definition}[Product Group]
+    Let $(G_1, \star_1)$ and $(G_2, \star_2)$ be two commutative groups. The product group $(G, \star) = (G_1, \star_1) \times (G_2, \star_2)$ is the set $G = G_1 \times G_2$ with the product operation defined by:
+    \[
+        (a_1, a_2) \star (b_1, b_2) = (a_1 \star_1 b_1, a_2 \star_2 b_2)
+    \]
+\end{definition}
+
+\begin{theorem}
+    The product of two commutative groups is a commutative group.
+\end{theorem}
+% TODO: proof completed from an outline, check - w8c1, slide 437
+\begin{proof}
+    Since the operation is defined componentwise, each axiom holds because it holds in $G_1$ for the first component and in $G_2$ for the second one. In particular, if $e_1$ and $e_2$ are the identity elements of $G_1$ and $G_2$, then the identity element is $(e_1, e_2)$. Moreover, the inverse of $(a_1, a_2)$ is $(a_1^{-1}, a_2^{-1})$, since:
+    \[
+        (a_1, a_2) \star (a_1^{-1}, a_2^{-1}) = (a_1 \star_1 a_1^{-1}, a_2 \star_2 a_2^{-1}) = (e_1, e_2)
+    \]
+\end{proof}
+
+\begin{eg}
+    Let's construct the table of $(\Z/2\Z, +) \times (\Z/3\Z, +)$, where we write $ab$ instead of $(a, b)$. We have:
+    \[
+        \begin{array}{c|cccccc}
+            + & 00 & 01 & 02 & 10 & 11 & 12 \\
+            \hline
+            00 & 00 & 01 & 02 & 10 & 11 & 12 \\
+            01 & 01 & 02 & 00 & 11 & 12 & 10 \\
+            02 & 02 & 00 & 01 & 12 & 10 & 11 \\
+            10 & 10 & 11 & 12 & 00 & 01 & 02 \\
+            11 & 11 & 12 & 10 & 01 & 02 & 00 \\
+            12 & 12 & 10 & 11 & 02 & 00 & 01
+        \end{array}
+    \]
+    For example, $11 + 12 = 00$, since $1 + 1 = 0$ in $\Z/2\Z$ and $1 + 2 = 0$ in $\Z/3\Z$.
+\end{eg}
+
+\begin{eg}
+    The two groups can have different operations. Consider the product group $(\Z/4\Z, +) \times (\Z/3\Z^*, \cdot)$. We have:
+    \begin{citemize}
+        \item $(3, 2) \star (1, 2) = (3 + 1, 2 \cdot 2) = (0, 1)$.
+        \item The identity element is $(0, 1)$.
+        \item By the first point, the inverse of $(3, 2)$ is $(1, 2)$.
+    \end{citemize}
+\end{eg}
+
+\begin{eg}
+    The product $(\Z/2\Z, \cdot) \times (\Z/3\Z, \cdot)$ is not a group, since $(0,0)$ has no inverse. However, $(\Z/2\Z^*, \cdot) \times (\Z/3\Z^*, \cdot)$ is a product group. \\
+    More generally, let $m, n > 1$ be integers. An element $(a, b)$ of $(\Z/m\Z, \cdot) \times (\Z/n\Z, \cdot)$ has an inverse if and only if $a$ has an inverse in $\Z/m\Z$ and $b$ has an inverse in $\Z/n\Z$. Hence, the elements that have an inverse form exactly the group $(\Z/m\Z^*, \cdot) \times (\Z/n\Z^*, \cdot)$.
+\end{eg}
+
+\section{Isomorphisms}
+Some sets with an operation look different, but are actually the same once their elements are relabeled.
+
+\begin{definition}[Isomorphism]
+    Let $(G, \star)$ and $(H, \otimes)$ be two sets with a binary operation. An isomorphism from $(G, \star)$ to $(H, \otimes)$ is a bijection $\psi: G \to H$ such that, for all $a, b \in G$:
+    \[
+        \psi(a \star b) = \psi(a) \otimes \psi(b)
+    \]
+    We say that $(G, \star)$ and $(H, \otimes)$ are isomorphic if there exists an isomorphism between them.
+\end{definition}
+
+\begin{theorem}
+    Let $\psi$ be an isomorphism from $(G, \star)$ to $(H, \otimes)$, where $(G, \star)$ is a commutative group. Then:
+    \begin{citemize}
+        \item $(H, \otimes)$ is a commutative group.
+        \item If $e$ is the identity element of $G$, then $\psi(e)$ is the identity element of $H$.
+        \item If $a$ and $b$ are inverses of each other in $G$, then $\psi(a)$ and $\psi(b)$ are inverses of each other in $H$.
+    \end{citemize}
+\end{theorem}
+\begin{proof}
+    Since $\psi$ is a bijection, every element of $H$ can be written as $\psi(x)$ for some $x \in G$. Let's check the axioms for $H$:
+    \begin{citemize}
+        \item Closure: $\psi(a) \otimes \psi(b) = \psi(a \star b) \in H$.
+        \item Associativity: in both orders, $\psi(a) \otimes \psi(b) \otimes \psi(c)$ is equal to $\psi(a \star b \star c)$.
+        \item Identity element: $\psi(e) \otimes \psi(a) = \psi(e \star a) = \psi(a)$, so $\psi(e)$ is the identity element of $H$.
+        \item Inverse element: $\psi(a) \otimes \psi(a^{-1}) = \psi(a \star a^{-1}) = \psi(e)$, so the inverse of $\psi(a)$ is $\psi(a^{-1})$.
+        \item Commutativity: $\psi(a) \otimes \psi(b) = \psi(a \star b) = \psi(b \star a) = \psi(b) \otimes \psi(a)$.
+    \end{citemize}
+    This also proves the two other statements.
+\end{proof}
+Hence, isomorphic groups can be seen as the same object.
+
+\begin{eg}
+    The groups $(\Z/2\Z, +)$ and $(\Z/4\Z^*, \cdot)$ are isomorphic. Indeed, their tables are:
+    \[
+        \begin{array}{c|cc}
+            + & 0 & 1 \\
+            \hline
+            0 & 0 & 1 \\
+            1 & 1 & 0
+        \end{array}
+        \qquad \qquad
+        \begin{array}{c|cc}
+            \cdot & 1 & 3 \\
+            \hline
+            1 & 1 & 3 \\
+            3 & 3 & 1
+        \end{array}
+    \]
+    The isomorphism is $\psi([0]_2) = [1]_4$ and $\psi([1]_2) = [3]_4$. If we relabel the elements of the first table with $\psi$, we obtain the second table.
+\end{eg}
+
+\begin{eg}
+    Are $(\Z/4\Z, +)$ and $(\Z/5\Z^*, \cdot)$ isomorphic? We look for a bijection $\psi$. The identity elements must match, so we need $\psi([0]_4) = [1]_5$. Moreover, $[2]_4$ is its own inverse, so $\psi([2]_4)$ must also be its own inverse. Since $4 \cdot 4 = 16 \equiv 1 \pmod{5}$, whereas $2 \cdot 2 = 4$ and $3 \cdot 3 \equiv 4 \pmod{5}$, we need $\psi([2]_4) = [4]_5$. \\
+    There are two ways to complete the bijection:
+    \[
+        \psi([1]_4) = [2]_5, \; \psi([3]_4) = [3]_5 \quad \text{or} \quad \psi([1]_4) = [3]_5, \; \psi([3]_4) = [2]_5
+    \]
+    Both of them are isomorphisms. The first one is $\psi([i]_4) = ([2]_5)^i$, and the second one is $\psi([i]_4) = ([3]_5)^i$.
+\end{eg}
+
+\begin{eg}
+    Let's show that the following groups are not isomorphic:
+    \begin{citemize}
+        \item $(\Z/2\Z, +) \times (\Z/2\Z, +)$ and $(\Z/3\Z, +)$ do not have the same cardinality, so there is no bijection between them.
+        \item $(\Z/2\Z, +) \times (\Z/2\Z, +)$ and $(\Z/4\Z, +)$ have the same cardinality. However, in the first group, every element is its own inverse. This is not the case in the second one, since $1 + 1 = 2 \neq 0$.
+    \end{citemize}
+\end{eg}
+
+\begin{eg}
+    The groups can also be infinite. An isomorphism from $((0, \infty), \cdot)$ to $(\R, +)$ is the logarithm $\psi(x) = \log(x)$. Indeed, it is a bijection and we have:
+    \[
+        \psi(x \cdot y) = \log(x \cdot y) = \log(x) + \log(y) = \psi(x) + \psi(y)
+    \]
+\end{eg}
+
+\section{Order of a Group Element}
+For a positive integer $k$ and an element $a$ of a group $(G, \star)$, we write:
+\[
+    a^k = \underbrace{a \star a \star \ldots \star a}_{k \text{ terms}}
+\]
+For example, in $(\Z, +)$, we have $a^3 = a + a + a$.
+
+\begin{theorem}
+    Let $(G, \star)$ be a finite commutative group with identity element $e$. For every $a \in G$, there exists an integer $k \geq 1$ such that $a^k = e$.
+\end{theorem}
+\begin{proof}
+    Since the group is finite, the sequence $a, a^2, a^3, a^4, \ldots$ must contain repetitions. Suppose that $a^i = a^j$ with $i < j$. By multiplying both sides by $(a^{-1})^i$, we obtain:
+    \[
+        e = a^{j - i}
+    \]
+    Hence we can take $k = j - i \geq 1$.
+\end{proof}
+
+\begin{definition}[Order]
+    Let $(G, \star)$ be a finite commutative group with identity element $e$. The order (or period) of $a \in G$ is the smallest positive integer $k$ such that $a^k = e$.
+\end{definition}
+
+\begin{eg}
+    In $(\Z/12\Z, +)$, the order of $[a]_{12}$ is the smallest $k$ such that $k[a]_{12} = [0]_{12}$. We have:
+    \begin{citemize}
+        \item The order of $[3]_{12}$ is $4$, since the multiples of $3$ are $3, 6, 9, 0$.
+        \item The order of $[4]_{12}$ is $3$, since the multiples of $4$ are $4, 8, 0$.
+        \item The order of $[5]_{12}$ is $12$, since $5$ and $12$ are coprime.
+    \end{citemize}
+\end{eg}
+
+\begin{eg}
+    Let's find the order of each element of $(\Z/8\Z^*, \cdot)$, where $\Z/8\Z^* = \{1, 3, 5, 7\}$. We have:
+    \[
+        3^2 = 9 \equiv 1, \quad 5^2 = 25 \equiv 1, \quad 7^2 = 49 \equiv 1 \pmod{8}
+    \]
+    Hence the order of $[1]_8$ is $1$, and the order of all the other elements is $2$.
+\end{eg}
+
+\begin{eg}
+    Let's find the order of each element of $(\Z/10\Z^*, \cdot)$, where $\Z/10\Z^* = \{1, 3, 7, 9\}$. By reducing the intermediate results, we have:
+    \[
+        \begin{array}{c|cccc|c}
+            x & x & x^2 & x^3 & x^4 & \text{Order} \\
+            \hline
+            1 & 1 & & & & 1 \\
+            3 & 3 & 9 & 7 & 1 & 4 \\
+            7 & 7 & 9 & 3 & 1 & 4 \\
+            9 & 9 & 1 & & & 2
+        \end{array}
+    \]
+\end{eg}
+An isomorphism maps the identity element of $G$ to the one of $H$. Therefore, the order of $g \in G$ is the same as the order of $\psi(g) \in H$. This gives us an easy way to show that two groups are not isomorphic.
+
+\begin{eg}
+    In $(\Z/2\Z, +) \times (\Z/2\Z, +)$, every element is its own inverse. Hence, the identity $(0,0)$ has order $1$, and $(0,1)$, $(1,0)$ and $(1,1)$ have order $2$. In $(\Z/10\Z^*, \cdot)$, the orders are $1, 4, 4, 2$. Thus, the two groups are not isomorphic, even if they both have $4$ elements.
+\end{eg}
+
+% TODO: proof not given - w8c1, slide 461
+\begin{theorem}
+    Two finite commutative groups are isomorphic if and only if they have the same multiset of orders.
+\end{theorem}
+If $q$ is the order of $a$ and $k = qn$ is a multiple of $q$, then $a^k = (a^q)^n = e^n = e$. The following theorem says that these are the only values of $k$ for which this happens.
+
+\begin{theorem}
+    Let $(G, \star)$ be a finite commutative group with identity element $e$ and let $a \in G$. A positive integer $k$ satisfies $a^k = e$ if and only if the order of $a$ divides $k$.
+\end{theorem}
+\begin{proof}
+    We have already proved one direction. For the other one, suppose that $a^k = e$ and let $p$ be the order of $a$. By the Euclidean division, we can write $k = pq + r$ with $0 \leq r < p$. Then we have:
+    \[
+        e = a^k = a^{pq + r} = (a^p)^q \star a^r = e^q \star a^r = a^r
+    \]
+    Since $p$ is the smallest positive integer such that $a^p = e$ and $r < p$, we must have $r = 0$. Hence $k$ is a multiple of $p$.
+\end{proof}
+
+\begin{eg}
+    The order of $[2]_{12}$ in $(\Z/12\Z, +)$ is $6$, and the order of $[3]_{10}$ in $(\Z/10\Z^*, \cdot)$ is $4$. We have:
+    \[
+        \begin{array}{c|ccccccccc}
+            k & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+            \hline
+            k[2]_{12} & 2 & 4 & 6 & 8 & 10 & 0 & 2 & 4 & 6 \\
+            ([3]_{10})^k & 3 & 9 & 7 & 1 & 3 & 9 & 7 & 1 & 3
+        \end{array}
+    \]
+    Indeed, we reach the identity element exactly when $k$ is a multiple of the order.
+\end{eg}
