@@ -1,0 +1,300 @@
+\begin{exercise}[Final Exam 2024, Question 5]
+    Consider the following circuit, where the clock signals arrive at the flip-flops with the delays $\Delta_1$ and $\Delta_2$:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8, transform shape]
+            \dff{f}{(6.3, 0)}{}
+            \node[orgate, logic gate inputs=nnn, minimum height=1.4cm] (o1) at (4, 0.45) {};
+            \node[xorgate] (x) at (1, 0 |- o1.input 3) {};
+            \node[notgate, minimum height=0.4cm, minimum width=0.4cm] (n1) at (2.8, 0.45) {};
+            \node[orgate, anchor=input 2] (o2) at (8.8, 0.45) {};
+            \node[notgate, rotate=-90, minimum height=0.4cm, minimum width=0.4cm] (n2) at (8.2, 2) {};
+            \node[andgate, anchor=input 2] (a) at (11, 0 |- o2.output) {};
+            \dff{g}{(14, 0.27)}{}
+            % Q1
+            \draw (f-Q) -- (o2.input 2);
+            \node[above] at (7.2, 0.45) {$Q_1$};
+            \draw (7.7, 0.45) node[junction] {} |- (2.4, 2.7) node[junction] {} -| (0, 0 |- x.input 1) -- (x.input 1);
+            \draw (2.4, 2.7) |- (o1.input 1);
+            % Q2
+            \draw (g-Q) node[above right] {$Q_2$} -- ++(0.7, 0) |- (-0.4, 3.2) |- (x.input 2);
+            \draw (2, 3.2) node[junction] {} |- (n1.input);
+            \draw (8.2, 3.2) node[junction] {} -- (n2.input);
+            \draw (10.6, 3.2) node[junction] {} |- (a.input 1);
+            % Gates
+            \draw (x.output) -- (o1.input 3) (n1.output) -- (o1.input 2);
+            \draw (n2.output) |- (o2.input 1);
+            \draw (o2.output) -- (a.input 2);
+            \draw (o1.output) -- (f-D) node[pos=0.4, above] {$D_1$};
+            \draw (a.output) -- (12.9, 0 |- a.output) |- (g-D);
+            \node[above] at (12.5, 0 |- a.output) {$D_2$};
+            % Clock
+            \node[draw=secondary, thick, minimum size=0.6cm] (d1) at (4.8, -1.1) {$\Delta_1$};
+            \node[draw=secondary, thick, minimum size=0.6cm] (d2) at (12.4, -1.1) {$\Delta_2$};
+            \draw (0, -1.9) node[left] {$Clk$} -| (d2.south);
+            \draw (4.8, -1.9) node[junction] {} -- (d1.south);
+            \draw (d1.north) |- (f-clk);
+            \draw (d2.north) |- (g-clk);
+        \end{tikzpicture}
+    \end{center}
+    The timing parameters of the flip-flops are $t_{\text{setup}} = 10\text{ ns}$, $t_{\text{hold}} = 7\text{ ns}$ and $5\text{ ns} \leq t_{cQ} \leq 10\text{ ns}$. The gates have the following constant delays:
+    \[
+        t_{\text{NOT}} = 5\text{ ns}, \quad t_{\text{OR2}} = t_{\text{AND2}} = 10\text{ ns}, \quad t_{\text{XOR2}} = t_{\text{OR3}} = 15\text{ ns}
+    \]
+    where the number is the number of inputs. What is the maximum safe clock frequency $f_{\text{max}}$, if there is no clock skew ($\Delta_1 = \Delta_2 = 0$) and if we ignore the hold time violations?
+    \begin{citemize}
+        \item $20.0\text{ MHz}$
+        \item $33.3\text{ MHz}$
+        \item $25.0\text{ MHz}$
+        \item $22.2\text{ MHz}$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the first one. There is a path from each output to each input. Their longest combinational delays are:
+    \begin{citemize}
+        \item $Q_1 \to D_1$: $t_{\text{XOR2}} + t_{\text{OR3}} = 15 + 15 = 30\text{ ns}$
+        \item $Q_1 \to D_2$: $t_{\text{OR2}} + t_{\text{AND2}} = 10 + 10 = 20\text{ ns}$
+        \item $Q_2 \to D_1$: $t_{\text{XOR2}} + t_{\text{OR3}} = 15 + 15 = 30\text{ ns}$, which is longer than through the inverter
+        \item $Q_2 \to D_2$: $t_{\text{NOT}} + t_{\text{OR2}} + t_{\text{AND2}} = 5 + 10 + 10 = 25\text{ ns}$
+    \end{citemize}
+    Thus, the critical paths are the two paths that end at $D_1$. The shortest clock period is:
+    \[
+        T_{\text{clk}} = t_{cQ,\text{max}} + t_{\text{comb,max}} + t_{\text{setup}} = 10 + 30 + 10 = 50\text{ ns}
+    \]
+    Therefore, the maximum frequency is $f_{\text{max}} = \frac{1}{50\text{ ns}} = 20\text{ MHz}$.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2024, Question 6]
+    Consider the circuit of the previous exercise, with a clock frequency of $15\text{ MHz}$ and the clock delays $\Delta_1 = 0\text{ ns}$ and $\Delta_2 = 20\text{ ns}$. Which statement is correct?
+    \begin{citemize}
+        \item There is a setup time violation from $Q_2$ to $D_1$ and a hold time violation from $Q_1$ to $D_2$.
+        \item There is a setup time violation from $Q_1$ to $D_2$ and a hold time violation from $Q_2$ to $D_1$.
+        \item There is a setup time violation only from $Q_1$ to $D_2$.
+        \item There is a setup time violation only from $Q_2$ to $D_1$.
+        \item There is a hold time violation only from $Q_1$ to $D_2$.
+        \item There is a hold time violation only from $Q_2$ to $D_1$.
+        \item There are neither setup nor hold time violations.
+    \end{citemize}
+
+    \Answer
+    The correct answer is the first one. The clock period is $T_{\text{clk}} = \frac{1}{15\text{ MHz}} \approx 66.7\text{ ns}$. The skew is $t_{\text{skew}} = \Delta_2 - \Delta_1 = 20\text{ ns}$ from $Q_1$ to $D_2$, it is $-20\text{ ns}$ from $Q_2$ to $D_1$, and it is $0\text{ ns}$ for the two other paths. For the setup time, we compare $t_{cQ,\text{max}} + t_{\text{comb,max}} + t_{\text{setup}} - t_{\text{skew}}$ to $T_{\text{clk}}$:
+    \begin{citemize}
+        \item $Q_1 \to D_1$: $10 + 30 + 10 - 0 = 50 \leq 66.7$
+        \item $Q_1 \to D_2$: $10 + 20 + 10 - 20 = 20 \leq 66.7$
+        \item $Q_2 \to D_1$: $10 + 30 + 10 + 20 = 70 > 66.7$, thus there is a violation
+        \item $Q_2 \to D_2$: $10 + 25 + 10 - 0 = 45 \leq 66.7$
+    \end{citemize}
+    For the hold time, we need the shortest combinational delays. From $Q_1$ to $D_1$, the shortest way is $t_{\text{OR3}} = 15\text{ ns}$. From $Q_1$ to $D_2$, there is only one way, with $20\text{ ns}$. From $Q_2$ to $D_1$, the shortest way is $t_{\text{NOT}} + t_{\text{OR3}} = 20\text{ ns}$. From $Q_2$ to $D_2$, the shortest way is $t_{\text{AND2}} = 10\text{ ns}$. We compare $t_{cQ,\text{min}} + t_{\text{comb,min}} - t_{\text{skew}}$ to $t_{\text{hold}} = 7\text{ ns}$:
+    \begin{citemize}
+        \item $Q_1 \to D_1$: $5 + 15 - 0 = 20 \geq 7$
+        \item $Q_1 \to D_2$: $5 + 20 - 20 = 5 < 7$, thus there is a violation
+        \item $Q_2 \to D_1$: $5 + 20 + 20 = 45 \geq 7$
+        \item $Q_2 \to D_2$: $5 + 10 - 0 = 15 \geq 7$
+    \end{citemize}
+    Therefore, there is a setup time violation from $Q_2$ to $D_1$ and a hold time violation from $Q_1$ to $D_2$.
+\end{exercise}
+
+\begin{exercise}[Exercise Book, Part II, Exercise 45]
+    Consider the following circuit, where $\Delta_1$, $\Delta_2$ and $\Delta_3$ are the clock delays of the flip-flops:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9, transform shape]
+            \dff{f}{(0, 0)}{}
+            \dff{g}{(6, 0)}{}
+            \dff{h}{(9.8, 0)}{}
+            \node[andgate, anchor=input 2] (a) at (1.9, 0.45) {};
+            \node[xorgate, anchor=input 1] (x) at (3.5, 0 |- a.output) {};
+            \node[notgate] (n) at (8, 0.45) {};
+            \draw (f-Q) -- (a.input 2);
+            \node[above] at (0.95, 0.45) {$Q_1$};
+            \draw (a.output) -- (x.input 1);
+            \draw (x.output) -- (4.8, 0 |- x.output) |- (g-D);
+            \draw (g-Q) -- (n.input);
+            \node[above] at (6.95, 0.45) {$Q_2$};
+            \draw (7.35, 0.45) node[junction] {} |- (3.1, -1.1) |- (x.input 2);
+            \draw (n.output) -- (h-D);
+            \draw (h-Q) -- (11.4, 0.45);
+            \node[above] at (10.7, 0.45) {$Q_3$};
+            \draw (11, 0.45) node[junction] {} |- (1.5, 1.5) node[junction] {} -| (-1.1, 0.45) -- (f-D);
+            \draw (1.5, 1.5) |- (a.input 1);
+            % Clock
+            \draw (-1.9, -2.8) node[left] {$Clk$} -- (8.8, -2.8);
+            \foreach \x/\n/\i in {-1.1/f/1, 5/g/2, 8.8/h/3} {
+                \node[draw=secondary, thick, minimum size=0.6cm] (d) at (\x, -1.9) {$\Delta_\i$};
+                \draw (d.north) |- (\n-clk);
+                \draw (d.south) -- (\x, -2.8);
+            }
+            \foreach \x in {-1.1, 5} \node[junction] at (\x, -2.8) {};
+        \end{tikzpicture}
+    \end{center}
+    We denote by $D_i$ the input and by $Q_i$ the output of each flip-flop. The timing parameters are $t_{\text{setup}} = 0.6\text{ ns}$, $t_{\text{hold}} = 0.4\text{ ns}$ and $0.8\text{ ns} \leq t_{cQ} \leq 1\text{ ns}$. The delay of a gate with $k$ inputs is $1 + 0.1k\text{ ns}$. Find the maximum clock frequency, and determine whether there are hold time violations, in the following three cases:
+    \begin{enumerate}[label=(\alph*)]
+        \item $\Delta_1 = \Delta_2 = \Delta_3 = 0\text{ ns}$
+        \item $\Delta_1 = \Delta_3 = 0\text{ ns}$ and $\Delta_2 = 0.7\text{ ns}$
+        \item $\Delta_1 = 1\text{ ns}$, $\Delta_2 = 0\text{ ns}$ and $\Delta_3 = 0.5\text{ ns}$
+    \end{enumerate}
+
+    \Answer
+    The delays of the gates are $t_{\text{NOT}} = 1.1\text{ ns}$ and $t_{\text{AND}} = t_{\text{XOR}} = 1.2\text{ ns}$. There are five paths, and there is only one way through each of them. Thus, $t_{\text{comb,min}} = t_{\text{comb,max}} = t_{\text{comb}}$, with:
+    \begin{citemize}
+        \item $Q_1 \to D_2$ and $Q_3 \to D_2$: $t_{\text{comb}} = t_{\text{AND}} + t_{\text{XOR}} = 2.4\text{ ns}$
+        \item $Q_2 \to D_2$: $t_{\text{comb}} = t_{\text{XOR}} = 1.2\text{ ns}$
+        \item $Q_2 \to D_3$: $t_{\text{comb}} = t_{\text{NOT}} = 1.1\text{ ns}$
+        \item $Q_3 \to D_1$: $t_{\text{comb}} = 0\text{ ns}$
+    \end{citemize}
+    For each case, we compute the period needed by each path and the time to compare to $t_{\text{hold}}$, in $\text{ns}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Without skew, we have:
+        \[
+            \begin{array}{c|c|c}
+                \text{Path} & t_{cQ,\text{max}} + t_{\text{comb}} + t_{\text{setup}} & t_{cQ,\text{min}} + t_{\text{comb}} \\
+                \hline
+                Q_1 \to D_2 & 1 + 2.4 + 0.6 = 4 & 0.8 + 2.4 = 3.2 \\
+                Q_2 \to D_2 & 1 + 1.2 + 0.6 = 2.8 & 0.8 + 1.2 = 2 \\
+                Q_2 \to D_3 & 1 + 1.1 + 0.6 = 2.7 & 0.8 + 1.1 = 1.9 \\
+                Q_3 \to D_1 & 1 + 0 + 0.6 = 1.6 & 0.8 + 0 = 0.8 \\
+                Q_3 \to D_2 & 1 + 2.4 + 0.6 = 4 & 0.8 + 2.4 = 3.2
+            \end{array}
+        \]
+        Thus, $T_{\text{clk}} = 4\text{ ns}$ and $f_{\text{max}} = \frac{1}{4\text{ ns}} = 250\text{ MHz}$. There are two critical paths, from $Q_1$ to $D_2$ and from $Q_3$ to $D_2$. All the values of the last column are at least $0.4\text{ ns}$. Therefore, there are no hold time violations.
+        \item We subtract $t_{\text{skew}} = \Delta_D - \Delta_S$ from the values of the previous table:
+        \[
+            \begin{array}{c|c|c|c}
+                \text{Path} & t_{\text{skew}} & \text{Period needed} & \text{To compare to } t_{\text{hold}} \\
+                \hline
+                Q_1 \to D_2 & 0.7 - 0 = 0.7 & 4 - 0.7 = 3.3 & 3.2 - 0.7 = 2.5 \\
+                Q_2 \to D_2 & 0.7 - 0.7 = 0 & 2.8 - 0 = 2.8 & 2 - 0 = 2 \\
+                Q_2 \to D_3 & 0 - 0.7 = -0.7 & 2.7 + 0.7 = 3.4 & 1.9 + 0.7 = 2.6 \\
+                Q_3 \to D_1 & 0 - 0 = 0 & 1.6 - 0 = 1.6 & 0.8 - 0 = 0.8 \\
+                Q_3 \to D_2 & 0.7 - 0 = 0.7 & 4 - 0.7 = 3.3 & 3.2 - 0.7 = 2.5
+            \end{array}
+        \]
+        Thus, $T_{\text{clk}} = 3.4\text{ ns}$ and $f_{\text{max}} = \frac{1}{3.4\text{ ns}} \approx 294\text{ MHz}$. The critical path is now the one from $Q_2$ to $D_3$. There are no hold time violations.
+        \item With the new clock delays, we have:
+        \[
+            \begin{array}{c|c|c|c}
+                \text{Path} & t_{\text{skew}} & \text{Period needed} & \text{To compare to } t_{\text{hold}} \\
+                \hline
+                Q_1 \to D_2 & 0 - 1 = -1 & 4 + 1 = 5 & 3.2 + 1 = 4.2 \\
+                Q_2 \to D_2 & 0 - 0 = 0 & 2.8 - 0 = 2.8 & 2 - 0 = 2 \\
+                Q_2 \to D_3 & 0.5 - 0 = 0.5 & 2.7 - 0.5 = 2.2 & 1.9 - 0.5 = 1.4 \\
+                Q_3 \to D_1 & 1 - 0.5 = 0.5 & 1.6 - 0.5 = 1.1 & 0.8 - 0.5 = 0.3 \\
+                Q_3 \to D_2 & 0 - 0.5 = -0.5 & 4 + 0.5 = 4.5 & 3.2 + 0.5 = 3.7
+            \end{array}
+        \]
+        For the setup time constraints, we have $T_{\text{clk}} = 5\text{ ns}$ and $f_{\text{max}} = \frac{1}{5\text{ ns}} = 200\text{ MHz}$. However, there is a hold time violation from $Q_3$ to $D_1$, since $0.3\text{ ns} < 0.4\text{ ns}$. Therefore, the circuit may not work correctly, at any clock frequency.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Final Exam 2025, Part II, Question 4]
+    The following circuit is a two-bit triangle counter: it counts up from $00$ to $11$, then down to $00$, and so on. The outputs of the flip-flops are the count $s_1 s_0$ and the direction $d$ of the counting:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.68, transform shape]
+            \dff{d}{(4.4, 0)}{}
+            \dff{z}{(10.6, 0)}{}
+            \dff{o}{(16.6, 0)}{}
+            \node[andgate] (g2) at (0.8, 1.2) {};
+            \node[andgate, logic gate inputs=nnn] (ga) at (0.8, -0.2) {};
+            \node[orgate] (od) at (2.5, 0.45) {};
+            \node[andgate, logic gate inputs=nnn] (gb) at (7, 0.8) {};
+            \node[orgate] (oz) at (8.8, 0.45) {};
+            \node[xorgate] (xc) at (13, 1.7) {};
+            \node[xorgate, anchor=input 2] (xo) at (14, 0.45) {};
+            % s1
+            \draw (o-Q) node[above right] {$s_1$} -- (17.8, 0.45) |- (-0.8, 3.7) |- (ga.input 1);
+            \draw (-0.8, 0 |- g2.input 2) node[junction] {} -- (g2.input 2);
+            \draw (6.2, 3.7) node[junction] {} |- (gb.input 1);
+            \draw (12.3, 3.7) node[junction] {} |- (xc.input 1);
+            % d
+            \draw (d-Q) node[above right] {$d$} -- (5.6, 0.45) -- (5.6, 3.1) node[junction] {} -| (-0.3, 0 |- g2.input 1) -- (g2.input 1);
+            \draw (5.6, 3.1) -| (11.9, 0 |- xc.input 2) -- (xc.input 2);
+            \draw (5.6, 0 |- gb.input 2) node[junction] {} -- (gb.input 2);
+            \draw (d-Qn) -- (5.4, -0.45) |- (-0.3, -1.4) |- (ga.input 3);
+            % s0
+            \draw (z-Q) node[above right] {$s_0$} -- (xo.input 2);
+            \draw (z-Qn) -- (11.6, -0.45) |- (-0.8, -1.9) |- (ga.input 2);
+            \draw (6.2, -1.9) node[junction] {} |- (gb.input 3);
+            \draw (8, -1.9) node[junction] {} |- (oz.input 2);
+            % Gates
+            \draw (g2.output) -- ++(0.25, 0) |- (od.input 1);
+            \draw (ga.output) -- ++(0.25, 0) |- (od.input 2);
+            \draw (od.output) -- (d-D);
+            \draw (gb.output) -- ++(0.35, 0) |- (oz.input 1);
+            \draw (oz.output) -- (z-D);
+            \draw (xc.output) -- ++(0.2, 0) |- (xo.input 1);
+            \draw (xo.output) -- ++(0.2, 0) |- (o-D);
+            % Clock
+            \draw (-1.6, -2.6) node[left] {$Clk$} -- (15.4, -2.6);
+            \foreach \x/\n/\i in {3.2/d/2, 9.4/z/0, 15.4/o/1} {
+                \node[draw=secondary, thick, inner sep=2pt] (b) at (\x, -0.45) {$\Delta_\i$};
+                \draw (b.east) -- (\n-clk);
+                \draw (b.south) -- (\x, -2.6);
+            }
+            \foreach \x in {3.2, 9.4} \node[junction] at (\x, -2.6) {};
+        \end{tikzpicture}
+    \end{center}
+    The delays of the gates are $t_{\text{AND2}} = 2\text{ ns}$, $t_{\text{AND3}} = 4\text{ ns}$, $t_{\text{OR2}} = 5\text{ ns}$ and $t_{\text{XOR2}} = 3\text{ ns}$, where the number is the number of inputs. The timing parameters of the flip-flops are $t_{\text{setup}} = 7\text{ ns}$, $t_{\text{hold}} = 5\text{ ns}$ and $1\text{ ns} \leq t_{cQ} \leq 5\text{ ns}$, for both outputs $Q$ and $\overline{Q}$. We denote by $D$, $S_0$ and $S_1$ the inputs of the flip-flops of $d$, $s_0$ and $s_1$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the shortest and the longest combinational delays between all the outputs and all the inputs of the flip-flops.
+        \item Assume that $\Delta_0 = \Delta_1 = \Delta_2 = 0\text{ ns}$. Are the setup and hold time constraints satisfied for the clock frequencies $f_1 = 50\text{ MHz}$ and $f_2 = 1\text{ MHz}$? If not, on which paths?
+        \item How does the choice of the clock frequency affect the timing violations?
+        \item Assume that the circuit runs at its maximum clock frequency. Find several ways to modify it, or its clock delays, such that all the timing constraints are satisfied.
+        \item Now assume that $\Delta_0 = 4\text{ ns}$ and $\Delta_1 = \Delta_2 = 0\text{ ns}$. Are the constraints satisfied at $10\text{ MHz}$? What is the maximum clock frequency?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item From the circuit, we have:
+        \[
+            D = ds_1 + s_1\overline{s_0}\,\overline{d}, \quad S_0 = s_1 d \overline{s_0} + \overline{s_0} \quad \text{and} \quad S_1 = (s_1 \oplus d) \oplus s_0
+        \]
+        The output $\overline{Q}$ of a flip-flop belongs to the same paths as its output $Q$. For example, $d$ reaches $D$ through the two-input AND gate, and $\overline{d}$ reaches it through the three-input one. In $\text{ns}$, we have:
+        \[
+            \begin{array}{c|c|c}
+                \text{Path} & t_{\text{comb,min}} & t_{\text{comb,max}} \\
+                \hline
+                d \to D & t_{\text{AND2}} + t_{\text{OR2}} = 7 & t_{\text{AND3}} + t_{\text{OR2}} = 9 \\
+                d \to S_0 & t_{\text{AND3}} + t_{\text{OR2}} = 9 & 9 \\
+                d \to S_1 & 2t_{\text{XOR2}} = 6 & 6 \\
+                s_0 \to D & t_{\text{AND3}} + t_{\text{OR2}} = 9 & 9 \\
+                s_0 \to S_0 & t_{\text{OR2}} = 5 & t_{\text{AND3}} + t_{\text{OR2}} = 9 \\
+                s_0 \to S_1 & t_{\text{XOR2}} = 3 & 3 \\
+                s_1 \to D & t_{\text{AND2}} + t_{\text{OR2}} = 7 & t_{\text{AND3}} + t_{\text{OR2}} = 9 \\
+                s_1 \to S_0 & t_{\text{AND3}} + t_{\text{OR2}} = 9 & 9 \\
+                s_1 \to S_1 & 2t_{\text{XOR2}} = 6 & 6
+            \end{array}
+        \]
+        \item The clock periods are $T_1 = \frac{1}{f_1} = 20\text{ ns}$ and $T_2 = \frac{1}{f_2} = 1000\text{ ns}$. For the setup time, we have three cases:
+        \begin{citemize}
+            \item If $t_{\text{comb,max}} = 9\text{ ns}$, the path needs a period of $5 + 9 + 7 = 21\text{ ns}$.
+            \item If $t_{\text{comb,max}} = 6\text{ ns}$, the path needs a period of $5 + 6 + 7 = 18\text{ ns}$.
+            \item If $t_{\text{comb,max}} = 3\text{ ns}$, the path needs a period of $5 + 3 + 7 = 15\text{ ns}$.
+        \end{citemize}
+        Thus, at $f_1$, there are setup time violations on the six paths with a delay of $9\text{ ns}$, which are all the paths that end at $D$ or at $S_0$. At $f_2$, there are no setup time violations. \\
+        For the hold time, we need $1 + t_{\text{comb,min}} \geq 5$, thus $t_{\text{comb,min}} \geq 4\text{ ns}$. This is true for all the paths, except for $s_0 \to S_1$, where $1 + 3 = 4 < 5$. Therefore, there is a hold time violation from $s_0$ to $S_1$, at both frequencies.
+        \item The setup time violations appear when the frequency is too high, because the signals do not have enough time to arrive before the next edge. They disappear when we decrease the frequency. The hold time violations do not depend on the clock period. Thus, they cannot be removed by changing the frequency.
+        \item By question (b), the setup time constraints are satisfied if $T_{\text{clk}} \geq 21\text{ ns}$, thus $f_{\text{max}} = \frac{1}{21\text{ ns}} \approx 47\text{ MHz}$. At this frequency, we only have to repair the hold time violation from $s_0$ to $S_1$. \\
+        The first way is to insert a buffer with a delay $t_b$ between $s_0$ and the XOR gate in front of $S_1$. The two constraints of this path become:
+        \[
+            1 + 3 + t_b \geq 5 \quad \text{and} \quad 5 + 3 + t_b + 7 \leq 21 \Iff 1 \leq t_b \leq 6
+        \]
+        For example, a buffer with a delay of $2\text{ ns}$ repairs the circuit, and it does not change the maximum frequency. \\
+        % TODO: source says that the buffer in the clock path increases the clock skew, corrected (the skew from s0 to s1 becomes negative)
+        The second way is to delay the clock of the flip-flop of $s_0$ with a buffer. For the path $s_0 \to S_1$, the skew $\Delta_1 - \Delta_0 = -\Delta_0$ becomes negative, and the hold time constraint becomes $1 + 3 + \Delta_0 \geq 5$, thus $\Delta_0 \geq 1\text{ ns}$. However, the path $s_0 \to D$ then needs a period of $21 + \Delta_0$. Thus, this reduces the maximum frequency.
+        \item The skew is $t_{\text{skew}} = 0 - 4 = -4\text{ ns}$ for the paths from $s_0$ to $D$ and $S_1$, and $4 - 0 = 4\text{ ns}$ for the paths from $d$ and $s_1$ to $S_0$. For the other paths, it is $0\text{ ns}$. In $\text{ns}$, we have:
+        \[
+            \begin{array}{c|c|c|c}
+                \text{Path} & t_{\text{skew}} & t_{cQ,\text{max}} + t_{\text{comb,max}} + t_{\text{setup}} - t_{\text{skew}} & t_{cQ,\text{min}} + t_{\text{comb,min}} - t_{\text{skew}} \\
+                \hline
+                d \to D & 0 & 5 + 9 + 7 - 0 = 21 & 1 + 7 - 0 = 8 \\
+                d \to S_0 & 4 & 5 + 9 + 7 - 4 = 17 & 1 + 9 - 4 = 6 \\
+                d \to S_1 & 0 & 5 + 6 + 7 - 0 = 18 & 1 + 6 - 0 = 7 \\
+                s_0 \to D & -4 & 5 + 9 + 7 + 4 = 25 & 1 + 9 + 4 = 14 \\
+                s_0 \to S_0 & 0 & 5 + 9 + 7 - 0 = 21 & 1 + 5 - 0 = 6 \\
+                s_0 \to S_1 & -4 & 5 + 3 + 7 + 4 = 19 & 1 + 3 + 4 = 8 \\
+                s_1 \to D & 0 & 5 + 9 + 7 - 0 = 21 & 1 + 7 - 0 = 8 \\
+                s_1 \to S_0 & 4 & 5 + 9 + 7 - 4 = 17 & 1 + 9 - 4 = 6 \\
+                s_1 \to S_1 & 0 & 5 + 6 + 7 - 0 = 18 & 1 + 6 - 0 = 7
+            \end{array}
+        \]
+        At $10\text{ MHz}$, the clock period is $100\text{ ns}$. All the values of the third column are smaller than $100\text{ ns}$, and all the values of the last column are at least $t_{\text{hold}} = 5\text{ ns}$. Thus, all the constraints are satisfied. The critical path is the one from $s_0$ to $D$, with $T_{\text{clk}} = 25\text{ ns}$. Therefore, the maximum clock frequency is $f_{\text{max}} = \frac{1}{25\text{ ns}} = 40\text{ MHz}$.
+    \end{enumerate}
+\end{exercise}
