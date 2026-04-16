@@ -1,0 +1,267 @@
+\chapter{Finite State Machines}
+Practical circuits combine the two types of logic seen in the previous chapters: combinational logic, whose outputs depend only on the current inputs, and sequential logic, which has memory elements. In this chapter, we study a general structure for these circuits, and two methods: one to understand what a given circuit does, and one to design a circuit from the description of its behavior.
+
+\section{State Machines}
+\begin{definition}[State Machine]
+    A state machine is a circuit that contains combinational and sequential logic. The values stored in its memory elements are called the state of the circuit.
+\end{definition}
+The outputs of a state machine depend on its current inputs and on its current state. Since the state is defined by the past inputs and the past states, the outputs depend on the current and past inputs, possibly arbitrarily far back in time.
+
+\begin{definition}[Finite State Machine]
+    A finite state machine (FSM) is a state machine with a finite number of states. A state is represented by an $n$-bit binary value, with one memory element per bit. Therefore, the number of states that can be represented with $n$ bits is:
+    \[
+        N_{\text{states}} = 2^n
+    \]
+    The transitions between the states are synchronized with the clock, for example with its rising edge. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[>=Stealth]
+            \node[block, minimum width=3cm, minimum height=1.8cm] (f) at (0, 0) {Finite State\\Machine};
+            \draw[bus, ->] (-3.2, 0.4) node[left] {Inputs} -- (-1.5, 0.4);
+            \draw[->] (-3.2, -0.5) node[left] {$Clk$} -- (-1.5, -0.5);
+            \draw[bus, ->] (1.5, 0) -- (3.2, 0) node[right] {Outputs};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+Conversely, a machine with $N$ states needs at least $\lceil \log_2 N \rceil$ bits. For example, two bits are required for three states, and one of the four codes is then unused.
+
+\begin{definition}[Structure of a Finite State Machine]
+    A finite state machine is made of three parts:
+    \begin{citemize}
+        \item The state memory is a set of $n$ flip-flops that store the current state $S$. They are all connected to the same clock, thus the state is updated once per clock period.
+        \item The next-state logic is a combinational circuit that computes the next state $S^* = f(S, \text{inputs})$, also called the excitation.
+        \item The output logic is a combinational circuit that computes the outputs with a function $g$.
+    \end{citemize}
+\end{definition}
+There are two types of finite state machines, which differ only by the arguments of the function $g$.
+
+\subsection{Mealy and Moore State Machines}
+\begin{definition}[Mealy State Machine]
+    A Mealy state machine is a finite state machine whose outputs depend on the current state and on the current inputs:
+    \[
+        S^* = f(S, \text{inputs}) \quad \text{and} \quad \text{outputs} = g(S, \text{inputs})
+    \]
+    Graphically, we have:
+    \begin{center}
+        \begin{adjustbox}{max width=\textwidth}
+            \begin{tikzpicture}[>=Stealth]
+                \node[block, minimum width=2.1cm, minimum height=2cm] (n) at (0, 0) {Next-State\\Logic\\$f$};
+                \node[block, minimum width=2.1cm, minimum height=2cm] (m) at (4.2, 0) {State\\Memory};
+                \node[block, minimum width=2.1cm, minimum height=2cm] (o) at (8.4, 0) {Output\\Logic\\$g$};
+                % Inputs
+                \node[left] at (-2.9, 0.5) {Inputs};
+                \draw[bus, primary, ->] (-2.9, 0.5) -- (-1.05, 0.5);
+                \draw[bus, primary, ->] (-1.9, 0.5) -- (-1.9, 1.6) -- (6.8, 1.6) -- (6.8, 0.5) -- (7.35, 0.5);
+                % Next state and current state
+                \draw[bus, ->] (1.05, 0.5) -- node[above] {\small $S^*$} (3.15, 0.5);
+                \draw[bus, secondary, ->] (5.25, -0.5) -- (7.35, -0.5);
+                \draw[bus, secondary, ->] (6.3, -0.5) -- (6.3, -1.6) -- (-1.6, -1.6) -- (-1.6, -0.5) -- (-1.05, -0.5);
+                \node[above] at (5.95, -0.5) {\small $S$};
+                % Clock and outputs
+                \draw[->] (-2.9, -2.2) node[left] {$Clk$} -- (2.4, -2.2) -- (2.4, -0.5) -- (3.15, -0.5);
+                \draw[bus, ->] (9.45, 0) -- (10.6, 0) node[right] {Outputs};
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+\end{definition}
+
+\begin{definition}[Moore State Machine]
+    A Moore state machine is a finite state machine whose outputs depend on the current state only:
+    \[
+        S^* = f(S, \text{inputs}) \quad \text{and} \quad \text{outputs} = g(S)
+    \]
+    Graphically, we have:
+    \begin{center}
+        \begin{adjustbox}{max width=\textwidth}
+            \begin{tikzpicture}[>=Stealth]
+                \node[block, minimum width=2.1cm, minimum height=2cm] (n) at (0, 0) {Next-State\\Logic\\$f$};
+                \node[block, minimum width=2.1cm, minimum height=2cm] (m) at (4.2, 0) {State\\Memory};
+                \node[block, minimum width=2.1cm, minimum height=2cm] (o) at (8.4, 0) {Output\\Logic\\$g$};
+                % Inputs
+                \node[left] at (-2.9, 0.5) {Inputs};
+                \draw[bus, primary, ->] (-2.9, 0.5) -- (-1.05, 0.5);
+                % Next state and current state
+                \draw[bus, ->] (1.05, 0.5) -- node[above] {\small $S^*$} (3.15, 0.5);
+                \draw[bus, secondary, ->] (5.25, 0) -- (7.35, 0);
+                \draw[bus, secondary, ->] (6.3, 0) -- (6.3, -1.6) -- (-1.6, -1.6) -- (-1.6, -0.5) -- (-1.05, -0.5);
+                \node[above] at (6.3, 0) {\small $S$};
+                % Clock and outputs
+                \draw[->] (-2.9, -2.2) node[left] {$Clk$} -- (2.4, -2.2) -- (2.4, -0.5) -- (3.15, -0.5);
+                \draw[bus, ->] (9.45, 0) -- (10.6, 0) node[right] {Outputs};
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+\end{definition}
+Remark that in a Mealy state machine, there is a combinational path from the inputs to the outputs. Thus, the outputs can change in the middle of a clock period when the inputs change. In a Moore state machine, there is no such path. Therefore, Moore state machines are preferred whenever possible.
+
+\section{State Machine Analysis}
+The goal of the analysis is to find the behavior of a given circuit. We first need two ways to describe this behavior: a table and a graph.
+
+\subsection{State Tables and State Diagrams}
+\begin{definition}[State/Output Table]
+    The state/output table of a finite state machine gives the next state and the outputs for every possible combination of the current state and the inputs.
+\end{definition}
+
+\begin{definition}[State Diagram]
+    The state diagram of a finite state machine is a graph that depicts its states as nodes and the transitions between them as directed edges:
+    \begin{citemize}
+        \item A node is annotated with the name of the state. For a Moore state machine, it is also annotated with the value of the outputs, for example $A / z = 0$.
+        \item An edge is annotated with the condition on the inputs that causes the transition. For a Mealy state machine, it is also annotated with the value of the outputs, for example $w = 0 / z = 0$.
+    \end{citemize}
+\end{definition}
+The symbol $/$ is only a separator. A condition can also be written as a Boolean expression: an edge with the label $\overline{x}$ is taken when $x = 0$, and an edge with the label $1$ is always taken. In all cases, the change of state occurs only at the active edge of the clock.
+
+\begin{eg}
+    Consider the state diagram of a Moore state machine with one input $x$ and one output $z$, where $z$ in a node means that the output is $1$ and $\overline{z}$ that it is $0$:
+    \begin{center}
+        \begin{tikzpicture}[>=Stealth]
+            \node[state] (A) at (0, 1.4) {$A / z$};
+            \node[state] (D) at (0, -1.4) {$D / z$};
+            \node[state] (C) at (3.6, 0) {$C / \overline{z}$};
+            \node[state] (B) at (7.2, 0) {$B / z$};
+            \draw[->] (A) to[bend left=15] node[above] {$1$} (C);
+            \draw[->] (B) to[bend left=20] node[below] {$1$} (C);
+            \draw[->] (C) to[bend left=20] node[above] {$\overline{x}$} (B);
+            \draw[->] (C) to[bend left=20] node[below] {$x$} (D);
+            \draw[->] (D) to[bend left=20] node[above] {$x$} (C);
+            \draw[->] (D) -- node[left] {$\overline{x}$} (A);
+        \end{tikzpicture}
+    \end{center}
+    There are four states $A$, $B$, $C$ and $D$. From $A$ and $B$, the machine always goes to $C$ at the next rising edge. From $C$, it goes to $D$ if $x = 1$ and to $B$ if $x = 0$. From $D$, it goes back to $C$ if $x = 1$ and to $A$ if $x = 0$. The output is $0$ only in the state $C$.
+\end{eg}
+Remark that the conditions on the edges that leave a state must cover all the values of the inputs, and that only one of them can be true at a time. Otherwise, the next state is not defined.
+
+\subsection{Analysis Algorithm}
+\begin{definition}[State Machine Analysis]
+    The analysis of a given logic circuit has three steps:
+    \begin{citemize}
+        \item Step 1: Determine the next-state function $f$ and the output function $g$.
+        \item Step 2: Use $f$ and $g$ to construct the state/output table.
+        \item Step 3 (optional): Draw the state diagram, which presents the information of the table in a graphical form.
+    \end{citemize}
+\end{definition}
+
+\begin{eg}
+    Let's analyze the state machine implemented by the following circuit:
+    \begin{center}
+        \begin{adjustbox}{max width=\textwidth}
+            \begin{tikzpicture}
+                \node[andgate] (a) at (0, 0) {};
+                \node[orgate] (o) at (5.6, 0) {};
+                \node[orgate] (g) at (10.8, 1.2) {};
+                \dff{f1}{(2.5, -0.45)}{}
+                \dff{f2}{(8, -0.45)}{}
+                % Next state
+                \draw (a.output) -- node[above] {\small $D_1$} (f1-D);
+                \draw (o.output) -- node[above] {\small $D_2$} (f2-D);
+                % First flip-flop
+                \draw (f1-Qn) -- (3.85, -0.9) -- (3.85, 0.9) -- (-1, 0.9) |- (a.input 1);
+                \draw (f1-Q) -- (4.2, 0) |- (g.input 1);
+                \node[above] at (3.45, 0) {\small $Q_1$};
+                % Second flip-flop
+                \draw (f2-Qn) -- (9.1, -0.9) node[junction] {} -- (9.9, -0.9) |- (g.input 2);
+                \draw (9.1, -0.9) -- (9.1, -1.6) -- (4.6, -1.6) |- (o.input 2);
+                \draw (f2-Q) -- node[above, pos=0.45] {\small $Q_2$} (9.5, 0) -- (9.5, -2) -- (-1, -2) |- (a.input 2);
+                % Input, output and clock
+                \draw (-1.6, 1.9) node[left] {$x$} -- (4.6, 1.9) |- (o.input 1);
+                \draw (g.output) -- ++(0.4, 0) node[right] {$z$};
+                \draw (-1.6, -2.4) node[left] {$Clk$} -- (1.5, -2.4) node[junction] {} |- (f1-clk);
+                \draw (1.5, -2.4) -- (7, -2.4) |- (f2-clk);
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    Step 1: The next value of a flip-flop is the value of its input $D$. We denote the next values of the state variables by $Q_1^*$ and $Q_2^*$. By reading the inputs of the gates, we have:
+    \begin{align*}
+        Q_1^* &= D_1 = f_1(x, Q_1, Q_2) = \overline{Q_1} \cdot Q_2 \\
+        Q_2^* &= D_2 = f_2(x, Q_1, Q_2) = x + \overline{Q_2} \\
+        z &= g(Q_1, Q_2) = Q_1 + \overline{Q_2}
+    \end{align*}
+    Since the output $z$ does not depend on $x$, this is a Moore state machine. \\
+    Step 2: Let's evaluate these expressions for every combination of the state variables and the input:
+    \[
+        \begin{array}{cc|c|cc|c}
+            Q_2 & Q_1 & x & Q_2^* & Q_1^* & z \\
+            \hline
+            0 & 0 & 0 & 1 & 0 & 1 \\
+            0 & 1 & 0 & 1 & 0 & 1 \\
+            1 & 0 & 0 & 0 & 1 & 0 \\
+            1 & 1 & 0 & 0 & 0 & 1 \\
+            0 & 0 & 1 & 1 & 0 & 1 \\
+            0 & 1 & 1 & 1 & 0 & 1 \\
+            1 & 0 & 1 & 1 & 1 & 0 \\
+            1 & 1 & 1 & 1 & 0 & 1
+        \end{array}
+    \]
+    The output is the same in the two halves of the table. Thus, we can write one line per state, with one column of next states for each value of $x$. We also give names to the states: $00 \to A$, $01 \to B$, $10 \to C$ and $11 \to D$. We have:
+    \[
+        \begin{array}{c|c|c|c}
+            Q_2 Q_1 & \multicolumn{2}{c|}{Q_2^* Q_1^*} & z \\
+             & x = 0 & x = 1 & \\
+            \hline
+            00 & 10 & 10 & 1 \\
+            01 & 10 & 10 & 1 \\
+            10 & 01 & 11 & 0 \\
+            11 & 00 & 10 & 1
+        \end{array}
+        \quad \text{which becomes} \quad
+        \begin{array}{c|c|c|c}
+            S & \multicolumn{2}{c|}{S^*} & z \\
+             & x = 0 & x = 1 & \\
+            \hline
+            A & C & C & 1 \\
+            B & C & C & 1 \\
+            C & B & D & 0 \\
+            D & A & C & 1
+        \end{array}
+    \]
+    Step 3: We draw one node per state, and one edge per transition. When the next state is the same for both values of $x$, the label is $1$. The result is exactly the state diagram of the previous example.
+\end{eg}
+In practice, we design state machines more often than we analyze them.
+
+\section{Finite State Machines in Verilog}
+\begin{definition}[Three-Block Model]
+    In Verilog, a finite state machine is described with three \texttt{always} blocks, one for each part of its structure. With the input \texttt{X}, the output \texttt{Z}, the current state \texttt{S} and the next state \texttt{S\_next}, we have:
+\begin{verilog}
+// Next-state logic (combinational)
+always @ (*) begin
+    S_next = ...    // function of S and X
+end
+// State memory (sequential)
+always @ (posedge CLK) begin
+    S <= S_next;
+end
+// Output logic (combinational)
+always @ (*) begin
+    Z = ...         // function of S (Moore), or of S and X (Mealy)
+end
+\end{verilog}
+\end{definition}
+The two combinational blocks use blocking assignments, and the state memory uses nonblocking assignments. The sensitivity list of the state memory has to be adjusted when there is, for example, an asynchronous reset.
+
+\begin{eg}
+    Let's describe the circuit of the previous section in Verilog. We found $D_1 = \overline{Q_1} \cdot Q_2$, $D_2 = x + \overline{Q_2}$ and $z = Q_1 + \overline{Q_2}$. Thus, we have:
+\begin{verilog}
+module fsm_example1 (
+    input x,
+    input CLK,
+    output reg z
+);
+    reg [2:1] D, Q;
+
+    // Next-state logic
+    always @ (*) begin
+        D[1] = ~Q[1] & Q[2];
+        D[2] = x | ~Q[2];
+    end
+    // State memory
+    always @ (posedge CLK) begin
+        Q <= D;
+    end
+    // Output logic
+    always @ (*) begin
+        z = Q[1] | ~Q[2];
+    end
+endmodule
+\end{verilog}
+    The range \texttt{[2:1]} gives to the bits the same indices as in the circuit.
+\end{eg}
+This description needs the Boolean expressions of $f$ and $g$. It is also possible to describe the state diagram directly, and to let the tools find the expressions.
