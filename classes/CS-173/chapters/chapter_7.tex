@@ -265,3 +265,560 @@ endmodule
     The range \texttt{[2:1]} gives to the bits the same indices as in the circuit.
 \end{eg}
 This description needs the Boolean expressions of $f$ and $g$. It is also possible to describe the state diagram directly, and to let the tools find the expressions.
+
+\begin{eg}
+    Consider the state diagram of an FSM with a $1$-bit input $w$ and a $1$-bit output $z$:
+    \begin{center}
+        \begin{tikzpicture}[>=Stealth]
+            \node[state, minimum size=1.5cm] (A) at (0, 0) {\small $A / z = 0$};
+            \node[state, minimum size=1.5cm] (B) at (4.4, 0) {\small $B / z = 0$};
+            \node[state, minimum size=1.5cm] (C) at (8.8, 0) {\small $C / z = 1$};
+            \draw[->] (-1, 1.5) node[above] {$Reset$} -- (A);
+            \draw[->] (A) edge[loop below] node {$w = 0$} (A);
+            \draw[->] (A) to[bend left=15] node[above] {$w = 1$} (B);
+            \draw[->] (B) to[bend left=15] node[below] {$w = 0$} (A);
+            \draw[->] (B) -- node[above] {$w = 1$} (C);
+            \draw[->] (C) edge[loop below] node {$w = 1$} (C);
+            \draw[->] (C) to[out=130, in=50] node[above] {$w = 0$} (A);
+        \end{tikzpicture}
+    \end{center}
+    The output is written in the nodes, thus this is a Moore state machine. Since there are three states, at least two bits are required to represent them. The signal $Reset$ is, for example, synchronous and active high. Strictly speaking, there should be an edge from every state to $A$ for an active $Reset$, but only one arrow is drawn. \\
+    From the state diagram, we fill in the state/output table:
+    \[
+        \begin{array}{c|c|c|c}
+            S & \multicolumn{2}{c|}{S^*} & z \\
+             & w = 0 & w = 1 & \\
+            \hline
+            A & A & B & 0 \\
+            B & A & C & 0 \\
+            C & A & C & 1
+        \end{array}
+    \]
+    Then, each line of the table becomes one case of the next-state logic:
+\begin{verilog}
+module fsm_Moore (
+    input w, CLK, Reset,
+    output reg z
+);
+    reg [1:0] S_next, S;
+    parameter A = 2'b00, B = 2'b01, C = 2'b10; // states
+
+    // Next-state logic
+    always @ (*) begin
+        S_next = S; // initialization
+        case (S)
+            A: if (w == 0) S_next = A;
+               else        S_next = B;
+            B: if (w == 0) S_next = A;
+               else        S_next = C;
+            C: if (w == 0) S_next = A;
+               else        S_next = C;
+            default:       S_next = A; // for the unused code 2'b11
+        endcase
+    end
+    // State memory
+    always @ (posedge CLK) begin
+        if (Reset == 1) S <= A;
+        else            S <= S_next;
+    end
+    // Output logic
+    always @ (*) begin
+        z = (S == C);
+    end
+endmodule
+\end{verilog}
+    The encoding of the states is written only once, in the \texttt{parameter} line. The rest of the module uses the names of the states.
+\end{eg}
+Remark the assignment \texttt{S\_next = S} at the beginning of the next-state logic. It gives a value to \texttt{S\_next} in all cases, even if a branch is forgotten in the \texttt{case} statement. Without a value in every branch, the tools would infer a latch, and the block would not be combinational anymore. The \texttt{default} branch brings the machine back to a known state if it ever reaches an unused code.
+
+\begin{eg}
+    Consider now the state diagram of another FSM with the same input and output:
+    \begin{center}
+        \begin{tikzpicture}[>=Stealth]
+            \node[state] (A) at (0, 0) {$A$};
+            \node[state] (B) at (4.4, 0) {$B$};
+            \draw[->] (-0.8, 1.3) node[above] {$Reset$} -- (A);
+            \draw[->] (A) edge[loop left] node {$w = 0 / z = 0$} (A);
+            \draw[->] (A) to[bend left=25] node[above] {$w = 1 / z = 0$} (B);
+            \draw[->] (B) to[bend left=25] node[below] {$w = 0 / z = 0$} (A);
+            \draw[->] (B) edge[loop right] node {$w = 1 / z = 1$} (B);
+        \end{tikzpicture}
+    \end{center}
+    The output is written on the edges, thus this is a Mealy state machine. One bit is enough for the two states. This time, the signal $Reset$ is asynchronous and active high. The state/output table is:
+    \[
+        \begin{array}{c|c|c|c}
+            S & w & S^* & z \\
+            \hline
+            A & 0 & A & 0 \\
+            A & 1 & B & 0 \\
+            B & 0 & A & 0 \\
+            B & 1 & B & 1
+        \end{array}
+    \]
+    We cannot write one line per state here, since every combination of $S$ and $w$ may lead to a different output. In Verilog, we have:
+\begin{verilog}
+module fsm_Mealy (
+    input w, CLK, Reset,
+    output reg z
+);
+    reg S_next, S;
+    parameter A = 1'b0, B = 1'b1; // states
+
+    // Next-state logic
+    always @ (*) begin
+        S_next = S; // initialization
+        case (S)
+            A: if (w == 0) S_next = A;
+               else        S_next = B;
+            B: if (w == 0) S_next = A;
+               else        S_next = B;
+            default:       S_next = A;
+        endcase
+    end
+    // State memory
+    always @ (posedge CLK or posedge Reset) begin
+        if (Reset == 1) S <= A;
+        else            S <= S_next;
+    end
+    // Output logic
+    always @ (*) begin
+        if ((S == B) && (w == 1)) z = 1'b1;
+        else                      z = 1'b0;
+    end
+endmodule
+\end{verilog}
+    There are two differences with the Moore state machine. The output logic uses the input \texttt{w}, and the sensitivity list of the state memory contains \texttt{posedge Reset}, since the reset is asynchronous.
+\end{eg}
+Both machines detect two consecutive ones on $w$. The Mealy state machine needs one state less, but its output follows the input within the clock period.
+
+% Example added, not from the course
+\begin{eg}
+    Let's compare the outputs of the two previous machines for the same input $w$. Both start in the state $A$, and $w$ changes shortly after the rising edges of the clock:
+    \begin{center}
+        \begin{tikzpicture}[xscale=1.25, yscale=0.95]
+            \foreach \t in {0.5, 1.5, ..., 6.5} {
+                \draw[dashed, thin, opacity=0.5] (\t, -4.1) -- (\t, 0.6);
+            }
+            \clockwave{0}{$Clk$}{1}{7}
+            \wave{-0.8}{$w$}{0}{0.7,1.7,2.7,5.7}{7}
+            \buswave{-1.6}{$S$ (Moore)}{0/1.5/$A$,1.5/2.5/$B$,2.5/3.5/$A$,3.5/4.5/$B$,4.5/6.5/,6.5/7/$A$}
+            \node at (5, -1.35) {\scriptsize $C$};
+            \wave{-2.4}{$z$ (Moore)}{0}{4.5,6.5}{7}
+            \buswave{-3.2}{$S$ (Mealy)}{0/1.5/$A$,1.5/2.5/$B$,2.5/3.5/$A$,3.5/6.5/$B$,6.5/7/$A$}
+            \wave{-4}{$z$ (Mealy)}{0}{1.5,1.7,3.5,5.7}{7}
+        \end{tikzpicture}
+    \end{center}
+    The Moore output is $1$ after the rising edge that samples the second consecutive one, and it changes only at the rising edges. The Mealy output is $1$ one clock cycle earlier, as soon as the state is $B$ and $w = 1$. However, it also has a short pulse after the second rising edge, because the state changes before $w$ does.
+\end{eg}
+
+\section{State Machine Synthesis}
+The synthesis is the opposite of the analysis: we start from a description of the behavior, and we look for a circuit. This is the most common scenario in practice.
+
+\begin{definition}[State Machine Synthesis]
+    The design of a finite state machine has the following steps:
+    \begin{citemize}
+        \item Identify the inputs and the outputs.
+        \item Draw the state diagram.
+        \item Construct the state table: select the state encoding, rewrite the table with the encoded states, and write the logic expressions for the next state.
+        \item Construct the output table: select the output encoding, and write the logic expressions for the outputs.
+        \item Construct the equivalent logic circuit, as a drawing or in Verilog.
+    \end{citemize}
+\end{definition}
+
+\begin{definition}[State Encoding]
+    A state encoding assigns a distinct binary vector to each state of a finite state machine.
+\end{definition}
+The choice of the encoding has an impact on the implementation, since it changes the logic expressions of the next state and of the outputs. In practice, we prefer to let the tools infer the best encoding.
+
+\subsection{Traffic Light Controller}
+\begin{eg}
+    Let's design a controller for the traffic lights at the crossing of an avenue and a boulevard:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \draw (-0.8, 2.2) |- (-3, 0.8) (0.8, 2.2) |- (3, 0.8);
+            \draw (-0.8, -2.2) |- (-3, -0.8) (0.8, -2.2) |- (3, -0.8);
+            \node[above] at (0, 2.2) {Avenue};
+            \node[left] at (-3, 0) {Boulevard};
+            \node[primary] at (0, 1.3) {$T_A$};
+            \node[primary] at (0, -1.3) {$T_A$};
+            \node[primary] at (-1.6, 0) {$T_B$};
+            \node[primary] at (1.6, 0) {$T_B$};
+            \node[draw=secondary, thick] at (-1.4, 1.5) {$L_A$};
+            \node[draw=secondary, thick] at (1.4, -1.5) {$L_A$};
+            \node[draw=secondary, thick] at (1.8, 1.5) {$L_B$};
+            \node[draw=secondary, thick] at (-1.8, -1.5) {$L_B$};
+        \end{tikzpicture}
+    \end{center}
+    The sensors $T_A$ and $T_B$ are active when there is traffic on the avenue and on the boulevard. The signals $L_A$ and $L_B$ control the lights of the two roads. The first step is to identify the inputs and the outputs:
+    \begin{citemize}
+        \item The inputs are the two $1$-bit signals $T_A$ and $T_B$, the clock $Clk$, and a synchronous reset $CLR$ that clears the state memory.
+        \item The outputs are $L_A$ and $L_B$. They have several bits each, since a light can be red, yellow or green.
+    \end{citemize}
+    The second step is to draw the state diagram. A light stays green as long as there is traffic on its road. Then, it is yellow for one clock cycle, and the other road gets the green light:
+    \begin{center}
+        \begin{tikzpicture}[>=Stealth, every node/.style={font=\small}]
+            \node[state, minimum size=2.1cm] (s0) at (0, 0) {$S_0$\\$L_A$: green\\$L_B$: red};
+            \node[state, minimum size=2.1cm] (s1) at (4.6, 0) {$S_1$\\$L_A$: yellow\\$L_B$: red};
+            \node[state, minimum size=2.1cm] (s2) at (4.6, -3.4) {$S_2$\\$L_A$: red\\$L_B$: green};
+            \node[state, minimum size=2.1cm] (s3) at (0, -3.4) {$S_3$\\$L_A$: red\\$L_B$: yellow};
+            \draw[->] (-1.5, 1.4) node[above] {$CLR$} -- (s0);
+            \draw[->] (s0) edge[loop left] node {$T_A$} (s0);
+            \draw[->] (s0) -- node[above] {$\overline{T_A}$} (s1);
+            \draw[->] (s1) -- node[right] {$1$} (s2);
+            \draw[->] (s2) edge[loop right] node {$T_B$} (s2);
+            \draw[->] (s2) -- node[above] {$\overline{T_B}$} (s3);
+            \draw[->] (s3) -- node[left] {$1$} (s0);
+        \end{tikzpicture}
+    \end{center}
+    The outputs depend only on the state, thus this is a Moore state machine.
+\end{eg}
+
+\begin{eg}
+    Let's continue with the state table of the traffic light controller. In the tables, $\text{x}$ stands for both values $0$ and $1$. From the state diagram, we have the table on the left. Since there are four states, two bits are enough, and we choose the encoding $S_0 = 00$, $S_1 = 01$, $S_2 = 10$ and $S_3 = 11$. By replacing the names of the states, we get the table on the right:
+    \[
+        \begin{array}{c|cc|c}
+            S & T_A & T_B & S^* \\
+            \hline
+            S_0 & 1 & \text{x} & S_0 \\
+            S_0 & 0 & \text{x} & S_1 \\
+            S_1 & \text{x} & \text{x} & S_2 \\
+            S_2 & \text{x} & 1 & S_2 \\
+            S_2 & \text{x} & 0 & S_3 \\
+            S_3 & \text{x} & \text{x} & S_0
+        \end{array}
+        \qquad \qquad
+        \begin{array}{c|cc|c}
+            Q_1 Q_0 & T_A & T_B & Q_1^* Q_0^* \\
+            \hline
+            00 & 1 & \text{x} & 00 \\
+            00 & 0 & \text{x} & 01 \\
+            01 & \text{x} & \text{x} & 10 \\
+            10 & \text{x} & 1 & 10 \\
+            10 & \text{x} & 0 & 11 \\
+            11 & \text{x} & \text{x} & 00
+        \end{array}
+    \]
+    We have $Q_1^* = 1$ in the states $01$ and $10$, for all values of the inputs. We have $Q_0^* = 1$ in the state $00$ if $T_A = 0$, and in the state $10$ if $T_B = 0$. Therefore, the next-state logic is:
+    \begin{align*}
+        Q_1^* &= D_1 = \overline{Q_1} Q_0 + Q_1 \overline{Q_0} = Q_1 \oplus Q_0 \\
+        Q_0^* &= D_0 = \overline{Q_1} \, \overline{Q_0} \, \overline{T_A} + Q_1 \overline{Q_0} \, \overline{T_B}
+    \end{align*}
+\end{eg}
+
+\begin{eg}
+    Let's construct the output table of the traffic light controller. Since a light has three possible values, two bits are required for each output: $L_{A1} L_{A0}$ for $L_A$ and $L_{B1} L_{B0}$ for $L_B$. We choose the encoding on the left. For example, if $L_A$ is green, then $L_{A1} = 0$ and $L_{A0} = 0$. This gives the output table on the right:
+    \[
+        \begin{array}{c|c}
+            \text{Output} & \text{Encoding} \\
+            \hline
+            \text{green} & 00 \\
+            \text{yellow} & 01 \\
+            \text{red} & 10
+        \end{array}
+        \qquad \qquad
+        \begin{array}{c|cc|cc}
+            Q_1 Q_0 & L_{A1} & L_{A0} & L_{B1} & L_{B0} \\
+            \hline
+            00 & 0 & 0 & 1 & 0 \\
+            01 & 0 & 1 & 1 & 0 \\
+            10 & 1 & 0 & 0 & 0 \\
+            11 & 1 & 0 & 0 & 1
+        \end{array}
+    \]
+    By reading the columns, the output logic is:
+    \begin{align*}
+        L_{A1} &= Q_1 & L_{B1} &= \overline{Q_1} \\
+        L_{A0} &= \overline{Q_1} Q_0 & L_{B0} &= Q_1 Q_0
+    \end{align*}
+\end{eg}
+We now have all the expressions of the controller, and we can write its Verilog description.
+
+\begin{eg}
+    With the logic expressions, the three blocks of the traffic light controller are:
+\begin{verilog}
+module traffic_light_ctrl (
+    input TA, TB, CLR, CLK,
+    output reg [1:0] LA, LB
+);
+    reg [1:0] D, Q;
+
+    // Next-state logic
+    always @ (*) begin
+        D[1] = Q[0] ^ Q[1];
+        D[0] = (~Q[1] & ~Q[0] & ~TA)
+             | (Q[1] & ~Q[0] & ~TB);
+    end
+    // State memory
+    always @ (posedge CLK) begin
+        if (CLR == 1) Q <= 0;
+        else          Q <= D;
+    end
+    // Output logic
+    always @ (*) begin
+        LA[1] = Q[1];  LA[0] = ~Q[1] & Q[0];
+        LB[1] = ~Q[1]; LB[0] = Q[1] & Q[0];
+    end
+endmodule
+\end{verilog}
+    This description is correct, but it is difficult to read: the states and the colors do not appear in the code.
+\end{eg}
+
+\begin{eg}
+    The preferred description of the traffic light controller uses parameters for the states and for the colors, and follows the state diagram:
+\begin{verilog}
+module traffic_light_ctrl (
+    input TA, TB, CLR, CLK,
+    output reg [1:0] LA, LB
+);
+    reg [1:0] S, S_next;
+
+    parameter S0 = 2'b00, S1 = 2'b01, S2 = 2'b10, S3 = 2'b11;
+    parameter GREEN = 2'b00, YELLOW = 2'b01, RED = 2'b10;
+
+    // Next-state logic
+    always @ (*) begin
+        S_next = S; // initialization
+        case (S)
+            S0: if (!TA) S_next = S1;
+            S1: S_next = S2;
+            S2: if (!TB) S_next = S3;
+            S3: S_next = S0;
+            default: S_next = S0;
+        endcase
+    end
+    // State memory
+    always @ (posedge CLK) begin
+        if (CLR) S <= S0;
+        else     S <= S_next;
+    end
+    // Output logic
+    always @ (*) begin
+        LA = RED; // initialization
+        LB = RED; // initialization
+        case (S)
+            S0: begin LA = GREEN;  LB = RED;    end
+            S1: begin LA = YELLOW; LB = RED;    end
+            S2: begin LA = RED;    LB = GREEN;  end
+            S3: begin LA = RED;    LB = YELLOW; end
+            default: begin LA = RED; LB = RED; end
+        endcase
+    end
+endmodule
+\end{verilog}
+    In the states \texttt{S0} and \texttt{S2}, there is no \texttt{else}: if there is still traffic, \texttt{S\_next} keeps its initial value \texttt{S}, and the machine stays in the same state. The outputs are also initialized, with the safest value: both lights are red.
+\end{eg}
+To change the encoding of the states or of the colors, it is enough to change the parameters.
+
+\subsection{Serial Adder}
+\begin{definition}[Serial Adder]
+    A serial adder is a sequential circuit that adds two numbers one pair of bits at a time, starting with the least significant bits. It produces one bit of the sum per clock cycle.
+\end{definition}
+Fast adders are complex and expensive. If the speed is not a priority, the serial adder is a cost-effective alternative.
+
+% TODO: source initializes the timer to 9 (1001) and lets Run stay active for nine cycles, but the sum output of the FSM on slides 47-51 is combinational, so the ninth shift gives 2E instead of 5D (simulated), corrected to 8 (1000) - w9c1, slides 37-41
+\begin{eg}
+    Let's design a serial adder for two $8$-bit numbers $A$ and $B$. We use the following building blocks:
+    \begin{citemize}
+        \item Shift-right registers with a parallel input that is taken when LOAD is active, a serial input IN, a serial output, and an input EN that enables the shifting.
+        \item A down counter, used as a timer, with a parallel input that is taken when LOAD is active, and an input EN that enables the counting.
+        \item A small FSM that adds two bits and remembers the carry.
+    \end{citemize}
+    All these parts share the clock $Clk$ and a signal $INIT$ that starts a new addition. The circuit works as follows:
+    \begin{citemize}
+        \item While $INIT = 1$, the operands are loaded in the shift registers, the register of the sum is set to $0$, and the timer is set to $8$, the number of pairs of bits to add.
+        \item Then, in each clock cycle, the shift registers release the next bits $x$ and $y$ of $A$ and $B$. The FSM computes the bit $s$ of the sum, which is shifted into the register of the sum. The timer decreases by one.
+        \item The signal $Run$ is the OR of the bits of the timer. While $Run = 1$, the timer and the register of the sum are enabled. When the timer reaches $0000$, we have $Run = 0$, and the sum does not change anymore.
+    \end{citemize}
+    The block diagram of the circuit is:
+    \begin{center}
+        \begin{adjustbox}{max width=\textwidth}
+            \begin{tikzpicture}[>=Stealth, pin label/.style={right, inner sep=2pt, font=\scriptsize}]
+                % Shift registers, from left to right: A, B and Sum
+                \foreach \x/\y in {0/0, 0/-3.6, 9/-4.2} {
+                    \draw[primary, thick] (\x-1.2, \y-1) rectangle (\x+1.2, \y+1);
+                    \node[pin label] at (\x-1.2, \y+0.7) {EN};
+                    \node[pin label] at (\x-1.2, \y+0.25) {IN};
+                    \node[pin label] at (\x-1.2, \y-0.2) {LOAD};
+                    \draw[thick] (\x-1.2, \y-0.8) -- (\x-0.95, \y-0.65) -- (\x-1.2, \y-0.5);
+                    \node at (\x+0.4, \y-0.65) {\small Shifter};
+                }
+                % Counter
+                \draw[primary, thick] (7.7, 0.1) rectangle (10.3, 2.1);
+                \node[pin label] at (7.7, 1.6) {LOAD};
+                \draw[thick] (7.7, 0.95) -- (7.95, 1.1) -- (7.7, 1.25);
+                \node[pin label] at (7.7, 0.6) {EN};
+                \node at (9.4, 1.1) {\small Counter};
+                % Parallel inputs and outputs
+                \draw[bus, ->] (0, 1.7) node[above] {$A$} -- (0, 1);
+                \draw[bus, ->] (0, -1.9) node[above] {$B$} -- (0, -2.6);
+                \draw[bus, ->] (9, 2.8) node[above] {$1000$} -- (9, 2.1);
+                \draw[bus, ->] (9.8, -2.5) node[above] {$0$} -- (9.8, -3.2);
+                \draw[bus, ->] (9, -5.2) -- (9, -5.9) node[below] {$Sum$};
+                % Constants
+                \foreach \y in {0, -3.6} {
+                    \draw (-1.2, \y+0.7) -- (-1.5, \y+0.7) node[left, inner sep=1.5pt] {\scriptsize $1$};
+                    \draw (-1.2, \y+0.25) -- (-1.5, \y+0.25) node[left, inner sep=1.5pt] {\scriptsize $0$};
+                }
+                % Adder FSM
+                \node[block, minimum width=1.6cm, minimum height=1.7cm] (f) at (4, -1.8) {Adder\\FSM};
+                \draw[->] (1.2, 0) -- node[above] {\small $x$} (2.3, 0) |- (3.2, -1.4);
+                \draw[->] (1.2, -3.6) -- node[above] {\small $y$} (2.3, -3.6) |- (3.2, -2.2);
+                % Sum bit
+                \draw (4.8, -1.8) -- node[above, pos=0.3] {\small $s$} (6.7, -1.8) |- (7.8, -3.95);
+                % Run
+                \node[orgate, logic gate inputs=nnnn, rotate=-90, minimum height=1.1cm] (r) at (9, -0.9) {};
+                \foreach \i in {1, ..., 4} {
+                    \draw (r.input \i) -- (r.input \i |- 0, 0.1);
+                }
+                \draw (r.output) -- ++(0, -0.35) coordinate (ro) -- node[above] {\small $Run$} (7.2, 0 |- ro) coordinate (rj) node[junction] {};
+                \draw (rj) |- (7.7, 0.6);
+                \draw (rj) |- (7.8, -3.5);
+                % Clock
+                \draw (-2.9, -6) node[left] {$Clk$} -- (-2.2, -6) node[junction] {} -- (4.4, -6) node[junction] {} -- (5.7, -6) -- (5.7, -4.85) node[junction] {} -- (5.7, 1.1) -- (7.7, 1.1);
+                \draw (-2.2, -6) -- (-2.2, -4.25) node[junction] {} -- (-2.2, -0.65) -- (-1.2, -0.65);
+                \draw (-2.2, -4.25) -- (-1.2, -4.25);
+                \draw[->] (4.4, -6) -- (4.4, -2.65);
+                \draw (5.7, -4.85) -- (7.8, -4.85);
+                % Init
+                \draw (-2.9, -6.6) node[left] {$INIT$} -- (-2.6, -6.6) node[junction] {} -- (3.6, -6.6) node[junction] {} -- (6.2, -6.6) -- (6.2, -4.4) node[junction] {} -- (6.2, 1.6) -- (7.7, 1.6);
+                \draw (-2.6, -6.6) -- (-2.6, -3.8) node[junction] {} -- (-2.6, -0.2) -- (-1.2, -0.2);
+                \draw (-2.6, -3.8) -- (-1.2, -3.8);
+                \draw[->] (3.6, -6.6) -- (3.6, -2.65);
+                \draw (6.2, -4.4) -- (7.8, -4.4);
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+\end{eg}
+Remark that the number of clock cycles is chosen such that all the eight bits of the sum are stored in the register, one per cycle. If the output $s$ is first stored in a flip-flop, every bit of the sum arrives one cycle later. In this case, nine cycles are required, and the timer must be initialized to $1001$.
+
+\begin{eg}
+    Let's design the FSM of the serial adder. To compute one bit of the sum, we need the two bits $x$ and $y$, and the carry of the previous addition. Thus, two states are enough: $S_0$ when the carry is $0$, and $S_1$ when the carry is $1$. In these states, we have:
+    \[
+        S_0: \quad s = x \oplus y \oplus 0 = x \oplus y \quad \text{and} \quad S_1: \quad s = x \oplus y \oplus 1 = \overline{x \oplus y}
+    \]
+    When $INIT = 1$, new operands are loaded and a new addition begins. The first carry is $0$, thus the machine must go to $S_0$ or stay in it. When $INIT = 0$, the addition is in progress:
+    \begin{citemize}
+        \item In $S_0$, the next carry is $1$ only if $x = 1$ and $y = 1$.
+        \item In $S_1$, the next carry is $0$ only if $x = 0$ and $y = 0$.
+    \end{citemize}
+    The state diagram is:
+    \begin{center}
+        \begin{tikzpicture}[>=Stealth]
+            \node[state, minimum size=1.7cm] (s0) at (0, 0) {$S_0$\\\small $s = x \oplus y$};
+            \node[state, minimum size=1.7cm] (s1) at (5.4, 0) {$S_1$\\\small $s = \overline{x \oplus y}$};
+            \draw[->] (s0) edge[loop above] node {$INIT + \overline{x} + \overline{y}$} (s0);
+            \draw[->] (s0) to[bend left=18] node[above] {$\overline{INIT} \cdot x \cdot y$} (s1);
+            \draw[->] (s1) to[bend left=18] node[below] {$INIT + \overline{x} \cdot \overline{y}$} (s0);
+            \draw[->] (s1) edge[loop above] node {$\overline{INIT} \cdot (x + y)$} (s1);
+        \end{tikzpicture}
+    \end{center}
+    The function of the output is written in the nodes to keep the edges readable. However, this is a Mealy state machine, since $s$ depends on the inputs $x$ and $y$. For $INIT = 0$, the state/output table is:
+    \[
+        \begin{array}{c|cccc|cccc}
+            S & \multicolumn{4}{c|}{S^* \text{ for } xy =} & \multicolumn{4}{c}{s \text{ for } xy =} \\
+             & 00 & 01 & 10 & 11 & 00 & 01 & 10 & 11 \\
+            \hline
+            S_0 & S_0 & S_0 & S_0 & S_1 & 0 & 1 & 1 & 0 \\
+            S_1 & S_0 & S_1 & S_1 & S_1 & 1 & 0 & 0 & 1
+        \end{array}
+    \]
+    For $INIT = 1$, the outputs are the same, but the next state is always $S_0$.
+\end{eg}
+
+\begin{eg}
+    In Verilog, the signal $INIT$ is a synchronous reset of the adder FSM:
+\begin{verilog}
+module serialadderfsm (
+    input a, b, init, clk,
+    output reg sum
+);
+    parameter S0 = 1'b0, S1 = 1'b1;
+    reg S_next, S;
+
+    // Next-state logic
+    always @ (*) begin
+        S_next = S; // initialization
+        case (S)
+            S0: begin
+                if (a & b) S_next = S1;
+                else       S_next = S0;
+            end
+            S1: begin
+                if (~a & ~b) S_next = S0;
+                else         S_next = S1;
+            end
+            default: S_next = S0;
+        endcase
+    end
+    // State memory, with a synchronous reset
+    always @ (posedge clk) begin
+        if (init) S <= S0;
+        else      S <= S_next;
+    end
+    // Output logic
+    always @ (*) begin
+        if (S == S0) sum = a ^ b;
+        else         sum = ~(a ^ b);
+    end
+endmodule
+\end{verilog}
+    The inputs \texttt{a} and \texttt{b} are the bits $x$ and $y$ of the operands. Since \texttt{init} is handled in the state memory, it does not appear in the next-state logic.
+\end{eg}
+
+% TODO: source shows the timing for a registered sum bit (one more cycle, timer from 1001), redrawn for the combinational output of the FSM and checked by simulation - w9c1, slides 43-44
+\begin{eg}
+    Let's run the serial adder on $A = 0010\,1011_2$ and $B = 0011\,0010_2$. The expected result is:
+    \[
+        \begin{array}{rr}
+            \text{carry} & 0100\,0100_2 \\
+             & 0010\,1011_2 \\
+            + & 0011\,0010_2 \\
+            \hline
+             & 0101\,1101_2
+        \end{array}
+    \]
+    which is $5D_{16}$. The bits are added from the least significant one, and each bit of the sum enters the register from the left. The content of this register is:
+    \begin{align*}
+        0000\,0000 &\to 1000\,0000 \to 0100\,0000 \to 1010\,0000 \to 1101\,0000 \\
+                   &\to 1110\,1000 \to 0111\,0100 \to 1011\,1010 \to 0101\,1101
+    \end{align*}
+    Thus, after eight clock cycles, the register contains the expected sum. The timing diagram is:
+    \begin{center}
+        \begin{adjustbox}{max width=\textwidth}
+            \begin{tikzpicture}[xscale=1.15, yscale=0.95]
+                \foreach \t in {0.5, 1.5, ..., 10.5} {
+                    \draw[dashed, thin, opacity=0.5] (\t, -8.1) -- (\t, -1.7) (\t, -0.2) -- (\t, 0.6);
+                }
+                \clockwave{0}{$Clk$}{1}{11}
+                \unknownwave{-0.8}{0}{0.5}
+                \buswave{-0.8}{$A$}{0.5/2.5/$0010\,1011$}
+                \unknownwave{-0.8}{2.5}{11}
+                \unknownwave{-1.6}{0}{0.5}
+                \buswave{-1.6}{$B$}{0.5/2.5/$0011\,0010$}
+                \unknownwave{-1.6}{2.5}{11}
+                \wave[secondary]{-2.4}{$INIT$}{0}{0.6,1.6}{11}
+                \foreach \y in {-3.2, -4, -4.8, -5.6, -6.4, -7.2, -8} {
+                    \unknownwave{\y}{0}{1.5}
+                }
+                \node[left] at (0, -2.95) {$x$};
+                \node[left] at (0, -3.75) {$y$};
+                \node[left] at (0, -6.95) {$Run$};
+                \begin{scope}[shift={(1.5, 0)}]
+                    \wave{-3.2}{}{1}{2,3,4,5,6}{9.5}
+                    \wave{-4}{}{0}{1,2,4,6}{9.5}
+                    \wave[secondary]{-7.2}{}{1}{8}{9.5}
+                \end{scope}
+                \buswave{-4.8}{$S$}{1.5/3.5/,3.5/4.5/$S_1$,4.5/7.5/$S_0$,7.5/8.5/$S_1$,8.5/11/}
+                \node at (2, -4.55) {\scriptsize $S_0$};
+                \node at (9, -4.55) {\scriptsize $S_0$};
+                \buswave{-5.6}{$s$}{1.5/2.5/1,2.5/3.5/0,3.5/4.5/1,4.5/5.5/1,5.5/6.5/1,6.5/7.5/0,7.5/8.5/1,8.5/9.5/0,9.5/11/}
+                \node at (10, -5.35) {\scriptsize 0};
+                \buswave{-6.4}{Timer}{1.5/2.5/1000,2.5/3.5/0111,3.5/4.5/0110,4.5/5.5/0101,5.5/6.5/0100,6.5/7.5/0011,7.5/8.5/0010,8.5/9.5/0001,9.5/11/}
+                \node at (10, -6.15) {\scriptsize 0000};
+                \buswave{-8}{$Sum$}{1.5/2.5/$00_{16}$,2.5/3.5/$80_{16}$,3.5/4.5/$40_{16}$,4.5/5.5/$A0_{16}$,5.5/6.5/$D0_{16}$,6.5/7.5/$E8_{16}$,7.5/8.5/$74_{16}$,8.5/9.5/$BA_{16}$,9.5/11/}
+                \node at (10, -7.75) {\scriptsize $5D_{16}$};
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    The state is $S_1$ exactly in the two cycles where the carry is $1$. After the last addition, we have $Run = 0$ and the register keeps the value $5D_{16}$.
+\end{eg}
