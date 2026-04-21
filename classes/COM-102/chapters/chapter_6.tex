@@ -1,0 +1,137 @@
+\chapter{Public-Key Cryptography}
+
+We now have the tools to study the RSA cryptosystem. The last ingredient that we need is the Chinese Remainders Theorem, which allows us to replace a calculation modulo $m_1m_2$ by one calculation modulo $m_1$ and one modulo $m_2$.
+
+\section{The Chinese Remainders Theorem}
+Consider a table with $m_1$ rows and $m_2$ columns that we want to fill with the integers $0, 1, 2, \ldots$ We start in the top left corner and we go down along the diagonal. When we leave the table on one side, we enter again from the opposite side. In other words, the integer $k$ is placed in the row $k \text{ mod } m_1$ and in the column $k \text{ mod } m_2$.
+
+\begin{eg}
+    For $m_1 = 4$ and $m_2 = 3$, and for $m_1 = 2$ and $m_2 = 4$, we obtain:
+    \[
+        \begin{array}{c|ccc}
+            & 0 & 1 & 2 \\
+            \hline
+            0 & 0, 12 & 4, 16 & 8, 20 \\
+            1 & 9, 21 & 1, 13 & 5, 17 \\
+            2 & 6, 18 & 10, 22 & 2, 14 \\
+            3 & 3, 15 & 7, 19 & 11, 23
+        \end{array}
+        \qquad \qquad
+        \begin{array}{c|cccc}
+            & 0 & 1 & 2 & 3 \\
+            \hline
+            0 & 0, 4 & & 2, 6 & \\
+            1 & & 1, 5 & & 3, 7
+        \end{array}
+    \]
+    The first table is completely filled by the integers $0, \ldots, 11$, and then we start over with $12$. The second table is never filled, since we start over with $4$ when half of the cells are still empty.
+\end{eg}
+Under which conditions is the table eventually filled? We have $m_1m_2$ numbers, which can be seen as the elements of $\Z/m_1m_2\Z$, to place in $m_1 \times m_2$ cells, which can be seen as the elements of $\Z/m_1\Z \times \Z/m_2\Z$. Hence, the question is whether the following map is a bijection:
+\[
+    \psi: \Z/m_1m_2\Z \to \Z/m_1\Z \times \Z/m_2\Z, \quad [k]_{m_1m_2} \mapsto ([k]_{m_1}, [k]_{m_2})
+\]
+
+\begin{theorem}[Chinese Remainders Theorem]
+    If $m_1$ and $m_2$ are coprime, the map $\psi$ is a bijection. Moreover, it is an isomorphism with respect to $+$ and with respect to $\cdot$. If $m_1$ and $m_2$ are not coprime, then $\psi$ is neither one-to-one nor onto.
+\end{theorem}
+\begin{proof}
+    Suppose first that $m_1$ and $m_2$ are coprime. Let's show that $\psi$ is one-to-one. Suppose that $[k]_{m_1} = [k']_{m_1}$ and $[k]_{m_2} = [k']_{m_2}$. This means that both $m_1$ and $m_2$ divide $k - k'$. Since they are coprime, $m_1m_2$ also divides $k - k'$. Hence $[k]_{m_1m_2} = [k']_{m_1m_2}$, and $\psi$ is one-to-one. Since the domain and the codomain have the same cardinality $m_1m_2$, by the Pigeonhole Principle, $\psi$ is a bijection. \\
+    Let's now show that it is an isomorphism with respect to $+$. We have:
+    \begin{align*}
+        \psi([k]_{m_1m_2} + [l]_{m_1m_2}) &= ([k + l]_{m_1}, [k + l]_{m_2}) \\
+        &= ([k]_{m_1} + [l]_{m_1}, [k]_{m_2} + [l]_{m_2}) \\
+        &= ([k]_{m_1}, [k]_{m_2}) + ([l]_{m_1}, [l]_{m_2}) \\
+        &= \psi([k]_{m_1m_2}) + \psi([l]_{m_1m_2})
+    \end{align*}
+    The proof with respect to $\cdot$ is the same, by replacing $+$ with $\cdot$ everywhere. \\
+    Suppose finally that $\gcd(m_1, m_2) = q > 1$. We can write $m_1 = aq$ and $m_2 = bq$. Consider $k = abq$. We have $0 < k < abq^2 = m_1m_2$, so $[k]_{m_1m_2} \neq [0]_{m_1m_2}$. However, $k = m_1b = m_2a$ is a multiple of both $m_1$ and $m_2$, thus:
+    \[
+        \psi([k]_{m_1m_2}) = ([0]_{m_1}, [0]_{m_2}) = \psi([0]_{m_1m_2})
+    \]
+    Hence $\psi$ is not one-to-one and, by the Pigeonhole Principle, it is not onto either.
+\end{proof}
+
+\begin{eg}
+    For $m_1 = 4$ and $m_2 = 3$, we have $\gcd(4, 3) = 1$, so $\psi$ is an isomorphism. By using the first table of the previous example, we can verify that we obtain the same results in $\Z/12\Z$ and in $\Z/4\Z \times \Z/3\Z$. For the sum, we have:
+    \begin{align*}
+        [8]_{12} + [10]_{12} &= [18]_{12} = [6]_{12} \\
+        ([0]_4, [2]_3) + ([2]_4, [1]_3) &= ([2]_4, [0]_3)
+    \end{align*}
+    and $6$ is indeed in the row $2$ and in the column $0$. For the product, we have:
+    \begin{align*}
+        [8]_{12} \cdot [2]_{12} &= [16]_{12} = [4]_{12} \\
+        ([0]_4, [2]_3) \cdot ([2]_4, [2]_3) &= ([0]_4, [1]_3)
+    \end{align*}
+    and $4$ is indeed in the row $0$ and in the column $1$.
+\end{eg}
+Therefore, if $\gcd(m_1, m_2) = 1$, we can calculate either in $\Z/m_1m_2\Z$ or in $\Z/m_1\Z \times \Z/m_2\Z$, whichever is more convenient.
+
+\begin{eg}
+    Let's find all the solutions of $x^3 = [7]_{12}$ in $\Z/12\Z$. Since $12 = 3 \cdot 4$ and $\gcd(3, 4) = 1$, we can work in $\Z/3\Z \times \Z/4\Z$ and solve:
+    \[
+        (x_1, x_2)^3 = ([7]_3, [7]_4) = ([1]_3, [3]_4)
+    \]
+    This is the same as solving the two equations:
+    \[
+        x_1^3 = [1]_3 \text{ in } \Z/3\Z \quad \text{and} \quad x_2^3 = [3]_4 \text{ in } \Z/4\Z
+    \]
+    By trying all the elements, the cubes in $\Z/3\Z$ are $0, 1, 2$ and the cubes in $\Z/4\Z$ are $0, 1, 0, 3$. Hence the unique solution is $x_1 = [1]_3$ and $x_2 = [3]_4$, which corresponds to $x = [7]_{12}$.
+\end{eg}
+
+\begin{eg}
+    For which $m$ does $([x]_m)^2 = [0]_m$ imply that $[x]_m = [0]_m$? Let's look at three cases. \\
+    For $m = 96 = 2^5 \cdot 3$, this is false. We can take $x = 2^3 \cdot 3 = 24$. We have $24 < 96$, but $24^2 = 576 = 6 \cdot 96$. Hence $[24]_{96} \neq [0]_{96}$ and $([24]_{96})^2 = [0]_{96}$. \\
+    For $m = 97$, this is true. If $[x]_{97} \neq [0]_{97}$, then $[x]_{97}$ has an inverse since $97$ is prime. By multiplying both sides of $[x]_{97}[x]_{97} = [0]_{97}$ by this inverse, we obtain $[x]_{97} = [0]_{97}$, which is a contradiction. \\
+    For $m = 77 = 7 \cdot 11$, the modulus is not prime, but we can use the Chinese Remainders Theorem. We have:
+    \[
+        ([x]_{77})^2 = [0]_{77} \Iff \left(([x]_7)^2, ([x]_{11})^2\right) = ([0]_7, [0]_{11})
+    \]
+    Since $7$ and $11$ are prime, this implies that $[x]_7 = [0]_7$ and $[x]_{11} = [0]_{11}$. Therefore, $[x]_{77} = [0]_{77}$ and the implication is true.
+\end{eg}
+
+\subsection{The Inverse Map}
+The map $\psi$ is easy to compute. For the inverse map, we use Bézout's identity.
+
+\begin{theorem}
+    Let $m_1$ and $m_2$ be coprime, and let $u$ and $v$ be integers such that $1 = m_1u + m_2v$. Let $a = m_2v$ and $b = m_1u$. Then the inverse map of $\psi$ is:
+    \[
+        \psi^{-1}: \Z/m_1\Z \times \Z/m_2\Z \to \Z/m_1m_2\Z, \quad ([k_1]_{m_1}, [k_2]_{m_2}) \mapsto [ak_1 + bk_2]_{m_1m_2}
+    \]
+\end{theorem}
+\begin{proof}
+    Since $a = m_2v = 1 - m_1u$ and $b = m_1u = 1 - m_2v$, we have:
+    \[
+        [a]_{m_1} = [1]_{m_1}, \quad [a]_{m_2} = [0]_{m_2}, \quad [b]_{m_1} = [0]_{m_1}, \quad [b]_{m_2} = [1]_{m_2}
+    \]
+    Hence, for any integers $k_1$ and $k_2$, we have:
+    \begin{align*}
+        \psi([ak_1 + bk_2]_{m_1m_2}) &= ([ak_1 + bk_2]_{m_1}, [ak_1 + bk_2]_{m_2}) \\
+        &= ([k_1]_{m_1}, [k_2]_{m_2})
+    \end{align*}
+\end{proof}
+
+% Example added, not from the course
+\begin{eg}
+    Let's find the element $x \in \Z/77\Z$ such that $[x]_7 = [2]_7$ and $[x]_{11} = [5]_{11}$. The extended Euclidean algorithm gives $1 = 7 \cdot (-3) + 11 \cdot 2$. Hence we have $a = 22$ and $b = -21$. Thus:
+    \[
+        x = [22 \cdot 2 - 21 \cdot 5]_{77} = [-61]_{77} = [16]_{77}
+    \]
+    We verify that $16 = 2 \cdot 7 + 2$ and $16 = 11 + 5$.
+\end{eg}
+
+\subsection{Combination with Fermat's Theorem}
+\begin{theorem}
+    Let $p$ and $q$ be distinct prime numbers and let $k$ be a multiple of both $p - 1$ and $q - 1$. For every integer $a$ and every nonnegative integer $l$, we have:
+    \[
+        ([a]_{pq})^{lk + 1} = [a]_{pq}
+    \]
+\end{theorem}
+\begin{proof}
+    Let's first show that $([a]_p)^{lk + 1} = [a]_p$. If $[a]_p = [0]_p$, this is true. Otherwise, by Euler's Theorem, we have $([a]_p)^{p - 1} = [1]_p$. Since $lk$ is a multiple of $p - 1$, we also have $([a]_p)^{lk} = [1]_p$. By multiplying both sides by $[a]_p$, we obtain the result. \\
+    In the same way, we have $([a]_q)^{lk + 1} = [a]_q$. Therefore:
+    \[
+        \psi\left(([a]_{pq})^{lk + 1}\right) = \left(([a]_p)^{lk + 1}, ([a]_q)^{lk + 1}\right) = ([a]_p, [a]_q) = \psi([a]_{pq})
+    \]
+    Since $p$ and $q$ are coprime, by the Chinese Remainders Theorem, $\psi$ is one-to-one. Hence $([a]_{pq})^{lk + 1} = [a]_{pq}$.
+\end{proof}
+Remark that this theorem holds for all $a$, even for those that are not coprime to $pq$.
