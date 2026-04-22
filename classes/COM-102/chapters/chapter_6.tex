@@ -135,3 +135,169 @@ The map $\psi$ is easy to compute. For the inverse map, we use Bézout's identit
     Since $p$ and $q$ are coprime, by the Chinese Remainders Theorem, $\psi$ is one-to-one. Hence $([a]_{pq})^{lk + 1} = [a]_{pq}$.
 \end{proof}
 Remark that this theorem holds for all $a$, even for those that are not coprime to $pq$.
+
+\section{RSA}
+RSA is the first public-key cryptosystem. It was found by Rivest, Shamir and Adleman in 1977.
+
+\subsection{The Cryptosystem}
+The idea is the following. Suppose that we can find a modulus $m$, an encoding exponent $e$ and a decoding exponent $d$ such that, for all plaintexts $t$:
+\[
+    [(t^e)^d]_m = [t]_m
+\]
+Then $t \mapsto t^e$ can be used to encrypt, and $c \mapsto c^d$ to decrypt.
+
+\begin{eg}
+    A first idea is to choose $m = p$ prime, $e$ such that $\gcd(e, p - 1) = 1$, and $d$ such that $[ed]_{p-1} = [1]_{p-1}$. By Fermat's Theorem, this works. However, it is not secret. Everyone who knows $m$ and $e$ can compute $p - 1 = m - 1$ and find $d$ with the extended Euclidean algorithm.
+\end{eg}
+The solution is to use a product of two primes.
+
+\begin{definition}[RSA]
+    The receiver generates the keys as follows:
+    \begin{citemize}
+        \item Choose at random two large distinct primes $p$ and $q$. The modulus is $m = pq$.
+        \item Let $k$ be a multiple of $p - 1$ and $q - 1$, for example $k = \phi(pq) = (p-1)(q-1)$ or $k = \text{lcm}(p - 1, q - 1)$. It is kept secret.
+        \item Choose the encoding exponent $e$ such that $\gcd(e, k) = 1$.
+        \item With the extended Euclidean algorithm, find a positive decoding exponent $d$ such that $de + kl = 1$ for some integer $l$.
+    \end{citemize}
+    The public key is $(m, e)$ and the private key is $(m, d)$. Then:
+    \begin{citemize}
+        \item To send the plaintext $t \in \Z/m\Z$, the encoder computes the cryptogram $c = t^e \text{ mod } m$.
+        \item To recover the plaintext, the decoder computes $t = c^d \text{ mod } m$.
+    \end{citemize}
+\end{definition}
+A common choice is $e = 65537 = 2^{16} + 1$, which is a prime number. The exponent $e$ does not need to be different for each receiver.
+
+\begin{theorem}
+    The decoder of the RSA cryptosystem always recovers the plaintext, i.e. for all $t \in \Z/m\Z$:
+    \[
+        \left(([t]_m)^e\right)^d = [t]_m
+    \]
+\end{theorem}
+\begin{proof}
+    Since $de + kl = 1$ with $d$, $e$ and $k$ positive, we have $ed = 1 + k(-l)$, where $-l$ is a nonnegative integer. By the previous theorem, we have:
+    \[
+        \left(([t]_m)^e\right)^d = ([t]_m)^{ed} = ([t]_{pq})^{(-l)k + 1} = [t]_{pq} = [t]_m
+    \]
+\end{proof}
+
+\begin{eg}
+    Let's generate a toy key with $p = 3$ and $q = 11$. We have:
+    \begin{citemize}
+        \item $m = 3 \cdot 11 = 33$ and $k = \text{lcm}(2, 10) = 10$.
+        \item We choose $e = 7$, since $\gcd(7, 10) = 1$.
+        \item We find $d = 3$, since $3 \cdot 7 = 21 = 2 \cdot 10 + 1$.
+    \end{citemize}
+    The public key is $(33, 7)$ and the private key is $(33, 3)$. \\
+    Each letter of the alphabet is converted into a number in $\{1, 2, \ldots, 32\}$ with the natural order: a $\mapsto 1$, b $\mapsto 2$, etc. Let's send the letter "b". The plaintext is $t = 2$. The encoder computes:
+    \[
+        c = 2^7 \text{ mod } 33 = 128 \text{ mod } 33 = 29
+    \]
+    Since $29 \equiv -4 \pmod{33}$, the decoder computes:
+    \[
+        t = 29^3 \text{ mod } 33 = (-4)^3 \text{ mod } 33 = -64 \text{ mod } 33 = 2
+    \]
+    which is converted back into the letter "b".
+\end{eg}
+Note that we avoid the plaintext $t = 0$, since its cryptogram is always $c = 0$. In practice, $m$ is very large, and we convert blocks of letters into elements of $\Z/m\Z$.
+
+\subsection{Security}
+The trapdoor one-way function behind RSA is $t \mapsto t^e \text{ mod } m$, and its trapdoor information is $d$. To decrypt without knowing $d$, the possibilities that we know are:
+\begin{citemize}
+    \item Factor $m$ to find $p$ and $q$, then compute $k$ and $d$. This is very hard if $m$ is large.
+    \item Solve $c = x^e$ in $\Z/m\Z$ for $x$. This is also very hard if $m$ is large.
+    \item Guess $k$, $t$ or $d$, which has almost no chance to work.
+\end{citemize}
+Remark that most of the public-key cryptosystems are based on one of two problems: the discrete logarithm (Diffie-Hellman, ElGamal) or the factorization of large integers (RSA).
+
+\section{Authenticity}
+
+\subsection{Digital Signatures}
+We have used trapdoor one-way functions for privacy. They can also be used for authenticity.
+
+\begin{eg}
+    Suppose that Alice wants to prove that a message $t$ really comes from her. Her RSA public key is $(m_A, e_A)$ and her private key is $(m_A, d_A)$. She sends:
+    \[
+        (t, s) \quad \text{with } s = t^{d_A} \text{ mod } m_A
+    \]
+    Everyone can compute $\tilde{t} = s^{e_A} \text{ mod } m_A$ with the public key. If $\tilde{t} = t$, then the message is accepted. Indeed, only Alice knows $d_A$, so nobody else can compute $s$. \\
+    However, with this scheme, the message is sent twice. This is expensive if the message is long.
+\end{eg}
+
+\begin{definition}[Hash Function]
+    A hash function is a many-to-one function that maps a sequence of arbitrary length to a sequence of bits of fixed length (e.g. $200$ bits).
+\end{definition}
+We expect that even the smallest change in the input produces a different output. Ideally, one has to try about $2^{200}$ inputs to hope to find a sequence that produces a given output of $200$ bits.
+
+\begin{definition}[Digital Signature]
+    Let $f_A$ be the trapdoor one-way function of Alice and let $h$ be a hash function, which are both publicly available. The digital signature of the plaintext $t$ is:
+    \[
+        s = f_A^{-1}(h(t))
+    \]
+    and the signed document is $(t, s)$. To verify the signature, Bob checks that:
+    \[
+        h(t) = f_A(s)
+    \]
+\end{definition}
+If the equality holds, Bob trusts that $t$ is authentic, since it is nearly impossible for anybody other than Alice to compute $s$. Moreover, if Alice also wants privacy, she can encrypt $(t, s)$ with the trapdoor one-way function $f_B$ of Bob. The privacy relies on $f_B$ and the authenticity relies on $f_A$.
+
+% Example added, not from the course
+\begin{eg}
+    Let the public key of Alice be $(33, 7)$ and her private key be $(33, 3)$, as in the previous toy key. Suppose that the hash of her document is $h(t) = 4$. The signature is:
+    \[
+        s = 4^3 \text{ mod } 33 = 64 \text{ mod } 33 = 31
+    \]
+    Since $31 \equiv -2 \pmod{33}$, Bob verifies that:
+    \[
+        s^7 \text{ mod } 33 = (-2)^7 \text{ mod } 33 = -128 \text{ mod } 33 = 4 = h(t)
+    \]
+\end{eg}
+
+\subsection{Trusted Agencies}
+How do we know that the directory with the public keys has not been modified?
+
+\begin{eg}
+    Alice asks the public directory for the public key of Bob, and the directory answers "the public key of Bob is $k$". Eve, who controls the channel, replaces this message with "the public key of Bob is $\tilde{k}$", where $\tilde{k}$ is her own public key. Alice then encrypts her message with $\tilde{k}$ and believes that only Bob can decrypt it, but in fact only Eve can.
+\end{eg}
+
+\begin{definition}[Certificate]
+    A certificate is an entry of the public directory that is digitally signed by a trusted agency.
+\end{definition}
+The public key of the trusted agency is distributed once and for all over a channel that cannot be modified. For example, it can be written directly in the hardware. With this key, anybody can verify that the information received from the directory is authentic.
+
+\subsection{Standards}
+The most used cryptographic standards are the following:
+\begin{citemize}
+    \item SHA-1 to SHA-3 (Secure Hash Algorithm) are hash functions.
+    \item DSA (Digital Signature Algorithm) and ECDSA (Elliptic Curve DSA) are used for digital signatures.
+    \item DES (Data Encryption Standard) and AES (Advanced Encryption Standard) are symmetric cryptosystems.
+    \item RSA is a public-key cryptosystem.
+\end{citemize}
+With RSA, we can both encrypt and sign. However, DSA is faster than RSA for signing and gives shorter signatures. The symmetric-key standards are faster than RSA and require less memory. This is why the real protocols combine several of them.
+
+\begin{eg}
+    Let's see how Apple sends an iMessage. When the service is enabled, the device produces a pair of RSA keys and a pair of ECDSA keys. The two public keys are sent to the directory of Apple, called IDS, which stores them with the address of the device. When Alice sends a message $t$ to Bob, her device asks the IDS for the addresses and the RSA public keys of all the devices of Bob. Then, for each of them:
+    \begin{citemize}
+        \item The message $t$ is encrypted using AES with a random symmetric key $k$, which gives $c_t$.
+        \item The key $k$ is encrypted using RSA with the public key of Bob, which gives $c_k$.
+        \item The pair $(c_t, c_k)$ is hashed using SHA-1 and signed using ECDSA with the private key of Alice, which gives $s$.
+        \item The triple $(c_t, c_k, s)$ is sent to the device of Bob by the push notification service of Apple (APNs).
+    \end{citemize}
+    When the device of Bob receives $(c_t, c_k, s)$, it does the following:
+    \begin{citemize}
+        \item It verifies the signature $s$ with the ECDSA public key of Alice.
+        \item It decrypts $c_k$ with the RSA private key of Bob to obtain $k$.
+        \item It decrypts $c_t$ with $k$ to obtain the message $t$.
+    \end{citemize}
+    The notification service can only send short messages. A photo is encrypted using AES with another random key and stored on iCloud. This key, the URL and the hash of the encrypted photo are then sent as part of the message.
+\end{eg}
+
+\begin{eg}
+    HTTPS (Hypertext Transfer Protocol Secure) is the protocol used to exchange data between a browser and a web server. It works as follows:
+    \begin{citemize}
+        \item The browser sends a request, and both sides agree on the algorithms.
+        \item The server sends its certificate, and the browser verifies it.
+        \item The browser chooses a symmetric key and sends it encrypted with the public key of the server.
+        \item Both sides use the symmetric key for the rest of the communication.
+    \end{citemize}
+\end{eg}
+Remark that, in both examples, the public-key cryptography is only used to exchange a symmetric key of a few hundred bits and to sign. The message itself is encrypted with a symmetric-key cryptosystem, since it is more efficient.
