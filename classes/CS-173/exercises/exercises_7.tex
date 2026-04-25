@@ -1,0 +1,807 @@
+\begin{exercise}[Exercise Book, Part II, Exercise 41]
+    Consider the following sequential circuit, where $R$ is an active-low asynchronous reset of the flip-flops:
+    \begin{center}
+        \begin{adjustbox}{max width=\textwidth}
+            \begin{tikzpicture}
+                \node[orgate] (o1) at (4.2, 0.45) {};
+                \node[orgate] (o2) at (4.2, -2.55) {};
+                \node[andgate] (a1) at (2, 0 |- o1.input 1) {};
+                \node[andgate] (a2) at (2, -1.1) {};
+                \node[andgate] (a3) at (2, 0 |- o2.input 2) {};
+                \node[andgate, anchor=input 1] (z) at (10, 0.45) {};
+                \dff{f1}{(6.8, 0)}{}
+                \dff{f2}{(6.8, -3)}{}
+                % Next state
+                \draw (a1.output) -- (o1.input 1);
+                \draw (a3.output) -- (o2.input 2);
+                \draw (a2.output) -- (3.2, -1.1) node[junction] {} |- (o1.input 2);
+                \draw (3.2, -1.1) |- (o2.input 1);
+                \draw (o1.output) -- (f1-D);
+                \node[above] at (5.1, 0.45) {\small $Y_1$};
+                \draw (o2.output) -- (f2-D);
+                \node[above] at (5.1, -2.55) {\small $Y_2$};
+                % Input
+                \draw (0, 0 |- a2.input 1) node[left] {$W$} -- (0.7, 0 |- a2.input 1) node[junction] {} -- (a2.input 1);
+                \draw (0.7, 0 |- a2.input 1) |- (a1.input 2);
+                \draw (0.7, 0 |- a2.input 1) |- (a3.input 1);
+                % Feedback
+                \draw (f1-Qn) -- (8, -0.45) -- (8, 1.5) -- (1.1, 1.5) |- (a1.input 1);
+                \draw (f1-Q) -- (8.9, 0.45) node[junction] {} -- (z.input 1);
+                \node[above] at (7.7, 0.45) {\small $y_1$};
+                \draw (8.9, 0.45) -- (8.9, -5) -- (1.1, -5) |- (a3.input 2);
+                \draw (f2-Q) -- (8.2, -2.55) node[junction] {} -- (9.4, -2.55) |- (z.input 2);
+                \node[above] at (7.7, -2.55) {\small $y_2$};
+                \draw (8.2, -2.55) -- (8.2, -1.8) -- (1.1, -1.8) |- (a2.input 2);
+                \draw (z.output) -- ++(0.4, 0) node[right] {$Z$};
+                % Clock and reset
+                \draw (3.6, -4.1) node[left] {$Clk$} -- (5.9, -4.1) |- (f2-clk);
+                \draw (5.9, -3.45) node[junction] {} |- (f1-clk);
+                \draw (3.6, -4.5) node[left] {$R$} -- (5.6, -4.5) node[junction] {} -- (6.8, -4.5) -- (6.8, -3.96);
+                \draw (5.6, -4.5) |- (6.8, -1.3) -- (6.8, -0.96);
+                \draw (6.8, -0.88) circle (0.08) (6.8, -3.88) circle (0.08);
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the Boolean expressions of $Y_1$, $Y_2$ and $Z$.
+        \item Derive the state/output table, where $y_2 y_1$ is the current state and $Y_2 Y_1$ is the next state.
+        \item What is the functionality of this circuit?
+    \end{enumerate}
+
+    \Answer
+    (a) By reading the inputs of the gates, we have:
+    \begin{align*}
+        Y_1 &= \overline{y_1} \cdot W + y_2 \cdot W \\
+        Y_2 &= y_2 \cdot W + y_1 \cdot W \\
+        Z &= y_1 \cdot y_2
+    \end{align*}
+    (b) If $W = 0$, then $Y_1 = Y_2 = 0$. If $W = 1$, then $Y_1 = \overline{y_1} + y_2$ and $Y_2 = y_1 + y_2$. Thus, the state/output table is:
+    \[
+        \begin{array}{c|c|c|c}
+            y_2 y_1 & \multicolumn{2}{c|}{Y_2 Y_1} & Z \\
+             & W = 0 & W = 1 & \\
+            \hline
+            00 & 00 & 01 & 0 \\
+            01 & 00 & 10 & 0 \\
+            10 & 00 & 11 & 0 \\
+            11 & 00 & 11 & 1
+        \end{array}
+    \]
+    (c) If $W = 0$, the next state is $00$, no matter what the current state is. If $W = 1$, the machine goes from $00$ to $01$, then to $10$, then to $11$, where it stays. The output is $1$ only in the state $11$, which can only be reached if $W = 1$ for three consecutive clock cycles. Therefore, the circuit is a sequence detector for the sequence $111$.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2024, Question 9]
+    Consider the FSM with a $1$-bit input, a $1$-bit output $P$ and the following state diagram:
+    \begin{center}
+        \begin{adjustbox}{max width=\textwidth}
+            \begin{tikzpicture}[>=Stealth]
+                \foreach \i/\p in {0/0, 1/1, 2/0, 3/1, 4/1} {
+                    \node[state, minimum size=1.4cm] (s\i) at (2.7*\i, 0) {$S_{\i}$\\\small $P = \p$};
+                }
+                \draw[->] (s0) to[bend right=30] node[below] {$0$} (s1);
+                \draw[->] (s1) to[bend right=30] node[above] {$0$} (s0);
+                \draw[->] (s1) to[bend right=30] node[below] {$1$} (s2);
+                \draw[->] (s2) to[bend right=30] node[above] {$0$} (s1);
+                \draw[->] (s2) to[bend right=30] node[below] {$1$} (s3);
+                \draw[->] (s3) to[bend right=30] node[above] {$1$} (s2);
+                \draw[->] (s3) -- node[above] {$0$} (s4);
+                \draw[->] (s4) edge[loop right] node {$0$} (s4);
+                \draw[->] (s4) -- (10.8, 1.7) -- node[above] {$1$} (0, 1.7) -- (s0);
+                \draw[->] (s0) -- (0, -1.7) -- node[below] {$1$} (8.1, -1.7) -- (s3);
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    The FSM has been processing input bits for a while, and its current state is unknown. After receiving three more bits, $0$, then $0$, then $1$, it reached a state where $P = 0$. In which state could the FSM have been immediately before receiving these three bits?
+    \begin{citemize}
+        \item $S_1$ or $S_3$ or $S_4$
+        \item $S_0$ or $S_4$
+        \item $S_1$ or $S_2$ or $S_3$
+        \item $S_2$ or $S_4$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the first one. Let's apply the three bits to each possible state:
+    \begin{align*}
+        &S_0 \xrightarrow{0} S_1 \xrightarrow{0} S_0 \xrightarrow{1} S_3 \quad \text{with} \quad P = 1 \\
+        &S_1 \xrightarrow{0} S_0 \xrightarrow{0} S_1 \xrightarrow{1} S_2 \quad \text{with} \quad P = 0 \\
+        &S_2 \xrightarrow{0} S_1 \xrightarrow{0} S_0 \xrightarrow{1} S_3 \quad \text{with} \quad P = 1 \\
+        &S_3 \xrightarrow{0} S_4 \xrightarrow{0} S_4 \xrightarrow{1} S_0 \quad \text{with} \quad P = 0 \\
+        &S_4 \xrightarrow{0} S_4 \xrightarrow{0} S_4 \xrightarrow{1} S_0 \quad \text{with} \quad P = 0
+    \end{align*}
+    Therefore, the FSM was in $S_1$, $S_3$ or $S_4$.
+\end{exercise}
+
+\begin{exercise}[Week 10 Assignment, Finite State Machines 1, Exercise 1]
+    Consider an FSM with a $1$-bit input $W$ and a $1$-bit output $Z$. The current state is denoted by $y_2 y_1$ and the next state by $Y_2 Y_1$. The state/output table is:
+    \[
+        \begin{array}{c|c|c|c}
+            y_2 y_1 & \multicolumn{2}{c|}{Y_2 Y_1} & Z \\
+             & W = 0 & W = 1 & \\
+            \hline
+            00 & 10 & 11 & 0 \\
+            01 & 01 & 00 & 0 \\
+            10 & 11 & 00 & 0 \\
+            11 & 10 & 01 & 1
+        \end{array}
+    \]
+    \begin{enumerate}[label=(\alph*)]
+        \item Derive the Boolean expressions of the next-state and output functions.
+        \item Is this FSM a Moore or a Mealy state machine?
+        \item Draw a sequential circuit that implements this FSM, with a clock and a synchronous active-high reset to the state $00$.
+        \item Write a Verilog module that implements this FSM, with the inputs \texttt{clk}, \texttt{reset} and \texttt{W} and the output \texttt{Z}.
+        \item Write a testbench that covers all the state transitions.
+    \end{enumerate}
+
+    \Answer
+    (a) By reading the lines of the table where each function is $1$, we have:
+    \begin{align*}
+        Y_1 &= W \, \overline{y_2} \, \overline{y_1} + \overline{W} \, \overline{y_2} \, y_1 + \overline{W} \, y_2 \, \overline{y_1} + W \, y_2 \, y_1 = W \oplus (y_2 \oplus y_1) \\
+        Y_2 &= \overline{y_2} \, \overline{y_1} + \overline{W} \, y_2 \\
+        Z &= y_2 \, y_1
+    \end{align*}
+    (b) This is a Moore state machine, since $Z$ depends only on the current state and not on $W$. \\
+    (c) With the XOR form of $Y_1$, and flip-flops with a synchronous reset input $R$, we have:
+    \begin{center}
+        \begin{adjustbox}{max width=\textwidth}
+            \begin{tikzpicture}
+                \node[xorgate] (x2) at (3.9, 0.45) {};
+                \node[orgate] (o) at (4.5, -2.55) {};
+                \node[andgate] (a) at (2.9, 0 |- o.input 1) {};
+                \node[notgate] (n) at (1.5, 0 |- a.input 1) {};
+                \dff{f1}{(7, 0)}{}
+                \dff{f2}{(7, -3)}{}
+                \node[xorgate] (x1) at (10.9, 1.2) {};
+                \node[andgate] (z) at (10.9, -0.9) {};
+                \node[andgate] (nn) at (10.9, -3.1) {};
+                \node[above] at (7, -0.8) {\scriptsize $R$};
+                \node[above] at (7, -3.8) {\scriptsize $R$};
+                % Input
+                \draw (0, 0 |- x2.input 2) node[left] {$W$} -- (0.7, 0 |- x2.input 2) node[junction] {} -- (x2.input 2);
+                \draw (0.7, 0 |- x2.input 2) |- (n.input);
+                \draw (n.output) -- (a.input 1);
+                % Next state
+                \draw (x2.output) -- node[above] {\small $Y_1$} (f1-D);
+                \draw (a.output) -- (o.input 1);
+                \draw (o.output) -- (f2-D);
+                \node[above] at (5.2, -2.55) {\small $Y_2$};
+                % State variables
+                \draw (f1-Q) -- node[above] {\small $y_1$} (8.4, 0.45) node[junction] {} |- (x1.input 1);
+                \draw (8.4, 0.45) |- (z.input 1);
+                \draw (f1-Qn) -- (8.8, -0.45) |- (nn.input 1);
+                \draw (f2-Q) -- node[above] {\small $y_2$} (8.1, -2.55) node[junction] {} -- (9.3, -2.55) |- (z.input 2);
+                \draw (9.3, 0 |- z.input 2) node[junction] {} |- (x1.input 2);
+                \draw (f2-Qn) -- (9.3, -3.45) |- (nn.input 2);
+                % Outputs and feedback
+                \draw (z.output) -- ++(0.7, 0) node[right] {$Z$};
+                \draw (x1.output) -- ++(0.3, 0) -- ++(0, 0.9) -| (2.9, 1) |- (x2.input 1);
+                \draw (nn.output) -- ++(0.3, 0) |- (3.7, -5.4) |- (o.input 2);
+                \draw (8.1, -2.55) -- (8.1, -5) -- (2.2, -5) |- (a.input 2);
+                % Clock and reset
+                \draw (0, -4.1) node[left] {$Clk$} -- (5.9, -4.1) |- (f2-clk);
+                \draw (5.9, -3.45) node[junction] {} |- (f1-clk);
+                \draw (0, -4.5) node[left] {$Reset$} -- (5.5, -4.5) node[junction] {} -- (7, -4.5) -- (7, -3.8);
+                \draw (5.5, -4.5) |- (7, -1.3) -- (7, -0.8);
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    (d) We use three \texttt{always} blocks and parameters for the states. The next-state logic follows the state/output table directly:
+\begin{verilog}
+module fsm (
+    input clk,
+    input reset,
+    input W,
+    output reg Z
+);
+    parameter S0 = 2'b00, S1 = 2'b01, S2 = 2'b10, S3 = 2'b11;
+    reg [1:0] S_next, S;
+
+    // Next-state logic
+    always @ (*) begin
+        S_next = S;
+        case (S)
+            S0: if (W == 1'b0) S_next = S2;
+                else           S_next = S3;
+            S1: if (W == 1'b0) S_next = S1;
+                else           S_next = S0;
+            S2: if (W == 1'b0) S_next = S3;
+                else           S_next = S0;
+            S3: if (W == 1'b0) S_next = S2;
+                else           S_next = S1;
+            default:           S_next = S0;
+        endcase
+    end
+    // State memory
+    always @ (posedge clk) begin
+        if (reset == 1'b1) S <= S0;
+        else               S <= S_next;
+    end
+    // Output logic
+    always @ (*) begin
+        Z = S[0] & S[1];
+    end
+endmodule
+\end{verilog}
+    It is also possible to write the Boolean expressions of the first question in the next-state logic, but the code is then harder to read. \\
+    (e) The clock has a period of $10$ time units and its first rising edge is at time $5$. We change the inputs at the multiples of $10$, thus always between two rising edges, and we print the state just after each rising edge:
+\begin{verilog}
+module tb_fsm;
+    reg clk, reset, W;
+    wire Z;
+
+    fsm DUT (.clk(clk), .reset(reset), .W(W), .Z(Z));
+
+    always #5 clk = ~clk;
+    always @ (posedge clk)
+        #1 $display("State = %b, Output = %b", DUT.S, Z);
+
+    initial begin
+        clk = 0; reset = 1; W = 0;
+        #10 reset = 0;  // state 00
+        #30 W = 1;      // 00 -> 10 -> 11 -> 10
+        #30 W = 0;      // 10 -> 00 -> 11 -> 01
+        #10 W = 1;      // 01 -> 01
+        #10 $finish;    // 01 -> 00
+    end
+endmodule
+\end{verilog}
+    The printed states are $00$, $10$, $11$, $10$, $00$, $11$, $01$, $01$ and $00$, and the output is $1$ only in the state $11$. Each of the four states is left once with $W = 0$ and once with $W = 1$, thus the $8$ transitions are covered.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2024, Question 12]
+    Consider an FSM with a $2$-bit input \texttt{in}, a $1$-bit output \texttt{out} and four states:
+    \begin{center}
+        \begin{adjustbox}{max width=\textwidth}
+            \begin{tikzpicture}[>=Stealth]
+                \node[state] (A) at (0, 0) {$A / 1$};
+                \node[state] (B) at (4.5, 0) {$B / 0$};
+                \node[state] (D) at (9, 0) {$D / 0$};
+                \node[state] (C) at (4.5, -3) {$C / 0$};
+                \draw[->] (-1.1, -1.2) node[below] {\texttt{reset}} -- (A);
+                \draw[->] (A) edge[loop left] node {$00$} (A);
+                \draw[->] (B) edge[loop above] node {$00$} (B);
+                \draw[->] (D) edge[loop right] node {$00$} (D);
+                \draw[->] (C) edge[loop below] node {$00$} (C);
+                \draw[->] (A) -- node[above] {$01$ or $10$} (B);
+                \draw[->] (B) to[bend left=15] node[above] {$11$} (D);
+                \draw[->] (D) to[bend left=15] node[below] {$11$} (B);
+                \draw[->] (B) -- node[right] {$01$ or $10$} (C);
+                \draw[->] (A) to[bend left=12] node[above right] {$11$} (C);
+                \draw[->] (C) to[bend left=20] node[below left] {$11$} (A);
+                \draw[->] (C) to[bend right=25] node[below right] {$01$ or $10$} (D);
+                \draw[->] (D) -- (9, 2) -- node[above] {$01$ or $10$} (0, 2) -- (A);
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    \begin{enumerate}[label=(\alph*)]
+        \item Is this a Moore or a Mealy state machine?
+        \item Write a Verilog module that describes the FSM exactly as shown in the figure. The active edge of \texttt{clk} is the rising edge, and \texttt{reset} is an asynchronous active-low reset to the state $A$. The states are encoded as $A = 00$, $B = 01$, $C = 10$ and $D = 11$.
+        \item The FSM is in the state $A$. What is its output at the end of the input sequence $00$, $01$, $10$, $01$? What is its output at the end of the sequence $00$, $11$, $01$, $10$, also from the state $A$?
+        \item Describe the purpose of this FSM.
+    \end{enumerate}
+
+    \Answer
+    (a) This is a Moore state machine, since the output depends only on the state. It is $1$ in the state $A$ and $0$ in the other states. \\
+    (b) The reset is asynchronous and active low, thus we add \texttt{negedge reset} to the sensitivity list of the state memory:
+\begin{verilog}
+module fsm (
+    input clk,
+    input reset,
+    input [1:0] in,
+    output reg out
+);
+    reg [1:0] state, next_state;
+    parameter A = 2'b00, B = 2'b01, C = 2'b10, D = 2'b11;
+
+    // Next-state logic
+    always @ (*) begin
+        next_state = state;
+        case (state)
+            A: if (in == 2'b01 || in == 2'b10) next_state = B;
+               else if (in == 2'b11)           next_state = C;
+            B: if (in == 2'b01 || in == 2'b10) next_state = C;
+               else if (in == 2'b11)           next_state = D;
+            C: if (in == 2'b01 || in == 2'b10) next_state = D;
+               else if (in == 2'b11)           next_state = A;
+            D: if (in == 2'b01 || in == 2'b10) next_state = A;
+               else if (in == 2'b11)           next_state = B;
+            default:                           next_state = A;
+        endcase
+    end
+    // State memory
+    always @ (posedge clk or negedge reset) begin
+        if (reset == 0) state <= A;
+        else            state <= next_state;
+    end
+    // Output logic
+    always @ (*) begin
+        out = (state == A) ? 1'b1 : 1'b0;
+    end
+endmodule
+\end{verilog}
+    When \texttt{in} is $00$, no branch is taken and \texttt{next\_state} keeps its initial value \texttt{state}, which gives the four loops of the diagram. \\
+    (c) For the two sequences, the transitions are:
+    \begin{align*}
+        &A \xrightarrow{00} A \xrightarrow{01} B \xrightarrow{10} C \xrightarrow{01} D \\
+        &A \xrightarrow{00} A \xrightarrow{11} C \xrightarrow{01} D \xrightarrow{10} A
+    \end{align*}
+    Thus, the output is $0$ at the end of the first sequence, and $1$ at the end of the second one. \\
+    (d) An input with one bit equal to $1$ advances the machine by one state in the order $A, B, C, D, A$, and the input $11$ advances it by two states. Therefore, the FSM counts the received ones modulo $4$, and its output is $1$ if the total number of ones is a multiple of four.
+\end{exercise}
+
+\begin{exercise}[Week 10 Assignment, Finite State Machines 1, Exercise 2]
+    Design a Moore state machine with two $1$-bit inputs $w_1$ and $w_2$, whose output is $1$ when $w_1$ is equal to $w_2$ for four consecutive clock cycles or more. The initial output is $0$, and an asynchronous active-high reset brings the FSM to its initial state. For example:
+    \[
+        \begin{array}{r|ccccccccccccc}
+            w_1 & 0 & 1 & 1 & 0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 & 1 & 0 \\
+            w_2 & 1 & 1 & 1 & 0 & 1 & 0 & 1 & 0 & 0 & 0 & 1 & 1 & 1 \\
+            \hline
+            \text{output} & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 1 & 1 & 1 & 0
+        \end{array}
+    \]
+    \begin{enumerate}[label=(\alph*)]
+        \item How many states are required?
+        \item Draw the state diagram.
+        \item Derive the state/output table.
+        \item Implement the FSM in Verilog with three \texttt{always} blocks.
+    \end{enumerate}
+
+    \Answer
+    (a) The FSM has to remember the number of consecutive matches, up to four. Thus, five states are required:
+    \begin{citemize}
+        \item $A$: no match, which is also the initial state
+        \item $B$, $C$ and $D$: one, two and three matches
+        \item $E$: four matches or more
+    \end{citemize}
+    (b) Let $w$ be a signal that is $1$ when $w_1 = w_2$, and $0$ otherwise. The state diagram is:
+    \begin{center}
+        \begin{adjustbox}{max width=\textwidth}
+            \begin{tikzpicture}[>=Stealth]
+                \foreach \x/\n/\z in {0/A/0, 2.4/B/0, 4.8/C/0, 7.2/D/0, 9.6/E/1} {
+                    \node[state] (\n) at (\x, 0) {$\n / \z$};
+                }
+                \draw[->] (-0.9, 1.3) node[above] {$Reset$} -- (A);
+                \draw[->] (A) edge[loop left] node {$w = 0$} (A);
+                \draw[->] (A) -- node[above] {$w = 1$} (B);
+                \draw[->] (B) -- node[above] {$w = 1$} (C);
+                \draw[->] (C) -- node[above] {$w = 1$} (D);
+                \draw[->] (D) -- node[above] {$w = 1$} (E);
+                \draw[->] (E) edge[loop right] node {$w = 1$} (E);
+                \draw (B) -- (2.4, -1.4) (C) -- (4.8, -1.4) (D) -- (7.2, -1.4);
+                \draw[->] (E) -- (9.6, -1.4) -- node[below] {$w = 0$} (0, -1.4) -- (A);
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    From every state, the machine goes back to $A$ if $w = 0$. \\
+    (c) The state/output table is:
+    \[
+        \begin{array}{c|c|c|c}
+            S & \multicolumn{2}{c|}{S^*} & Z \\
+             & w = 0 & w = 1 & \\
+            \hline
+            A & A & B & 0 \\
+            B & A & C & 0 \\
+            C & A & D & 0 \\
+            D & A & E & 0 \\
+            E & A & E & 1
+        \end{array}
+    \]
+    % TODO: source has always @(posedge clk, reset), which also loads the next state when reset goes back to 0, corrected to posedge reset
+    (d) Three bits are required for the five states. We have:
+\begin{verilog}
+module sequence_detector (
+    input clk,
+    input reset,
+    input w1,
+    input w2,
+    output reg Z
+);
+    wire w = (w1 == w2);
+    reg [2:0] state, next_state;
+    parameter A = 3'b000, B = 3'b001, C = 3'b010,
+              D = 3'b011, E = 3'b100;
+
+    // Next-state logic
+    always @ (*) begin
+        next_state = A;
+        if (w == 1) begin
+            case (state)
+                A: next_state = B;
+                B: next_state = C;
+                C: next_state = D;
+                D: next_state = E;
+                E: next_state = E;
+                default: next_state = A;
+            endcase
+        end
+    end
+    // State memory
+    always @ (posedge clk or posedge reset) begin
+        if (reset) state <= A;
+        else       state <= next_state;
+    end
+    // Output logic
+    always @ (*) begin
+        Z = (state == E) ? 1'b1 : 1'b0;
+    end
+endmodule
+\end{verilog}
+    Since $w = 0$ always leads to $A$, we choose $A$ as the initial value of \texttt{next\_state}. With the inputs of the example, the states after each rising edge are $A, B, C, D, E, A, B, C, D, E, E, E, A$, which gives the expected output.
+\end{exercise}
+
+\begin{exercise}[Exercise Book, Part II, Exercise 42]
+    Consider a Moore state machine with a $1$-bit input $W$ and a $1$-bit output $Z$, which produces $Z = 1$ when the previous two values of $W$ were $00$ or $11$, and $Z = 0$ otherwise.
+    \begin{enumerate}[label=(\alph*)]
+        \item How many states does the FSM have? Draw its state diagram and write its state/output table.
+        \item Encode the states with the minimum number of bits, where the $i$-th state is represented by the binary encoding of $i$. Derive the Boolean expressions of the next-state and output functions.
+        \item In a one-hot encoding, $N$ states are represented by $N$ bits. The state $i$ is represented by the vector where only the bit of index $i$ is $1$. For example, with four states, the state $3$ is represented by $1000$ and the state $0$ by $0001$. Derive the Boolean expressions again with a one-hot encoding of the states.
+        \item How does the choice of the encoding change the number of flip-flops, and the number of NOT gates and $2$-input AND and OR gates?
+    \end{enumerate}
+
+    \Answer
+    (a) The FSM has five states:
+    \begin{citemize}
+        \item $A$: the initial state, no value of $W$ was received
+        \item $B$: the last value is $0$, but the last two values are not $00$
+        \item $C$: the last two values are $00$
+        \item $D$: the last value is $1$, but the last two values are not $11$
+        \item $E$: the last two values are $11$
+    \end{citemize}
+    From $A$, $D$ and $E$, the input $W = 0$ is the first $0$, thus the next state is $B$. From $B$ and $C$, it is at least the second one, thus the next state is $C$. The transitions for $W = 1$ are symmetric. Hence, we have:
+    \begin{center}
+        \begin{tikzpicture}[>=Stealth]
+            \node[state] (A) at (0, 0) {$A / 0$};
+            \node[state] (B) at (3.4, 0) {$B / 0$};
+            \node[state] (C) at (6.8, 0) {$C / 1$};
+            \node[state] (D) at (0, -2.8) {$D / 0$};
+            \node[state] (E) at (3.4, -2.8) {$E / 1$};
+            \draw[->] (-0.9, 1.2) node[above] {$Reset$} -- (A);
+            \draw[->] (A) -- node[above] {$0$} (B);
+            \draw[->] (A) -- node[left] {$1$} (D);
+            \draw[->] (B) -- node[above] {$0$} (C);
+            \draw[->] (B) to[bend left=12] node[below right, inner sep=1pt] {$1$} (D);
+            \draw[->] (D) to[bend left=12] node[above left, inner sep=1pt] {$0$} (B);
+            \draw[->] (D) -- node[below] {$1$} (E);
+            \draw[->] (E) -- node[right] {$0$} (B);
+            \draw[->] (E) edge[loop right] node {$1$} (E);
+            \draw[->] (C) edge[loop right] node {$0$} (C);
+            \draw[->] (C) -- (6.8, -4) -- node[below] {$1$} (0, -4) -- (D);
+        \end{tikzpicture}
+    \end{center}
+    The state/output table is:
+    \[
+        \begin{array}{c|c|c|c}
+            S & \multicolumn{2}{c|}{S^*} & Z \\
+             & W = 0 & W = 1 & \\
+            \hline
+            A & B & D & 0 \\
+            B & C & D & 0 \\
+            C & C & D & 1 \\
+            D & B & E & 0 \\
+            E & B & E & 1
+        \end{array}
+    \]
+    (b) Three bits are required. With $A = 000$, $B = 001$, $C = 010$, $D = 011$ and $E = 100$, the table becomes:
+    \[
+        \begin{array}{c|c|c|c}
+            y_3 y_2 y_1 & \multicolumn{2}{c|}{Y_3 Y_2 Y_1} & Z \\
+             & W = 0 & W = 1 & \\
+            \hline
+            000 & 001 & 011 & 0 \\
+            001 & 010 & 011 & 0 \\
+            010 & 010 & 011 & 1 \\
+            011 & 001 & 100 & 0 \\
+            100 & 001 & 100 & 1
+        \end{array}
+    \]
+    By reading the lines where each function is $1$, we have:
+    \begin{align*}
+        Y_1 &= \overline{y_3} \, \overline{y_2} \, \overline{y_1} + W \cdot (\overline{y_3} \, \overline{y_2} \, y_1 + \overline{y_3} \, y_2 \, \overline{y_1}) + \overline{W} \cdot (\overline{y_3} \, y_2 \, y_1 + y_3 \, \overline{y_2} \, \overline{y_1}) \\
+        Y_2 &= W \, \overline{y_3} \, \overline{y_2} \, \overline{y_1} + \overline{y_3} \, \overline{y_2} \, y_1 + \overline{y_3} \, y_2 \, \overline{y_1} \\
+        Y_3 &= W \cdot (\overline{y_3} \, y_2 \, y_1 + y_3 \, \overline{y_2} \, \overline{y_1}) \\
+        Z &= \overline{y_3} \, y_2 \, \overline{y_1} + y_3 \, \overline{y_2} \, \overline{y_1}
+    \end{align*}
+    (c) The one-hot encoding is $A = 00001$, $B = 00010$, $C = 00100$, $D = 01000$ and $E = 10000$. Only one of the bits is $1$, thus $y_1 = 1$ already implies that the four other bits are $0$. Hence, the state $A$ is detected with $y_1$ alone, the state $B$ with $y_2$, and so on. From the columns of the state/output table, we have:
+    \begin{align*}
+        Y_1 &= 0 & Y_4 &= W \cdot (y_1 + y_2 + y_3) \\
+        Y_2 &= \overline{W} \cdot (y_1 + y_4 + y_5) & Y_5 &= W \cdot (y_4 + y_5) \\
+        Y_3 &= \overline{W} \cdot (y_2 + y_3) & Z &= y_3 + y_5
+    \end{align*}
+    (d) The binary encoding needs $\lceil \log_2 5 \rceil = 3$ flip-flops, and the one-hot encoding needs $5$. For the gates, we count the operators of the expressions without sharing any gate, and one NOT gate for $\overline{W}$. The values $\overline{y_i}$ are given by the outputs $\overline{Q}$ of the flip-flops. With the binary encoding, $Y_1$, $Y_2$, $Y_3$ and $Z$ need $16$, $9$, $6$ and $5$ gates. With the one-hot encoding, $Y_2$, $Y_3$, $Y_4$, $Y_5$ and $Z$ need $3$, $2$, $3$, $2$ and $1$ gates. Thus, we have:
+    \[
+        \underbrace{16 + 9 + 6 + 5 + 1 = 37}_{\text{binary encoding}} \quad \text{and} \quad \underbrace{3 + 2 + 3 + 2 + 1 + 1 = 12}_{\text{one-hot encoding}}
+    \]
+    Therefore, the one-hot encoding uses more flip-flops, but its combinational logic is much simpler. The three unused codes $101$, $110$ and $111$ could be used as don't cares to simplify the binary encoding, but its minimal sums of products still need $24$ gates.
+\end{exercise}
+
+\begin{exercise}[Week 10 Assignment, Finite State Machines 2, Exercise 2]
+    Consider the following Moore state machine, which contains a counter used as a timer:
+    \begin{center}
+        \begin{tikzpicture}[>=Stealth]
+            \node[state, minimum size=1.5cm] (I) at (0, 0) {IDLE\\\small $Out = 0$};
+            \node[state, minimum size=1.5cm] (A) at (5.4, 0) {$A$\\\small $Out = 0$};
+            \node[state, minimum size=1.5cm] (B) at (2.7, -2.6) {$B$\\\small $Out = 1$};
+            \draw[->] (I) edge[loop left] node {$In = 0$} (I);
+            \draw[->] (I) to[bend left=14] node[above] {$In = 1$} (A);
+            \draw[->] (A) to[bend left=14] node[below] {$In = 0$} (I);
+            \draw[->] (A) edge[loop right] node[align=left] {$In = 1$\\$t < 10$ cycles} (A);
+            \draw[->] (A) -- node[below right, align=left] {$In = 1$\\$t = 10$ cycles} (B);
+            \draw[->] (B) -- node[below left] {$1$} (I);
+        \end{tikzpicture}
+    \end{center}
+    While $In = 0$, the FSM is in the state IDLE. When $In$ becomes $1$, the timer is reset and the FSM goes to $A$, where it stays for $10$ cycles. Then, it goes to $B$ for one cycle, with $Out = 1$, before returning to IDLE. The timer does not advance in the states IDLE and $B$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Fill in the state/output table, by considering that $A$ has sub-states that represent the counter.
+        \item Implement the FSM in Verilog, with an active-low synchronous reset that clears the counter and brings the FSM to the state IDLE.
+    \end{enumerate}
+
+    \Answer
+    (a) The state is made of two variables: the name of the state and the value of the counter. The counter goes from $0$ to $9$ in the state $A$, which gives $10$ cycles. In the table, $\text{x}$ is a don't care value:
+    \[
+        \begin{array}{cc|c|cc|c}
+            S & \text{Counter} & In & S^* & \text{Counter}^* & Out \\
+            \hline
+            \text{IDLE} & \text{x} & 0 & \text{IDLE} & \text{x} & 0 \\
+            \text{IDLE} & \text{x} & 1 & A & 0 & 0 \\
+            A & \text{x} & 0 & \text{IDLE} & \text{x} & 0 \\
+            A & 0 & 1 & A & 1 & 0 \\
+            A & 1 & 1 & A & 2 & 0 \\
+            \vdots & \vdots & \vdots & \vdots & \vdots & \vdots \\
+            A & 8 & 1 & A & 9 & 0 \\
+            A & 9 & 1 & B & 9 & 0 \\
+            B & 9 & \text{x} & \text{IDLE} & 9 & 1
+        \end{array}
+    \]
+    (b) We use one more sequential block for the counter, which needs $4$ bits:
+\begin{verilog}
+module outEveryTen (
+    input clk,
+    input in,
+    input resetn, // "n" for negated, active low
+    output reg out
+);
+    parameter IDLE = 2'b00, A = 2'b01, B = 2'b10;
+    reg [1:0] state, next_state;
+    reg [3:0] count;
+
+    // Next-state logic
+    always @ (*) begin
+        next_state = state;
+        case (state)
+            IDLE: if (in) next_state = A;
+            A: if (!in)             next_state = IDLE;
+               else if (count == 9) next_state = B;
+            B: next_state = IDLE;
+            default: next_state = IDLE;
+        endcase
+    end
+    // State memory
+    always @ (posedge clk) begin
+        if (resetn == 1'b0) state <= IDLE;
+        else                state <= next_state;
+    end
+    // Counter
+    always @ (posedge clk) begin
+        if (resetn == 1'b0)           count <= 0;
+        else if (state == IDLE && in) count <= 0;
+        else if (state == A && in && count < 9)
+            count <= count + 1;
+    end
+    // Output logic
+    always @ (*) begin
+        out = (state == B);
+    end
+endmodule
+\end{verilog}
+    The counter is reset during the transition from IDLE to $A$, and it advances only in the state $A$. In all other cases, no branch is taken and it keeps its value. This does not create a latch, since the block is sequential.
+\end{exercise}
+
+\begin{exercise}[Week 10 Assignment, Finite State Machines 2, Exercise 1]
+    A vending machine sells candy bars that cost $8$ CHF. It accepts coins of $1$, $2$ and $5$ CHF. When the inserted total is at least $8$ CHF, the output is $1$ during the clock cycle in which the last coin is received, and the machine dispenses one candy bar. Any extra money counts towards the next candy bar. For example, after two coins of $5$ CHF, the user gets one candy bar and $2$ CHF are left in the machine.
+    \begin{enumerate}[label=(\alph*)]
+        \item What are the inputs, the outputs and the states of an FSM that models this machine? Which type of FSM, Mealy or Moore, needs fewer states?
+        \item Encode the inputs, the outputs and the states.
+        \item Write the state/output table and draw the state diagram.
+    \end{enumerate}
+
+    \Answer
+    (a) The input is the value of the inserted coin, and the output is $1$ if a candy bar is dispensed. The state is the amount of money inside the machine. This amount is at most $7$ CHF, because a candy bar is dispensed as soon as there are $8$ CHF. \\
+    For a Mealy state machine, the output is a function of the amount and of the new coin. Thus, $8$ states are enough. For a Moore state machine, the output depends only on the state, hence the state must also remember if a candy bar was just dispensed. After a candy bar, the amount is at most $7 + 5 - 8 = 4$ CHF. Therefore, we would need $5$ more states, with the output $1$ and the amounts $0$ to $4$, for a total of $13$ states. The Mealy state machine needs fewer states. \\
+    (b) There are four possible inputs: no coin, $1$ CHF, $2$ CHF and $5$ CHF, which we encode as $00$, $01$, $10$ and $11$. The amounts $0$ to $7$ are encoded in binary as $000$ to $111$. The output has $1$ bit. \\
+    (c) If the machine contains $X$ CHF and the user inserts $Y$ CHF, the next state is $(X + Y) \bmod 8$, and the output is $1$ if $X + Y \geq 8$. For example, from $5$ CHF, a coin of $2$ CHF leads to $7$ CHF with the output $0$, and a coin of $5$ CHF leads to $10 \bmod 8 = 2$ CHF with the output $1$. The state/output table, with all values in CHF, is:
+    \[
+        \begin{array}{c|cccc|cccc}
+            X & \multicolumn{4}{c|}{\text{Next state}} & \multicolumn{4}{c}{\text{Output}} \\
+             & Y = 0 & Y = 1 & Y = 2 & Y = 5 & Y = 0 & Y = 1 & Y = 2 & Y = 5 \\
+            \hline
+            0 & 0 & 1 & 2 & 5 & 0 & 0 & 0 & 0 \\
+            1 & 1 & 2 & 3 & 6 & 0 & 0 & 0 & 0 \\
+            2 & 2 & 3 & 4 & 7 & 0 & 0 & 0 & 0 \\
+            3 & 3 & 4 & 5 & 0 & 0 & 0 & 0 & 1 \\
+            4 & 4 & 5 & 6 & 1 & 0 & 0 & 0 & 1 \\
+            5 & 5 & 6 & 7 & 2 & 0 & 0 & 0 & 1 \\
+            6 & 6 & 7 & 0 & 3 & 0 & 0 & 1 & 1 \\
+            7 & 7 & 0 & 1 & 4 & 0 & 1 & 1 & 1
+        \end{array}
+    \]
+    In the state diagram, the style of an edge gives its input, and a dashed edge has the output $1$. The loops for the input $00$, with the output $0$, are not drawn:
+    \begin{center}
+        \begin{tikzpicture}[>=Stealth]
+            \foreach \i/\c in {0/000, 1/001, 2/010, 3/011, 4/100, 5/101, 6/110, 7/111} {
+                \node[state, minimum size=1cm] (s\i) at (90-45*\i:3.3) {$\c$};
+            }
+            \foreach \i in {0, ..., 7} {
+                \foreach \c/\style in {1/primary, 2/secondary, 5/thin} {
+                    \pgfmathtruncatemacro{\n}{mod(\i+\c, 8)}
+                    \pgfmathtruncatemacro{\out}{\i+\c > 7}
+                    \ifnum\out=1
+                        \draw[->, \style, dashed] (s\i) -- (s\n);
+                    \else
+                        \draw[->, \style] (s\i) -- (s\n);
+                    \fi
+                }
+            }
+            \draw[->, primary] (4.5, 0.7) -- ++(0.8, 0) node[right] {$01$ ($1$ CHF)};
+            \draw[->, secondary] (4.5, 0) -- ++(0.8, 0) node[right] {$10$ ($2$ CHF)};
+            \draw[->, thin] (4.5, -0.7) -- ++(0.8, 0) node[right] {$11$ ($5$ CHF)};
+        \end{tikzpicture}
+    \end{center}
+    Remark that a Moore state machine would still be a good choice in practice: it needs more states, but its output is not affected by the glitches of the input.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2024, Question 13]
+    Consider an FSM that receives a continuous sequence of bits, one by one, starting with the most significant bit. If the unsigned integer $N$ formed by the received bits is a multiple of five, the FSM outputs $1$. Otherwise, it outputs $0$. For example, after the bits $1$, $1$, $0$, $0$, we have $N = 1100_2 = 12$ and the output is $0$. If the next bit is $1$, we have $N = 11001_2 = 25$ and the output is $1$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Given $N$ and the new bit $b$, what is the new integer $N'$?
+        \item Given the remainder $r = N \bmod 5$ and the new bit $b$, what is the new remainder $r'$?
+        \item Design a Moore state machine that implements this functionality, with at most five bits for the state. Explain what each state represents, and draw the state diagram.
+    \end{enumerate}
+
+    \Answer
+    (a) The received bits are shifted to the left by one position, and $b$ becomes the least significant bit. Therefore, we have:
+    \[
+        N' = 2N + b
+    \]
+    (b) We can write $N = 5k + r$ for some integer $k$. Thus, we have:
+    \[
+        N' = 2(5k + r) + b = 5 \cdot 2k + 2r + b \Implies r' = (2r + b) \bmod 5
+    \]
+    For all the combinations of $r$ and $b$, we have:
+    \[
+        \begin{array}{c|cc}
+            r & \multicolumn{2}{c}{r'} \\
+             & b = 0 & b = 1 \\
+            \hline
+            0 & 0 & 1 \\
+            1 & 2 & 3 \\
+            2 & 4 & 0 \\
+            3 & 1 & 2 \\
+            4 & 3 & 4
+        \end{array}
+    \]
+    (c) By the previous question, the new remainder depends only on the old remainder and on $b$. Thus, the FSM does not have to store $N$, which can be arbitrarily large. Five states $S_0, \ldots, S_4$ are enough, where $S_i$ means that $N \bmod 5 = i$. They can be encoded with three bits. The table above is the state table, and the state diagram is:
+    \begin{center}
+        \begin{tikzpicture}[>=Stealth]
+            \node[state] (s0) at (0, 0) {$S_0 / 1$};
+            \node[state] (s1) at (2.8, 0) {$S_1 / 0$};
+            \node[state] (s2) at (5.6, 0) {$S_2 / 0$};
+            \node[state] (s4) at (8.4, 0) {$S_4 / 0$};
+            \node[state] (s3) at (5.6, 2.5) {$S_3 / 0$};
+            \draw[->] (-0.9, 1.3) node[above] {$Reset$} -- (s0);
+            \draw[->] (s0) edge[loop left] node {$0$} (s0);
+            \draw[->] (s0) -- node[above] {$1$} (s1);
+            \draw[->] (s1) -- node[above] {$0$} (s2);
+            \draw[->] (s1) to[bend left=15] node[above left] {$1$} (s3);
+            \draw[->] (s3) to[bend left=15] node[below right] {$0$} (s1);
+            \draw[->] (s2) -- node[above] {$0$} (s4);
+            \draw[->] (s3) -- node[right] {$1$} (s2);
+            \draw[->] (s4) to[bend right=15] node[above right] {$0$} (s3);
+            \draw[->] (s4) edge[loop right] node {$1$} (s4);
+            \draw[->] (s2) -- (5.6, -1.4) -- node[below] {$1$} (0, -1.4) -- (s0);
+        \end{tikzpicture}
+    \end{center}
+    The label of an edge is the received bit $b$, and the number after the name of the state is the output. The output is $1$ only in $S_0$, since $N$ is a multiple of five if and only if the remainder is $0$. The initial state is $S_0$, which corresponds to $N = 0$. For the example $11001$, the machine goes through $S_0, S_1, S_3, S_1, S_2, S_0$, and the last output is indeed $1$.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2025, Part II, Question 3]
+    A building has two floors: a ground floor (floor $0$) and a basement (floor $-1$). Design a Moore state machine that controls its elevator. The inputs are:
+    \begin{citemize}
+        \item $int\_up$ and $int\_down$, from the buttons $0$ and $-1$ inside the elevator, to go to the ground floor and to the basement.
+        \item $ext\_down$, from the call button on the ground floor, to go down, and $ext\_up$, from the call button in the basement, to go up.
+        \item $ack$, which is $1$ when the engine has completed a movement by one floor.
+    \end{citemize}
+    The outputs are $elev\_up$ and $elev\_down$, which move the elevator, and the signals $A$ to $G$ of a $7$-segment display. The display shows the current floor when the elevator is idle, and the direction while it is moving, until the end of the movement is confirmed by $ack$:
+    \begin{center}
+        \begin{adjustbox}{max width=\textwidth}
+            \begin{tikzpicture}
+                \foreach \x/\on/\name in {0/ABCDEFG/Segments, 2.8/BCG/Floor $-1$, 5.6/ABCDEF/Floor $0$, 8.4/ABCEF/Upward, 11.2/BCDEF/Downward} {
+                    \foreach \s/\xa/\ya/\xb/\yb in {A/0.1/2/0.9/2, B/1/1.9/1/1.1, C/1/0.9/1/0.1, D/0.1/0/0.9/0, E/0/0.9/0/0.1, F/0/1.9/0/1.1, G/0.1/1/0.9/1} {
+                        \IfSubStr{\on}{\s}{
+                            \draw[primary, line width=3pt] (\x+\xa, \ya) -- (\x+\xb, \yb);
+                        }{
+                            \draw[thin, opacity=0.4] (\x+\xa, \ya) -- (\x+\xb, \yb);
+                        }
+                    }
+                    \node[below] at (\x+0.5, -0.2) {\name};
+                }
+                \node[above] at (0.5, 2.05) {\small $A$};
+                \node[right] at (1.05, 1.5) {\small $B$};
+                \node[right] at (1.05, 0.5) {\small $C$};
+                \node[above] at (0.5, 0) {\small $D$};
+                \node[left] at (-0.05, 0.5) {\small $E$};
+                \node[left] at (-0.05, 1.5) {\small $F$};
+                \node[above] at (0.5, 1) {\small $G$};
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    New requests are ignored during a movement, and they are checked again when $ack$ is received. A request is cleared as soon as it is satisfied. Internal requests to stay on the current floor and external requests made from the current floor have the highest priority: as long as one of them is active, the elevator stays. There is no initial state and no reset.
+    \begin{enumerate}[label=(\alph*)]
+        \item Draw the state diagram, and explain the states.
+        \item Fill in the state table and the output table.
+    \end{enumerate}
+
+    \Answer
+    (a) We need one state for each floor and one state for each movement:
+    \begin{citemize}
+        \item $s_0$: the elevator is at the ground floor.
+        \item $s_1$: the elevator is moving down.
+        \item $s_2$: the elevator is moving up.
+        \item $s_3$: the elevator is in the basement.
+    \end{citemize}
+    To simplify the conditions, let's define the two signals:
+    \[
+        u = int\_up + ext\_down \quad \text{and} \quad d = int\_down + ext\_up
+    \]
+    The signal $u$ is $1$ when the elevator is requested at the ground floor, and $d$ is $1$ when it is requested in the basement. In $s_0$, the requests in $u$ have the priority, thus the elevator moves down only if $u = 0$ and $d = 1$. Similarly, in $s_3$, it moves up only if $d = 0$ and $u = 1$. During a movement, the machine only waits for $ack$. Hence, the state diagram is:
+    % TODO: source labels the loops of s0 and s3 with u and d only, but without any request the elevator also has to stay (as in the state table of the source), corrected
+    \begin{center}
+        \begin{tikzpicture}[>=Stealth]
+            \node[state] (s0) at (0, 0) {$s_0$};
+            \node[state] (s1) at (3, 1.5) {$s_1$};
+            \node[state] (s3) at (6, 0) {$s_3$};
+            \node[state] (s2) at (3, -1.5) {$s_2$};
+            \draw[->] (s0) edge[loop left] node {$u + \overline{d}$} (s0);
+            \draw[->] (s0) -- node[above left] {$\overline{u} \cdot d$} (s1);
+            \draw[->] (s1) edge[loop above] node {$\overline{ack}$} (s1);
+            \draw[->] (s1) -- node[above right] {$ack$} (s3);
+            \draw[->] (s3) edge[loop right] node {$d + \overline{u}$} (s3);
+            \draw[->] (s3) -- node[below right] {$\overline{d} \cdot u$} (s2);
+            \draw[->] (s2) edge[loop below] node {$\overline{ack}$} (s2);
+            \draw[->] (s2) -- node[below left] {$ack$} (s0);
+        \end{tikzpicture}
+    \end{center}
+    (b) With $\text{x}$ for the inputs that do not affect the next state, the state table is:
+    \[
+        \begin{array}{c|ccccc|c}
+            S & int\_up & int\_down & ext\_up & ext\_down & ack & S^* \\
+            \hline
+            s_0 & 1 & \text{x} & \text{x} & \text{x} & \text{x} & s_0 \\
+            s_0 & 0 & \text{x} & \text{x} & 1 & \text{x} & s_0 \\
+            s_0 & 0 & 0 & 0 & 0 & \text{x} & s_0 \\
+            s_0 & 0 & 1 & \text{x} & 0 & \text{x} & s_1 \\
+            s_0 & 0 & 0 & 1 & 0 & \text{x} & s_1 \\
+            \hline
+            s_1 & \text{x} & \text{x} & \text{x} & \text{x} & 0 & s_1 \\
+            s_1 & \text{x} & \text{x} & \text{x} & \text{x} & 1 & s_3 \\
+            \hline
+            s_2 & \text{x} & \text{x} & \text{x} & \text{x} & 0 & s_2 \\
+            s_2 & \text{x} & \text{x} & \text{x} & \text{x} & 1 & s_0 \\
+            \hline
+            s_3 & \text{x} & 1 & \text{x} & \text{x} & \text{x} & s_3 \\
+            s_3 & \text{x} & 0 & 1 & \text{x} & \text{x} & s_3 \\
+            s_3 & 0 & 0 & 0 & 0 & \text{x} & s_3 \\
+            s_3 & 1 & 0 & 0 & \text{x} & \text{x} & s_2 \\
+            s_3 & 0 & 0 & 0 & 1 & \text{x} & s_2
+        \end{array}
+    \]
+    For the outputs, we read the active segments in the figure. We have $B = C$ and $E = F$ for all the symbols, thus the output table is:
+    \[
+        \begin{array}{c|ccccc|cc}
+            S & A & B, C & D & E, F & G & elev\_up & elev\_down \\
+            \hline
+            s_0 & 1 & 1 & 1 & 1 & 0 & 0 & 0 \\
+            s_1 & 0 & 1 & 1 & 1 & 0 & 0 & 1 \\
+            s_2 & 1 & 1 & 0 & 1 & 0 & 1 & 0 \\
+            s_3 & 0 & 1 & 0 & 0 & 1 & 0 & 0
+        \end{array}
+    \]
+\end{exercise}
