@@ -1,0 +1,473 @@
+\chapter{Memories}
+A register stores a few bits. A computing system needs to store many more of them, and to choose which ones to read or to write. In this chapter, we first study the circuit that makes this choice, then we build memories from flip-flops and describe them in Verilog.
+
+\section{Binary Decoders}
+\begin{definition}[Binary Decoder]
+    An $n$-to-$2^n$ binary decoder, or simply a decoder, is a logic circuit that receives a binary vector of $n$ bits and produces an output vector of $2^n$ bits. If $m$ is the unsigned number represented by the input, the output bit with the index $m$ is $1$, and all the other output bits are $0$.
+\end{definition}
+
+\begin{definition}[One-Hot Encoding]
+    A vector is one-hot encoded if exactly one of its bits is $1$. This bit is said to be hot.
+\end{definition}
+Hence, a decoder converts a binary number into its one-hot encoding.
+
+\begin{eg}
+    Let's design a $2$-to-$4$ decoder with the inputs $w_1$, $w_0$ and the outputs $y_0, \ldots, y_3$. For example, the input $w_1 w_0 = 10_2 = 2_{10}$ sets the output $y_2$. For all the inputs, we have:
+    \[
+        \begin{array}{cc|cccc}
+            w_1 & w_0 & y_0 & y_1 & y_2 & y_3 \\
+            \hline
+            0 & 0 & 1 & 0 & 0 & 0 \\
+            0 & 1 & 0 & 1 & 0 & 0 \\
+            1 & 0 & 0 & 0 & 1 & 0 \\
+            1 & 1 & 0 & 0 & 0 & 1
+        \end{array}
+    \]
+    Each output is $1$ for a single row, thus it is a minterm of the inputs:
+    \[
+        y_0 = \overline{w_1} \, \overline{w_0} \quad \text{and} \quad y_1 = \overline{w_1} \, w_0 \quad \text{and} \quad y_2 = w_1 \, \overline{w_0} \quad \text{and} \quad y_3 = w_1 \, w_0
+    \]
+    Therefore, the decoder needs two inverters and four AND gates.
+\end{eg}
+
+\begin{definition}[Decoder with an Enable]
+    A decoder can have an additional input $En$, called the enable. If $En = 1$, the decoder operates normally. If $En = 0$, the decoder is disabled and all its outputs are $0$.
+\end{definition}
+
+\begin{eg}
+    For the $2$-to-$4$ decoder with an enable, we have:
+    \[
+        \begin{array}{ccc|cccc}
+            En & w_1 & w_0 & y_0 & y_1 & y_2 & y_3 \\
+            \hline
+            1 & 0 & 0 & 1 & 0 & 0 & 0 \\
+            1 & 0 & 1 & 0 & 1 & 0 & 0 \\
+            1 & 1 & 0 & 0 & 0 & 1 & 0 \\
+            1 & 1 & 1 & 0 & 0 & 0 & 1 \\
+            0 & \text{x} & \text{x} & 0 & 0 & 0 & 0
+        \end{array}
+    \]
+    The enable is an additional input of each AND gate. The circuit is:
+    \begin{center}
+        \begin{tikzpicture}
+            \node[notgate] (n0) at (1.4, 4.2) {};
+            \node[notgate] (n1) at (1.4, 3.4) {};
+            \foreach \i/\y in {0/3.9, 1/2.7, 2/1.5, 3/0.3} {
+                \node[andgate, logic gate inputs=nnn, minimum height=0.9cm] (a\i) at (5, \y) {};
+                \draw (a\i.output) -- ++(0.7, 0) node[right] {$y_\i$};
+            }
+            % Inputs
+            \draw (0, 4.2) node[left] {$w_0$} -- (n0.input);
+            \draw (0, 3.4) node[left] {$w_1$} -- (n1.input);
+            \draw (0, -0.4) node[left] {$En$} -- (3.9, -0.4) |- (a0.input 3);
+            % Complements
+            \draw (n0.output) -- (3.1, 4.2) |- (a0.input 1);
+            \draw (3.1, 0 |- a0.input 1) node[junction] {} |- (a2.input 1);
+            \draw (n1.output) -- (2.6, 3.4) |- (a1.input 2);
+            \draw (2.6, 3.4) node[junction] {} |- (a0.input 2);
+            % Inputs that are not inverted
+            \draw (0.7, 4.2) node[junction] {} |- (a3.input 1);
+            \draw (0.7, 0 |- a1.input 1) node[junction] {} -- (a1.input 1);
+            \draw (0.3, 3.4) node[junction] {} |- (a3.input 2);
+            \draw (0.3, 0 |- a2.input 2) node[junction] {} -- (a2.input 2);
+            % Enable
+            \foreach \i in {1, 2, 3} {
+                \draw (3.9, 0 |- a\i.input 3) node[junction] {} -- (a\i.input 3);
+            }
+        \end{tikzpicture}
+    \end{center}
+    For example, $y_2 = En \cdot w_1 \cdot \overline{w_0}$.
+\end{eg}
+To describe this decoder in Verilog, we use a new operator.
+
+\begin{definition}[Conditional Operator]
+    The conditional operator \texttt{?:} selects one of two expressions, depending on the value of a logical expression:
+\begin{verilog}
+A ? B : C
+\end{verilog}
+    If \texttt{A} is true, the result is \texttt{B}. Otherwise, the result is \texttt{C}.
+\end{definition}
+In other words, the conditional operator describes a $2$-to-$1$ multiplexer inside an expression.
+
+\begin{eg}
+    With one continuous assignment per output, the $2$-to-$4$ decoder with an enable is:
+\begin{verilog}
+module two_to_four_dec (
+    input [1:0] W,
+    input En,
+    output [3:0] Y
+);
+    assign Y[0] = En ? (W == 2'b00) : 0;
+    assign Y[1] = En ? (W == 2'b01) : 0;
+    assign Y[2] = En ? (W == 2'b10) : 0;
+    assign Y[3] = En ? (W == 2'b11) : 0;
+endmodule
+\end{verilog}
+    If \texttt{En} is $1$, the output \texttt{Y[i]} is the result of the comparison of \texttt{W} with $i$, which is $1$ if they are equal and $0$ otherwise. If \texttt{En} is $0$, all the outputs are $0$.
+\end{eg}
+
+\subsection{Decoder Trees}
+Large decoders can be built from smaller ones.
+
+\begin{eg}
+    Let's build a $4$-to-$16$ decoder from $2$-to-$4$ decoders with an enable. We use a tree with one decoder at the root and four decoders in the branches:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8, transform shape]
+            \newcommand{\dec}[4]{
+                \draw[primary, thick] (#1, #2) rectangle (#1+1.4, #2-1.9);
+                \node[secondary] at (#1+0.7, #2-0.95) {\large $#4$};
+                \node[right] at (#1, #2-0.3) {\scriptsize 0};
+                \node[right] at (#1, #2-0.7) {\scriptsize 1};
+                \node[right] at (#1, #2-1.6) {\scriptsize En};
+                \foreach \k in {0, 1, 2, 3} {
+                    \node[left] at (#1+1.4, #2-0.3-0.433*\k) {\scriptsize \k};
+                    \coordinate (#3-\k) at (#1+1.4, #2-0.3-0.433*\k);
+                }
+                \coordinate (#3-a) at (#1, #2-0.3);
+                \coordinate (#3-b) at (#1, #2-0.7);
+                \coordinate (#3-en) at (#1, #2-1.6);
+            }
+            \dec{0}{-3.4}{r}{1}
+            \foreach \i/\y in {2/0, 3/-2.4, 4/-4.8, 5/-7.2} {
+                \dec{6}{\y}{d\i}{\i}
+                \foreach \k in {0, 1, 2, 3} {
+                    \pgfmathtruncatemacro{\out}{4*(\i-2)+\k}
+                    \draw (d\i-\k) -- ++(0.6, 0) node[right] {$y_{\out}$};
+                }
+            }
+            % Root
+            \draw (r-a) -- ++(-0.8, 0) node[left] {$w_2$};
+            \draw (r-b) -- ++(-0.8, 0) node[left] {$w_3$};
+            \draw (r-en) -- ++(-0.8, 0) node[left] {$En$};
+            \draw (r-0) -- (2.4, 0 |- r-0) |- (d2-en);
+            \draw (r-1) -- (2.8, 0 |- r-1) |- (d3-en);
+            \draw (r-2) -- (2.8, 0 |- r-2) |- (d4-en);
+            \draw (r-3) -- (2.4, 0 |- r-3) |- (d5-en);
+            % Shared inputs
+            \draw (-0.8, 0 |- d2-a) node[left] {$w_0$} -- (d2-a);
+            \draw (-0.8, 0 |- d2-b) node[left] {$w_1$} -- (d2-b);
+            \draw (5.2, 0 |- d2-a) node[junction] {} |- (d5-a);
+            \draw (4.6, 0 |- d2-b) node[junction] {} |- (d5-b);
+            \foreach \i in {3, 4} {
+                \draw (5.2, 0 |- d\i-a) node[junction] {} -- (d\i-a);
+                \draw (4.6, 0 |- d\i-b) node[junction] {} -- (d\i-b);
+            }
+        \end{tikzpicture}
+    \end{center}
+    The most significant bits $w_3 w_2$ choose which one of the four decoders is enabled. The least significant bits $w_1 w_0$ choose one output of this decoder. Let's check it for $w_3 w_2 w_1 w_0 = 1011$ and $En = 1$:
+    \begin{citemize}
+        \item For the decoder $1$, the input is $w_3 w_2 = 10_2 = 2_{10}$. Thus, its output $2$ is $1$, and the decoder $4$ is enabled.
+        \item For the decoder $4$, the input is $w_1 w_0 = 11_2 = 3_{10}$. Thus, its output $3$ is $1$, which is $y_{11}$.
+        \item The decoders $2$, $3$ and $5$ are disabled, and all their outputs are $0$.
+    \end{citemize}
+    Therefore, only $y_{11}$ is $1$, which is correct since $1011_2 = 11_{10}$.
+\end{eg}
+
+\section{Memory Arrays}
+We now use decoders to choose one group of bits among many.
+
+\begin{definition}[Memory]
+    A memory is a circuit that stores information, temporarily or permanently.
+\end{definition}
+There are many types of memories, such as SRAM, DRAM, EPROM, Flash, magnetic and optical memories. They have different physical implementations and costs, thus their capabilities vary:
+\begin{citemize}
+    \item Capacity: how many bytes can be stored
+    \item Density: how many bits are stored per unit of area
+    \item Speed: how much time it takes to read or to write
+    \item Writable or read-only
+    \item Volatile or non-volatile
+\end{citemize}
+
+\begin{definition}[Volatile Memory]
+    A memory is volatile if it loses its contents when the power supply is removed. Otherwise, it is non-volatile.
+\end{definition}
+Non-volatile memories, such as hard disks and SSDs, have a large capacity but are slow. They are used for data storage. Volatile memories, such as SRAM and DRAM, are fast. They are used for the data of the computations.
+
+\begin{definition}[Data Word and Address]
+    A memory is a two-dimensional array $mem$ of $1$-bit memory elements. The row $mem[i]$ contains several bits and is called a data word. The index $i$ of the row is called the address of the data word.
+\end{definition}
+If the address has $N$ bits, the memory has $2^N$ data words, with the addresses $0$ to $2^N - 1$. Graphically, we have:
+\begin{center}
+    \begin{tikzpicture}
+        \foreach \y/\t/\i in {0/{mem[0]}/0, -0.6/{mem[1]}/1, -1.2/{mem[2]}/2, -2.6/{mem[2^N-2]}/2^N-2, -3.2/{mem[2^N-1]}/2^N-1} {
+            \draw[primary, thick] (0, \y) rectangle (3, \y-0.6);
+            \node at (1.5, \y-0.3) {\small $\t$};
+            \node[left, secondary] at (-0.1, \y-0.3) {\small $\i$};
+        }
+        \draw[primary, thick] (0, -1.8) -- (0, -2.6) (3, -1.8) -- (3, -2.6);
+        \node at (1.5, -2.1) {$\vdots$};
+        \node[secondary] at (-0.7, -2.1) {$\vdots$};
+        \node[secondary, above] at (-0.7, 0.05) {\small address};
+        \draw[<->] (3.3, 0) -- (3.3, -3.8) node[midway, right] {\small $2^N$ data words};
+        \draw[<->] (0, -4.05) -- (3, -4.05) node[midway, below=2pt] {\small width of a data word};
+    \end{tikzpicture}
+\end{center}
+A data word usually has $8$ bits (one byte, denoted by $\text{B}$), $16$ bits (also called a half-word), $32$ bits or $64$ bits.
+
+\begin{definition}[Memory Capacity]
+    The capacity of a memory is the total number of bytes that it can store:
+    \[
+        \text{capacity} = (\text{number of words}) \times (\text{width of a word in bytes})
+    \]
+\end{definition}
+% TODO: source calls these units kilobyte, megabyte, gigabyte and terabyte, corrected with the names of the binary units - w10c1, slide 22
+The capacity is given with the following units:
+\[
+    \begin{array}{l|l}
+        \text{Unit} & \text{Value} \\
+        \hline
+        \text{kibibyte (KiB)} & 2^{10} \text{ B} \\
+        \text{mebibyte (MiB)} & 2^{20} \text{ B} \\
+        \text{gibibyte (GiB)} & 2^{30} \text{ B} \\
+        \text{tebibyte (TiB)} & 2^{40} \text{ B}
+    \end{array}
+\]
+
+% Example added, not from the course
+\begin{eg}
+    Let's compute the capacity of a memory with addresses of $N = 12$ bits and data words of $32$ bits. It has $2^{12}$ words of $4 \text{ B}$, thus its capacity is:
+    \[
+        2^{12} \cdot 4 \text{ B} = 2^{12} \cdot 2^2 \text{ B} = 2^{14} \text{ B} = 2^4 \cdot 2^{10} \text{ B} = 16 \text{ KiB}
+    \]
+\end{eg}
+
+\subsection{Access Protocol}
+The access protocol of a memory describes how to use its signals to read and write data. There are many protocols, which differ in the number, the width and the polarity of the signals. We consider a simple one.
+
+\begin{definition}[Synchronous Write and Asynchronous Read]
+    Consider a memory with an address input $addr$ of $N_{awidth}$ bits, a data input $data\_in$ and a data output $data\_out$ of $N_{dwidth}$ bits, a write enable $we$ and a clock:
+    \begin{center}
+        \begin{tikzpicture}
+            \draw[primary, thick] (0, 0) rectangle (4, 3);
+            \node at (2.2, 1.9) {$mem$};
+            \node at (2.2, 1.3) {\small $2^{N_{awidth}} \times N_{dwidth}$};
+            \foreach \y/\n/\w in {2.5/addr/N_{awidth}, 1.75/data\_in/N_{dwidth}} {
+                \draw[bus, slash] (-1.6, \y) node[left] {$\n$} -- (0, \y) node[midway, above=2pt] {\scriptsize $\w$};
+            }
+            \draw (-1.6, 1) node[left] {$we$} -- (0, 1);
+            \draw (-1.6, 0.4) node[left] {$Clk$} -- (0, 0.4);
+            \draw[thick] (0, 0.55) -- (0.25, 0.4) -- (0, 0.25);
+            \draw[bus, slash] (4, 1.5) -- (5.6, 1.5) node[midway, above=2pt] {\scriptsize $N_{dwidth}$} node[right] {$data\_out$};
+        \end{tikzpicture}
+    \end{center}
+    The protocol is the following:
+    \begin{citemize}
+        \item Synchronous write: on the rising edge of the clock, if $we = 1$, the memory stores the data input at the given address: $mem[addr] = data\_in$.
+        \item Asynchronous read: at all times, the output is the data word at the given address: $data\_out = mem[addr]$.
+    \end{citemize}
+\end{definition}
+
+\begin{eg}
+    Consider a memory with $N_{awidth} = 4$ and $N_{dwidth} = 8$. It has $2^4 = 16$ data words of one byte. We first write the byte $\text{B7}_{16}$ at the address $4$. We set:
+    \[
+        addr = 0100_2 \quad \text{and} \quad data\_in = \text{B7}_{16} = 10110111_2 \quad \text{and} \quad we = 1
+    \]
+    Before the rising edge of the clock, the output $data\_out$ is the current value of $mem[4]$. On the rising edge, $mem[4]$ is overwritten and becomes $\text{B7}_{16}$. \\
+    Now, we read the data word at the address $6$. We set $addr = 0110_2$ and $we = 0$. The output becomes $mem[6]$ without waiting for the clock, and nothing is written. Graphically, the memory is:
+    \begin{center}
+        \begin{tikzpicture}[y=0.34cm, x=0.45cm]
+            \fill[primary, opacity=0.3] (0, -4) rectangle (8, -5);
+            \fill[secondary, opacity=0.3] (0, -6) rectangle (8, -7);
+            \draw[xstep=0.45cm, ystep=0.34cm] (0, 0) grid (8, -16);
+            \foreach \i in {0,...,15} {
+                \node[left] at (0, -\i-0.5) {\scriptsize $\i$};
+            }
+            \foreach \b [count=\i from 0] in {1,0,1,1,0,1,1,1} {
+                \node at (\i+0.5, -4.5) {\scriptsize $\b$};
+            }
+            \foreach \b [count=\i from 0] in {0,0,0,1,0,1,0,0} {
+                \node at (\i+0.5, -6.5) {\scriptsize $\b$};
+            }
+            \draw[<-, thick, primary] (-1.3, -4.5) -- (-3.5, -4.5) node[left, align=right] {\small write: $addr = 4$\\\small $data\_in = \text{B7}_{16}$};
+            \draw[->, thick, secondary] (8.2, -6.5) -- (10.4, -6.5) node[right, align=left] {\small read: $addr = 6$\\\small $data\_out = 14_{16}$};
+        \end{tikzpicture}
+    \end{center}
+    Here, $mem[6] = 00010100_2$, thus we read $14_{16}$.
+\end{eg}
+
+\subsection{Arrays of Flip-Flops}
+The simplest memory is a two-dimensional array of D flip-flops. A $K \times M$ memory has $K$ rows with $M$ bits each, thus $N_{awidth} = \log_2(K)$ and $N_{dwidth} = M$.
+
+\begin{eg}
+    Let's build a $4 \times 4$ memory. It has $4$ data words of $N_{dwidth} = 4$ bits, and the address has $N_{awidth} = \log_2(4) = 2$ bits. We need three parts:
+    \begin{citemize}
+        \item $4 \cdot 4 = 16$ D flip-flops with an enable input, one for each bit
+        \item A $2$-to-$4$ decoder to choose the row that is written, whose enable input is $we$
+        \item A $4$-to-$1$ multiplexer of $4$ bits to choose the row that is read
+    \end{citemize}
+    The circuit is:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}
+                % Decoder and multiplexer
+                \draw[primary, thick] (-0.2, 0.7) rectangle (0.9, -7);
+                \node[rotate=90] at (0.25, -2.4) {$2$-to-$4$ decoder};
+                \node[right] at (-0.2, -6.5) {\small $En$};
+                \draw[primary, thick] (12.2, 0.4) -- (12.2, -7.9) -- (13.1, -7.3) -- (13.1, -0.2) -- cycle;
+                \node[rotate=90] at (12.8, -3.95) {$4$-to-$1$ MUX};
+                % Bit lines and clock
+                \foreach \c/\b in {0/3, 1/2, 2/1, 3/0} {
+                    \pgfmathsetmacro{\cx}{3.2 + 2.3*\c}
+                    \draw (\cx-1.1, -8.3) -- (\cx-1.1, 0.3) node[pos=0, below] {\scriptsize $\b$};
+                    \draw[dashed] (\cx-0.75, -7.6) -- (\cx-0.75, -0.3);
+                }
+                \draw[bus] (-1.4, -8.3) node[left] {$data\_in$} -- (9, -8.3);
+                \draw[dashed] (-1.4, -7.6) node[left] {$Clk$} -- (9.35, -7.6);
+                \foreach \c in {0, 1, 2} {
+                    \node[junction] at (2.45+2.3*\c, -7.6) {};
+                }
+                % Rows
+                \foreach \r in {0, 1, 2, 3} {
+                    \pgfmathsetmacro{\cy}{-2.05*\r}
+                    \node[left] at (0.9, \cy) {\small $\r$};
+                    \node[right] at (12.2, \cy-1) {\small $\r$};
+                    \draw[thick, secondary] (0.9, \cy) -- (1.45, \cy) -- (1.45, \cy-0.72) -- (9.18, \cy-0.72);
+                    \draw[bus, slash] (10.9, \cy-1) -- (12.2, \cy-1) node[midway, above=2pt] {\scriptsize $4$};
+                    \draw[bus] (4, \cy-1) -- (10.9, \cy-1);
+                    \foreach \c in {0, 1, 2, 3} {
+                        \pgfmathsetmacro{\cx}{3.2 + 2.3*\c}
+                        \draw[primary, thick] (\cx-0.5, \cy+0.55) rectangle (\cx+0.5, \cy-0.55);
+                        \node[right] at (\cx-0.55, \cy+0.3) {\scriptsize $D$};
+                        \node[right] at (\cx-0.55, \cy) {\scriptsize $En$};
+                        \node[left] at (\cx+0.55, \cy+0.3) {\scriptsize $Q$};
+                        \draw[thick] (\cx-0.5, \cy-0.2) -- (\cx-0.32, \cy-0.3) -- (\cx-0.5, \cy-0.4);
+                        \draw (\cx-1.1, \cy+0.3) -- (\cx-0.5, \cy+0.3);
+                        \draw[dashed] (\cx-0.75, \cy-0.3) -- (\cx-0.5, \cy-0.3);
+                        \draw[thick, secondary] (\cx-0.92, \cy-0.72) |- (\cx-0.5, \cy);
+                        \draw (\cx+0.5, \cy+0.3) -- (\cx+0.8, \cy+0.3) -- (\cx+0.8, \cy-1);
+                        \ifnum\r>0
+                            \node[junction] at (\cx-1.1, \cy+0.3) {};
+                            \node[junction] at (\cx-0.75, \cy-0.3) {};
+                        \fi
+                        \ifnum\c<3
+                            \node[junction, secondary] at (\cx-0.92, \cy-0.72) {};
+                        \fi
+                    }
+                }
+                % Address and write enable
+                \draw[bus, slash] (-1.4, -3.1) node[left] {$addr$} -- (-0.6, -3.1) node[midway, above=2pt] {\scriptsize $2$};
+                \draw[bus] (-0.6, -3.1) -- (-0.2, -3.1);
+                \draw[bus] (-0.6, -3.1) node[junction] {} -- (-0.6, 1.2) -- (12.65, 1.2) -- (12.65, 0.1);
+                \draw (-1.4, -6.5) node[left] {$we$} -- (-0.2, -6.5);
+                \draw[bus, slash] (13.1, -3.95) -- (14.2, -3.95) node[midway, above=2pt] {\scriptsize $4$} node[right] {$data\_out$};
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    To write, we set $we = 1$. The decoder enables the four flip-flops of one row, which store $data\_in$ on the next rising edge of the clock. The other rows keep their values. If $we = 0$, no row is enabled and nothing is written. \\
+    To read, the multiplexer sends the row with the address $addr$ to $data\_out$. It does not depend on the clock, thus the read is asynchronous.
+\end{eg}
+
+\begin{definition}[Word Lines and Bit Lines]
+    The outputs of the address decoder, which each enable one entire row of the memory, are called the word lines. The wires that carry the data (inputs, outputs, or sometimes a shared bus for both) are called the bit lines.
+\end{definition}
+In the previous figure, the word lines are the outputs of the decoder and are drawn horizontally, and the bit lines of the input are drawn vertically.
+
+\section{Memories in Verilog}
+\begin{definition}[Memory Array in Verilog]
+    A two-dimensional array of flip-flops is a one-dimensional array of registers. An array \texttt{mem} of \texttt{Ndw} data words of \texttt{Ndb} bits is declared as:
+\begin{verilog}
+reg [Ndb-1:0] mem [Ndw-1:0];
+\end{verilog}
+    The range before the name gives the bits of a word, and the range after the name gives the addresses.
+\end{definition}
+
+\begin{eg}
+    Let's declare an array of four bytes:
+\begin{verilog}
+reg [7:0] mem [3:0];
+\end{verilog}
+    The data words are \texttt{mem[0]}, \texttt{mem[1]}, \texttt{mem[2]} and \texttt{mem[3]}. We can use two levels of indices. For example, \texttt{mem[3][7]} is the most significant bit of the word \texttt{mem[3]}.
+\end{eg}
+
+\begin{eg}
+    Let's describe a memory with a synchronous write and an asynchronous read. The operator \texttt{**} is the power operator, thus \texttt{2**Nawidth} is $2^{N_{awidth}}$:
+\begin{verilog}
+module mem (addr, data_in, we, clk, data_out);
+    parameter Nawidth = 2;      // arbitrary default value
+    parameter Ndwidth = 4;      // arbitrary default value
+    input we, clk;              // write enable and clock
+    input [Nawidth-1:0] addr;
+    input [Ndwidth-1:0] data_in;
+    output [Ndwidth-1:0] data_out;
+
+    // Memory array
+    reg [Ndwidth-1:0] mem [2**Nawidth-1:0];
+
+    // Synchronous write
+    always @(posedge clk) begin
+        if (we) begin
+            mem[addr] <= data_in;
+        end
+    end
+
+    // Asynchronous read
+    assign data_out = mem[addr];
+endmodule
+\end{verilog}
+    The write is in an \texttt{always} block that is triggered by the clock, with a nonblocking assignment. The read is a continuous assignment, thus \texttt{data\_out} changes as soon as \texttt{addr} or the data word changes. Remark that the decoder and the multiplexer do not appear: the synthesis tool creates them from the index \texttt{addr}.
+\end{eg}
+
+\subsection{Parameterized Modules}
+\begin{definition}[Parameterized Module]
+    A parameterized module is a module whose parameters can be changed when it is instantiated. The new values are given after the symbol \texttt{\#}:
+\begin{verilog}
+module_name #(.parameter_name(value), ...) instance_name (...);
+\end{verilog}
+    The parameters that are not given keep the default value of their declaration.
+\end{definition}
+Hence, a single description can be used for inputs and outputs of any width.
+
+\begin{eg}
+    The majority function of three inputs is $1$ if at least two of them are $1$. Let's write it for vectors of \texttt{WIDTH} bits:
+\begin{verilog}
+module majority (I0, I1, I2, OUT);
+    parameter WIDTH = 1;        // default value
+    input [WIDTH-1:0] I0, I1, I2;
+    output [WIDTH-1:0] OUT;
+
+    assign OUT = (I0 & I1) | (I0 & I2) | (I1 & I2);
+endmodule
+\end{verilog}
+    If we do not give a value for \texttt{WIDTH}, the default value is used and the ports have one bit. Now, let's create an instance \texttt{U1} with ports of $4$ bits and an instance \texttt{U2} with ports of $8$ bits:
+\begin{verilog}
+majority #(.WIDTH(4)) U1 (.I0(A), .I1(B), .I2(C), .OUT(D));
+majority #(.WIDTH(8)) U2 (.I0(X), .I1(Y), .I2(Z), .OUT(W));
+\end{verilog}
+    Here, \texttt{A}, \texttt{B}, \texttt{C} and \texttt{D} are vectors of $4$ bits, and \texttt{X}, \texttt{Y}, \texttt{Z} and \texttt{W} are vectors of $8$ bits. Since the operators are bitwise, the function is computed separately for each position. For example, we have:
+    \[
+        A = 1100_2, \quad B = 1010_2, \quad C = 0110_2 \Implies D = 1110_2
+    \]
+\end{eg}
+In the same way, the memory with $16$ words of $8$ bits is an instance of the module \texttt{mem}:
+\begin{verilog}
+mem #(.Nawidth(4), .Ndwidth(8)) M (.addr(addr), .data_in(data_in),
+                                   .we(we), .clk(clk),
+                                   .data_out(data_out));
+\end{verilog}
+
+\section{Memories in Computers}
+\begin{definition}[Register File]
+    A register file is a one-dimensional array of registers that all have the same number of bits. Each register is indexed by its number, and a decoder selects the register to access.
+\end{definition}
+A register file is thus an array of flip-flops. It is fast, since a read or a write takes only a few gate delays. However, it is expensive and does not scale: the size of the address decoder and of the output multiplexers grows quickly, and the density is low, with more than $16$ transistors per bit.
+
+\begin{definition}[Static Random-Access Memory]
+    A static random-access memory (SRAM) is a memory whose cells have $6$ transistors. A decoder selects the line to access, and a multiplexer selects which bits of this line are accessed.
+\end{definition}
+It is used when a larger capacity is needed. Since a cell has fewer transistors than a D flip-flop, the density is higher and the memory is cheaper. However, it is slower than a register file.
+
+\begin{definition}[Dynamic Random-Access Memory]
+    A dynamic random-access memory (DRAM) is a memory whose cells have one transistor and one capacitor. The stored bits must be refreshed periodically.
+\end{definition}
+It is used when an even larger capacity is needed. Its density is higher than the one of an SRAM, thus it is cheaper. However, it is slower than an SRAM, its operation is more complicated, and the refresh makes it energy inefficient. \\
+These three memories are volatile: they keep their data only as long as the power supply is on. In summary, we have:
+\[
+    \begin{array}{l|l|l|l}
+        & \text{Register file} & \text{SRAM} & \text{DRAM} \\
+        \hline
+        \text{Cell} & \text{more than } 16 \text{ transistors} & 6 \text{ transistors} & 1 \text{ transistor, } 1 \text{ capacitor} \\
+        \text{Speed} & \text{fastest} & \text{slower} & \text{slowest} \\
+        \text{Cost per bit} & \text{highest} & \text{lower} & \text{lowest} \\
+        \text{Capacity} & \text{small} & \text{larger (MiB)} & \text{largest (GiB)}
+    \end{array}
+\]
