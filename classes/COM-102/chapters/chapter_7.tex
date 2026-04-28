@@ -1,0 +1,173 @@
+\chapter{Error Detection and Correction}
+
+We have seen how to represent information with few symbols (source coding) and how to protect it from an attacker (cryptography). In practice, the information can also be damaged: the Internet drops packets, some bits of a storage device cannot be read anymore, and wireless signals are very noisy. Channel coding is the art of adding redundancy to the information, such that it can still be recovered.
+
+\section{Channel Coding}
+
+\subsection{Channel Models}
+\begin{definition}[Erasure Channel]
+    An erasure channel is a channel that can replace some of its input symbols by the erasure symbol $?$. The total number $p$ of erasures is called the erasure weight.
+\end{definition}
+
+\begin{definition}[Error Channel]
+    An error channel is a channel that can replace some of its input symbols by other symbols of the same alphabet. The total number $p$ of errors is called the error weight.
+\end{definition}
+
+\begin{eg}
+    Consider the input $0100111$. For an erasure channel with $p = 2$ and an error channel with $p = 3$, we can have the following outputs:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            \foreach \y/\n/\o in {0/Erasure channel/0{\color{primary}?}001{\color{primary}?}1, -1.4/Error channel/{\color{primary}1}{\color{primary}0}001{\color{primary}0}1}{
+                \node[draw, thick, minimum height=0.8cm, minimum width=3.4cm] (c) at (0, \y) {\n};
+                \node (i) at (-4, \y) {$0100111$};
+                \node (u) at (4, \y) {$\o$};
+                \draw[->] (i) -- (c);
+                \draw[->] (c) -- (u);
+            }
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+Erasures are easier to deal with than errors. They can be seen as errors whose positions are known.
+
+\begin{eg}
+    Suppose that a source outputs $2$ bits and that we store them directly, without channel coding. With an erasure channel, if we receive $0?$, we cannot determine if the message was $00$ or $01$. With an error channel, if we send $01$ and receive $00$, we cannot even notice that there was an error. \\
+    Let's now use the following encoder, which repeats each bit three times:
+    \[
+        00 \mapsto 000000, \quad 01 \mapsto 000111, \quad 10 \mapsto 111000, \quad 11 \mapsto 111111
+    \]
+    If we send $000111$ through an erasure channel and receive $0?0?11$, the only codeword that is consistent with the output is $000111$. Hence the decoder can fill the erased positions and find the message $01$. \\
+    If we send $000111$ through an error channel and receive $000101$, the decoder notices that this is not a codeword. It then chooses the codeword that agrees with the output in the most positions, which is $000111$. Again, it finds the message $01$.
+\end{eg}
+
+\subsection{Block Codes}
+\begin{definition}[Block Code]
+    An $(n, k)$ block code over an alphabet $\mathcal{A}$ is a code that replaces each group of $k$ source symbols by $n$ channel symbols, over the same alphabet. The code $\mathcal{C} \subseteq \mathcal{A}^n$ is the set of all the codewords and $n$ is called the block length.
+\end{definition}
+In this course, we only consider block codes. When $\mathcal{A} = \{0,1\}$, the code is called binary.
+
+\begin{definition}[Rate]
+    Let $\mathcal{C}$ be a block code of block length $n$ over an alphabet of size $D$. Each codeword carries $k = \log_D |\mathcal{C}|$ information symbols. The rate of the code is $\frac{k}{n}$. In the binary case, its units are bits per symbol.
+\end{definition}
+
+\begin{eg}
+    In the previous example, we used a binary $(6, 2)$ block code with rate $\frac{2}{6} = \frac{1}{3}$. Consider now the following encoder:
+    \[
+        \begin{array}{c|c|c}
+            \text{Message} & \text{Codeword} & \\
+            \hline
+            000 & 0000000 & c_0 \\
+            001 & 0011100 & c_1 \\
+            010 & 0111011 & c_2 \\
+            100 & 1110100 & c_3 \\
+            011 & 0100111 & c_4 \\
+            101 & 1101000 & c_5 \\
+            110 & 1001111 & c_6 \\
+            111 & 1010011 & c_7
+        \end{array}
+    \]
+    We have $|\mathcal{C}| = 8$ codewords of length $n = 7$. Hence $k = \log_2 8 = 3$ bits, and the rate is $\frac{3}{7}$ bits per symbol. We will use this code $\mathcal{C}$ in the next examples.
+\end{eg}
+
+\begin{eg}
+    Not all codes are block codes. In a convolutional code, every input bit $b_j$ produces two output bits, which depend on $b_j$ and on the two previous inputs. For example:
+    \[
+        x_{2j-1} = b_j \oplus b_{j-2} \quad \text{and} \quad x_{2j} = b_j \oplus b_{j-1} \oplus b_{j-2}
+    \]
+    With $b_{-1} = b_0 = 0$, the input $1011$ gives the output $11 \; 01 \; 00 \; 10$. Here, the bits are not encoded by separate blocks.
+\end{eg}
+
+\section{The Hamming Distance}
+\begin{definition}[Hamming Distance]
+    The Hamming distance $d(x, y)$ between two $n$-tuples $x$ and $y$ is the number of positions in which they differ.
+\end{definition}
+
+\begin{eg}
+    We have:
+    \begin{citemize}
+        \item $d(101110, 100110) = 1$
+        \item $d(0427222, 1227986) = 5$
+        \item $d(0427222, 0427222) = 0$
+        \item $d(00, 22) = 2$
+    \end{citemize}
+\end{eg}
+Remark that if $x$ is the input of an error channel and $y$ is the output, then $d(x, y)$ is the error weight.
+
+\begin{theorem}
+    The Hamming distance is a distance, i.e. for all $n$-tuples $x$, $y$ and $z$, we have:
+    \begin{citemize}
+        \item $d(x, y) \geq 0$, with equality if and only if $x = y$ (non-negativity)
+        \item $d(x, y) = d(y, x)$ (symmetry)
+        \item $d(x, z) \leq d(x, y) + d(y, z)$ (triangle inequality)
+    \end{citemize}
+\end{theorem}
+\begin{proof}
+    The first two properties follow directly from the definition. Let's prove the triangle inequality. The Hamming distance is additive, in the sense that:
+    \[
+        d(x, z) = \sum_{i=1}^{n} d(x_i, z_i) \quad \text{with } d(x_i, z_i) \in \{0, 1\}
+    \]
+    For each position $i$, let's show that $d(x_i, z_i) \leq d(x_i, y_i) + d(y_i, z_i)$. If $d(x_i, z_i) = 0$, this is true. If $d(x_i, z_i) = 1$, then $x_i \neq z_i$, so $y_i$ cannot be equal to both of them. Hence at least one of $d(x_i, y_i)$ and $d(y_i, z_i)$ is $1$, and the inequality holds. By summing over all $i$, we obtain:
+    \[
+        d(x, z) = \sum_{i=1}^{n} d(x_i, z_i) \leq \sum_{i=1}^{n} \left(d(x_i, y_i) + d(y_i, z_i)\right) = d(x, y) + d(y, z)
+    \]
+\end{proof}
+
+\begin{eg}
+    The sequences of length $n$ can be seen as points of $\R^n$. For the binary sequences of length $3$, we obtain the corners of a cube, and the Hamming distance is the number of edges of the shortest path between two corners:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.8]
+            % Corners
+            \foreach \a in {0, 1} \foreach \b in {0, 1} \foreach \c in {0, 1} \coordinate (\a\b\c) at (\a + 0.45*\b, \c + 0.45*\b);
+            % Edges
+            \foreach \u/\v in {000/100, 000/010, 000/001, 100/110, 100/101, 010/110, 010/011, 001/101, 001/011, 110/111, 101/111, 011/111} \draw (\u) -- (\v);
+            % Path
+            \draw[thick, primary] (011) -- (001) -- (000) -- (100);
+            \foreach \a in {0, 1} \foreach \b in {0, 1} \foreach \c in {0, 1} \filldraw (\a\b\c) circle (0.8pt);
+            % Labels
+            \node[below left] at (000) {$000$};
+            \node[below right] at (100) {$100$};
+            \node[left] at (001) {$001$};
+            \node[above left] at (011) {$011$};
+            \node[above right] at (111) {$111$};
+            \node[right] at (110) {$110$};
+            \node[below right] at (101) {$101$};
+            \node[above left] at (010) {$010$};
+        \end{tikzpicture}
+    \end{center}
+    For example, we have $d(011, 100) = 3$. By the triangle inequality, we also have:
+    \[
+        d(011, 100) \leq d(011, 001) + d(001, 100) = 1 + 2 = 3
+    \]
+\end{eg}
+
+\begin{definition}[Minimum-Distance Decoder]
+    Let $y$ be the channel output. A minimum-distance decoder decides that the channel input is (one of) the codewords that are the closest to $y$:
+    \[
+        \hat{c} = \arg \min_{x \in \mathcal{C}} d(y, x)
+    \]
+\end{definition}
+The justification is that a small error weight is more likely than a large one. For an erasure channel, the decoder looks for the codewords that agree with $y$ in all the positions that are not erased.
+
+\begin{eg}
+    With the code $\mathcal{C}$ of block length $7$, suppose that we receive $y = 0110111$. By comparing $y$ with all the codewords, we see that the closest one is $c_4 = 0100111$, with $d(y, c_4) = 1$. Hence, the decoder decides that $\hat{c} = 0100111$, which corresponds to the message $011$.
+\end{eg}
+
+\begin{definition}[Minimum Distance]
+    The minimum distance of a code $\mathcal{C}$ is the smallest distance between two different codewords:
+    \[
+        d_{\min}(\mathcal{C}) = \min_{x, y \in \mathcal{C}, \, x \neq y} d(x, y)
+    \]
+\end{definition}
+
+\begin{eg}
+    Let $\mathcal{C}' = \{000000, 100110, 011001, 111111\}$. The six distances are:
+    \[
+        \begin{array}{c|cccc}
+            d & 000000 & 100110 & 011001 & 111111 \\
+            \hline
+            000000 & & 3 & 3 & 6 \\
+            100110 & & & 6 & 3 \\
+            011001 & & & & 3
+        \end{array}
+    \]
+    Hence $d_{\min}(\mathcal{C}') = 3$. The code $\mathcal{C}$ of block length $7$ also has a minimum distance of $3$, since $d(c_0, c_1) = 3$ and no other pair of codewords is closer.
+\end{eg}
