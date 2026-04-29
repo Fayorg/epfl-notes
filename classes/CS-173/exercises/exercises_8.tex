@@ -1,0 +1,314 @@
+\begin{exercise}[Week 11 Assignment, Introduction to RISC-V and Memory, Exercise 2]
+    The following design reads bytes from one memory, compares them, adds or subtracts them, and writes the results to another memory:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[>=Stealth]
+                % Memories
+                \foreach \i in {0,...,7} {
+                    \draw[primary, thick] (4.4, -0.4*\i) rectangle (6.4, -0.4*\i-0.4);
+                    \node at (5.4, -0.4*\i-0.2) {\scriptsize $A_{\i}$};
+                    \node[right] at (6.4, -0.4*\i-0.2) {\scriptsize $\i$};
+                }
+                \node[above] at (5.4, 0) {Memory A};
+                \foreach \i in {0,...,3} {
+                    \draw[primary, thick] (12, -10-0.4*\i) rectangle (14, -10.4-0.4*\i);
+                    \node at (13, -0.4*\i-10.2) {\scriptsize $B_{\i}$};
+                    \node[right] at (14, -0.4*\i-10.2) {\scriptsize $\i$};
+                }
+                \node[below] at (13, -11.6) {Memory B};
+                % Counters
+                \foreach \x/\y/\n in {0/-0.2/A, 7.2/-10.2/B} {
+                    \draw[primary, thick] (\x, \y) rectangle (\x+2.6, \y-1);
+                    \node at (\x+1.3, \y-0.45) {Counter \n};
+                    \draw[->] (\x+0.35, \y-1.6) node[below] {\small \texttt{Inc\n}} -- (\x+0.35, \y-1);
+                    \draw[->] (\x+1.2, \y-1.6) node[below] {\small \texttt{Init}} -- (\x+1.2, \y-1);
+                    \draw (\x+2.2, \y-1.6) node[below] {\small \texttt{clock}} -- (\x+2.2, \y-1);
+                    \draw[thick] (\x+2.05, \y-1) -- (\x+2.2, \y-0.78) -- (\x+2.35, \y-1);
+                }
+                \draw[bus, slash] (2.6, -0.7) -- (4.2, -0.7) node[midway, above=2pt] {\small \texttt{AddrA}} node[midway, below=2pt] {\scriptsize $3$};
+                \draw[bus, ->] (4, -0.7) -- (4.4, -0.7);
+                \draw[->] (3.7, -1.5) node[left] {\small \texttt{WEA}} -- (4.4, -1.5);
+                \draw[bus, slash] (2.6, -2.8) node[left] {\small \texttt{DataInA}} -- (4.2, -2.8) node[midway, below=2pt] {\scriptsize $8$};
+                \draw[bus, ->] (4, -2.8) -- (4.4, -2.8);
+                \draw[bus, slash] (9.8, -10.7) -- (11.8, -10.7) node[midway, above=2pt] {\small \texttt{AddrB}} node[midway, below=2pt] {\scriptsize $2$};
+                \draw[bus, ->] (11.6, -10.7) -- (12, -10.7);
+                \draw[->] (11.3, -11.4) node[left] {\small \texttt{WEB}} -- (12, -11.4);
+                % Register
+                \draw[primary, thick] (6.6, -3.8) rectangle (7.7, -5);
+                \node[right] at (6.55, -4.2) {\small $D$};
+                \node[left] at (7.75, -4.2) {\small $Q$};
+                \draw[thick] (7, -5) -- (7.15, -4.78) -- (7.3, -5);
+                \draw (7.15, -5) -- (7.15, -5.25) node[below, inner sep=1pt] {\small \texttt{clock}};
+                % First output
+                \draw[bus] (5.4, -3.2) node[below left, yshift=-4pt] {\small \texttt{DOut1}} -- (5.4, -8.9) -- (9.4, -8.9);
+                \draw[bus] (5.4, -4.2) node[junction] {} -- (6.6, -4.2);
+                \draw[bus] (5.4, -5.9) node[junction] {} -- (9.2, -5.9) -- (9.2, -5.2) -- (9.6, -5.2);
+                \draw[bus] (5.4, -7.3) node[junction] {} -- (9.4, -7.3);
+                % Second output
+                \draw[bus] (7.7, -4.2) -- (9.6, -4.2) node[midway, above] {\small \texttt{DOut2}};
+                \draw[bus] (8.6, -4.2) node[junction] {} -- (8.6, -8.1) -- (9.4, -8.1);
+                \draw[bus] (8.6, -6.5) node[junction] {} -- (9.4, -6.5);
+                % Comparator, adder and subtractor
+                \draw[primary, thick] (9.6, -3.8) rectangle (10.2, -5.6);
+                \node[rotate=90] at (9.9, -4.7) {\small COMP};
+                \foreach \y/\s in {-6.9/+, -8.5/-} {
+                    \draw[primary, thick] (9.4, \y+0.7) -- (9.4, \y+0.15) -- (9.55, \y) -- (9.4, \y-0.15) -- (9.4, \y-0.7) -- (10.1, \y-0.35) -- (10.1, \y+0.35) -- cycle;
+                    \node at (9.85, \y) {$\s$};
+                }
+                % Multiplexer
+                \draw[primary, thick] (11.4, -6.2) -- (11.4, -9.2) -- (12, -8.8) -- (12, -6.6) -- cycle;
+                \node[right] at (11.4, -6.9) {\small $1$};
+                \node[right] at (11.4, -8.5) {\small $0$};
+                \draw[bus] (10.1, -6.9) -- (11.4, -6.9) node[midway, above] {\small \texttt{ADDOut}};
+                \draw[bus] (10.1, -8.5) -- (11.4, -8.5) node[midway, above] {\small \texttt{SUBOut}};
+                \draw[->] (10.2, -4.7) -- (11.7, -4.7) node[midway, above] {\small \texttt{Sign}} -- (11.7, -6.4);
+                \draw[bus, ->] (12, -7.7) -- (13, -7.7) node[above] {\small \texttt{DataInB}} -- (13, -10);
+                % Controller
+                \draw[primary, thick] (0, -7) rectangle (4, -8.3);
+                \node at (2, -7.6) {Controller};
+                \foreach \x/\n in {0.4/IncA, 1.2/IncB, 2/WEA, 2.8/WEB} {
+                    \draw[->] (\x, -7) -- (\x, -6.4) node[above] {\small \texttt{\n}};
+                }
+                \draw[->] (3.6, -6.4) node[above] {\small \texttt{Init}} -- (3.6, -7);
+                \draw[bus, ->] (0.6, -8.9) node[below] {\small \texttt{AddrA}} -- (0.6, -8.3);
+                \draw[bus, ->] (2, -8.9) node[below] {\small \texttt{AddrB}} -- (2, -8.3);
+                \draw (3.4, -8.9) node[below] {\small \texttt{clock}} -- (3.4, -8.3);
+                \draw[thick] (3.25, -8.3) -- (3.4, -8.08) -- (3.55, -8.3);
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    Its parts are the following:
+    \begin{citemize}
+        \item The memory A has $8$ rows of one byte, and the memory B has $4$ rows of one byte. Their write enables are \texttt{WEA} and \texttt{WEB}. Both the write and the read are synchronous with the rising edge of the clock. The clock inputs of the memories and the data output of the memory B are not shown.
+        \item The up counters A and B generate the addresses. They count when \texttt{IncA} and \texttt{IncB} are active, and they are reset to zero when \texttt{Init} is active.
+        \item The comparator outputs $\texttt{Sign} = 0$ if \texttt{DOut2} is greater than \texttt{DOut1}, and $\texttt{Sign} = 1$ otherwise.
+        \item The adder computes $\texttt{DOut2} + \texttt{DOut1}$, and the subtractor computes $\texttt{DOut2} - \texttt{DOut1}$. The multiplexer sends one of the two results to the memory B.
+        \item The controller is a finite state machine that generates \texttt{IncA}, \texttt{IncB}, \texttt{WEA} and \texttt{WEB}.
+    \end{citemize}
+    The circuit has three states:
+    \begin{citemize}
+        \item \texttt{READA} is the initial state. The circuit stays in it as long as \texttt{Init} is active. Once \texttt{Init} is inactive, the counter A counts from $0$ to $7$ and the bytes of \texttt{DataInA} are written in the memory A, which takes $8$ clock cycles.
+        \item \texttt{COMP} is the next state. The bytes of the memory A are read one after another, and are processed in pairs: the addresses $0$ and $1$, then $2$ and $3$, then $4$ and $5$, then $6$ and $7$. A result is written in the memory B once every two clock cycles, and the address of the memory B is then incremented. The state ends when all the bytes of the memory B are written.
+        \item \texttt{HALT} is the last state. The counters, the reads and the writes stop.
+    \end{citemize}
+    From any state, the circuit returns to the start of \texttt{READA} if \texttt{Init} is active.
+    \begin{enumerate}[label=(\alph*)]
+        \item Suppose that \texttt{Init} and \texttt{Reset} are inactive. In the clock cycles $0$ to $7$, the input \texttt{DataInA} takes the values $A_0, \ldots, A_7$. Draw the timing diagram of \texttt{AddrA}, \texttt{DOut1}, \texttt{DOut2}, \texttt{AddrB}, \texttt{WEA}, \texttt{IncA}, \texttt{WEB} and \texttt{IncB} for the cycles $0$ to $20$.
+        \item Draw the state diagram of the controller.
+        \item Write the state transition table of the controller.
+        \item Write the Verilog description of the design. Use a single parameterized module for the memories. The counters and the state register have an asynchronous reset \texttt{Reset}, which is not shown in the figure.
+    \end{enumerate}
+    \Answer
+    (a) In the cycles $0$ to $7$, the state is \texttt{READA}. The byte $A_i$ is written at the address $i$ at the end of the cycle $i$, thus $\texttt{WEA} = \texttt{IncA} = 1$. The counter A has $3$ bits, so it returns to $0$ after $7$. \\
+    From the cycle $8$, the state is \texttt{COMP} and the counter A goes from $0$ to $7$ again to read the memory. The read is synchronous, thus the byte $A_i$ appears on \texttt{DOut1} one cycle after its address, in the cycle $9 + i$. The register delays it by one more cycle, thus it appears on \texttt{DOut2} in the cycle $10 + i$. \\
+    Hence, the first pair is available in the cycle $10$, with $\texttt{DOut2} = A_0$ and $\texttt{DOut1} = A_1$. The next pairs are available in the cycles $12$, $14$ and $16$. In these four cycles, we have $\texttt{WEB} = \texttt{IncB} = 1$. The result is written at the end of the cycle, and \texttt{AddrB} is incremented at the same time. \\
+    After the cycle $16$, the state is \texttt{HALT} and nothing changes. The hatched parts are unknown or not used:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[y=0.75cm]
+                \newcommand{\hatched}[3]{
+                    \begin{scope}
+                        \clip (#2, #1) rectangle (#3, #1+0.5);
+                        \foreach \k in {0,...,80} {
+                            \draw[primary, opacity=0.6] (#2+0.15*\k-0.5, #1) -- (#2+0.15*\k, #1+0.5);
+                        }
+                    \end{scope}
+                    \draw[thick, primary] (#2, #1) rectangle (#3, #1+0.5);
+                }
+                \foreach \k in {0,...,10} {
+                    \draw[dashed, very thin, opacity=0.5] (\k, 0.6) -- (\k, -9);
+                    \node at (\k+0.5, -9.3) {\small $\k$};
+                }
+                \node[left] at (0, -9.3) {\small cycle};
+                \wave[secondary]{0}{\small \texttt{clock}}{1}{0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5}{11}
+                \buswave{-1}{\small \texttt{DataInA}}{0/1/$A_0$,1/2/$A_1$,2/3/$A_2$,3/4/$A_3$,4/5/$A_4$,5/6/$A_5$,6/7/$A_6$,7/8/$A_7$}
+                \hatched{-1}{8}{11}
+                \buswave{-2}{\small \texttt{AddrA}}{0/1/$0$,1/2/$1$,2/3/$2$,3/4/$3$,4/5/$4$,5/6/$5$,6/7/$6$,7/8/$7$,8/9/$0$,9/10/$1$,10/11/$2$}
+                \buswave{-3}{\small \texttt{DOut1}}{9/10/$A_0$,10/11/$A_1$}
+                \hatched{-3}{0}{9}
+                \buswave{-4}{\small \texttt{DOut2}}{10/11/$A_0$}
+                \hatched{-4}{0}{10}
+                \buswave{-5}{\small \texttt{AddrB}}{0/11/$0$}
+                \wave{-6}{\small \texttt{WEA}}{1}{8}{11}
+                \wave{-7}{\small \texttt{IncA}}{1}{}{11}
+                \wave{-8}{\small \texttt{WEB}}{0}{10}{11}
+                \wave{-9}{\small \texttt{IncB}}{0}{10}{11}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[y=0.75cm]
+                \newcommand{\hatched}[3]{
+                    \begin{scope}
+                        \clip (#2, #1) rectangle (#3, #1+0.5);
+                        \foreach \k in {0,...,80} {
+                            \draw[primary, opacity=0.6] (#2+0.15*\k-0.5, #1) -- (#2+0.15*\k, #1+0.5);
+                        }
+                    \end{scope}
+                    \draw[thick, primary] (#2, #1) rectangle (#3, #1+0.5);
+                }
+                \foreach \k in {0,...,9} {
+                    \pgfmathtruncatemacro{\cycle}{\k + 11}
+                    \draw[dashed, very thin, opacity=0.5] (\k, 0.6) -- (\k, -4.4) (\k, -5.1) -- (\k, -9);
+                    \node at (\k+0.5, -9.3) {\small $\cycle$};
+                }
+                \path (0, 0) -- (11, 0);
+                \node[left] at (0, -9.3) {\small cycle};
+                \wave[secondary]{0}{\small \texttt{clock}}{1}{0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5}{10}
+                \node[left] at (0, -0.75) {\small \texttt{DataInA}};
+                \hatched{-1}{0}{10}
+                \buswave{-2}{\small \texttt{AddrA}}{0/1/$3$,1/2/$4$,2/3/$5$,3/4/$6$,4/5/$7$,5/10/$0$}
+                \buswave{-3}{\small \texttt{DOut1}}{0/1/$A_2$,1/2/$A_3$,2/3/$A_4$,3/4/$A_5$,4/5/$A_6$,5/6/$A_7$}
+                \hatched{-3}{6}{10}
+                \buswave{-4}{\small \texttt{DOut2}}{0/1/$A_1$,1/2/$A_2$,2/3/$A_3$,3/4/$A_4$,4/5/$A_5$,5/6/$A_6$,6/7/$A_7$}
+                \hatched{-4}{7}{10}
+                \buswave{-5}{\small \texttt{AddrB}}{0/2/$1$,2/4/$2$,4/6/$3$,6/10/$0$}
+                \wave{-6}{\small \texttt{WEA}}{0}{}{10}
+                \wave{-7}{\small \texttt{IncA}}{1}{5}{10}
+                \wave{-8}{\small \texttt{WEB}}{0}{1,2,3,4,5,6}{10}
+                \wave{-9}{\small \texttt{IncB}}{0}{1,2,3,4,5,6}{10}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    (b) The controller leaves \texttt{READA} when the last byte is written, which means that $\texttt{AddrA} = 7$. It leaves \texttt{COMP} in the cycle where the last result is written. In this cycle, the counter A is already back to $0$ and $\texttt{AddrB} = 3$. The state diagram is:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[>=Stealth, every loop/.style={->}]
+                \node[state, minimum size=1.7cm] (r) at (0, 0) {\texttt{READA}};
+                \node[state, minimum size=1.7cm] (c) at (5.5, 0) {\texttt{COMP}};
+                \node[state, minimum size=1.7cm] (h) at (11, 0) {\texttt{HALT}};
+                \draw[->] (-1.8, 0) node[left] {\small \texttt{Reset}} -- (r);
+                \draw[->] (r) edge[loop above] node[above, align=center] {\small $\texttt{Init} = 1$\\\small or $\texttt{AddrA} \neq 7$} ();
+                \draw[->] (c) edge[loop above] node[above, align=center] {\small $\texttt{Init} = 0$ and\\\small $(\texttt{AddrA} \neq 0$ or $\texttt{AddrB} \neq 3)$} ();
+                \draw[->] (h) edge[loop above] node[above] {\small $\texttt{Init} = 0$} ();
+                \draw[->] (r) -- (c) node[midway, above, align=center] {\small $\texttt{Init} = 0$ and\\\small $\texttt{AddrA} = 7$};
+                \draw[->] (c) -- (h) node[midway, above, align=center] {\small $\texttt{Init} = 0$ and\\\small $\texttt{AddrA} = 0$ and\\\small $\texttt{AddrB} = 3$};
+                \draw[->] (c) to[bend left=28] node[midway, below] {\small $\texttt{Init} = 1$} (r);
+                \draw[->] (h) to[bend left=38] node[midway, below] {\small $\texttt{Init} = 1$} (r);
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    (c) We group the rows that have the same next state and the same outputs:
+    \[
+        \begin{array}{cccc|c|cccc}
+            \text{State} & \texttt{Init} & \texttt{AddrA} & \texttt{AddrB} & \text{Next state} & \texttt{IncA} & \texttt{IncB} & \texttt{WEA} & \texttt{WEB} \\
+            \hline
+            \texttt{READA} & 0 & 0 \text{ to } 6 & 0 & \texttt{READA} & 1 & 0 & 1 & 0 \\
+            \texttt{READA} & 0 & 7 & 0 & \texttt{COMP} & 1 & 0 & 1 & 0 \\
+            \texttt{COMP} & 0 & 0 & 0 & \texttt{COMP} & 1 & 0 & 0 & 0 \\
+            \texttt{COMP} & 0 & 1, 3, 5, 7 & \text{x} & \texttt{COMP} & 1 & 0 & 0 & 0 \\
+            \texttt{COMP} & 0 & 2, 4, 6 & \text{x} & \texttt{COMP} & 1 & 1 & 0 & 1 \\
+            \texttt{COMP} & 0 & 0 & 3 & \texttt{HALT} & 0 & 1 & 0 & 1 \\
+            \texttt{HALT} & 0 & 0 & 0 & \texttt{HALT} & 0 & 0 & 0 & 0 \\
+            \text{x} & 1 & \text{x} & \text{x} & \texttt{READA} & \text{x} & \text{x} & \text{x} & \text{x}
+        \end{array}
+    \]
+    A counter is incremented by $1$ if its enable is $1$, and both counters become $0$ if $\texttt{Init} = 1$. In the state \texttt{COMP}, the pair is complete when \texttt{AddrA} is even, except in the first cycle, where $\texttt{AddrA} = \texttt{AddrB} = 0$. \\
+    (d) The memory is the parameterized module of the chapter, but the read is now also synchronous:
+\begin{verilog}
+module mem (addr, data_in, we, clock, data_out);
+    parameter Nawidth = 3;      // 2**3 = 8 rows by default
+    parameter Ndwidth = 8;      // 8 bits per row by default
+    input we, clock;
+    input [Nawidth-1:0] addr;
+    input [Ndwidth-1:0] data_in;
+    output reg [Ndwidth-1:0] data_out;
+
+    reg [Ndwidth-1:0] mem [2**Nawidth-1:0];
+
+    always @(posedge clock) begin
+        if (we) mem[addr] <= data_in;   // synchronous write
+        data_out <= mem[addr];          // synchronous read
+    end
+endmodule
+\end{verilog}
+    The design has two instances of this module. The controller has a combinational block for the next state, a combinational block for the outputs, and a state register:
+\begin{verilog}
+module memProcessing (
+    input clock,
+    input Reset,
+    input Init,
+    input [7:0] DataInA
+);
+    parameter READA = 2'b00, COMP = 2'b01, HALT = 2'b10;
+
+    reg [1:0] state, next_state;
+    reg [2:0] AddrA;
+    reg [1:0] AddrB;
+    reg IncA, IncB, WEA, WEB;
+    wire [7:0] DOut1, ADDOut, SUBOut, DataInB;
+    reg [7:0] DOut2;
+    wire Sign;
+
+    mem #(.Nawidth(3), .Ndwidth(8)) MemoryA (
+        .addr(AddrA), .data_in(DataInA), .we(WEA),
+        .clock(clock), .data_out(DOut1)
+    );
+    mem #(.Nawidth(2), .Ndwidth(8)) MemoryB (
+        .addr(AddrB), .data_in(DataInB), .we(WEB),
+        .clock(clock), .data_out()
+    );
+
+    // Next state of the controller
+    always @(*) begin
+        next_state = state;
+        if (Init) next_state = READA;
+        else begin
+            case (state)
+                READA: if (AddrA == 7) next_state = COMP;
+                COMP: if (AddrA == 0 && AddrB == 3) next_state = HALT;
+                default: next_state = HALT;
+            endcase
+        end
+    end
+
+    // Outputs of the controller
+    always @(*) begin
+        IncA = 0;
+        IncB = 0;
+        WEA = 0;
+        WEB = 0;
+        case (state)
+            READA: begin
+                WEA = 1;
+                IncA = 1;
+            end
+            COMP: begin
+                IncA = !(AddrA == 0 && AddrB == 3);
+                // One result every two cycles, except in the first one
+                WEB = (AddrA[0] == 0) && !(AddrA == 0 && AddrB == 0);
+                IncB = WEB;
+            end
+            default: ;      // nothing changes in the state HALT
+        endcase
+    end
+
+    // State register and counters
+    always @(posedge clock or posedge Reset) begin
+        if (Reset) begin
+            state <= READA;
+            AddrA <= 0;
+            AddrB <= 0;
+        end
+        else begin
+            state <= next_state;
+            if (Init) AddrA <= 0;
+            else if (IncA) AddrA <= AddrA + 1;
+            if (Init) AddrB <= 0;
+            else if (IncB) AddrB <= AddrB + 1;
+        end
+    end
+
+    // Data path
+    always @(posedge clock) DOut2 <= DOut1;
+    assign Sign = (DOut2 <= DOut1);
+    assign ADDOut = DOut2 + DOut1;
+    assign SUBOut = DOut2 - DOut1;
+    assign DataInB = Sign ? ADDOut : SUBOut;
+endmodule
+\end{verilog}
+    The conditional operator describes the multiplexer. The port \texttt{data\_out} of the memory B is not used, thus we leave it unconnected. \\
+    % Example added, not from the course
+    For example, if the bytes $9$, $4$, $3$, $8$, $7$, $7$, $20$ and $50$ are written in the memory A, the memory B contains $9 - 4 = 5$, $3 + 8 = 11$, $7 + 7 = 14$ and $20 + 50 = 70$ at the end.
+\end{exercise}
