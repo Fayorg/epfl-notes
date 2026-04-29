@@ -171,3 +171,141 @@ The justification is that a small error weight is more likely than a large one. 
     \]
     Hence $d_{\min}(\mathcal{C}') = 3$. The code $\mathcal{C}$ of block length $7$ also has a minimum distance of $3$, since $d(c_0, c_1) = 3$ and no other pair of codewords is closer.
 \end{eg}
+
+\section{Detection and Correction}
+What can we expect from a decoder? For an error channel, there are three cases:
+\begin{citemize}
+    \item The decoder corrects the errors and recovers the channel input (error correction).
+    \item The decoder notices that there are errors, but cannot correct them (error detection). The receiver can then ask for a retransmission.
+    \item The decoder tries to correct the errors and makes the wrong decision (decoding error). This is the worst case.
+\end{citemize}
+For an erasure channel, the decoder either fills in the erased positions correctly or makes a decoding error. The erasures are always detected. We will now see that the minimum distance of the code tells us which case happens.
+
+\subsection{Error Detection}
+% TODO: source says p >= d_min for the second statement, but the proof is for p = d_min, corrected - w10c2, slide 577
+\begin{theorem}
+    Let $\mathcal{C}$ be a block code used over an error channel. Then:
+    \begin{citemize}
+        \item All the errors of weight $0 < p < d_{\min}(\mathcal{C})$ are detected.
+        \item Some errors of weight $p = d_{\min}(\mathcal{C})$ are not detected.
+    \end{citemize}
+\end{theorem}
+\begin{proof}
+    Suppose that $c \in \mathcal{C}$ is transmitted and that $y$ is received. If $0 < d(c, y) = p < d_{\min}(\mathcal{C})$, then $y$ cannot be a codeword. Therefore, the error is detected. \\
+    For the second statement, let $c$ and $c'$ be two codewords at distance $d_{\min}(\mathcal{C})$. Suppose that $c$ is transmitted and that $y = c'$ is received. The error weight is $d_{\min}(\mathcal{C})$ and $y$ is a codeword. Hence, a minimum-distance decoder decides that there was no error.
+\end{proof}
+
+\begin{eg}
+    Let's go back to the MOD 97-10 procedure, which maps a number $u$ to $v = 100u + 98 - (100u \text{ mod } 97)$. For example, $u = 0216936631$ becomes $v = 021693663165$. A number $v$ is valid if $[v]_{97} = [1]_{97}$. \\
+    Suppose that $v$ is transmitted and that $v'$ is received with $d(v, v') = 1$, i.e. with one wrong digit. We can write $v' = v + a \cdot 10^k$, where $a \in \{-9, \ldots, -1, 1, \ldots, 9\}$. For $v'$ to be valid, we need:
+    \[
+        [a]_{97} \left([10]_{97}\right)^k = [0]_{97}
+    \]
+    Since $97$ is prime, $[10]_{97}$ has an inverse, so this is only possible if $[a]_{97} = [0]_{97}$, which is not the case. Therefore, all the errors of weight $1$ are detected, and the minimum distance of this code is at least $2$.
+\end{eg}
+
+\subsection{Erasure Correction}
+\begin{theorem}
+    A minimum-distance decoder for a code $\mathcal{C}$ corrects all the erasures of weight $p$ if and only if:
+    \[
+        p < d_{\min}(\mathcal{C})
+    \]
+\end{theorem}
+\begin{proof}
+    ($\Leftarrow$) Suppose that $p < d_{\min}(\mathcal{C})$. Let $c$ and $y$ be the input and the output of the erasure channel. Let's show that there is only one way to fill in the erased positions. Let $\tilde{c} \in \mathcal{C}$ be a codeword that agrees with $y$ in all the positions that are not erased. Since $c$ also agrees with $y$ in these positions, $c$ and $\tilde{c}$ can only differ in the $p$ erased positions. Hence $d(c, \tilde{c}) \leq p < d_{\min}(\mathcal{C})$, which is only possible if $\tilde{c} = c$. \\
+    ($\Rightarrow$) Let's prove the contrapositive. Suppose that $p \geq d_{\min}(\mathcal{C})$, and let $c$ and $c'$ be two codewords at distance $d_{\min}(\mathcal{C})$. Suppose that $c$ is transmitted and that the channel erases all the positions where $c$ and $c'$ differ, and any $p - d_{\min}(\mathcal{C})$ other positions. Then both $c$ and $c'$ agree with $y$ in the positions that are not erased. Hence, the decoder cannot know which one was transmitted.
+\end{proof}
+
+\subsection{Error Correction}
+\begin{theorem}
+    A minimum-distance decoder for a code $\mathcal{C}$ corrects all the errors of weight $p$ if and only if:
+    \[
+        p < \frac{d_{\min}(\mathcal{C})}{2}
+    \]
+\end{theorem}
+\begin{proof}
+    ($\Leftarrow$) Let $c$ and $y$ be the input and the output of the error channel, with $d(c, y) = p < \frac{d_{\min}(\mathcal{C})}{2}$. Let $\hat{c}$ be the decision of the decoder. Since $\hat{c}$ is the closest codeword to $y$, we have $d(y, \hat{c}) \leq d(y, c) = p$. By the triangle inequality, we have:
+    \[
+        d(c, \hat{c}) \leq d(c, y) + d(y, \hat{c}) \leq 2p < d_{\min}(\mathcal{C})
+    \]
+    Therefore, $\hat{c} = c$. \\
+    ($\Rightarrow$) Let's prove the contrapositive. Suppose that $p \geq \frac{d_{\min}(\mathcal{C})}{2}$. If $p \geq d_{\min}(\mathcal{C})$, let $c$ and $c'$ be two codewords at distance $d_{\min}(\mathcal{C})$, and let $y$ be equal to $c'$ except in $p - d_{\min}(\mathcal{C})$ of the positions where $c$ and $c'$ agree. Then $d(c, y) = p$, but $c'$ is closer to $y$ than $c$. Hence the errors are not corrected. \\
+    Suppose now that $\frac{d_{\min}(\mathcal{C})}{2} \leq p < d_{\min}(\mathcal{C})$, and let $c$ and $c'$ be as before. We construct $y$ as follows. Among the $d_{\min}(\mathcal{C})$ positions where $c$ and $c'$ differ, we choose $p$ positions as in $c'$ and the other ones as in $c$. All the remaining positions are the same in $c$ and $c'$. Then we have:
+    \[
+        d(c, y) = p \quad \text{and} \quad d(c', y) = d_{\min}(\mathcal{C}) - p \leq 2p - p = p
+    \]
+    Hence $c'$ is at least as close to $y$ as $c$, and the decoder may choose $c'$.
+\end{proof}
+To summarize, we have the following guarantees:
+\[
+    \begin{array}{c|c|c}
+        & \text{Detection} & \text{Correction} \\
+        \hline
+        \text{Erasure channel} & \text{always} & p < d_{\min} \\
+        \text{Error channel} & p < d_{\min} & p < \frac{d_{\min}}{2}
+    \end{array}
+\]
+
+\begin{eg}
+    Consider the code $\mathcal{C}$ of block length $7$ with $d_{\min}(\mathcal{C}) = 3$. It can correct all the erasures of weight $p \leq 2$. Let's decode the following channel outputs:
+    \begin{citemize}
+        \item $y_1 = {?}01110{?}$ has $p = 2 < 3$, so the correction is guaranteed. The only compatible codeword is $c_1 = 0011100$.
+        \item $y_2 = 11{?}{?}{?}00$ has $p = 3$, so the correction is not guaranteed. Indeed, both $c_3 = 1110100$ and $c_5 = 1101000$ are compatible with $y_2$, so it cannot be corrected.
+        \item $y_3 = {?}{?}{?}0011$ also has $p = 3$, but only $c_7 = 1010011$ is compatible with $y_3$. In this case, the decoder finds the correct codeword.
+    \end{citemize}
+\end{eg}
+
+\begin{eg}
+    The same code can correct all the errors of weight $p < \frac{3}{2}$, i.e. $p = 1$. Let's decode the following channel outputs:
+    \begin{citemize}
+        \item $y_1 = c_1 + 0100000 = 0111100$ has an error of weight $1$. The closest codeword is $c_1$, so the error is corrected.
+        \item $y_2 = c_4 + 0010100 = 0110011$ has an error of weight $2$. We have $d(y_2, c_4) = 2$, but $d(y_2, c_2) = 1$ for $c_2 = 0111011$. Hence the decoder chooses $c_2 \neq c_4$, which is a decoding error.
+    \end{citemize}
+\end{eg}
+
+\section{Bounds on the Minimum Distance}
+The minimum distance is the most important parameter of a code. How can we find it?
+
+\begin{eg}
+    Let $|\mathcal{C}| = M$. By brute force, we have to compare all the pairs of different codewords. Their number is:
+    \[
+        \binom{M}{2} = \frac{M(M-1)}{2}
+    \]
+    The code used in CDs has $M = 2^{1024} \approx 10^{308}$ codewords. Hence, a brute-force approach needs more than $10^{600}$ comparisons. For comparison, there are only about $10^{80}$ atoms in the universe.
+\end{eg}
+This is why we need codes that have a structure, for which we can find the minimum distance without comparing all the codewords. This is the goal of the next chapters. First, let's find an upper bound for $d_{\min}$.
+
+\begin{theorem}[Singleton Bound]
+    The minimum distance of an $(n, k)$ block code satisfies, for any alphabet:
+    \[
+        d_{\min} - 1 \leq n - k
+    \]
+\end{theorem}
+\begin{proof}
+    Let $D$ be the size of the alphabet $\mathcal{A}$, so that $|\mathcal{C}| = D^k$. Consider the map that removes the last $d_{\min} - 1$ components of a codeword:
+    \[
+        f: \mathcal{C} \to \mathcal{A}^{n - (d_{\min} - 1)}, \quad (c_1, \ldots, c_n) \mapsto (c_1, \ldots, c_{n - d_{\min} + 1})
+    \]
+    If two different codewords had the same image, they could only differ in the last $d_{\min} - 1$ positions. Their distance would be less than $d_{\min}$, which is impossible. Hence $f$ is one-to-one. By the Pigeonhole Principle, the domain cannot have more elements than the codomain:
+    \[
+        D^k = |\mathcal{C}| \leq |\mathcal{A}|^{n - (d_{\min} - 1)} = D^{n - (d_{\min} - 1)}
+    \]
+    Therefore, $k \leq n - (d_{\min} - 1)$.
+\end{proof}
+
+\begin{definition}[MDS Code]
+    A block code that satisfies the Singleton bound with equality is called a Maximum Distance Separable (MDS) code.
+\end{definition}
+
+\begin{eg}
+    For the code $\mathcal{C}$ of block length $7$, we have:
+    \[
+        d_{\min} - 1 = 3 - 1 = 2 \quad \text{and} \quad n - k = 7 - \log_2 8 = 4
+    \]
+    Hence the Singleton bound is satisfied, but this code is not MDS.
+\end{eg}
+
+% Example added, not from the course
+\begin{eg}
+    Let $\mathcal{C} = \{000, 011, 101, 110\}$ be the binary code where the last bit is the sum of the first two. We have $n = 3$, $k = \log_2 4 = 2$ and $d_{\min} = 2$. Thus $d_{\min} - 1 = 1 = n - k$, and this code is MDS.
+\end{eg}
