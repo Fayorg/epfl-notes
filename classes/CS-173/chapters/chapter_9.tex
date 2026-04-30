@@ -1,0 +1,324 @@
+\chapter{RISC-V Assembly}
+With gates, multiplexers, registers, memories and finite state machines, we have all the building blocks of a processor. In this chapter, we first see how a program becomes a sequence of simple instructions, and which circuits are needed to execute them. Then, we study the instructions of RISC-V in detail and we use them to write programs.
+
+\section{From Programs to Processors}
+\begin{definition}[Processor]
+    A processor, or central processing unit (CPU), is the central component of a general-purpose computing system. It executes software: it reads the instructions of a program, one after another, and manipulates the data as these instructions specify.
+\end{definition}
+
+\begin{eg}
+    Consider the following program, written in C:
+\begin{code}
+int data   = 0x00123456;  // hexadecimal
+int result = 0;
+int mask   = 1;
+int count  = 0;
+int temp   = 0;
+int limit  = 32;
+do {
+    temp   = data & mask;    // bitwise and
+    result = result + temp;  // addition
+    data   = data >> 1;      // shift right
+    count  = count + 1;      // addition
+} while (count != limit);
+\end{code}
+    Since \texttt{mask} is $1$, \texttt{temp} is the least significant bit of \texttt{data}. This bit is added to \texttt{result}, and then \texttt{data} is shifted to the right by one position. The values of the variables after the additions of each iteration, just before the shift, are:
+    \begin{center}
+        \small
+        \begin{tabular}{c|c|c|c}
+            Iteration & \texttt{data} & \texttt{temp} & \texttt{result} \\
+            \hline
+            Initialization & \texttt{0000 0000 0001 0010 0011 0100 0101 0110} & $0$ & $0$ \\
+            $1$ & \texttt{0000 0000 0001 0010 0011 0100 0101 0110} & $0$ & $0$ \\
+            $2$ & \texttt{0000 0000 0000 1001 0001 1010 0010 1011} & $1$ & $1$ \\
+            $3$ & \texttt{0000 0000 0000 0100 1000 1101 0001 0101} & $1$ & $2$ \\
+            $4$ & \texttt{0000 0000 0000 0010 0100 0110 1000 1010} & $0$ & $2$ \\
+            $5$ & \texttt{0000 0000 0000 0001 0010 0011 0100 0101} & $1$ & $3$ \\
+            $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+            $32$ & \texttt{0000 0000 0000 0000 0000 0000 0000 0000} & $0$ & $9$
+        \end{tabular}
+    \end{center}
+    Therefore, the program counts the number of ones in the 32-bit integer \texttt{data}, and it ends with \texttt{result} equal to $9$.
+\end{eg}
+Remark that the lines of this program are of two kinds. The initializations, the operations and the assignments concern the data: they read, compute and update variables. The \texttt{do} and \texttt{while} concern the control: they decide which line is executed next. There is also a hidden control, which makes the program continue with the next line when nothing else is specified.
+
+\begin{definition}[Machine Language]
+    The machine language is the lowest level of programming language, and the only one that the hardware can execute. A program in machine language is a sequence of instructions, where each instruction is a pattern of bits that corresponds to one command of the CPU.
+\end{definition}
+
+\begin{definition}[Assembly Language]
+    An assembly language is a human-readable representation of a machine language. Each line contains the name of an operation, followed by its destination and its operands:
+    \[
+        \texttt{operation} \quad \texttt{destination, left operand, right operand}
+    \]
+\end{definition}
+
+\begin{definition}[Compiler and Interpreter]
+    A compiler translates the whole source code of a program into the machine language of the target platform before its execution. An interpreter executes the source code line by line, by translating each line and executing it immediately.
+\end{definition}
+The translation of a program written in a high-level language into binary goes through the following steps:
+\begin{citemize}
+    \item The source code is processed by a compiler or an interpreter.
+    \item The compiler may optimize the code, to make it faster or smaller.
+    \item For compiled languages, the result is linked with the external libraries and functions that it uses.
+    \item The assembly code can be generated (optional).
+    \item The binary code, which is the sequence of machine instructions, is generated.
+\end{citemize}
+
+\begin{eg}
+    Let's translate the previous program into assembly. We first number the lines that have an effect on the execution, and we give a label to the important ones. Here, the first line of the loop body gets the label \texttt{loop}. \\
+    Then, we assign the variables to registers. Variables are read and overwritten, and so are registers. With 32-bit registers named \texttt{x0}, \texttt{x1}, \texttt{x2}, and so on, we choose \texttt{x1} for \texttt{data}, \texttt{x2} for \texttt{result}, \texttt{x3} for \texttt{mask}, \texttt{x4} for \texttt{count}, \texttt{x5} for \texttt{temp} and \texttt{x6} for \texttt{limit}. \\
+    Finally, we replace each line with an instruction. We use the following operations:
+    \begin{citemize}
+        \item \texttt{li}: load a literal (an immediate) into a register
+        \item \texttt{and}: bitwise AND of two registers
+        \item \texttt{add}: addition of two registers
+        \item \texttt{addi}: addition of a register and an immediate
+        \item \texttt{srli}: logical shift right by an immediate
+        \item \texttt{bne}: if two registers are not equal, go to the line with the given label (branch)
+    \end{citemize}
+    The program becomes:
+\begin{riscv}
+      li   x1, 0x00123456   # 0:  data = 0x00123456
+      li   x2, 0            # 1:  result = 0
+      li   x3, 1            # 2:  mask = 1
+      li   x4, 0            # 3:  count = 0
+      li   x5, 0            # 4:  temp = 0
+      li   x6, 32           # 5:  limit = 32
+loop: and  x5, x1, x3       # 6:  temp = data & mask
+      add  x2, x2, x5       # 7:  result = result + temp
+      srli x1, x1, 1        # 8:  data = data >> 1
+      addi x4, x4, 1        # 9:  count = count + 1
+      bne  x4, x6, loop     # 10: while (count != limit)
+\end{riscv}
+    This program is less readable than the first one, but it is much closer to the hardware: the operations have a simple and regular form, the variables live in registers or in the instructions, and the translation to binary is direct.
+\end{eg}
+We could also design a digital circuit that counts the number of ones in a 32-bit number, for example with a shift register and a counter, and it would be faster. However, this circuit does nothing else. A processor is versatile: when the sequence of instructions changes, its work changes too. The price of this versatility is a longer execution time, since specialized circuits outperform the general-purpose ones.
+
+\subsection{Datapath}
+A processor has two parts. The datapath concerns everything related to the data, and the control path concerns everything related to the execution of the code.
+\begin{definition}[Datapath]
+    The datapath is the part of the processor that stores the program variables and performs operations on them. It contains an arithmetic-logic unit and a register file.
+\end{definition}
+
+\begin{definition}[Arithmetic-Logic Unit]
+    The arithmetic-logic unit (ALU) is the combinational circuit that performs the operations on the program variables, such as arithmetic and bitwise operations, shifts and comparisons. It has two operands $A$ and $B$ and a result, which are vectors of typically $32$ bits. The input $Op$ is the code of the operation to perform.
+\end{definition}
+
+\begin{definition}[Register File]
+    The register file is an array of registers that keeps the program variables. All its ports are connected to all the registers:
+    \begin{citemize}
+        \item The outputs $A$ and $B$ give the content of the registers of index $AA$ and $AB$.
+        \item The input $W$ is the data to write in the register of index $AW$, if the write enable $Wr$ is active.
+    \end{citemize}
+    The index of a register is often called its address.
+\end{definition}
+Remark that two registers can be read in the same clock cycle, and that a read or a write takes only one clock cycle. Flip-flops are expensive per bit. Thus, register files are made of flip-flops in small CPUs, and of small SRAM cells in larger ones.
+
+\begin{eg}
+    In the datapath, the ALU receives its operands from the register file, and the register file saves the result of the ALU in one of its registers. For the instruction \texttt{and x5, x1, x3}, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.95]
+            \draw[primary, thick] (0, 0) rectangle (2.6, 3.4);
+            \node[align=center] at (1.3, 2) {\small Register\\\small File};
+            \node[right] at (0, 2) {\small $W$};
+            \node[left] at (2.6, 2.7) {\small $A$};
+            \node[left] at (2.6, 1.3) {\small $B$};
+            \foreach \x/\p/\v in {0.4/AW/\texttt{x5}, 1/Wr/1, 1.6/AA/\texttt{x1}, 2.2/AB/\texttt{x3}} {
+                \node[above] at (\x, 0) {\scriptsize $\p$};
+                \draw[thick, dotted] (\x, 0) -- (\x, -0.8) node[below, secondary] {\small \v};
+            }
+            \draw[primary, thick] (4.4, 3.4) -- (6, 2.75) -- (6, 1.25) -- (4.4, 0.6) -- (4.4, 1.75) -- (4.65, 2) -- (4.4, 2.25) -- cycle;
+            \node at (5.3, 2) {\small ALU};
+            \node at (5.2, 1.35) {\scriptsize $Op$};
+            \draw[thick, dotted] (5.2, 0.925) -- (5.2, -0.8) node[below, secondary] {\small \texttt{and}};
+            \draw[bus] (2.6, 2.7) -- (4.4, 2.7);
+            \draw[bus] (2.6, 1.3) -- (4.4, 1.3);
+            \draw[bus] (6, 2) -- (6.8, 2) -- (6.8, 4) -- (-0.8, 4) -- (-0.8, 2) -- (0, 2);
+        \end{tikzpicture}
+    \end{center}
+    The registers \texttt{x1} and \texttt{x3} are read, the ALU computes their bitwise AND, and the result is written in \texttt{x5} because $Wr = 1$. On the wires, the names are binary vectors: $001_2$ for \texttt{x1}, $011_2$ for \texttt{x3}, $101_2$ for \texttt{x5} and an operation code for \texttt{and}. All of them come from the instruction itself.
+\end{eg}
+The registers and the ALU are close to each other. The wires that connect them are short, which makes the data transfers between them fast.
+
+\subsection{Control Path}
+The datapath does not know which operation to perform, nor when. Telling it what to do is the role of the control path.
+
+\begin{definition}[Control Path]
+    The control path is the control logic of the processor. It implements the finite state machine of the processor and is responsible for:
+    \begin{citemize}
+        \item Reading the instructions, by loading them from the memory.
+        \item Sequencing the instructions, by ensuring the correct program order.
+        \item Decoding the instructions, by setting the control signals of the ALU and of the register file, and by extracting the literals from their binary form.
+    \end{citemize}
+\end{definition}
+
+\begin{definition}[Instruction Memory]
+    The instruction memory is the memory that contains the instructions of the program. For each address at its input $Address$, it gives the corresponding instruction at its output $MemDataOut$, typically on $32$ bits.
+\end{definition}
+Note that the instruction memory is not the register file. It is larger, external to the processor, and typically made of SRAM cells.
+
+\begin{definition}[Program Counter]
+    The program counter (PC) is a register dedicated to keeping the address of the current instruction in the instruction memory.
+\end{definition}
+
+\begin{eg}
+    Let's assume that the instructions of the previous program are at the addresses $0$ to $10$. In general, the next instruction is at the next address. Thus, an adder increments the content of the PC. After the instruction \texttt{and x5, x1, x3} at the address $6$, the PC receives $6 + 1 = 7$. \\
+    However, the next instruction can be somewhere else. After the instruction \texttt{bne x4, x6, loop} at the address $10$, the next instruction is at the label \texttt{loop}, which is the address $6$, as long as \texttt{x4} and \texttt{x6} are different. Hence, the PC must accept another value than the one computed by the adder, and we need a multiplexer:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.95]
+            \mux{m}{(0, 0)}{2}{,}
+            \draw[primary, thick] (1.2, -0.55) rectangle (3.8, 0.55);
+            \node[align=center] at (2.5, 0) {\small Program\\\small Counter};
+            \node[right] at (1.2, 0) {\small $D$};
+            \node[left] at (3.8, 0) {\small $Q$};
+            \draw[bus] (m-out) -- (1.2, 0);
+            \draw[primary, thick] (6.2, -2.4) rectangle (9.6, 0.8);
+            \node[right] at (6.2, 0) {\small $Address$};
+            \node[below] at (7.9, 0.8) {\small $MemDataOut$};
+            \node[align=center] at (7.9, -1.2) {\small Instruction\\\small Memory};
+            \draw[bus] (3.8, 0) -- (6.2, 0);
+            \node[secondary, above] at (4.3, 0) {\small $10$};
+            \draw[bus] (7.9, 0.8) -- (7.9, 1.3) node[above, secondary] {\small \texttt{bne x4, x6, loop}};
+            \draw[primary, thick] (3.1, -1.1) -- (2.4, -1.45) -- (2.4, -2.15) -- (3.1, -2.5) -- cycle;
+            \node at (2.75, -1.8) {$+$};
+            \node[junction] at (5.1, 0) {};
+            \draw[bus] (5.1, 0) -- (5.1, -1.45) -- (3.1, -1.45);
+            \draw[bus] (4, -2.15) node[right] {\small $1$} -- (3.1, -2.15);
+            \draw[bus] (2.4, -1.8) -- (-1, -1.8) -- (-1, -0.3) -- (m-1);
+            \node[secondary, above] at (1.2, -1.8) {\small $11$};
+            \draw[bus] (-1.6, 0.3) node[left, secondary] {\small $6$} -- (m-0);
+            \draw[thick, dotted] (m-seltop) -- (0, 1.3) node[above] {\small select};
+        \end{tikzpicture}
+    \end{center}
+    Here, the control logic selects the input $6$ if \texttt{x4} and \texttt{x6} are different, and the output $11$ of the adder otherwise.
+\end{eg}
+
+\begin{definition}[Instruction Decoding]
+    Decoding an instruction means reading its binary vector to identify the operation, the destination (a register or a label) and the operands (registers or immediates).
+\end{definition}
+
+\subsection{A Simple Computer}
+In practice, the data on which the programs operate is much too large to fit in the register file. Therefore, there is always a memory for the data, which is much larger than the register file, but also slower.
+\begin{definition}[Data Memory]
+    The data memory is the memory that contains the data of the program. The data at the address $Address$ is given at the output $MemDataOut$. If the write enable $Wr$ is active, the data at the input $MemDataIn$ is written at this address.
+\end{definition}
+
+\begin{eg}
+    With the datapath, the control path and the two memories, we have a simple computer:
+    \begin{center}
+        \begin{adjustbox}{max width=\textwidth}
+            \begin{tikzpicture}
+                % CPU
+                \draw[secondary, dashed, thick] (3.1, 4.5) -- (11.8, 4.5) -- (11.8, -2) -- (5.9, -2) -- (5.9, -5.6) -- (-0.3, -5.6) -- (-0.3, -0.4) -- (3.1, -0.4) -- cycle;
+                \node[secondary] at (4.4, 3.4) {CPU};
+                % Data memory
+                \draw[primary, thick] (0, 0) rectangle (2.8, 3.4);
+                \node[left] at (2.8, 2.3) {\small $MemDataIn$};
+                \node[left] at (2.8, 1.7) {\small $MemDataOut$};
+                \node at (1.4, 2.95) {\small Data Memory};
+                \node[above] at (0.7, 0) {\small $Address$};
+                \node[above] at (2.1, 0) {\small $Wr$};
+                % Multiplexer
+                \mux{m}{(4.4, 2)}{2}{,}
+                % Register file
+                \draw[primary, thick] (5.5, 0) rectangle (8.1, 3.4);
+                \node[align=center] at (6.8, 2) {\small Register\\\small File};
+                \node[right] at (5.5, 2) {\small $W$};
+                \node[left] at (8.1, 2.7) {\small $A$};
+                \node[left] at (8.1, 1.3) {\small $B$};
+                \foreach \x/\p in {5.9/AW, 6.5/Wr, 7.1/AA, 7.7/AB} {
+                    \node[above] at (\x, 0) {\scriptsize $\p$};
+                    \draw[thick, dotted] (\x, 0) -- (\x, -0.8);
+                }
+                % ALU
+                \draw[primary, thick] (9.2, 3.4) -- (10.8, 2.75) -- (10.8, 1.25) -- (9.2, 0.6) -- (9.2, 1.75) -- (9.45, 2) -- (9.2, 2.25) -- cycle;
+                \node at (10.1, 2) {\small ALU};
+                \node at (10, 1.35) {\scriptsize $Op$};
+                \draw[thick, dotted] (10, 0.925) -- (10, -0.8);
+                \draw[bus] (8.1, 2.7) -- (9.2, 2.7) (8.1, 1.3) -- (9.2, 1.3);
+                \draw[bus] (10.8, 2) -- (11.4, 2) -- (11.4, 4.1) -- (3.5, 4.1) -- (3.5, 2.3);
+                \node[junction] at (3.5, 2.3) {};
+                \draw[bus] (2.8, 2.3) -- (m-0);
+                \draw[bus] (2.8, 1.7) -- (m-1);
+                \draw[bus] (m-out) -- (5.5, 2);
+                % Control logic
+                \draw[primary, thick] (0, -1.6) rectangle (11.4, -0.8);
+                \node at (5.7, -1.2) {\small Control Logic (Read, Decode, Update PC)};
+                \draw[thick, dotted] (0.7, 0) -- (0.7, -0.8) (2.1, 0) -- (2.1, -0.8) (m-sel) -- (4.4, -0.8);
+                % Program counter
+                \mux{p}{(1.4, -3.2)}{2}{,}
+                \draw[primary, thick] (2.3, -3.75) rectangle (4.9, -2.65);
+                \node[align=center] at (3.6, -3.2) {\small Program\\\small Counter};
+                \node[right] at (2.3, -3.2) {\small $D$};
+                \node[left] at (4.9, -3.2) {\small $Q$};
+                \draw[bus] (p-out) -- (2.3, -3.2);
+                \draw[thick, dotted] (p-seltop) -- (1.4, -1.6) (p-0) -- (0.5, -2.9) -- (0.5, -1.6);
+                % Instruction memory
+                \draw[primary, thick] (6.4, -5.4) rectangle (11.4, -2.4);
+                \node[right] at (6.4, -3.2) {\small $Address$};
+                \node[below] at (8.9, -2.4) {\small $MemDataOut$};
+                \node[align=center] at (8.9, -4.2) {\small Instruction\\\small Memory};
+                \draw[bus] (8.9, -2.4) -- (8.9, -1.6);
+                \draw[bus] (4.9, -3.2) -- (6.4, -3.2);
+                \node[junction] at (5.4, -3.2) {};
+                % Adder
+                \draw[primary, thick] (4, -4.1) -- (3.3, -4.4) -- (3.3, -5) -- (4, -5.3) -- cycle;
+                \node at (3.65, -4.7) {$+$};
+                \draw[bus] (5.4, -3.2) -- (5.4, -4.4) -- (4, -4.4);
+                \draw[bus] (4.6, -5) node[right] {\small $1$} -- (4, -5);
+                \draw[bus] (3.3, -4.7) -- (0.5, -4.7) -- (0.5, -3.5) -- (p-1);
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    The dotted wires carry the signals produced by the control logic from the instruction. A multiplexer chooses if the data written in the register file is the result of the ALU or comes from the data memory.
+\end{eg}
+This computer is simplified. In practice, there are more signals, ports and multiplexers to support the execution of any program, and the memories have more complex interfaces.
+
+\begin{definition}[Harvard and Von Neumann Architectures]
+    In a Harvard architecture, the instructions and the data are in separate memories. In a Von Neumann architecture, the instructions and the data are in the same unified memory.
+\end{definition}
+Harvard architectures are common in small CPUs (microcontrollers) and in digital signal processors. Von Neumann architectures are common in general-purpose computers, such as laptops and servers.
+
+\subsection{Instruction Set Architecture}
+\begin{definition}[Instruction Set Architecture]
+    An instruction set architecture (ISA) is the set of instructions that a CPU can execute, together with the programming model that these instructions define for the software developers.
+\end{definition}
+
+\begin{eg}
+    The ISA abstracts away the details of the CPU hardware. In other words, it is the interface between the software and the hardware of a computer system:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \foreach \y/\t in {4.3/Applications, 3.6/{Databases, compilers}, 2.9/Assembler} {
+                \draw[primary, thick] (0, \y) rectangle (5, \y+0.7);
+                \node at (2.5, \y+0.35) {\small \t};
+            }
+            \foreach \y/\t in {1.6/Digital circuits, 0.9/Transistors} {
+                \draw[primary, thick] (0, \y) rectangle (5, \y+0.7);
+                \node at (2.5, \y+0.35) {\small \t};
+            }
+            \draw[secondary, very thick] (-0.8, 2.6) node[left] {ISA} -- (5.3, 2.6);
+            \draw[decorate, decoration={brace, amplitude=5pt}] (5.4, 5) -- (5.4, 2.9) node[midway, right=7pt] {\small Software};
+            \draw[decorate, decoration={brace, amplitude=5pt}] (5.4, 2.3) -- (5.4, 0.9) node[midway, right=7pt] {\small Hardware};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+An ISA typically specifies:
+\begin{citemize}
+    \item The instruction set, which contains the operations that the processor can directly execute.
+    \item The instruction encoding, which is the binary representation of the instructions.
+    \item The registers, where the processor can store intermediate results and operands.
+    \item The data types and formats, for example integers, floating-point numbers and characters.
+    \item The memory addressing modes, which are the ways to access operands in the memory.
+\end{citemize}
+Since the ISA is fixed, the CPUs can evolve and become faster while the existing programs still run without any change. The drawback is that this binary compatibility prevents the innovations that would require a change of the ISA. For example, the processors Core, Pentium and Xeon of Intel and the processors Ryzen, Athlon and EPYC of AMD all conform to the same ISA, called x86.
+
+\begin{definition}[RISC and CISC]
+    ISAs are divided into two families: reduced instruction set computers (RISC) and complex instruction set computers (CISC). A RISC ISA is simpler, has fewer classes of instructions, and is more regular and easier to implement than a CISC ISA.
+\end{definition}
+Most Intel processors are CISC. MIPS, Alpha, Sparc and RISC-V are RISC.
+
+\begin{definition}[Incremental and Modular ISA]
+    An ISA is said to be incremental if each new CPU must implement all the past instructions in addition to the new ones. An ISA is said to be modular if it has a small base that never changes and optional extensions, that the hardware can support or not.
+\end{definition}
+An incremental ISA keeps growing, even when some instructions are no longer used. For example, x86 went from $80$ instructions in 1978 to more than $1300$ in 2015. RISC-V is a modular and open ISA, which can be used for tiny devices as well as for high-performance computers. Its base is called RV32I, and each extension adds a letter to the name. For example, RV32IMFD also has multiplications (M) and single-precision (F) and double-precision (D) floating-point numbers.
