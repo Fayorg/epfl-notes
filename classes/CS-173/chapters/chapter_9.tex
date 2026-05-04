@@ -322,3 +322,289 @@ Most Intel processors are CISC. MIPS, Alpha, Sparc and RISC-V are RISC.
     An ISA is said to be incremental if each new CPU must implement all the past instructions in addition to the new ones. An ISA is said to be modular if it has a small base that never changes and optional extensions, that the hardware can support or not.
 \end{definition}
 An incremental ISA keeps growing, even when some instructions are no longer used. For example, x86 went from $80$ instructions in 1978 to more than $1300$ in 2015. RISC-V is a modular and open ISA, which can be used for tiny devices as well as for high-performance computers. Its base is called RV32I, and each extension adds a letter to the name. For example, RV32IMFD also has multiplications (M) and single-precision (F) and double-precision (D) floating-point numbers.
+
+\section{Registers}
+\begin{definition}[RV32I]
+    RV32I is the base integer instruction set of RISC-V. In its name, RV stands for RISC-V, $32$ is the number of bits of the registers, memory addresses, data words and instructions, and I stands for integer operations.
+\end{definition}
+
+\begin{definition}[Registers of RV32I]
+    The register file of RV32I has $32$ general-purpose registers, \texttt{x0} to \texttt{x31}, of $32$ bits each. The register \texttt{x0} is hardwired to the constant zero and cannot be overwritten. The registers also have names that reflect their conventional use:
+    \begin{center}
+        \begin{tabular}{c|c|l}
+            Register & Name & Description \\
+            \hline
+            \texttt{x0} & \texttt{zero} & Hardwired zero \\
+            \texttt{x1} & \texttt{ra} & Return address \\
+            \texttt{x2} & \texttt{sp} & Stack pointer \\
+            \texttt{x3} & \texttt{gp} & Global pointer \\
+            \texttt{x4} & \texttt{tp} & Thread pointer \\
+            \texttt{x5} to \texttt{x7} & \texttt{t0} to \texttt{t2} & Temporaries \\
+            \texttt{x8} and \texttt{x9} & \texttt{s0} and \texttt{s1} & Saved registers \\
+            \texttt{x10} and \texttt{x11} & \texttt{a0} and \texttt{a1} & Function arguments and return values \\
+            \texttt{x12} to \texttt{x17} & \texttt{a2} to \texttt{a7} & Function arguments \\
+            \texttt{x18} to \texttt{x27} & \texttt{s2} to \texttt{s11} & Saved registers \\
+            \texttt{x28} to \texttt{x31} & \texttt{t3} to \texttt{t6} & Temporaries
+        \end{tabular}
+    \end{center}
+    Additionally, the 32-bit program counter \texttt{pc} holds the memory address of the current instruction.
+\end{definition}
+The program variables are commonly kept in the registers \texttt{t} and \texttt{s}. The difference between them is only in the way their values are preserved across function calls. The signed integers in the registers are represented in two's complement.
+
+The CPU uses the registers for the variables that are accessed frequently. This has several advantages:
+\begin{citemize}
+    \item The registers are faster than the external memory (SRAM or DRAM).
+    \item With fewer reads and writes in the external memory, the execution of the whole program is faster.
+    \item The program is smaller, since the index of a register is encoded with fewer bits than a memory address.
+\end{citemize}
+
+\section{Integer Computational Instructions}
+The computational instructions operate on registers only (register-register operations), or on a register and a constant (register-immediate operations). Below, \texttt{RF[r]} denotes the content of the register \texttt{r} of the register file.
+
+\subsection{Register-Register Operations}
+\begin{definition}[R-Type Format]
+    An instruction of type R applies an operation $f$ to two source registers and saves the result in a destination register:
+    \[
+        \texttt{RF[rd]} = f(\texttt{RF[rs1]}, \texttt{RF[rs2]})
+    \]
+    It is encoded on $32$ bits as follows, where the numbers above are the positions of the bits and the numbers below are the sizes of the fields:
+    \begin{center}
+        \begin{tikzpicture}[x=-0.355cm, y=0.6cm]
+            \foreach \h/\l/\t in {31/25/funct7, 24/20/rs2, 19/15/rs1, 14/12/funct3, 11/7/rd, 6/0/opcode} {
+                \draw[primary, thick] (\h+1, 0) rectangle (\l, 1);
+                \node at ({(\h+1+\l)/2}, 0.5) {\footnotesize \texttt{\t}};
+                \node[above] at (\h+0.5, 0.95) {\tiny \h};
+                \node[above] at (\l+0.5, 0.95) {\tiny \l};
+                \pgfmathtruncatemacro{\w}{\h - \l + 1}
+                \node[below, secondary] at ({(\h+1+\l)/2}, 0) {\scriptsize \w};
+            }
+        \end{tikzpicture}
+    \end{center}
+    The fields are:
+    \begin{citemize}
+        \item \texttt{rs1} and \texttt{rs2}: indices of the first and second source registers
+        \item \texttt{rd}: index of the destination register
+        \item \texttt{opcode}: operation code, equal to $0110011_2$ for all these instructions
+        \item \texttt{funct3} and \texttt{funct7}: function codes, which together specify the operation $f$
+    \end{citemize}
+\end{definition}
+
+\begin{definition}[Register-Register Instructions]
+    The register-register instructions of RV32I are:
+    \begin{center}
+        \small
+        \begin{tabular}{l|l|c|c}
+            Instruction & Operation & \texttt{funct7} & \texttt{funct3} \\
+            \hline
+            \texttt{add  rd, rs1, rs2} & \texttt{RF[rd] = RF[rs1]} $+$ \texttt{RF[rs2]} & $0000000$ & $000$ \\
+            \texttt{sub  rd, rs1, rs2} & \texttt{RF[rd] = RF[rs1]} $-$ \texttt{RF[rs2]} & $0100000$ & $000$ \\
+            \texttt{sll  rd, rs1, rs2} & \texttt{RF[rd] = RF[rs1]} $\ll$ \texttt{RF[rs2]} & $0000000$ & $001$ \\
+            \texttt{slt  rd, rs1, rs2} & \texttt{RF[rd] = RF[rs1]} $<_s$ \texttt{RF[rs2]} & $0000000$ & $010$ \\
+            \texttt{sltu rd, rs1, rs2} & \texttt{RF[rd] = RF[rs1]} $<_u$ \texttt{RF[rs2]} & $0000000$ & $011$ \\
+            \texttt{xor  rd, rs1, rs2} & \texttt{RF[rd] = RF[rs1]} \texttt{\^{}} \texttt{RF[rs2]} & $0000000$ & $100$ \\
+            \texttt{srl  rd, rs1, rs2} & \texttt{RF[rd] = RF[rs1]} $\gg_u$ \texttt{RF[rs2]} & $0000000$ & $101$ \\
+            \texttt{sra  rd, rs1, rs2} & \texttt{RF[rd] = RF[rs1]} $\gg_s$ \texttt{RF[rs2]} & $0100000$ & $101$ \\
+            \texttt{or   rd, rs1, rs2} & \texttt{RF[rd] = RF[rs1]} \texttt{|} \texttt{RF[rs2]} & $0000000$ & $110$ \\
+            \texttt{and  rd, rs1, rs2} & \texttt{RF[rd] = RF[rs1]} \texttt{\&} \texttt{RF[rs2]} & $0000000$ & $111$
+        \end{tabular}
+    \end{center}
+    Here, $<_s$ and $<_u$ are the signed and unsigned comparisons, $\gg_s$ is the arithmetic shift right and $\gg_u$ is the logical shift right.
+\end{definition}
+Note the following:
+\begin{citemize}
+    \item The overflows of \texttt{add} and \texttt{sub} are ignored.
+    \item The shift amount is given by the five least significant bits of \texttt{RF[rs2]}, that is \texttt{RF[rs2][4:0]}.
+    \item The instructions \texttt{slt} and \texttt{sltu} (set on less than) write $1$ in \texttt{rd} if the comparison is true, and $0$ otherwise.
+\end{citemize}
+
+\begin{eg}
+    % TODO: source writes rd = 00110 and rd = 00111 for the two source registers, corrected to rs1 and rs2 - w11c1, slide 22
+    Let's find the binary encoding of the instruction \texttt{xor t0, t1, t2}. It is an R-type instruction. From the table, we have $\texttt{funct7} = 0000000_2$ and $\texttt{funct3} = 100_2$. For the registers:
+    \begin{citemize}
+        \item \texttt{t0} is \texttt{x5}, thus $\texttt{rd} = 00101_2$
+        \item \texttt{t1} is \texttt{x6}, thus $\texttt{rs1} = 00110_2$
+        \item \texttt{t2} is \texttt{x7}, thus $\texttt{rs2} = 00111_2$
+    \end{citemize}
+    By putting the fields together, we have:
+    \[
+        \underbrace{0000000}_{\texttt{funct7}} \; \underbrace{00111}_{\texttt{rs2}} \; \underbrace{00110}_{\texttt{rs1}} \; \underbrace{100}_{\texttt{funct3}} \; \underbrace{00101}_{\texttt{rd}} \; \underbrace{0110011}_{\texttt{opcode}}
+    \]
+    We group the bits by four to find the hexadecimal form:
+    \[
+        0000 \; 0000 \; 0111 \; 0011 \; 0100 \; 0010 \; 1011 \; 0011_2 = \texttt{0x007342B3}
+    \]
+\end{eg}
+
+\begin{eg}
+    Let's compute $a = b + c + d - e$, where the variables $a$, $b$, $c$, $d$ and $e$ are in the registers \texttt{t0}, \texttt{t1}, \texttt{t2}, \texttt{s0} and \texttt{s1}. An instruction has only two source operands, therefore we need three instructions. With $b = 1$, $c = 3$, $d = -1$ and $e = 2$, we have:
+\begin{riscv}
+add t0, t1, t2   # t0 = b + c  = 4
+add t0, t0, s0   # t0 = t0 + d = 3
+sub t0, t0, s1   # a  = t0 - e = 1
+\end{riscv}
+    Everything after the symbol \texttt{\#} is a comment and is ignored. Note that \texttt{t0} is used for the intermediate results, so no other register is needed.
+\end{eg}
+
+\subsection{Register-Immediate Operations}
+\begin{definition}[Immediate]
+    An immediate is an integer literal that is encoded in the instruction itself. In a register-immediate operation, the immediate is an operand that is not read from the register file.
+\end{definition}
+
+\begin{definition}[I-Type Format]
+    An instruction of type I applies an operation $f$ to a source register and an immediate:
+    \[
+        \texttt{RF[rd]} = f(\texttt{RF[rs1]}, \texttt{imm})
+    \]
+    In general, the immediate has $12$ bits and the format is:
+    \begin{center}
+        \begin{tikzpicture}[x=-0.355cm, y=0.6cm]
+            \foreach \h/\l/\t in {31/20/imm[11:0], 19/15/rs1, 14/12/funct3, 11/7/rd, 6/0/opcode} {
+                \draw[primary, thick] (\h+1, 0) rectangle (\l, 1);
+                \node at ({(\h+1+\l)/2}, 0.5) {\footnotesize \texttt{\t}};
+                \node[above] at (\h+0.5, 0.95) {\tiny \h};
+                \node[above] at (\l+0.5, 0.95) {\tiny \l};
+                \pgfmathtruncatemacro{\w}{\h - \l + 1}
+                \node[below, secondary] at ({(\h+1+\l)/2}, 0) {\scriptsize \w};
+            }
+        \end{tikzpicture}
+    \end{center}
+    For the shifts, the immediate has only $5$ bits, and the other bits are used for \texttt{funct7}:
+    \begin{center}
+        \begin{tikzpicture}[x=-0.355cm, y=0.6cm]
+            \foreach \h/\l/\t in {31/25/funct7, 24/20/imm[4:0], 19/15/rs1, 14/12/funct3, 11/7/rd, 6/0/opcode} {
+                \draw[primary, thick] (\h+1, 0) rectangle (\l, 1);
+                \node at ({(\h+1+\l)/2}, 0.5) {\footnotesize \texttt{\t}};
+                \node[above] at (\h+0.5, 0.95) {\tiny \h};
+                \node[above] at (\l+0.5, 0.95) {\tiny \l};
+                \pgfmathtruncatemacro{\w}{\h - \l + 1}
+                \node[below, secondary] at ({(\h+1+\l)/2}, 0) {\scriptsize \w};
+            }
+        \end{tikzpicture}
+    \end{center}
+    The field \texttt{opcode} is $0010011_2$ for all these instructions.
+\end{definition}
+Five bits are enough for a shift amount, since a 32-bit register can be shifted by at most $31$ positions. This immediate is also called \texttt{shamt}.
+
+\begin{definition}[Register-Immediate Instructions]
+    The register-immediate instructions of type I are the following, where \texttt{sext} is the sign extension to $32$ bits:
+    \begin{center}
+        \small
+        \begin{tabular}{l|l|c|c}
+            Instruction & Operation & \texttt{funct7} & \texttt{funct3} \\
+            \hline
+            \texttt{addi  rd, rs1, imm} & \texttt{RF[rd] = RF[rs1]} $+$ \texttt{sext(imm)} & & $000$ \\
+            \texttt{slti  rd, rs1, imm} & \texttt{RF[rd] = RF[rs1]} $<_s$ \texttt{sext(imm)} & & $010$ \\
+            \texttt{sltiu rd, rs1, imm} & \texttt{RF[rd] = RF[rs1]} $<_u$ \texttt{sext(imm)} & & $011$ \\
+            \texttt{xori  rd, rs1, imm} & \texttt{RF[rd] = RF[rs1]} \texttt{\^{}} \texttt{sext(imm)} & & $100$ \\
+            \texttt{ori   rd, rs1, imm} & \texttt{RF[rd] = RF[rs1]} \texttt{|} \texttt{sext(imm)} & & $110$ \\
+            \texttt{andi  rd, rs1, imm} & \texttt{RF[rd] = RF[rs1]} \texttt{\&} \texttt{sext(imm)} & & $111$ \\
+            \texttt{slli  rd, rs1, imm} & \texttt{RF[rd] = RF[rs1]} $\ll$ \texttt{imm} & $0000000$ & $001$ \\
+            \texttt{srli  rd, rs1, imm} & \texttt{RF[rd] = RF[rs1]} $\gg_u$ \texttt{imm} & $0000000$ & $101$ \\
+            \texttt{srai  rd, rs1, imm} & \texttt{RF[rd] = RF[rs1]} $\gg_s$ \texttt{imm} & $0100000$ & $101$
+        \end{tabular}
+    \end{center}
+\end{definition}
+There is no \texttt{subi}, since we can add a negative immediate. With $12$ bits in two's complement, the immediate is between $-2048$ and $2047$. Remark that in \texttt{sltiu}, the word unsigned refers to the comparison and not to the immediate: the immediate is first sign-extended to $32$ bits, and then treated as an unsigned number.
+
+\begin{eg}
+    Let's initialize the registers \texttt{t0}, \texttt{t1}, \texttt{t2}, \texttt{s0} and \texttt{s1} with $0$, $1$, $3$, $-1$ and $2$. We add the desired value to the register \texttt{zero}:
+\begin{riscv}
+addi t0, zero, 0    # t0 = 0, same as add t0, zero, zero
+addi t1, zero, 1    # t1 = 1
+addi t2, zero, 3    # t2 = 3
+addi s0, zero, -1   # s0 = -1
+addi s1, zero, 2    # s1 = 2
+\end{riscv}
+    After the fourth instruction, the register \texttt{s0} contains \texttt{0xFFFFFFFF}, because the immediate is sign-extended.
+\end{eg}
+
+\begin{definition}[Pseudoinstruction]
+    A pseudoinstruction is an instruction of the assembly language that does not exist in the machine language. It is translated to one or more real instructions.
+\end{definition}
+
+\begin{eg}
+    The pseudoinstruction \texttt{li} (load immediate) writes a constant in a register. The initialization of the previous example becomes:
+\begin{riscv}
+li t0, 0    # addi t0, zero, 0
+li t1, 1    # addi t1, zero, 1
+li t2, 3    # addi t2, zero, 3
+li s0, -1   # addi s0, zero, -1
+li s1, 2    # addi s1, zero, 2
+\end{riscv}
+    For small values, \texttt{li} is translated to \texttt{addi} with the register \texttt{zero} as operand, as in the comments.
+\end{eg}
+
+\begin{eg}
+    Let's check if the value in the register \texttt{t0} is negative or positive. We want $\texttt{t1} = 1$ if \texttt{t0} is negative, and $\texttt{t2} = 1$ if \texttt{t0} is positive, with $0$ otherwise:
+\begin{riscv}
+slti t1, t0, 0   # t1 = 1 if t0 < 0
+slti t2, t0, 1   # t2 = 1 if t0 < 1, which means t0 <= 0
+xori t2, t2, 1   # invert t2: t2 = 1 if t0 > 0
+\end{riscv}
+    Since \texttt{t2} is $0$ or $1$ after the second instruction, the XOR with $1$ inverts it. If \texttt{t0} is zero, both \texttt{t1} and \texttt{t2} are $0$.
+\end{eg}
+
+\begin{eg}
+    Let's decode the I-type instruction \texttt{0x00335293}. We first write it in binary:
+    \[
+        \texttt{0x00335293} = 0000 \; 0000 \; 0011 \; 0011 \; 0101 \; 0010 \; 1001 \; 0011_2
+    \]
+    Its seven least significant bits are $0010011_2$, which is the opcode of the register-immediate operations. The next fields are $\texttt{rd} = 00101_2$ and $\texttt{funct3} = 101_2$, which corresponds to \texttt{srli} or \texttt{srai}. Hence, we use the format of the shifts:
+    \[
+        \underbrace{0000000}_{\texttt{funct7}} \; \underbrace{00011}_{\texttt{imm[4:0]}} \; \underbrace{00110}_{\texttt{rs1}} \; \underbrace{101}_{\texttt{funct3}} \; \underbrace{00101}_{\texttt{rd}} \; \underbrace{0010011}_{\texttt{opcode}}
+    \]
+    Since \texttt{funct7} is $0000000_2$, the instruction is \texttt{srli}. The operands are $\texttt{rd} = 5$, which is \texttt{t0}, $\texttt{rs1} = 6$, which is \texttt{t1}, and a shift amount of $3$. Therefore, the instruction is \texttt{srli t0, t1, 3}.
+\end{eg}
+
+\subsection{Upper Immediates}
+An immediate of $12$ bits is not enough to build any 32-bit constant. For this, we need another format.
+\begin{definition}[U-Type Format]
+    An instruction of type U (upper immediate) has a destination register and an immediate of $20$ bits:
+    \begin{center}
+        \begin{tikzpicture}[x=-0.355cm, y=0.6cm]
+            \foreach \h/\l/\t in {31/12/imm[31:12], 11/7/rd, 6/0/opcode} {
+                \draw[primary, thick] (\h+1, 0) rectangle (\l, 1);
+                \node at ({(\h+1+\l)/2}, 0.5) {\footnotesize \texttt{\t}};
+                \node[above] at (\h+0.5, 0.95) {\tiny \h};
+                \node[above] at (\l+0.5, 0.95) {\tiny \l};
+                \pgfmathtruncatemacro{\w}{\h - \l + 1}
+                \node[below, secondary] at ({(\h+1+\l)/2}, 0) {\scriptsize \w};
+            }
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{definition}[Load Upper Immediate]
+    The instruction \texttt{lui rd, imm}, of type U with the opcode $0110111_2$, places the 20-bit immediate in the $20$ most significant bits of the destination register, and fills the remaining $12$ bits with zeros:
+    \[
+        \texttt{RF[rd]} = \texttt{imm} \ll 12
+    \]
+\end{definition}
+
+\begin{eg}
+    Let's find the value of \texttt{t0} after the following instructions:
+\begin{riscv}
+lui  t0, 0x12345
+addi t0, t0, 0x678
+\end{riscv}
+    The first one writes \texttt{0x12345} in the upper part of the register, thus we have $\texttt{t0} = \texttt{0x12345000}$. The second one adds the lower part:
+    \[
+        \texttt{t0} = \texttt{0x12345000} + \texttt{0x678} = \texttt{0x12345678}
+    \]
+    The pseudoinstruction \texttt{li t0, 0x12345678} does the same, and it is translated to these two instructions.
+\end{eg}
+
+% Example added, not from the course
+\begin{eg}
+    The immediate of \texttt{addi} is sign-extended. Thus, if the lower part of the constant is at least \texttt{0x800}, it is a negative immediate and we must add $1$ to the upper part. For example, for \texttt{0x12345FFF}, the lower part \texttt{0xFFF} is the immediate $-1$, and we have:
+\begin{riscv}
+lui  t0, 0x12346     # t0 = 0x12346000
+addi t0, t0, -1      # t0 = 0x12345FFF
+\end{riscv}
+    The pseudoinstruction \texttt{li} does this correction automatically.
+\end{eg}
+
+\begin{definition}[No Operation]
+    The pseudoinstruction \texttt{nop} (no operation) is encoded as \texttt{addi x0, x0, 0}. It does not change the register file or the memory, and only advances the program counter.
+\end{definition}
+It can be used to introduce a delay between two parts of a program, for example if we want to see an LED blink or a display that shows a sequence of digits.
