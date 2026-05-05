@@ -1,0 +1,211 @@
+\chapter{Finite Fields and Vector Spaces}
+Our next goal is to bring algebraic structure into the design of codes. Encoding, decoding and computing $d_{\min}$ become easier if the code is a vector space. Vector spaces are defined over fields, and for coding, we need fields with a finite number of elements.
+
+\section{Fields}
+
+\subsection{Definition}
+\begin{definition}[Field]
+    A field is a triplet $(\mathbb{K}, +, \cdot)$, where $\mathbb{K}$ is a set and $+$ and $\cdot$ are two binary operations, called addition and multiplication, such that for all $a, b, c \in \mathbb{K}$:
+    \begin{citemize}
+        \item $a + (b + c) = (a + b) + c$ and $a \cdot (b \cdot c) = (a \cdot b) \cdot c$ (associativity)
+        \item $a + b = b + a$ and $a \cdot b = b \cdot a$ (commutativity)
+        \item There exists an element $0 \in \mathbb{K}$ such that $a + 0 = a$ (identity for $+$)
+        \item There exists a unique element $-a \in \mathbb{K}$ such that $a + (-a) = 0$ (inverse for $+$)
+        \item There exists an element $1 \in \mathbb{K}$, with $1 \neq 0$, such that $a \cdot 1 = a$ (identity for $\cdot$)
+        \item If $a \neq 0$, there exists a unique element $a^{-1} \in \mathbb{K}$ such that $a \cdot a^{-1} = 1$ (inverse for $\cdot$)
+        \item $a \cdot (b + c) = (a \cdot b) + (a \cdot c)$ (distributivity)
+    \end{citemize}
+    If $\mathbb{K}$ is finite, then $(\mathbb{K}, +, \cdot)$ is called a finite field.
+\end{definition}
+In other words, $(\mathbb{K}, +)$ and $(\mathbb{K} \setminus \{0\}, \cdot)$ are both commutative groups, and they are linked by the distributivity. As usual, we write $ab$ for $a \cdot b$ and $a - b$ for $a + (-b)$. For a positive integer $n$, we also write:
+\[
+    nb = \underbrace{b + b + \ldots + b}_{n \text{ times}} \quad \text{and} \quad a^n = \underbrace{a \cdot a \cdot \ldots \cdot a}_{n \text{ times}}
+\]
+
+\begin{eg}
+    The sets $\R$, $\C$ and $\Q$ with the usual operations are fields. On the other hand, $(\N, +, \cdot)$ and $(\Z, +, \cdot)$ are not fields. For example, $2$ has no multiplicative inverse in $\Z$.
+\end{eg}
+
+\begin{eg}
+    The triplet $(\Z/16\Z, +, \cdot)$ is not a field. For example, $[2]_{16}$ is not zero, but it has no multiplicative inverse since $\gcd(2, 16) \neq 1$. \\
+    The triplet $(\Z/17\Z, +, \cdot)$ is a finite field. Since $17$ is prime, all its non-zero elements have a multiplicative inverse. \\
+    More generally, $(\Z/k\Z, +, \cdot)$ is a finite field if and only if $k$ is prime.
+\end{eg}
+
+\subsection{Calculations in a Field}
+The algebraic manipulations in a finite field are similar to the ones in $\R$. We can solve equations and do linear algebra (vectors, matrices, determinants, etc.). The following rules can be deduced from the axioms.
+
+% TODO: proof not given (only said to follow from the axioms), added - w11c1, slide 611
+\begin{theorem}
+    Let $(\mathbb{K}, +, \cdot)$ be a field. For all $x, y, a, b \in \mathbb{K}$ and for every positive integer $k$, we have:
+    \begin{citemize}
+        \item $0 \cdot x = 0$
+        \item If $x \neq 0$ and $x \cdot y = 0$, then $y = 0$.
+        \item If $x^k = 0$, then $x = 0$.
+        \item $(-1) \cdot x = -x$
+        \item $(a + b)^2 = a^2 + 2ab + b^2$
+    \end{citemize}
+\end{theorem}
+\begin{proof}
+    We prove the properties in the same order:
+    \begin{citemize}
+        \item We have $0 \cdot x = (0 + 0) \cdot x = 0 \cdot x + 0 \cdot x$. By adding $-(0 \cdot x)$ to both sides, we obtain $0 = 0 \cdot x$.
+        \item Since $x \neq 0$, it has an inverse. Hence $y = x^{-1} \cdot x \cdot y = x^{-1} \cdot 0 = 0$.
+        \item Suppose that $x \neq 0$. We have $x \cdot x^{k-1} = 0$, so the previous property gives $x^{k-1} = 0$. By repeating this argument, we obtain $x = 0$, which is a contradiction.
+        \item We have $x + (-1) \cdot x = (1 + (-1)) \cdot x = 0 \cdot x = 0$. Therefore, $(-1) \cdot x$ is the additive inverse of $x$.
+        \item By distributivity and commutativity, $(a + b)(a + b) = a^2 + ab + ba + b^2 = a^2 + 2ab + b^2$.
+    \end{citemize}
+\end{proof}
+
+\begin{eg}
+    Let's solve $3x + 6 = 4$ in $(\Z/7\Z, +, \cdot)$. We have:
+    \begin{align*}
+        3x + 6 = 4 &\Iff 3x = 4 - 6 = 5 \\
+        &\Iff 3^{-1} \cdot 3x = 3^{-1} \cdot 5 \\
+        &\Iff x = 5 \cdot 5 = 25 = 4
+    \end{align*}
+    We used that $3^{-1} = 5$, since $3 \cdot 5 = 15 = 1$ in $\Z/7\Z$. We can verify that $3 \cdot 4 + 6 = 18 = 4$.
+\end{eg}
+
+\section{Finite Fields}
+
+\subsection{Characteristic}
+\begin{definition}[Characteristic]
+    The characteristic of a finite field is the order of $1$ with respect to the addition, i.e. the smallest positive integer $p$ such that:
+    \[
+        \underbrace{1 + 1 + \ldots + 1}_{p \text{ times}} = 0
+    \]
+\end{definition}
+The characteristic always exists, since $(\mathbb{F}, +)$ is a finite commutative group and every element of a finite group has an order.
+
+\begin{theorem}
+    The characteristic of a finite field is a prime number.
+\end{theorem}
+\begin{proof}
+    Let $m$ be the characteristic. Since $1 \neq 0$, we have $m > 1$. Suppose by contradiction that $m = ab$ with $a > 1$ and $b > 1$. By distributivity, we have:
+    \[
+        (\underbrace{1 + 1 + \ldots + 1}_{a \text{ times}}) \cdot (\underbrace{1 + 1 + \ldots + 1}_{b \text{ times}}) = \underbrace{1 + 1 + \ldots + 1}_{m \text{ times}} = 0
+    \]
+    In a field, a product can only be zero if one of the factors is zero. Hence the sum of $a$ ones or the sum of $b$ ones is zero. Since $a < m$ and $b < m$, this contradicts the fact that $m$ is the smallest such integer. Therefore, $m$ is prime.
+\end{proof}
+
+\begin{eg}
+    Let $p$ be a prime number. The characteristic of $(\Z/p\Z, +, \cdot)$ is $p$.
+\end{eg}
+
+\subsection{Isomorphisms}
+\begin{definition}[Field Isomorphism]
+    An isomorphism between two finite fields $(\mathbb{F}, +, \cdot)$ and $(\mathbb{K}, \oplus, \otimes)$ is a bijection $\psi: \mathbb{F} \to \mathbb{K}$ such that, for all $a, b \in \mathbb{F}$:
+    \[
+        \psi(a + b) = \psi(a) \oplus \psi(b) \quad \text{and} \quad \psi(a \cdot b) = \psi(a) \otimes \psi(b)
+    \]
+    If such an isomorphism exists, the two fields are called isomorphic.
+\end{definition}
+
+% TODO: proof not given - w11c1, slide 618
+\begin{theorem}
+    The finite fields satisfy the following properties:
+    \begin{citemize}
+        \item The cardinality of a finite field is a power of its characteristic, i.e. it is $p^m$ for some prime number $p$ and some positive integer $m$.
+        \item All the finite fields of the same cardinality are isomorphic.
+        \item For every prime number $p$ and every positive integer $m$, there exists a finite field of cardinality $p^m$.
+    \end{citemize}
+\end{theorem}
+Therefore, for each $p^m$, there is essentially one finite field, and we denote it by $\mathbb{F}_{p^m}$. In particular, a field with $p$ elements is isomorphic to $(\Z/p\Z, +, \cdot)$, where we already know how to add and multiply. In most of the examples, we will use $\mathbb{F}_p = \Z/p\Z$, but the theory holds for all finite fields.
+
+\begin{eg}
+    There is a finite field with $9 = 3^2$ elements, but there is no finite field with $6$ or $10$ elements. Remark that $\mathbb{F}_9$ is not $\Z/9\Z$, since $9$ is not prime.
+\end{eg}
+
+\subsection{Small Finite Fields}
+\begin{eg}
+    The smallest finite field is $\mathbb{F}_2 = \{0, 1\}$, with the operations of $\Z/2\Z$:
+    \[
+        \begin{array}{c|cc}
+            + & 0 & 1 \\
+            \hline
+            0 & 0 & 1 \\
+            1 & 1 & 0
+        \end{array}
+        \qquad
+        \begin{array}{c|cc}
+            \cdot & 0 & 1 \\
+            \hline
+            0 & 0 & 0 \\
+            1 & 0 & 1
+        \end{array}
+    \]
+    The finite field $\mathbb{F}_3 = \{0, 1, 2\}$ has the operations of $\Z/3\Z$:
+    \[
+        \begin{array}{c|ccc}
+            + & 0 & 1 & 2 \\
+            \hline
+            0 & 0 & 1 & 2 \\
+            1 & 1 & 2 & 0 \\
+            2 & 2 & 0 & 1
+        \end{array}
+        \qquad
+        \begin{array}{c|ccc}
+            \cdot & 0 & 1 & 2 \\
+            \hline
+            0 & 0 & 0 & 0 \\
+            1 & 0 & 1 & 2 \\
+            2 & 0 & 2 & 1
+        \end{array}
+    \]
+\end{eg}
+
+\begin{eg}
+    Since $4 = 2^2$, there exists a finite field $\mathbb{F}_4$ with $4$ elements. Let's denote them by $0$, $1$, $a$ and $b$, and let's find the tables of the operations. \\
+    The rows and columns of $0$ and $1$ follow from the axioms, except for $1 + 1$, $1 + a$ and $1 + b$. The characteristic is $2$, so $1 + 1 = 0$. Hence for all $x$, we have $x + x = x(1 + 1) = x \cdot 0 = 0$, which gives the diagonal of the table of $+$. The remaining elements are found by using the fact that in the table of a group, each element appears exactly once in each row and in each column. \\
+    For the multiplication, we use that $(\{1, a, b\}, \cdot)$ is also a group. We obtain:
+    \[
+        \begin{array}{c|cccc}
+            + & 0 & 1 & a & b \\
+            \hline
+            0 & 0 & 1 & a & b \\
+            1 & 1 & 0 & b & a \\
+            a & a & b & 0 & 1 \\
+            b & b & a & 1 & 0
+        \end{array}
+        \qquad
+        \begin{array}{c|cccc}
+            \cdot & 0 & 1 & a & b \\
+            \hline
+            0 & 0 & 0 & 0 & 0 \\
+            1 & 0 & 1 & a & b \\
+            a & 0 & a & b & 1 \\
+            b & 0 & b & 1 & a
+        \end{array}
+    \]
+    Remark that $\mathbb{F}_4$ is not isomorphic to $(\Z/4\Z, +, \cdot)$, which is not a field. We can also see it from the addition: in $\mathbb{F}_4$, we have $x + x = 0$ for all $x$, whereas $[1]_4 + [1]_4 = [2]_4 \neq [0]_4$.
+\end{eg}
+
+\begin{eg}
+    Is the group $(\mathbb{F}_4, +)$ isomorphic to $((\Z/2\Z)^2, +)$, where $(\Z/2\Z)^2 = \Z/2\Z \times \Z/2\Z$? In both groups, all the elements except the identity have order $2$. Since they are finite commutative groups with the same orders, they are isomorphic. An isomorphism is:
+    \[
+        0 \mapsto 00, \quad 1 \mapsto 11, \quad a \mapsto 01, \quad b \mapsto 10
+    \]
+    However, $((\Z/2\Z)^2, +, \cdot)$ with the component-wise multiplication is not a field. For example, $01$ is not zero, but it has no multiplicative inverse, since the first component of $01 \cdot x$ is always $0$ and the multiplicative identity is $11$. \\
+    We can still make it into a field by defining a new multiplication $\otimes$. We replace the elements of $\mathbb{F}_4$ by their images in the table of the multiplication:
+    \[
+        \begin{array}{c|cccc}
+            + & 00 & 11 & 01 & 10 \\
+            \hline
+            00 & 00 & 11 & 01 & 10 \\
+            11 & 11 & 00 & 10 & 01 \\
+            01 & 01 & 10 & 00 & 11 \\
+            10 & 10 & 01 & 11 & 00
+        \end{array}
+        \qquad
+        \begin{array}{c|cccc}
+            \otimes & 00 & 11 & 01 & 10 \\
+            \hline
+            00 & 00 & 00 & 00 & 00 \\
+            11 & 00 & 11 & 01 & 10 \\
+            01 & 00 & 01 & 10 & 11 \\
+            10 & 00 & 10 & 11 & 01
+        \end{array}
+    \]
+    This is the same field as $\mathbb{F}_4$, with other names for the elements.
+\end{eg}
