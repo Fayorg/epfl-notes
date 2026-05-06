@@ -209,3 +209,204 @@ Therefore, for each $p^m$, there is essentially one finite field, and we denote 
     \]
     This is the same field as $\mathbb{F}_4$, with other names for the elements.
 \end{eg}
+
+\section{Vector Spaces}
+The following results are the same as in linear algebra, except that the scalars are now the elements of a finite field.
+
+\subsection{Definition}
+\begin{definition}[Vector Space]
+    Let $\mathbb{F}$ be a field. A set $V$ with an addition of two vectors and a multiplication of a vector by a scalar of $\mathbb{F}$ is a vector space over $\mathbb{F}$ if $(V, +)$ is a commutative group, and if for all $\vec{u}, \vec{v} \in V$ and all $\alpha, \beta \in \mathbb{F}$:
+    \begin{citemize}
+        \item $\alpha (\beta \vec{v}) = (\alpha \beta) \vec{v}$ (associativity)
+        \item $1 \vec{v} = \vec{v}$ (identity)
+        \item $\alpha (\vec{u} + \vec{v}) = \alpha \vec{u} + \alpha \vec{v}$ and $(\alpha + \beta) \vec{v} = \alpha \vec{v} + \beta \vec{v}$ (distributivity)
+    \end{citemize}
+\end{definition}
+
+\begin{eg}
+    For every field $\mathbb{F}$ and every positive integer $n$, the set $\mathbb{F}^n$ of $n$-tuples is a vector space over $\mathbb{F}$. The operations are done component-wise, with the operations of $\mathbb{F}$:
+    \begin{align*}
+        (u_1, \ldots, u_n) + (v_1, \ldots, v_n) &= (u_1 + v_1, \ldots, u_n + v_n) \\
+        \alpha (v_1, \ldots, v_n) &= (\alpha v_1, \ldots, \alpha v_n)
+    \end{align*}
+    This is the vector space that we will use for coding.
+\end{eg}
+
+\begin{eg}
+    The set of polynomials $p(x) = a_0 + a_1 x + \ldots + a_n x^n$ with coefficients in $\mathbb{F}$ is also a vector space over $\mathbb{F}$.
+\end{eg}
+Let $p$ be a prime number. It is possible to define a multiplication of vectors on $(\Z/p\Z)^n$ that satisfies all the axioms of a field, as we did for $(\Z/2\Z)^2$. The result has $p^n$ elements, so it is the finite field $\mathbb{F}_{p^n}$. All the finite fields can be written in this form.
+
+\subsection{Subspaces}
+\begin{definition}[Subspace]
+    Let $V$ be a vector space over $\mathbb{F}$. A nonempty subset $S \subseteq V$ is a subspace of $V$ if for all $\vec{u}, \vec{v} \in S$ and all $\alpha \in \mathbb{F}$:
+    \[
+        \vec{u} + \vec{v} \in S \quad \text{and} \quad \alpha \vec{v} \in S
+    \]
+\end{definition}
+A subspace is itself a vector space, since all the other axioms are inherited from $V$. In particular, it always contains the zero vector, since $0 \vec{v} = \vec{0}$.
+
+\begin{eg}
+    Let $\vec{v}$ be a vector of $V = \R^2$ and let $S = \{a \vec{v} : a \in \R\}$.
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \draw[->] (-2.5,0) -- (2.7,0);
+            \draw[->] (0,-1.5) -- (0,1.7);
+            \draw[secondary] (-2.4,-1.2) -- (2.4,1.2) node[right] {$S$};
+            \draw[->, thick] (0,0) -- (1.2,0.6) node[above left] {$\vec{v}$};
+        \end{tikzpicture}
+    \end{center}
+    If $\vec{u} = a_1 \vec{v}$ and $\vec{w} = a_2 \vec{v}$ are in $S$, then $\vec{u} + \vec{w} = (a_1 + a_2) \vec{v} \in S$ and $b \vec{u} = (b a_1) \vec{v} \in S$ for all $b \in \R$. Hence $S$ is a subspace of $\R^2$.
+\end{eg}
+
+\begin{eg}
+    Let $V = \mathbb{F}_7^3$ and let $S = \{(x_1, x_2, x_3) \in V : x_1 + 2x_2 + 3x_3 = 0\}$, where the operations are done in $\mathbb{F}_7$. If $\vec{x}$ and $\vec{y}$ satisfy the equation, then so do $\vec{x} + \vec{y}$ and $\alpha \vec{x}$:
+    \begin{align*}
+        (x_1 + y_1) + 2(x_2 + y_2) + 3(x_3 + y_3) &= (x_1 + 2x_2 + 3x_3) + (y_1 + 2y_2 + 3y_3) = 0 \\
+        \alpha x_1 + 2 \alpha x_2 + 3 \alpha x_3 &= \alpha (x_1 + 2x_2 + 3x_3) = 0
+    \end{align*}
+    Therefore, $S$ is a subspace of $V$.
+\end{eg}
+
+\subsection{Basis}
+\begin{definition}[Linear Combination and Span]
+    A linear combination of the vectors $\vec{v_1}, \ldots, \vec{v_n} \in V$ is a vector of the form:
+    \[
+        \sum_{i=1}^{n} \lambda_i \vec{v_i} \quad \text{with } \lambda_1, \ldots, \lambda_n \in \mathbb{F}
+    \]
+    The set of all the linear combinations is called the span of the vectors and is denoted by $\text{span}(\vec{v_1}, \ldots, \vec{v_n})$. If it is equal to $V$, we say that the vectors span $V$.
+\end{definition}
+
+\begin{definition}[Linear Independence]
+    The vectors $\vec{v_1}, \ldots, \vec{v_n}$ are linearly independent if:
+    \[
+        \sum_{i=1}^{n} \lambda_i \vec{v_i} = \vec{0} \Implies \lambda_1 = \ldots = \lambda_n = 0
+    \]
+\end{definition}
+
+\begin{definition}[Basis]
+    A basis of $V$ is a list of vectors of $V$ that are linearly independent and that span $V$.
+\end{definition}
+
+\begin{theorem}
+    A list $(\vec{v_1}, \ldots, \vec{v_n})$ of vectors of $V$ is a basis of $V$ if and only if every $\vec{v} \in V$ can be written in a unique way in the form:
+    \[
+        \vec{v} = \sum_{i=1}^{n} \lambda_i \vec{v_i}
+    \]
+\end{theorem}
+\begin{proof}
+    ($\Rightarrow$) Suppose that the list is a basis. Since it spans $V$, every $\vec{v} \in V$ can be written in this form. Let's prove the uniqueness. Suppose that $\sum_{i=1}^{n} \lambda_i \vec{v_i} = \sum_{i=1}^{n} \beta_i \vec{v_i}$. Then:
+    \[
+        \sum_{i=1}^{n} (\lambda_i - \beta_i) \vec{v_i} = \vec{0}
+    \]
+    By the linear independence, $\lambda_i - \beta_i = 0$ and thus $\lambda_i = \beta_i$ for all $i$. \\
+    ($\Leftarrow$) By assumption, the list spans $V$. It remains to show that the vectors are linearly independent. Suppose that $\vec{0} = \sum_{i=1}^{n} \lambda_i \vec{v_i}$. We also have $\vec{0} = \sum_{i=1}^{n} 0 \vec{v_i}$. By the uniqueness of the coefficients, $\lambda_i = 0$ for all $i$.
+\end{proof}
+
+% TODO: proof completed from an outline, check - w11c2, slide 645
+\begin{theorem}
+    Every list of vectors that spans a vector space can be reduced to a basis of this vector space.
+\end{theorem}
+\begin{proof}
+    Let's go through the list from the first vector to the last one. We remove each vector that is in the span of the previous ones (for the first vector, we remove it if it is $\vec{0}$). Removing such a vector does not change the span of the list, so the final list still spans the vector space. \\
+    Suppose by contradiction that the vectors of the final list are not linearly independent. Then $\sum_{i} \lambda_i \vec{v_i} = \vec{0}$ with at least one non-zero coefficient. Let $j$ be the largest index with $\lambda_j \neq 0$. We have:
+    \[
+        \vec{v_j} = -\lambda_j^{-1} \sum_{i < j} \lambda_i \vec{v_i}
+    \]
+    Hence $\vec{v_j}$ is in the span of the previous vectors and it should have been removed, which is a contradiction. Therefore, the final list is a basis.
+\end{proof}
+
+\subsection{Dimension}
+% TODO: proof not given - w11c2, slide 646
+\begin{theorem}
+    Any two bases of a finite-dimensional vector space have the same length.
+\end{theorem}
+
+\begin{definition}[Dimension]
+    The dimension of a finite-dimensional vector space $V$, denoted by $\text{dim}(V)$, is the length of any basis of $V$.
+\end{definition}
+Here, finite-dimensional means that there exists a finite list of vectors that spans $V$. If $\text{dim}(V) = n$, we have the following properties:
+\begin{citemize}
+    \item If $n$ vectors of $V$ are linearly independent, then they form a basis of $V$.
+    \item If $n$ vectors span $V$, then they form a basis of $V$.
+    \item A list of $m > n$ vectors of $V$ cannot be linearly independent.
+    \item A list of $m < n$ vectors cannot span $V$.
+\end{citemize}
+
+\begin{eg}
+    The canonical basis of $\mathbb{F}^n$ is:
+    \[
+        \left((1, 0, \ldots, 0), (0, 1, 0, \ldots, 0), \ldots, (0, \ldots, 0, 1)\right)
+    \]
+    Hence $\text{dim}(\mathbb{F}^n) = n$.
+\end{eg}
+
+\begin{theorem}
+    An $n$-dimensional vector space $V$ over a finite field $\mathbb{F}$ is finite, and its cardinality is:
+    \[
+        |V| = |\mathbb{F}|^n
+    \]
+\end{theorem}
+\begin{proof}
+    Let $(\vec{v_1}, \ldots, \vec{v_n})$ be a basis of $V$. For every $\vec{v} \in V$, there is a unique $n$-tuple $(\lambda_1, \ldots, \lambda_n) \in \mathbb{F}^n$ such that $\vec{v} = \sum_{i=1}^{n} \lambda_i \vec{v_i}$. Hence the following map is a bijection:
+    \[
+        \mathbb{F}^n \to V, \quad (\lambda_1, \ldots, \lambda_n) \mapsto \sum_{i=1}^{n} \lambda_i \vec{v_i}
+    \]
+    Therefore, $|V| = |\mathbb{F}^n| = |\mathbb{F}|^n$.
+\end{proof}
+
+\section{Subspaces and Linear Equations}
+A subspace of $\mathbb{F}^n$ can be described either by a basis or by a system of linear equations. Both descriptions will be useful for codes: the first one to encode and the second one to decode.
+
+\begin{definition}[Rank]
+    The rank of a matrix with entries in a field $\mathbb{F}$ is the dimension of the vector space spanned by its rows. It is equal to the dimension of the vector space spanned by its columns.
+\end{definition}
+
+% TODO: proof not given - w11c2, slide 654
+\begin{theorem}
+    The set of solutions in $\mathbb{F}^n$ of a system of homogeneous linear equations in $n$ variables is a subspace $S$ of $\mathbb{F}^n$. If $r$ is the rank of the matrix of the coefficients, then:
+    \[
+        \text{dim}(S) = n - r
+    \]
+    Conversely, if $S$ is a subspace of $\mathbb{F}^n$ with $\text{dim}(S) = k$, there exists a system of $n - k$ homogeneous linear equations, with linearly independent vectors of coefficients, whose set of solutions is $S$.
+\end{theorem}
+
+\begin{eg}
+    Let $S$ be the subspace of $\mathbb{F}_7^3$ defined by $4x_1 + x_2 = 0$ and $x_1 + x_3 = 0$. The matrix of the coefficients is:
+    \[
+        A = \begin{bmatrix}
+            4 & 1 & 0 \\
+            1 & 0 & 1
+        \end{bmatrix}
+    \]
+    Its rank is $r = 2$. Hence $\text{dim}(S) = 3 - 2 = 1$.
+\end{eg}
+
+\begin{eg}
+    Let's find a basis of $V = \{(x_1, x_2, x_3) \in \mathbb{F}_7^3 : 3x_1 + 2x_2 + x_3 = 0\}$. There is one non-zero vector of coefficients, so $r = 1$ and $\text{dim}(V) = 3 - 1 = 2$. We can choose $x_1 = \alpha$ and $x_2 = \beta$ freely:
+    \[
+        (x_1, x_2, x_3) = (\alpha, \beta, -3\alpha - 2\beta) = (\alpha, \beta, 4\alpha + 5\beta) = \alpha (1, 0, 4) + \beta (0, 1, 5)
+    \]
+    The vectors $(1, 0, 4)$ and $(0, 1, 5)$ are linearly independent and span $V$. Hence they form a basis of $V$. By the theorem on the cardinality, $V$ contains $7^2 = 49$ vectors.
+\end{eg}
+
+\begin{eg}
+    Conversely, let $S$ be the subspace of $\mathbb{F}_7^3$ spanned by $\vec{v} = (4, 3, 1)$, and let's describe it with equations. A vector $(x, y, z)$ is in $S$ if and only if there exists $\alpha \in \mathbb{F}_7$ such that $x = 4\alpha$, $y = 3\alpha$ and $z = \alpha$. By replacing $\alpha$ by $z$, we obtain:
+    \[
+        \begin{cases}
+            x = 4z \\
+            y = 3z
+        \end{cases}
+        \Iff
+        \begin{cases}
+            x + 3z = 0 \\
+            y + 4z = 0
+        \end{cases}
+    \]
+    There is a second method. Since $\text{dim}(S) = 1$, we need $3 - 1 = 2$ equations. We look for two linearly independent vectors of coefficients of the form $(1, 0, c_1)$ and $(0, 1, c_2)$. Since $\vec{v}$ must be a solution, we have:
+    \begin{align*}
+        4 + c_1 = 0 &\Implies c_1 = -4 = 3 \\
+        3 + c_2 = 0 &\Implies c_2 = -3 = 4
+    \end{align*}
+    These are the same equations as before.
+\end{eg}
