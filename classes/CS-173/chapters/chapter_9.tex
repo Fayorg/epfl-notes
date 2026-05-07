@@ -608,3 +608,395 @@ addi t0, t0, -1      # t0 = 0x12345FFF
     The pseudoinstruction \texttt{nop} (no operation) is encoded as \texttt{addi x0, x0, 0}. It does not change the register file or the memory, and only advances the program counter.
 \end{definition}
 It can be used to introduce a delay between two parts of a program, for example if we want to see an LED blink or a display that shows a sequence of digits.
+
+\section{Memory}
+\subsection{Memory Organization}
+\begin{definition}[Memory of RV32I]
+    The memory of RV32I has 32-bit addresses, from $0$ to $2^{32} - 1$. It is byte-addressable, which means that each address corresponds to one byte. Hence, its capacity is $2^{32}\text{ B}$. The memory is shared by the instructions and the data (Von Neumann architecture).
+\end{definition}
+
+\begin{eg}
+    With \texttt{mem[a]} the byte at the address \texttt{a}, the memory can be drawn with the low addresses at the top or at the bottom:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \foreach \i/\a/\m in {0/0/0, 1/1/1, 2/2/2, 4/2^{32} - 2/$2^{32} - 2$, 5/2^{32} - 1/$2^{32} - 1$} {
+                \draw[primary, thick] (0, -0.7*\i) rectangle (3.4, -0.7*\i-0.7);
+                \node at (1.7, -0.7*\i-0.35) {\small \texttt{mem[}\m\texttt{]}};
+                \node[left] at (0, -0.7*\i-0.35) {\small $\a$};
+            }
+            \draw[primary, thick] (0, -2.1) rectangle (3.4, -2.8);
+            \node at (1.7, -2.45) {$\ldots$};
+            \node[above] at (-0.8, 0) {\small Address};
+            \draw[<->, secondary] (0, -4.5) -- (3.4, -4.5) node[midway, below] {\small $1$ byte};
+            \draw[->, thick, secondary] (3.8, 0) -- (3.8, -4.2);
+            \begin{scope}[shift={(7.6, 0)}]
+                \foreach \i/\a/\m in {5/0/0, 4/1/1, 3/2/2, 1/2^{32} - 2/$2^{32} - 2$, 0/2^{32} - 1/$2^{32} - 1$} {
+                    \draw[primary, thick] (0, -0.7*\i) rectangle (3.4, -0.7*\i-0.7);
+                    \node at (1.7, -0.7*\i-0.35) {\small \texttt{mem[}\m\texttt{]}};
+                    \node[left] at (0, -0.7*\i-0.35) {\small $\a$};
+                }
+                \draw[primary, thick] (0, -1.4) rectangle (3.4, -2.1);
+                \node at (1.7, -1.75) {$\ldots$};
+                \node[above] at (-0.8, 0) {\small Address};
+                \draw[<->, secondary] (0, -4.5) -- (3.4, -4.5) node[midway, below] {\small $1$ byte};
+                \draw[<-, thick, secondary] (3.8, 0) -- (3.8, -4.2);
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    The arrows show in which direction the addresses increase. Both drawings represent the same memory.
+\end{eg}
+
+\begin{definition}[Byte, Halfword, Word and Quadword]
+    The usual data sizes are:
+    \begin{citemize}
+        \item Byte: $8\text{ bits} = 1\text{ B}$
+        \item Halfword: $16\text{ bits} = 2\text{ B}$
+        \item Word: $32\text{ bits} = 4\text{ B}$
+        \item Quadword: $128\text{ bits} = 16\text{ B}$
+    \end{citemize}
+\end{definition}
+We only read and write bytes and words. The instructions for halfwords (\texttt{lh}, \texttt{lhu} and \texttt{sh}) also exist, but they are not used here.
+
+\begin{definition}[Alignment]
+    A word is said to be aligned if its address is a multiple of $4$. In other words, it occupies four consecutive addresses of the form:
+    \[
+        (4k-4, \, 4k-3, \, 4k-2, \, 4k-1) \quad \text{with} \quad 1 \leq k \leq 2^{30}
+    \]
+\end{definition}
+In RV32I, each instruction is a word and must be aligned. The number of words in the memory is:
+\[
+    \frac{2^{32}\text{ B}}{4\text{ B}} = 2^{30}
+\]
+
+\begin{eg}
+    The program counter keeps the address of the first of the four bytes of the instruction. Therefore, to prepare the reading of the next instruction, the PC is increased by $4$, and not by $1$ as in our first simple computer:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \foreach \i/\a/\b in {0/0/3, 1/4/7, 2/8/11, 3/12/15} {
+                \draw[primary, thick] (0, -\i) rectangle (5, -\i-1);
+                \pgfmathtruncatemacro{\k}{\i+1}
+                \node at (2.5, -\i-0.5) {\small 32-bit instruction, $k = \k$};
+                \node[right] at (5, -\i-0.5) {\small addresses $\a$ to $\b$};
+                \draw[->, thick] (-0.9, -\i-0.15) node[left] {\small $\text{PC} = \a$} -- (0, -\i-0.15);
+            }
+            \foreach \i in {0, 1, 2} {
+                \draw[->, thick, secondary] (-2.7, -\i-0.2) to[bend right=50] node[left] {\small $+4$} (-2.7, -\i-1.1);
+            }
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{eg}
+    Let's consider the following program:
+\begin{riscv}
+li  t0, 7
+li  t1, 1
+sll t2, t0, t1
+sll t3, t2, t1
+sll t3, t3, t1
+add t3, t3, t2
+nop
+\end{riscv}
+    We want to find the final value of \texttt{t3}. A shift to the left by one position is a multiplication by $2$. Thus, we have:
+    \begin{align*}
+        \texttt{t2} &= \texttt{t0} \cdot 2 = 14 \\
+        \texttt{t3} &= \texttt{t2} \cdot 2 = \texttt{t0} \cdot 4 = 28 \\
+        \texttt{t3} &= \texttt{t3} \cdot 2 = \texttt{t0} \cdot 8 = 56 \\
+        \texttt{t3} &= \texttt{t3} + \texttt{t2} = \texttt{t0} \cdot 8 + \texttt{t0} \cdot 2 = \texttt{t0} \cdot 10 = 70
+    \end{align*}
+    The program multiplies \texttt{t0} by $10$, and $\texttt{t3} = 70 = \texttt{0x46}$. The last instruction has no effect. \\
+    Assume now that the program starts at the address \texttt{0x20}. Each instruction takes four bytes. The instruction \texttt{sll t3, t3, t1} is the fifth one, thus its address is:
+    \[
+        \texttt{0x20} + 4 \cdot 4 = \texttt{0x20} + \texttt{0x10} = \texttt{0x30}
+    \]
+    It occupies the addresses \texttt{0x30} to \texttt{0x33}. \\
+    Finally, let's reduce the size of the program with \texttt{slli} instead of \texttt{sll}. The shift amount is then in the instruction, so we do not need \texttt{t1} for it, and we can shift by $3$ directly:
+\begin{riscv}
+li   t0, 7        # 0x20: t0 = 7
+slli t1, t0, 1    # 0x24: t1 = t0 * 2
+slli t2, t0, 3    # 0x28: t2 = t0 * 8
+add  t3, t1, t2   # 0x2C: t3 = t0 * 10
+nop               # 0x30
+\end{riscv}
+    We saved two instructions, which means $8$ bytes of memory. We could also remove the \texttt{nop}.
+\end{eg}
+
+\subsection{Byte Ordering}
+A word $W$ with the bits $w_{31}, w_{30}, \ldots, w_0$ has four bytes. The byte $B_0$ contains the bits $w_7$ to $w_0$, $B_1$ the bits $w_{15}$ to $w_8$, $B_2$ the bits $w_{23}$ to $w_{16}$ and $B_3$ the bits $w_{31}$ to $w_{24}$. There are two common ways to place them at the four addresses of the word.
+\begin{definition}[Little-Endian and Big-Endian]
+    In the little-endian byte order, the least significant byte $B_0$ (the little end of the word) is at the lowest address. In the big-endian byte order, the most significant byte $B_3$ (the big end of the word) is at the lowest address:
+    \[
+        \begin{array}{c|c|c}
+            \text{Address} & \text{Little-endian} & \text{Big-endian} \\
+            \hline
+            4k-4 & B_0 & B_3 \\
+            4k-3 & B_1 & B_2 \\
+            4k-2 & B_2 & B_1 \\
+            4k-1 & B_3 & B_0
+        \end{array}
+    \]
+\end{definition}
+The specification of RISC-V supports both. Unless specified otherwise, we always assume the little-endian byte order.
+
+\begin{eg}
+    Let's find the content of the memory when the instruction \texttt{srl t0, t1, t2} is at the address \texttt{0x100}. It is an R-type instruction with $\texttt{funct7} = 0000000_2$, $\texttt{funct3} = 101_2$ and the opcode $0110011_2$. The registers are $\texttt{rs2} = 7$, $\texttt{rs1} = 6$ and $\texttt{rd} = 5$. Thus, we have:
+    \[
+        \underbrace{0000000}_{\texttt{funct7}} \; \underbrace{00111}_{\texttt{rs2}} \; \underbrace{00110}_{\texttt{rs1}} \; \underbrace{101}_{\texttt{funct3}} \; \underbrace{00101}_{\texttt{rd}} \; \underbrace{0110011}_{\texttt{opcode}}
+    \]
+    Then, we group the bits by eight to find the four bytes:
+    \[
+        \underbrace{0000 \; 0000}_{B_3} \; \underbrace{0111 \; 0011}_{B_2} \; \underbrace{0101 \; 0010}_{B_1} \; \underbrace{1011 \; 0011}_{B_0} = \texttt{0x007352B3}
+    \]
+    % TODO: source says "little-endian byte ordering" on the big-endian slide, corrected - w11c2, slide 27
+    Therefore, the content of the memory for the two byte orders is:
+    \[
+        \begin{array}{c|c|c}
+            \text{Address} & \text{Little-endian} & \text{Big-endian} \\
+            \hline
+            \texttt{0x100} & \texttt{0xB3} & \texttt{0x00} \\
+            \texttt{0x101} & \texttt{0x52} & \texttt{0x73} \\
+            \texttt{0x102} & \texttt{0x73} & \texttt{0x52} \\
+            \texttt{0x103} & \texttt{0x00} & \texttt{0xB3}
+        \end{array}
+    \]
+\end{eg}
+
+\subsection{Load Instructions}
+\begin{definition}[Load]
+    A load is an operation that reads a value from the memory and copies it to a register \texttt{rd} of the register file. The load instructions use the I-type format with the opcode $0000011_2$. The memory address is the sum of the register \texttt{rs1}, called the base, and of the sign-extended 12-bit immediate, called the offset.
+\end{definition}
+The offset can be positive or negative.
+
+\begin{definition}[Load Instructions]
+    The instructions to load a word, a signed byte and an unsigned byte are:
+    \begin{center}
+        \small
+        \begin{tabular}{l|l|c}
+            Instruction & Operation & \texttt{funct3} \\
+            \hline
+            \texttt{lb  rd, imm(rs1)} & \texttt{RF[rd] = sext(mem[RF[rs1]} $+$ \texttt{sext(imm)][7:0])} & $000$ \\
+            \texttt{lw  rd, imm(rs1)} & \texttt{RF[rd] = mem[RF[rs1]} $+$ \texttt{sext(imm)]} & $010$ \\
+            \texttt{lbu rd, imm(rs1)} & \texttt{RF[rd] = zext(mem[RF[rs1]} $+$ \texttt{sext(imm)][7:0])} & $100$
+        \end{tabular}
+    \end{center}
+    where \texttt{zext} is the zero extension to $32$ bits.
+\end{definition}
+The registers have $32$ bits, thus a byte must be extended. For signed values, the sign extension allows the next instructions to compute correctly on all $32$ bits. The zero extension is used for text characters and unsigned integers.
+
+\begin{eg}
+    Consider the following part of the memory:
+    \[
+        \begin{array}{c|c|c|c|c|c|c|c|c}
+            \text{Address} & \texttt{0x200} & \texttt{0x201} & \texttt{0x202} & \texttt{0x203} & \texttt{0x204} & \texttt{0x205} & \texttt{0x206} & \texttt{0x207} \\
+            \hline
+            \text{Data} & \texttt{0xB3} & \texttt{0x52} & \texttt{0x73} & \texttt{0x00} & \texttt{0x26} & \texttt{0x38} & \texttt{0x3C} & \texttt{0x11}
+        \end{array}
+    \]
+    Let's load the byte at the address \texttt{0x200} in \texttt{t0}. We use the register \texttt{zero} as the base:
+\begin{riscv}
+lb t0, 0x200(zero)
+\end{riscv}
+    We have:
+    \[
+        \texttt{t0} = \texttt{sext(mem[0} + \texttt{0x200][7:0])} = \texttt{sext(0xB3)} = \texttt{0xFFFFFFB3}
+    \]
+    since the most significant bit of $\texttt{0xB3} = 1011 \; 0011_2$ is $1$. With \texttt{lbu}, the result would be \texttt{0x000000B3}. \\
+    Now, let's load the word at the address \texttt{0x204}:
+\begin{riscv}
+lw t0, 0x204(zero)
+\end{riscv}
+    The word occupies the addresses \texttt{0x204} to \texttt{0x207}. In the little-endian byte order, the byte at the lowest address is the least significant one. Therefore, $\texttt{t0} = \texttt{0x113C3826}$.
+\end{eg}
+
+\subsection{Store Instructions}
+\begin{definition}[Store]
+    A store is an operation that writes the value of a register \texttt{rs2} in the memory. As for a load, the memory address is the sum of the base \texttt{rs1} and of the sign-extended 12-bit immediate.
+\end{definition}
+
+% TODO: source says that rs2 is the register receiving the value, corrected: it is the register that contains the value to store - w11c2, slide 42
+\begin{definition}[S-Type Format]
+    The store instructions have two source registers and no destination register. They use the format of type S, where \texttt{rs1} is the base, \texttt{rs2} is the register that contains the value to store, and \texttt{opcode} is $0100011_2$:
+    \begin{center}
+        \begin{tikzpicture}[x=-0.355cm, y=0.6cm]
+            \foreach \h/\l/\t in {31/25/imm[11:5], 24/20/rs2, 19/15/rs1, 14/12/funct3, 11/7/imm[4:0], 6/0/opcode} {
+                \draw[primary, thick] (\h+1, 0) rectangle (\l, 1);
+                \node at ({(\h+1+\l)/2}, 0.5) {\footnotesize \texttt{\t}};
+                \node[above] at (\h+0.5, 0.95) {\tiny \h};
+                \node[above] at (\l+0.5, 0.95) {\tiny \l};
+                \pgfmathtruncatemacro{\w}{\h - \l + 1}
+                \node[below, secondary] at ({(\h+1+\l)/2}, 0) {\scriptsize \w};
+            }
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+Remark that the immediate is split into two parts, so that \texttt{rs1}, \texttt{rs2} and \texttt{funct3} stay at the same place as in the R-type format.
+
+\begin{definition}[Store Instructions]
+    The instructions to store a byte and a word are:
+    \begin{center}
+        \small
+        \begin{tabular}{l|l|c}
+            Instruction & Operation & \texttt{funct3} \\
+            \hline
+            \texttt{sb rs2, imm(rs1)} & \texttt{mem[RF[rs1]} $+$ \texttt{sext(imm)] = RF[rs2][7:0]} & $000$ \\
+            \texttt{sw rs2, imm(rs1)} & \texttt{mem[RF[rs1]} $+$ \texttt{sext(imm)] = RF[rs2]} & $010$
+        \end{tabular}
+    \end{center}
+\end{definition}
+There is no unsigned version of \texttt{sb}, since nothing has to be extended when a byte is written in the memory.
+
+\begin{eg}
+    Let $\texttt{t0} = \texttt{0x12052025}$. Let's store the least significant byte of \texttt{t0} at the address \texttt{0x201}, and the entire register at the address \texttt{0x204}:
+\begin{riscv}
+sb t0, 0x201(zero)   # mem[0x201] = RF[t0][7:0] = 0x25
+sw t0, 0x204(zero)   # mem[0x204] = RF[t0] = 0x12052025
+\end{riscv}
+    The word is written in the little-endian byte order, thus its least significant byte \texttt{0x25} is at the address \texttt{0x204}. The content of the memory becomes:
+    \[
+        \begin{array}{c|c|c|c|c|c|c|c|c}
+            \text{Address} & \texttt{0x200} & \texttt{0x201} & \texttt{0x202} & \texttt{0x203} & \texttt{0x204} & \texttt{0x205} & \texttt{0x206} & \texttt{0x207} \\
+            \hline
+            \text{Data} & & \texttt{0x25} & & & \texttt{0x25} & \texttt{0x20} & \texttt{0x05} & \texttt{0x12}
+        \end{array}
+    \]
+    where the empty bytes are not modified.
+\end{eg}
+
+\section{Control Transfer}
+By default, the next instruction is at the address $\text{PC} + 4$. The control transfer instructions change the program counter in another way. They are needed for conditions and loops.
+
+\subsection{Conditional Branches}
+\begin{definition}[Conditional Branch]
+    A conditional branch compares two registers. If the condition is true, the branch is taken and the program continues at another instruction, called the target. Otherwise, it continues with the next instruction.
+\end{definition}
+
+\begin{definition}[PC-Relative Addressing]
+    The branches of RISC-V use PC-relative addressing: the target is given by an offset, which is added to the address of the branch itself. In other words, the program counter becomes:
+    \[
+        \text{PC} = \begin{cases}
+            \text{PC} + \text{offset} & \text{if the branch is taken} \\
+            \text{PC} + 4 & \text{otherwise}
+        \end{cases}
+    \]
+\end{definition}
+The offset is a signed number. It is negative when the target is before the branch, as in a loop, and positive when the target is after it. In a program, we write a label and the offset is computed during the translation to binary.
+
+\begin{definition}[B-Type Format]
+    The branches use the format of type B, where \texttt{rs1} and \texttt{rs2} are the registers to compare and \texttt{opcode} is $1100011_2$:
+    \begin{center}
+        \begin{tikzpicture}[x=-0.355cm, y=0.6cm]
+            \foreach \h/\l/\t in {31/25/imm[12|10:5], 24/20/rs2, 19/15/rs1, 14/12/funct3, 11/7/imm[4:1|11], 6/0/opcode} {
+                \draw[primary, thick] (\h+1, 0) rectangle (\l, 1);
+                \node at ({(\h+1+\l)/2}, 0.5) {\footnotesize \texttt{\t}};
+                \node[above] at (\h+0.5, 0.95) {\tiny \h};
+                \node[above] at (\l+0.5, 0.95) {\tiny \l};
+                \pgfmathtruncatemacro{\w}{\h - \l + 1}
+                \node[below, secondary] at ({(\h+1+\l)/2}, 0) {\scriptsize \w};
+            }
+        \end{tikzpicture}
+    \end{center}
+    The offset has $13$ bits, \texttt{imm[12]} to \texttt{imm[0]}. Since it is always even, the bit \texttt{imm[0]} is $0$ and is not stored. The $12$ other bits are stored in the instruction.
+\end{definition}
+In other words, the instruction contains a 12-bit immediate, and the offset is this immediate multiplied by $2$ and sign-extended, $\texttt{sext(imm} \ll \texttt{1)}$. This doubles the range of the branches. Remark that \texttt{imm[11]} takes the place that \texttt{imm[0]} has in the S-type format. With this choice, \texttt{imm[4:1]} and \texttt{imm[10:5]} are at the same place in both formats, which simplifies the hardware.
+
+% TODO: source writes pc = pc + sext(imm << 1) for the operand imm of the assembly code, but the operand is the offset in bytes (as in the official solution of RISC-V Assembly Programming 2, Exercise 4), corrected - w11c2, slide 57
+\begin{definition}[Branch Instructions]
+    The branch instructions of RV32I are the following, where \texttt{offset} is a label or a number of bytes:
+    \begin{center}
+        \small
+        \begin{tabular}{l|l|c}
+            Instruction & Operation & \texttt{funct3} \\
+            \hline
+            \texttt{beq  rs1, rs2, offset} & if \texttt{RF[rs1]} $=$ \texttt{RF[rs2]}, \texttt{pc = pc} $+$ \texttt{offset} & $000$ \\
+            \texttt{bne  rs1, rs2, offset} & if \texttt{RF[rs1]} $\neq$ \texttt{RF[rs2]}, \texttt{pc = pc} $+$ \texttt{offset} & $001$ \\
+            \texttt{blt  rs1, rs2, offset} & if \texttt{RF[rs1]} $<_s$ \texttt{RF[rs2]}, \texttt{pc = pc} $+$ \texttt{offset} & $100$ \\
+            \texttt{bge  rs1, rs2, offset} & if \texttt{RF[rs1]} $\geq_s$ \texttt{RF[rs2]}, \texttt{pc = pc} $+$ \texttt{offset} & $101$ \\
+            \texttt{bltu rs1, rs2, offset} & if \texttt{RF[rs1]} $<_u$ \texttt{RF[rs2]}, \texttt{pc = pc} $+$ \texttt{offset} & $110$ \\
+            \texttt{bgeu rs1, rs2, offset} & if \texttt{RF[rs1]} $\geq_u$ \texttt{RF[rs2]}, \texttt{pc = pc} $+$ \texttt{offset} & $111$
+        \end{tabular}
+    \end{center}
+\end{definition}
+The other comparisons are obtained by exchanging the operands. For example, \texttt{rs1} $>$ \texttt{rs2} is the same as \texttt{rs2} $<$ \texttt{rs1}.
+
+\begin{eg}
+    Let's find how far a branch can go. The offset is a 13-bit number in two's complement, and its least significant bit is $0$. Hence, we have:
+    \[
+        -2^{12} \leq \text{offset} \leq 2^{12} - 2
+    \]
+    Since $2^{12}\text{ B} = 4\text{ KiB}$, the range of the branches is approximately $\pm 4\text{ KiB}$ on either side of the PC. This corresponds to $\frac{2^{12}}{4} = 2^{10}$ instructions in each direction. This is enough in practice, since the branches are mostly used for conditions and loops, and loops are generally small (less than $50$ instructions).
+\end{eg}
+Note that a program should never branch to addresses that contain something else than code, such as its data.
+
+To copy the content of a register to another one, there is the pseudoinstruction \texttt{mv rd, rs}, which is an alias for \texttt{addi rd, rs, 0}.
+
+\begin{eg}
+    Let's implement the following algorithm, which finds the maximum of three values:
+\begin{code}
+max = x;
+if (y > max) max = y;
+if (z > max) max = z;
+\end{code}
+    We assume that $x$, $y$ and $z$ are 32-bit signed values, which are already loaded in the registers \texttt{t0}, \texttt{t1} and \texttt{t2}. They are stored consecutively in the memory, from the address in \texttt{t3}. We use \texttt{t4} for the maximum, and we store it right after $z$, at the address $\texttt{t3} + 12$:
+\begin{riscv}
+             mv   t4, t0                   # max = x
+             blt  t4, t1, set_max_y        # if max < y, update max
+check_z:     blt  t4, t2, set_max_z        # if max < z, update max
+store_max:   sw   t4, 12(t3)               # store max in memory
+             beq  zero, zero, program_end  # go to the end
+set_max_y:   mv   t4, t1                   # max = y
+             beq  zero, zero, check_z      # go back to check_z
+set_max_z:   mv   t4, t2                   # max = z
+             beq  zero, zero, store_max    # go back to store_max
+program_end: nop                           # end of the program
+\end{riscv}
+    The condition $y > \text{max}$ is written $\text{max} < y$ to use \texttt{blt}. The comparison of \texttt{zero} with itself is always true, thus \texttt{beq zero, zero} is always taken.
+\end{eg}
+
+\begin{eg}
+    Let's count the number of instructions executed by the previous program. If $x < y < z$, both branches \texttt{blt} are taken. All the instructions of the program are executed once, which gives $10$ instructions. This is the maximum. \\
+    If $x > y > z$, none of the branches \texttt{blt} is taken. The program executes \texttt{mv}, the two \texttt{blt}, \texttt{sw}, the first \texttt{beq} and \texttt{nop}, which gives $6$ instructions. \\
+    Therefore, the number of executed instructions depends on the data, and it is different from the number of instructions in the code.
+\end{eg}
+
+\subsection{Unconditional Jumps}
+\begin{definition}[Unconditional Jump]
+    The pseudoinstruction \texttt{j offset} (jump) always continues the program at a given label. As for the branches, the jump is relative to the program counter:
+    \[
+        \text{PC} = \text{PC} + \text{offset}
+    \]
+\end{definition}
+
+\begin{definition}[J-Type Format]
+    The jumps use the format of type J, where \texttt{opcode} is $1101111_2$:
+    \begin{center}
+        \begin{tikzpicture}[x=-0.355cm, y=0.6cm]
+            \foreach \h/\l/\t in {31/12/imm[20|10:1|11|19:12], 11/7/rd, 6/0/opcode} {
+                \draw[primary, thick] (\h+1, 0) rectangle (\l, 1);
+                \node at ({(\h+1+\l)/2}, 0.5) {\footnotesize \texttt{\t}};
+                \node[above] at (\h+0.5, 0.95) {\tiny \h};
+                \node[above] at (\l+0.5, 0.95) {\tiny \l};
+                \pgfmathtruncatemacro{\w}{\h - \l + 1}
+                \node[below, secondary] at ({(\h+1+\l)/2}, 0) {\scriptsize \w};
+            }
+        \end{tikzpicture}
+    \end{center}
+    For the pseudoinstruction \texttt{j}, the field \texttt{rd} is $00000_2$. As for the branches, \texttt{imm[0]} is always $0$ and is not stored.
+\end{definition}
+The real instruction behind \texttt{j} is \texttt{jal} (jump and link) with the destination register \texttt{zero}. The instructions \texttt{jal} and \texttt{jalr} (jump and link register) are also used to call functions and to return from them, which is not covered here.
+
+\begin{eg}
+    With \texttt{j} instead of the branches that are always taken, the program that finds the maximum of three values is easier to read:
+\begin{riscv}
+             mv   t4, t0             # max = x
+             blt  t4, t1, set_max_y  # if max < y, update max
+check_z:     blt  t4, t2, set_max_z  # if max < z, update max
+store_max:   sw   t4, 12(t3)         # store max in memory
+             j    program_end        # go to the end
+set_max_y:   mv   t4, t1             # max = y
+             j    check_z            # go back to check_z
+set_max_z:   mv   t4, t2             # max = z
+             j    store_max          # go back to store_max
+program_end: nop                     # end of the program
+\end{riscv}
+    The number of executed instructions does not change.
+\end{eg}
