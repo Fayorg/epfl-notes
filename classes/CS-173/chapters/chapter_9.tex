@@ -1000,3 +1000,243 @@ program_end: nop                     # end of the program
 \end{riscv}
     The number of executed instructions does not change.
 \end{eg}
+
+\section{Assembler Directives and Pseudoinstructions}
+\subsection{Assembler Directives}
+\begin{definition}[Assembler]
+    An assembler is a program that translates a source code in assembly to an executable in binary format.
+\end{definition}
+
+\begin{eg}
+    Let's consider again the program that multiplies \texttt{t0} by $10$. The assembler translates each line to a 32-bit instruction and places it in the memory. If the program starts at the address \texttt{0x00000000}, with the little-endian byte order, we have:
+    \begin{center}
+        \small
+        \begin{tabular}{l|c|c|cccc}
+            Source code & Instruction & Address & $+0$ & $+1$ & $+2$ & $+3$ \\
+            \hline
+            \texttt{li  t0, 7} & \texttt{0x00700293} & \texttt{0x00000000} & \texttt{93} & \texttt{02} & \texttt{70} & \texttt{00} \\
+            \texttt{li  t1, 1} & \texttt{0x00100313} & \texttt{0x00000004} & \texttt{13} & \texttt{03} & \texttt{10} & \texttt{00} \\
+            \texttt{sll t2, t0, t1} & \texttt{0x006293B3} & \texttt{0x00000008} & \texttt{B3} & \texttt{93} & \texttt{62} & \texttt{00} \\
+            \texttt{sll t3, t2, t1} & \texttt{0x00639E33} & \texttt{0x0000000C} & \texttt{33} & \texttt{9E} & \texttt{63} & \texttt{00} \\
+            \texttt{sll t3, t3, t1} & \texttt{0x006E1E33} & \texttt{0x00000010} & \texttt{33} & \texttt{1E} & \texttt{6E} & \texttt{00} \\
+            \texttt{add t3, t3, t2} & \texttt{0x007E0E33} & \texttt{0x00000014} & \texttt{33} & \texttt{0E} & \texttt{7E} & \texttt{00} \\
+            \texttt{nop} & \texttt{0x00000013} & \texttt{0x00000018} & \texttt{13} & \texttt{00} & \texttt{00} & \texttt{00}
+        \end{tabular}
+    \end{center}
+    where the column $+i$ contains the byte at the given address plus $i$. For example, the byte at the address \texttt{0x0000000A} is \texttt{0x62}.
+\end{eg}
+In a Von Neumann architecture, the instructions and the data are in the same memory. Therefore, the source code often contains two sections: the code (the instructions) and the data (the initial values and the results). The assembler places them in separate regions of the memory, and we tell it where each section begins with directives.
+
+\begin{definition}[Assembler Directive]
+    An assembler directive is a command of the assembler syntax that is not part of the ISA. It tells the assembler where the code and the data go, how much memory to reserve and which values to place in the memory before the program runs.
+\end{definition}
+In other words, an instruction says what the CPU should do, and a directive says how the assembler should arrange the program.
+
+\begin{definition}[Common Directives]
+    The most common assembler directives are:
+    \begin{center}
+        \small
+        \begin{tabular}{l|p{0.57\textwidth}}
+            Directive & Effect \\
+            \hline
+            \texttt{.text} & The next lines go in the read-only section that contains the code. This is the default section. \\
+            \texttt{.data} & The next lines go in the read-write section that contains the variables. \\
+            \texttt{.byte v1, v2, ...} & Initializes successive bytes at the current location. \\
+            \texttt{.word v1, v2, ...} & Initializes successive signed words at the current location. \\
+            \texttt{.uword v1, v2, ...} & Same as \texttt{.word}, for unsigned words. \\
+            \texttt{.asciiz "text"} & Places an ASCII string followed by a null terminator, which is the byte \texttt{0x00}. \\
+            \texttt{.equ name, value} & Assigns the value to the symbol \texttt{name}.
+        \end{tabular}
+    \end{center}
+\end{definition}
+Note the following:
+\begin{citemize}
+    \item The names of the directives start with a period.
+    \item The section \texttt{.data} commonly contains arrays and preinitialized variables.
+    \item A value that is too large for \texttt{.byte} is truncated: only its eight least significant bits are stored.
+    \item Each value of \texttt{.word} is placed in its own 32-bit word, aligned on a word boundary.
+    \item A value can also be a string in double quotes. With \texttt{.byte}, each character is stored in one byte. With \texttt{.word}, each character is stored in the eight least significant bits of its own word, and the other bits are zeros.
+\end{citemize}
+
+\begin{eg}
+    Let's prepare a program that analyzes an array of $n = 16$ bytes and saves a 32-bit result in the memory. We define $n$ as a symbol, and we initialize the array with some values and the result with zero. Then, we copy $n$ to \texttt{t0}, the address of the array to \texttt{t1} and the address of the result to \texttt{t2}:
+\begin{riscv}
+.equ n, 16                                    # constant n = 16
+.data
+my_array:  .byte 0x3F, 0xA7, 0x5C, 0x91       # array of bytes,
+           .byte 0xDE, 0x02, 0x6B, 0xB8       # over several lines
+           .byte 0x4E, 0x13, 0xC0, 0x8D       # for readability
+           .byte 0xF4, 0x29, 0x7E, 0x10
+my_result: .word 0
+.text
+           li t0, n                           # load immediate
+           la t1, my_array                    # load address
+           la t2, my_result                   # load address
+\end{riscv}
+    If the data section starts at the address \texttt{0x10000000}, its content is:
+    \begin{center}
+        \begin{tabular}{c|cccc}
+            Address & $+0$ & $+1$ & $+2$ & $+3$ \\
+            \hline
+            \texttt{0x10000000} & \texttt{3F} & \texttt{A7} & \texttt{5C} & \texttt{91} \\
+            \texttt{0x10000004} & \texttt{DE} & \texttt{02} & \texttt{6B} & \texttt{B8} \\
+            \texttt{0x10000008} & \texttt{4E} & \texttt{13} & \texttt{C0} & \texttt{8D} \\
+            \texttt{0x1000000C} & \texttt{F4} & \texttt{29} & \texttt{7E} & \texttt{10} \\
+            \texttt{0x10000010} & \texttt{00} & \texttt{00} & \texttt{00} & \texttt{00}
+        \end{tabular}
+    \end{center}
+    The array takes $16 = \texttt{0x10}$ bytes, thus the result is at the address \texttt{0x10000010}. At the end, we have $\texttt{t0} = \texttt{0x00000010}$, $\texttt{t1} = \texttt{0x10000000}$ and $\texttt{t2} = \texttt{0x10000010}$. The symbol $n$ is a constant for the assembler, and it is not stored in the data section.
+\end{eg}
+
+\subsection{Pseudoinstructions}
+\begin{definition}[Load Immediate and Load Address]
+    The pseudoinstruction \texttt{li rd, imm} copies an immediate to a register. It is used when \texttt{imm} is a constant or a symbol defined with \texttt{.equ}. The pseudoinstruction \texttt{la rd, label} copies the address of a label to a register.
+\end{definition}
+
+\begin{eg}
+    Let's find what the following program does:
+\begin{riscv}
+.equ my_const, 0x555
+.data
+my_result: .word 0x07070707
+.text
+           la  t0, my_result   # t0 = address of my_result
+           lw  t1, 0(t0)       # t1 = mem[my_result] = 0x07070707
+           li  t2, my_const    # t2 = 0x555
+           add t2, t2, t1      # t2 = 0x07070707 + 0x555
+           sw  t2, 0(t0)       # mem[my_result] = t2
+\end{riscv}
+    It reads the variable \texttt{my\_result}, adds the constant \texttt{my\_const} to it, and writes it back in the memory. The final value of \texttt{my\_result} is:
+    \[
+        \texttt{0x07070707} + \texttt{0x00000555} = \texttt{0x07070C5C}
+    \]
+    Remark that \texttt{la} gives the address of the variable. To have its value, we need a load after it.
+\end{eg}
+
+\begin{definition}[Common Pseudoinstructions]
+    In addition to \texttt{li} and \texttt{la}, the most common pseudoinstructions and their translations are:
+    \begin{center}
+        \small
+        \begin{tabular}{l|l|l}
+            Pseudoinstruction & Operation & Translation \\
+            \hline
+            \texttt{nop} & Nothing & \texttt{addi zero, zero, 0} \\
+            \texttt{mv   rd, rs1} & \texttt{RF[rd] = RF[rs1]} & \texttt{addi rd, rs1, 0} \\
+            \texttt{neg  rd, rs1} & \texttt{RF[rd] = }$-$\texttt{RF[rs1]} & \texttt{sub rd, zero, rs1} \\
+            \texttt{not  rd, rs1} & \texttt{RF[rd] = }$\sim$\texttt{RF[rs1]} & \texttt{xori rd, rs1, -1} \\
+            \texttt{seqz rd, rs1} & \texttt{RF[rd] = RF[rs1]} $= 0$ & \texttt{sltiu rd, rs1, 1} \\
+            \texttt{snez rd, rs1} & \texttt{RF[rd] = RF[rs1]} $\neq 0$ & \texttt{sltu rd, zero, rs1} \\
+            \texttt{sltz rd, rs1} & \texttt{RF[rd] = RF[rs1]} $<_s 0$ & \texttt{slt rd, rs1, zero} \\
+            \texttt{sgtz rd, rs1} & \texttt{RF[rd] = RF[rs1]} $>_s 0$ & \texttt{slt rd, zero, rs1} \\
+            \hline
+            \texttt{j    offset} & Always jump & \texttt{jal zero, offset} \\
+            \texttt{ble  rs1, rs2, offset} & Branch if \texttt{RF[rs1]} $\leq_s$ \texttt{RF[rs2]} & \texttt{bge rs2, rs1, offset} \\
+            \texttt{bleu rs1, rs2, offset} & Branch if \texttt{RF[rs1]} $\leq_u$ \texttt{RF[rs2]} & \texttt{bgeu rs2, rs1, offset} \\
+            \texttt{bgt  rs1, rs2, offset} & Branch if \texttt{RF[rs1]} $>_s$ \texttt{RF[rs2]} & \texttt{blt rs2, rs1, offset} \\
+            \texttt{bgtu rs1, rs2, offset} & Branch if \texttt{RF[rs1]} $>_u$ \texttt{RF[rs2]} & \texttt{bltu rs2, rs1, offset} \\
+            \texttt{beqz rs1, offset} & Branch if \texttt{RF[rs1]} $= 0$ & \texttt{beq rs1, zero, offset} \\
+            \texttt{bnez rs1, offset} & Branch if \texttt{RF[rs1]} $\neq 0$ & \texttt{bne rs1, zero, offset} \\
+            \texttt{bltz rs1, offset} & Branch if \texttt{RF[rs1]} $<_s 0$ & \texttt{blt rs1, zero, offset} \\
+            \texttt{bgez rs1, offset} & Branch if \texttt{RF[rs1]} $\geq_s 0$ & \texttt{bge rs1, zero, offset} \\
+            \texttt{blez rs1, offset} & Branch if \texttt{RF[rs1]} $\leq_s 0$ & \texttt{bge zero, rs1, offset} \\
+            \texttt{bgtz rs1, offset} & Branch if \texttt{RF[rs1]} $>_s 0$ & \texttt{blt zero, rs1, offset}
+        \end{tabular}
+    \end{center}
+\end{definition}
+For example, \texttt{not} works because the immediate $-1$ is sign-extended to $32$ ones, and $x \oplus 1 = \overline{x}$ for each bit. Similarly, \texttt{seqz} works because $0$ is the only unsigned number smaller than $1$.
+
+\section{Common Programs}
+The structures of the high-level languages, such as loops and conditions, are built with labels, branches and jumps.
+
+\subsection{Do-While Loops}
+\begin{definition}[Do-While Loop]
+    A do-while loop executes its body, and then repeats it as long as a condition is true. In assembly, a label marks the beginning of the body, and a branch at the end goes back to this label if the condition is true:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \draw[primary, thick] (0, 0) rectangle (2.4, 1);
+            \node at (1.2, 0.5) {\small body};
+            \draw[primary, thick] (1.2, -0.6) -- (2.4, -1.2) -- (1.2, -1.8) -- (0, -1.2) -- cycle;
+            \node at (1.2, -1.2) {\small condition};
+            \draw[->, thick] (1.2, 1.7) -- (1.2, 1);
+            \node[left] at (1.1, 1.35) {\small \texttt{loop:}};
+            \draw[->, thick] (1.2, 0) -- (1.2, -0.6);
+            \draw[->, thick] (1.2, -1.8) -- (1.2, -2.5) node[midway, right] {\small false};
+            \draw[->, thick] (2.4, -1.2) -- (3.4, -1.2) node[midway, below] {\small true} -- (3.4, 0.5) -- (2.4, 0.5);
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{eg}
+    Let's compute the sum of an array of $n = 99$ signed 32-bit words, whose address is in \texttt{t1}. The sum is accumulated in \texttt{t0}, and we ignore the possible overflows. We use \texttt{t2} for the number of elements that remain and \texttt{t3} for the current element. We start from the following algorithm:
+\begin{code}
+t0 = 0;             // running sum
+t2 = n;             // remaining elements
+do {
+    t3 = mem[t1];   // load the current element
+    t0 = t0 + t3;   // add it to the sum
+    t1 = t1 + 4;    // move to the next element
+    t2 = t2 - 1;    // one element less
+} while (t2 != 0);
+\end{code}
+    Each line of the loop becomes one instruction:
+\begin{riscv}
+.equ n, 99                 # number of elements
+.data
+array: .word ...           # the 99 elements
+.text
+       la   t1, array      # address of the first element
+       li   t0, 0          # running sum
+       li   t2, n          # remaining elements
+loop:  lw   t3, 0(t1)      # load the current element
+       add  t0, t0, t3     # add it to the sum
+       addi t1, t1, 4      # move to the next element
+       addi t2, t2, -1     # one element less
+       bnez t2, loop       # continue while elements remain
+\end{riscv}
+    The address is increased by $4$ because each element occupies four bytes. The pseudoinstruction \texttt{bnez t2, loop} is translated to \texttt{bne t2, zero, loop}.
+\end{eg}
+Remark that the body of a do-while loop is always executed at least once. Thus, this program is only correct if the array is not empty.
+
+\subsection{If-Then-Else}
+\begin{definition}[If-Then-Else]
+    An if-then-else executes one of two blocks, depending on a condition. In assembly, a branch goes to the block \texttt{then} if the condition is true. Otherwise, the program continues with the block \texttt{else}, which ends with a jump over the block \texttt{then}. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \draw[primary, thick] (0, 0.6) -- (1.3, 0) -- (0, -0.6) -- (-1.3, 0) -- cycle;
+            \node at (0, 0) {\small condition};
+            \draw[->, thick] (0, 1.2) -- (0, 0.6);
+            \draw[primary, thick] (-3.2, -2.2) rectangle (-1, -1.3) (1, -2.2) rectangle (3.2, -1.3) (-1.1, -4) rectangle (1.1, -3.1);
+            \node at (-2.1, -1.75) {\small then};
+            \node at (2.1, -1.75) {\small else};
+            \node at (0, -3.55) {\small next lines};
+            \draw[->, thick] (-1.3, 0) -- (-2.1, 0) node[above] {\small true} -- (-2.1, -1.3);
+            \draw[->, thick] (1.3, 0) -- (2.1, 0) node[above] {\small false} -- (2.1, -1.3);
+            \draw[thick] (-2.1, -2.2) -- (-2.1, -2.65) -- (2.1, -2.65) -- (2.1, -2.2);
+            \draw[->, thick] (0, -2.65) -- (0, -3.1);
+            \node[junction] at (0, -2.65) {};
+            \node[left] at (-0.1, -2.9) {\small \texttt{end\_if:}};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+
+\begin{eg}
+    Let's write a program that increments \texttt{t1} if \texttt{t0} is $16$, and decrements \texttt{t1} otherwise. In C, we have:
+\begin{code}
+if (t0 == 16) {
+    t1 = t1 + 1;
+} else {
+    t1 = t1 - 1;
+}
+\end{code}
+    A branch compares two registers, thus we first need to load $16$ in a register:
+\begin{riscv}
+.text
+            li   t2, 16              # value for the comparison
+            beq  t0, t2, then_begin  # if t0 == 16, go to 'then'
+else_begin: addi t1, t1, -1          # 'else': decrement t1
+            j    end_if              # skip the 'then' block
+then_begin: addi t1, t1, 1           # 'then': increment t1
+end_if:     nop                      # rest of the program
+\end{riscv}
+    Without the instruction \texttt{j end\_if}, the block \texttt{then} would also be executed after the block \texttt{else}, and \texttt{t1} would not change. The block \texttt{then} does not need a jump, since it is directly followed by \texttt{end\_if}.
+\end{eg}
