@@ -1,0 +1,844 @@
+\begin{exercise}[Week 11 Assignment, Introduction to RISC-V and Memory, Exercise 1]
+    Consider the following program, which adds two 32-bit integers:
+\begin{riscv}
+li  t0, 0xDDDDDDDD
+li  t1, 13623570
+add t2, t0, t1
+nop
+\end{riscv}
+    What is the value of the register \texttt{t2} at the end of the program, in hexadecimal?
+
+    \Answer
+    We first write the decimal constant in hexadecimal, $13623570 = \texttt{0x00CFE112}$. Then, we have:
+    \[
+        \texttt{t2} = \texttt{0xDDDDDDDD} + \texttt{0x00CFE112} = \texttt{0xDEADBEEF}
+    \]
+    Both constants need more than $12$ bits, therefore each \texttt{li} is translated to two instructions. For \texttt{t0}, the lower part \texttt{0xDDD} is at least \texttt{0x800}. As an immediate, it is equal to $\texttt{0xDDD} - \texttt{0x1000} = -547$, and we must add $1$ to the upper part. For \texttt{t1}, the lower part is $\texttt{0x112} = 274$. Thus, the program is translated to:
+\begin{riscv}
+lui  t0, 0xDDDDE       # t0 = 0xDDDDE000
+addi t0, t0, -547      # t0 = 0xDDDDDDDD
+lui  t1, 0x00CFE       # t1 = 0x00CFE000
+addi t1, t1, 274       # t1 = 0x00CFE112
+add  t2, t0, t1        # t2 = 0xDEADBEEF
+addi zero, zero, 0     # nop
+\end{riscv}
+\end{exercise}
+
+\begin{exercise}[Week 11 Assignment, RISC-V Assembly Programming 1, Exercise 2]
+    Consider the following sequence of instructions:
+\begin{riscv}
+xor t0, t0, t2
+xor t2, t0, t2
+xor t0, t0, t2
+\end{riscv}
+    The initial values of \texttt{t0} and \texttt{t2} are \texttt{0x12345678} and \texttt{0xABCDEF00}.
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the values of \texttt{t0} and \texttt{t2} after each instruction.
+        \item What does this sequence do? Explain it with the properties of the XOR operation.
+    \end{enumerate}
+
+    \Answer
+    For (a), we compute the XOR digit by digit:
+    \[
+        \begin{array}{c|c|c}
+            \text{After instruction} & \texttt{t0} & \texttt{t2} \\
+            \hline
+            \text{Initially} & \texttt{0x12345678} & \texttt{0xABCDEF00} \\
+            1 & \texttt{0xB9F9B978} & \texttt{0xABCDEF00} \\
+            2 & \texttt{0xB9F9B978} & \texttt{0x12345678} \\
+            3 & \texttt{0xABCDEF00} & \texttt{0x12345678}
+        \end{array}
+    \]
+    For (b), the sequence exchanges the values of \texttt{t0} and \texttt{t2} without a temporary register. Let $a$ and $b$ be the initial values of \texttt{t0} and \texttt{t2}. The first instruction writes $a \oplus b$ in \texttt{t0}. Since $x \oplus x = 0$ and $x \oplus 0 = x$, the second instruction writes in \texttt{t2}:
+    \[
+        (a \oplus b) \oplus b = a \oplus (b \oplus b) = a \oplus 0 = a
+    \]
+    Then, the third instruction writes in \texttt{t0}:
+    \[
+        (a \oplus b) \oplus a = (a \oplus a) \oplus b = 0 \oplus b = b
+    \]
+\end{exercise}
+
+\begin{exercise}[Week 11 Assignment, RISC-V Assembly Programming 1, Exercise 3]
+    RISC-V ignores the arithmetic overflows, thus a program must detect them itself. Write a sequence of instructions that adds \texttt{t1} and \texttt{t2}, writes the sum in \texttt{t0}, and sets \texttt{t6} to $1$ if there is an overflow and to $0$ otherwise:
+    \begin{enumerate}[label=(\alph*)]
+        \item For an unsigned addition.
+        \item For a signed addition.
+    \end{enumerate}
+
+    \Answer
+    For (a), an unsigned overflow occurs if and only if the result is smaller than one of the operands. Indeed, when there is an overflow, the result is $\texttt{t1} + \texttt{t2} - 2^{32}$, which is smaller than \texttt{t1} since $\texttt{t2} < 2^{32}$. Hence, we have:
+\begin{riscv}
+add  t0, t1, t2    # t0 = t1 + t2
+sltu t6, t0, t1    # t6 = 1 if t0 < t1 (unsigned)
+\end{riscv}
+    For example, with $\texttt{t1} = \texttt{0xFFFFFFFF}$ and $\texttt{t2} = \texttt{0x00000001}$, we have $\texttt{t0} = \texttt{0x00000000}$. Since $\texttt{t0} < \texttt{t1}$, the overflow is detected. \\
+    For (b), if there is no overflow, the sum is less than \texttt{t1} if and only if \texttt{t2} is negative. If there is an overflow, it is the opposite. Thus, we compare the two conditions with an XOR:
+\begin{riscv}
+add  t0, t1, t2    # t0 = t1 + t2
+slti t3, t2, 0     # t3 = 1 if t2 < 0
+slt  t4, t0, t1    # t4 = 1 if t0 < t1 (signed)
+xor  t6, t3, t4    # t6 = 1 if t3 and t4 are different
+\end{riscv}
+    A signed overflow occurs when the sum of two positive numbers is negative, or when the sum of two negative numbers is positive or zero. Let's check the two cases:
+    \[
+        \begin{array}{c|c|c|c|c|c}
+            \texttt{t1} & \texttt{t2} & \texttt{t0} & \texttt{t3} & \texttt{t4} & \texttt{t6} \\
+            \hline
+            \texttt{0x7FFFFFFF} & \texttt{0x00000001} & \texttt{0x80000000} & 0 & 1 & 1 \\
+            \texttt{0x80000000} & \texttt{0xFFFFFFFF} & \texttt{0x7FFFFFFF} & 1 & 0 & 1
+        \end{array}
+    \]
+    In both cases, the overflow is detected.
+\end{exercise}
+
+% TODO: source uses the register t7, which does not exist in RISC-V, corrected with t1 as intermediate register - w13, RISC-V Assembly Programming 3, Exercise 2
+\begin{exercise}[Week 13 Assignment, RISC-V Assembly Programming 3, Exercise 2]
+    The registers of RV32I have $32$ bits, but it can be necessary to compute with larger numbers. In this context, consider the following program:
+\begin{riscv}
+add  t0, t2, t4
+sltu t6, t0, t2
+add  t1, t3, t5
+add  t1, t1, t6
+\end{riscv}
+    What does the program do? What is the purpose of the instruction \texttt{sltu} and of the two instructions that follow it?
+
+    \Answer
+    The program adds two unsigned 64-bit numbers. Each number is split into two registers: the first number has its lower $32$ bits in \texttt{t2} and its upper $32$ bits in \texttt{t3}, and the second number has its lower bits in \texttt{t4} and its upper bits in \texttt{t5}. The result is in \texttt{t0} (lower bits) and \texttt{t1} (upper bits). The program works as follows:
+    \begin{citemize}
+        \item \texttt{add t0, t2, t4} adds the lower $32$ bits of the two numbers.
+        \item \texttt{sltu t6, t0, t2} checks if this addition has an unsigned overflow, as in the previous exercise. Thus, \texttt{t6} is the carry of the lower part.
+        \item \texttt{add t1, t3, t5} adds the upper $32$ bits of the two numbers.
+        \item \texttt{add t1, t1, t6} adds the carry of the lower part to the upper part.
+    \end{citemize}
+    For example, let's add $1$ to \texttt{0x00000005FFFFFFFF}. We have $\texttt{t2} = \texttt{0xFFFFFFFF}$, $\texttt{t3} = 5$, $\texttt{t4} = 1$ and $\texttt{t5} = 0$. Then $\texttt{t0} = 0$, the carry is $\texttt{t6} = 1$, and $\texttt{t1} = 5 + 0 + 1 = 6$. The result is \texttt{0x0000000600000000}, as expected.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2024, Questions 1 to 4]
+    Consider the following instructions:
+\begin{riscv}
+sra  t3, t0, t1
+slli t4, t2, 0x2
+xor  t5, t3, t4
+\end{riscv}
+    The initial values of the registers are $\texttt{t0} = \texttt{0xDAB78011}$, $\texttt{t1} = \texttt{0xD}$ and $\texttt{t2} = \texttt{0xF10CAB71}$. The three instructions are stored consecutively in the memory, in little-endian byte order, from the address \texttt{0x0}. After the execution of the three instructions, find:
+    \begin{enumerate}[label=(\alph*)]
+        \item The value of \texttt{t3}.
+        \item The value of \texttt{t4}.
+        \item The value of \texttt{t5}.
+        \item The value of the byte at the memory address \texttt{0xA}.
+    \end{enumerate}
+
+    \Answer
+    For (a), \texttt{t0} is shifted to the right by $\texttt{0xD} = 13$ positions. The shift is arithmetic, thus $13$ copies of the most significant bit, which is $1$, are inserted on the left:
+    \begin{align*}
+        \texttt{0xDAB78011} &= 1101 \; 1010 \; 1011 \; 0111 \; 1000 \; 0000 \; 0001 \; 0001_2 \\
+        \texttt{t3} &= 1111 \; 1111 \; 1111 \; 1110 \; 1101 \; 0101 \; 1011 \; 1100_2 = \texttt{0xFFFED5BC}
+    \end{align*}
+    For (b), \texttt{t2} is shifted to the left by $2$ positions, and two zeros are inserted on the right:
+    \begin{align*}
+        \texttt{0xF10CAB71} &= 1111 \; 0001 \; 0000 \; 1100 \; 1010 \; 1011 \; 0111 \; 0001_2 \\
+        \texttt{t4} &= 1100 \; 0100 \; 0011 \; 0010 \; 1010 \; 1101 \; 1100 \; 0100_2 = \texttt{0xC432ADC4}
+    \end{align*}
+    For (c), we have:
+    \[
+        \texttt{t5} = \texttt{0xFFFED5BC} \oplus \texttt{0xC432ADC4} = \texttt{0x3BCC7878}
+    \]
+    For (d), each instruction takes four bytes. Hence, the third instruction occupies the addresses \texttt{0x8} to \texttt{0xB}, and the address \texttt{0xA} contains its byte $B_2$. The registers \texttt{t3}, \texttt{t4} and \texttt{t5} are \texttt{x28}, \texttt{x29} and \texttt{x30}. Thus, the encoding of \texttt{xor t5, t3, t4} is:
+    \[
+        \underbrace{0000000}_{\texttt{funct7}} \; \underbrace{11101}_{\texttt{rs2}} \; \underbrace{11100}_{\texttt{rs1}} \; \underbrace{100}_{\texttt{funct3}} \; \underbrace{11110}_{\texttt{rd}} \; \underbrace{0110011}_{\texttt{opcode}} = \texttt{0x01DE4F33}
+    \]
+    Its bytes are $B_3 = \texttt{0x01}$, $B_2 = \texttt{0xDE}$, $B_1 = \texttt{0x4F}$ and $B_0 = \texttt{0x33}$. Therefore, the byte at the address \texttt{0xA} is \texttt{0xDE}.
+\end{exercise}
+
+\begin{exercise}[Week 12 Assignment, RISC-V Assembly Programming 2, Exercise 1]
+    Consider the following instructions:
+\begin{riscv}
+add  t0, t1, t2
+slt  t4, s0, s3
+sltu t2, t2, t5
+addi t0, t1, 16
+slli s2, s2, 0x3
+lui  t6, 0x00012300
+\end{riscv}
+    For each of them, assume that the instruction is stored at the address \texttt{0x0} in little-endian byte order. Find the value of the byte at the address \texttt{0x2}.
+
+    \Answer
+    In little-endian byte order, the address \texttt{0x2} contains the byte $B_2$ of the instruction, which consists of the bits $23$ to $16$. The first three instructions have the R-type format. The instruction \texttt{slli} has the I-type format of the shifts, where the shift amount takes the place of \texttt{rs2}. Thus, we have:
+    \[
+        \begin{array}{l|c|c|c|c|c|c}
+            & \texttt{funct7} & \texttt{rs2/imm} & \texttt{rs1} & \texttt{funct3} & \texttt{rd} & \texttt{opcode} \\
+            \hline
+            \texttt{add} & 0000000 & 00111 & 00110 & 000 & 00101 & 0110011 \\
+            \texttt{slt} & 0000000 & 10011 & 01000 & 010 & 11101 & 0110011 \\
+            \texttt{sltu} & 0000000 & 11110 & 00111 & 011 & 00111 & 0110011 \\
+            \texttt{slli} & 0000000 & 00011 & 10010 & 001 & 10010 & 0010011
+        \end{array}
+    \]
+    The encoding of \texttt{addi t0, t1, 16}, of type I, is:
+    \[
+        \underbrace{000000010000}_{\texttt{imm[11:0]}} \; \underbrace{00110}_{\texttt{rs1}} \; \underbrace{000}_{\texttt{funct3}} \; \underbrace{00101}_{\texttt{rd}} \; \underbrace{0010011}_{\texttt{opcode}}
+    \]
+    The encoding of \texttt{lui t6, 0x00012300}, of type U, is:
+    \[
+        \underbrace{00010010001100000000}_{\texttt{imm[31:12]}} \; \underbrace{11111}_{\texttt{rd}} \; \underbrace{0110111}_{\texttt{opcode}}
+    \]
+    Therefore, by grouping the bits by four, we have:
+    \[
+        \begin{array}{l|c|c}
+            \text{Instruction} & \text{Encoding} & \text{Byte at \texttt{0x2}} \\
+            \hline
+            \texttt{add t0, t1, t2} & \texttt{0x007302B3} & \texttt{0x73} \\
+            \texttt{slt t4, s0, s3} & \texttt{0x01342EB3} & \texttt{0x34} \\
+            \texttt{sltu t2, t2, t5} & \texttt{0x01E3B3B3} & \texttt{0xE3} \\
+            \texttt{addi t0, t1, 16} & \texttt{0x01030293} & \texttt{0x03} \\
+            \texttt{slli s2, s2, 0x3} & \texttt{0x00391913} & \texttt{0x39} \\
+            \texttt{lui t6, 0x00012300} & \texttt{0x12300FB7} & \texttt{0x30}
+        \end{array}
+    \]
+\end{exercise}
+
+\begin{exercise}[Final Exam 2025, Part I, Question 3]
+    Consider the following program:
+\begin{riscv}
+.data
+my_word: .word 0x1A2B3C4D
+.text
+         la t0, my_word
+         lb t1, 0(t0)
+         lw t2, 0(t0)
+\end{riscv}
+    What are the final values of \texttt{t1} and \texttt{t2} on a little-endian machine, and on a big-endian machine? The possible answers are:
+    \[
+        \begin{array}{c|c|c|c|c}
+             & \multicolumn{2}{c|}{\text{Little-endian}} & \multicolumn{2}{c}{\text{Big-endian}} \\
+            \text{Answer} & \texttt{t1} & \texttt{t2} & \texttt{t1} & \texttt{t2} \\
+            \hline
+            1 & \texttt{0x4D} & \texttt{0x1A2B3C4D} & \texttt{0x1A} & \texttt{0x1A2B3C4D} \\
+            2 & \texttt{0x1A} & \texttt{0x1A2B3C4D} & \texttt{0x4D} & \texttt{0x1A2B3C4D} \\
+            3 & \texttt{0x4D} & \texttt{0x1A2B3C4D} & \texttt{0x1A} & \texttt{0x4D3C2B1A} \\
+            4 & \texttt{0x1A} & \texttt{0x4D3C2B1A} & \texttt{0x4D} & \texttt{0x1A2B3C4D}
+        \end{array}
+    \]
+
+    \Answer
+    The correct answer is the first one. The instruction \texttt{lb} reads the byte at the lowest address of the word. On a little-endian machine, it is the least significant byte \texttt{0x4D}. On a big-endian machine, it is the most significant byte \texttt{0x1A}. In both cases, the most significant bit of the byte is $0$, thus the sign extension only adds zeros. \\
+    The value of \texttt{t2} is the same on both machines. The directive \texttt{.word} and the instruction \texttt{lw} use the same byte order, so the word that is read is the word that was written.
+\end{exercise}
+
+\begin{exercise}[Week 12 Assignment, RISC-V Assembly Programming 2, Exercise 4]
+    Write the binary and hexadecimal encodings of the following instructions:
+\begin{riscv}
+beq  t0, t1, 42
+bltu s1, s2, -4
+lw   t2, 12(s3)
+sb   t0, 4(s6)
+\end{riscv}
+
+    \Answer
+    The first two instructions are branches, of type B. The offset of \texttt{beq} on $13$ bits is $42 = 0 \; 0000 \; 0010 \; 1010_2$. Hence, we have $\texttt{imm[12]} = 0$, $\texttt{imm[11]} = 0$, $\texttt{imm[10:5]} = 000001_2$ and $\texttt{imm[4:1]} = 0101_2$. The registers are $\texttt{rs1} = 5$ and $\texttt{rs2} = 6$. Thus, the encoding is:
+    \[
+        \underbrace{0 \mid 000001}_{\texttt{imm[12|10:5]}} \; \underbrace{00110}_{\texttt{rs2}} \; \underbrace{00101}_{\texttt{rs1}} \; \underbrace{000}_{\texttt{funct3}} \; \underbrace{0101 \mid 0}_{\texttt{imm[4:1|11]}} \; \underbrace{1100011}_{\texttt{opcode}} = \texttt{0x02628563}
+    \]
+    For \texttt{bltu}, the offset is $-4 = 1 \; 1111 \; 1111 \; 1100_2$ in two's complement. Hence, we have $\texttt{imm[12]} = 1$, $\texttt{imm[11]} = 1$, $\texttt{imm[10:5]} = 111111_2$ and $\texttt{imm[4:1]} = 1110_2$. With $\texttt{rs1} = 9$ and $\texttt{rs2} = 18$, the encoding is:
+    \[
+        \underbrace{1 \mid 111111}_{\texttt{imm[12|10:5]}} \; \underbrace{10010}_{\texttt{rs2}} \; \underbrace{01001}_{\texttt{rs1}} \; \underbrace{110}_{\texttt{funct3}} \; \underbrace{1110 \mid 1}_{\texttt{imm[4:1|11]}} \; \underbrace{1100011}_{\texttt{opcode}} = \texttt{0xFF24EEE3}
+    \]
+    The instruction \texttt{lw} is of type I, with the base $\texttt{rs1} = 19$ and the offset $12$:
+    \[
+        \underbrace{000000001100}_{\texttt{imm[11:0]}} \; \underbrace{10011}_{\texttt{rs1}} \; \underbrace{010}_{\texttt{funct3}} \; \underbrace{00111}_{\texttt{rd}} \; \underbrace{0000011}_{\texttt{opcode}} = \texttt{0x00C9A383}
+    \]
+    The instruction \texttt{sb} is of type S, with the base $\texttt{rs1} = 22$, the value to store in $\texttt{rs2} = 5$ and the offset $4 = 0000000 \; 00100_2$:
+    \[
+        \underbrace{0000000}_{\texttt{imm[11:5]}} \; \underbrace{00101}_{\texttt{rs2}} \; \underbrace{10110}_{\texttt{rs1}} \; \underbrace{000}_{\texttt{funct3}} \; \underbrace{00100}_{\texttt{imm[4:0]}} \; \underbrace{0100011}_{\texttt{opcode}} = \texttt{0x005B0223}
+    \]
+\end{exercise}
+
+\begin{exercise}[Final Exam 2025, Part I, Question 4]
+    Consider the following program:
+\begin{riscv}
+      li   t0, 0xAB123456
+      li   t1, 0xFF
+      and  t2, t0, t1
+      srli t3, t0, 20
+      and  t3, t3, t1
+      mv   t4, t3
+      ble  t2, t3, end
+      mv   t4, t2
+end:  nop
+\end{riscv}
+    What is the final value of the register \texttt{t4}?
+    \begin{citemize}
+        \item \texttt{0xAB}
+        \item \texttt{0xB1}
+        \item \texttt{0x12}
+        \item \texttt{0x56}
+    \end{citemize}
+
+    \Answer
+    The correct answer is the second one. The bitwise AND with \texttt{0xFF} keeps only the eight least significant bits, thus $\texttt{t2} = \texttt{0x56}$. The logical shift right by $20$ bits removes five hexadecimal digits, which gives $\texttt{t3} = \texttt{0xAB1}$. After the second AND, we have $\texttt{t3} = \texttt{0xB1}$, and this value is copied to \texttt{t4}. \\
+    Since $\texttt{0x56} \leq \texttt{0xB1}$, the branch \texttt{ble} is taken and the last \texttt{mv} is not executed. Therefore, the final value is $\texttt{t4} = \texttt{0xB1}$. In general, this program computes the maximum of the two bytes.
+\end{exercise}
+
+\begin{exercise}[Week 11 Assignment, RISC-V Assembly Programming 1, Exercise 1]
+    Alice wrote the following program to count the number of bits equal to one in the register \texttt{x1}:
+\begin{riscv}
+      li   x1, 0x00123456
+      li   x2, 0
+      li   x3, 1
+      li   x4, 0
+loop: and  x4, x1, x3
+      add  x2, x2, x4
+      srai x1, x1, 1
+      bne  x1, x0, loop
+\end{riscv}
+    \begin{enumerate}[label=(\alph*)]
+        \item Give the value of \texttt{x1} at the beginning of each of the first five iterations of the loop. When does the program terminate? What is the final value of \texttt{x2}?
+        \item Bob runs the same program with the value \texttt{0x8BADF00D} in \texttt{x1}, and the result is not what he expected. Give the value of \texttt{x1} at the beginning of each of the first five iterations. When does the program terminate? Find the issue and fix it.
+    \end{enumerate}
+
+    \Answer
+    For (a), \texttt{x1} is shifted to the right by one position at each iteration. We have:
+    \begin{center}
+        \small
+        \begin{tabular}{c|c|c}
+            Iteration & \texttt{x1} & Binary \\
+            \hline
+            $1$ & \texttt{0x00123456} & \texttt{0000 0000 0001 0010 0011 0100 0101 0110} \\
+            $2$ & \texttt{0x00091A2B} & \texttt{0000 0000 0000 1001 0001 1010 0010 1011} \\
+            $3$ & \texttt{0x00048D15} & \texttt{0000 0000 0000 0100 1000 1101 0001 0101} \\
+            $4$ & \texttt{0x0002468A} & \texttt{0000 0000 0000 0010 0100 0110 1000 1010} \\
+            $5$ & \texttt{0x00012345} & \texttt{0000 0000 0000 0001 0010 0011 0100 0101}
+        \end{tabular}
+    \end{center}
+    The program terminates when \texttt{x1} is zero. The most significant one of the initial value is the bit $20$, thus this happens after $21$ iterations. At the end, $\texttt{x2} = 9$, which is the number of ones in \texttt{0x00123456}. \\
+    For (b), we have:
+    \begin{center}
+        \small
+        \begin{tabular}{c|c|c}
+            Iteration & \texttt{x1} & Binary \\
+            \hline
+            $1$ & \texttt{0x8BADF00D} & \texttt{1000 1011 1010 1101 1111 0000 0000 1101} \\
+            $2$ & \texttt{0xC5D6F806} & \texttt{1100 0101 1101 0110 1111 1000 0000 0110} \\
+            $3$ & \texttt{0xE2EB7C03} & \texttt{1110 0010 1110 1011 0111 1100 0000 0011} \\
+            $4$ & \texttt{0xF175BE01} & \texttt{1111 0001 0111 0101 1011 1110 0000 0001} \\
+            $5$ & \texttt{0xF8BADF00} & \texttt{1111 1000 1011 1010 1101 1111 0000 0000}
+        \end{tabular}
+    \end{center}
+    The instruction \texttt{srai} is an arithmetic shift, which fills the most significant bits with the sign bit. Here, the sign bit is $1$. Hence, after $31$ iterations, \texttt{x1} is \texttt{0xFFFFFFFF} and does not change anymore. Since \texttt{x1} is never zero, the program never terminates. \\
+    To fix it, we replace \texttt{srai} with the logical shift \texttt{srli}, which inserts zeros. Then, the program terminates after $32$ iterations with $\texttt{x2} = 16$. Another solution, which is less error-prone, is to stop the loop after exactly $32$ iterations with a counter.
+\end{exercise}
+
+\begin{exercise}[Week 12 Assignment, RISC-V Assembly Programming 2, Exercise 2]
+    Consider the following program, where \texttt{a0} and \texttt{a1} contain memory addresses and \texttt{a2} contains an integer $N \geq 1$:
+\begin{riscv}
+      add  t0, a0, zero
+      add  t1, a1, zero
+      add  t2, a2, a2
+      add  t2, t2, t2
+      add  t3, t0, t2
+loop: lw   t4, 0(t0)
+      sw   t4, 0(t1)
+      addi t0, t0, 4
+      addi t1, t1, 4
+      sltu t5, t0, t3
+      bne  t5, zero, loop
+\end{riscv}
+    \begin{enumerate}[label=(\alph*)]
+        \item Comment each line of the code.
+        \item Describe in one sentence what the program does.
+        \item Why does \texttt{addi} add $4$ to the registers \texttt{t0} and \texttt{t1}?
+        \item Why is \texttt{sltu} used instead of \texttt{slt}?
+    \end{enumerate}
+
+    \Answer
+    For (a), we have:
+\begin{riscv}
+      add  t0, a0, zero     # t0 = a0
+      add  t1, a1, zero     # t1 = a1
+      add  t2, a2, a2       # t2 = 2 * a2
+      add  t2, t2, t2       # t2 = 4 * a2
+      add  t3, t0, t2       # t3 = a0 + 4 * a2
+loop: lw   t4, 0(t0)        # load the word at the address t0
+      sw   t4, 0(t1)        # store it at the address t1
+      addi t0, t0, 4        # move to the next word to load
+      addi t1, t1, 4        # move to the next word to store
+      sltu t5, t0, t3       # t5 = 1 if t0 < t3, 0 otherwise
+      bne  t5, zero, loop   # repeat if t5 != 0
+\end{riscv}
+    For (b), the program copies $N$ consecutive words of the memory, from the addresses \texttt{a0} to $\texttt{a0} + 4N - 1$ to the addresses \texttt{a1} to $\texttt{a1} + 4N - 1$. \\
+    For (c), \texttt{t0} and \texttt{t1} are pointers, which means that their values are memory addresses. The instructions \texttt{lw} and \texttt{sw} operate on words of $4$ bytes, and the memory is byte-addressable. Thus, the address of the next word is the current address plus $4$. \\
+    For (d), the registers \texttt{t0} and \texttt{t3} contain addresses, which are unsigned numbers from \texttt{0x00000000} to \texttt{0xFFFFFFFF}. With \texttt{slt}, the addresses from \texttt{0x80000000} would be considered as negative numbers, and the comparison could be wrong.
+\end{exercise}
+
+\begin{exercise}[Week 12 Assignment, RISC-V Assembly Programming 2, Exercise 3]
+    Consider the following program, where \texttt{s0} contains the starting address of an array of 32-bit integers and \texttt{s1} contains its number of elements:
+\begin{riscv}
+        li   t0, 0
+        add  t1, zero, s0
+        lw   t2, 0(s0)
+        lw   t3, 0(s0)
+label0: lw   t5, 0(t1)
+        slt  t4, t2, t5
+        bne  t4, zero, label1
+        add  t2, zero, t5
+label1: slt  t4, t5, t3
+        bne  t4, zero, label2
+        add  t3, zero, t5
+label2: addi t0, t0, 1
+        addi t1, t1, 4
+        bne  s1, t0, label0
+        add  t4, t2, t3
+        srai s2, t4, 1
+\end{riscv}
+    \begin{enumerate}[label=(\alph*)]
+        \item Describe in one sentence what the program computes in \texttt{s2}. Is the result exact or approximate?
+        \item Does the program assume that the integers are signed or unsigned? Modify it for the other data type.
+    \end{enumerate}
+
+    \Answer
+    For (a), let's comment the code:
+\begin{riscv}
+        li   t0, 0              # number of elements processed
+        add  t1, zero, s0       # address of the current element
+        lw   t2, 0(s0)          # minimum = first element
+        lw   t3, 0(s0)          # maximum = first element
+label0: lw   t5, 0(t1)          # load the current element
+        slt  t4, t2, t5         # t4 = 1 if minimum < element
+        bne  t4, zero, label1   # then keep the minimum
+        add  t2, zero, t5       # otherwise, update it
+label1: slt  t4, t5, t3         # t4 = 1 if element < maximum
+        bne  t4, zero, label2   # then keep the maximum
+        add  t3, zero, t5       # otherwise, update it
+label2: addi t0, t0, 1          # one more element processed
+        addi t1, t1, 4          # move to the next element
+        bne  s1, t0, label0     # repeat while elements remain
+        add  t4, t2, t3         # t4 = minimum + maximum
+        srai s2, t4, 1          # s2 = t4 / 2
+\end{riscv}
+    Therefore, the program computes the arithmetic mean of the minimum and the maximum of the array. The result can be approximate, because the shift is an integer division by $2$. For example, with the array $(2, -1, 10, 90, -7, 40, 96, 23)$, the minimum is $-7$ and the maximum is $96$. The exact mean is $44.5$, but the program gives $\texttt{s2} = 44$. The result is also wrong if the sum of the minimum and the maximum overflows. \\
+    For (b), the program assumes that the integers are signed, since it uses the signed comparison \texttt{slt} and the arithmetic shift \texttt{srai}. For unsigned integers, we replace the two \texttt{slt} with \texttt{sltu}, and \texttt{srai} with \texttt{srli}:
+\begin{riscv}
+label0: lw   t5, 0(t1)
+        sltu t4, t2, t5         # unsigned comparison
+        bne  t4, zero, label1
+        add  t2, zero, t5
+label1: sltu t4, t5, t3         # unsigned comparison
+        bne  t4, zero, label2
+        add  t3, zero, t5
+label2: addi t0, t0, 1
+        addi t1, t1, 4
+        bne  s1, t0, label0
+        add  t4, t2, t3
+        srli s2, t4, 1          # unsigned division by 2
+\end{riscv}
+\end{exercise}
+
+\begin{exercise}[Exercise Book, Part III, Exercise 11]
+    A string is an array of characters of one byte, terminated by the null character \texttt{0x00}. The address of its first character is in the register \texttt{s0}. Write a program that computes the length of the string (without the null character) in the register \texttt{s1}. Only \texttt{lb} and \texttt{sb} can be used to access the memory.
+
+    \Answer
+    We load the characters one by one and count them until we find the null character. The index of the next character is the current value of the counter:
+\begin{riscv}
+      li   s1, 0            # length = 0
+loop: add  t0, s0, s1       # address of the next character
+      lb   t1, 0(t0)        # load the character
+      addi s1, s1, 1        # length = length + 1
+      bne  t1, zero, loop   # repeat if it is not the null character
+      addi s1, s1, -1       # do not count the null character
+\end{riscv}
+    To test the program, we can add the following lines before it:
+\begin{riscv}
+.data
+my_string: .asciiz "Hello, World!"
+.text
+           la s0, my_string
+\end{riscv}
+    At the end, we have $\texttt{s1} = 13$, which is the length of the string.
+\end{exercise}
+
+\begin{exercise}[Week 13 Assignment, RISC-V Assembly Programming 3, Exercise 1]
+    Consider two arrays of 32-bit signed integers with the same number of elements. Write a program that counts how many times the elements at the same index of the two arrays have different signs. The registers are initialized as follows, and the program should not modify them:
+    \begin{citemize}
+        \item \texttt{s0}: address of the first array
+        \item \texttt{s1}: address of the second array
+        \item \texttt{s2}: number of elements of each array
+    \end{citemize}
+    The result should be in the register \texttt{s3}.
+
+    \Answer
+    The sign of a number in two's complement is its most significant bit. Two signs are different if and only if the XOR of these bits is $1$. Thus, we compute the XOR of the two elements, and we shift it to the right by $31$ positions to keep only the sign bit. This bit can be added directly to the counter:
+\begin{riscv}
+.data
+arr1:   .word 2, -3, 10, -5, 7, 200, -100, 23
+arr2:   .word 1, 3, 11, 6, 6, -10, 27, -57
+.text
+        la   s0, arr1           # address of the first array
+        la   s1, arr2           # address of the second array
+        li   s2, 8              # number of elements
+
+        li   s3, 0              # counter = 0
+        beq  s2, zero, finish   # nothing to do if there is no element
+        add  t0, zero, s0       # copy of the first address
+        add  t1, zero, s1       # copy of the second address
+        add  t6, zero, s2       # number of remaining elements
+loop:   lw   t3, 0(t0)          # element of the first array
+        lw   t4, 0(t1)          # element of the second array
+        xor  t5, t3, t4         # the MSB is 1 if the signs differ
+        srli t5, t5, 31         # keep only the MSB
+        add  s3, s3, t5         # add it to the counter
+        addi t6, t6, -1         # one element less
+        addi t0, t0, 4          # move to the next elements
+        addi t1, t1, 4
+        bne  t6, zero, loop     # repeat while elements remain
+finish: nop                     # end of the program
+\end{riscv}
+    With these arrays, the signs are different at the indices $1$, $3$, $5$, $6$ and $7$. Therefore, the program ends with $\texttt{s3} = 5$. Remark that the shift must be logical. With \texttt{srai}, the value added to the counter would be $-1$ instead of $1$.
+\end{exercise}
+
+\begin{exercise}[Week 13 Assignment, RISC-V Assembly Programming 3, Exercise 3]
+    Consider the following program, where \texttt{s0} is the starting address of a matrix of unsigned 8-bit numbers, \texttt{s1} is its number of rows, \texttt{s2} is its number of columns, and \texttt{s3} is an arbitrary unsigned 8-bit number:
+\begin{riscv}
+start:  add  t0, zero, zero
+        add  t1, zero, zero
+        add  t3, zero, zero
+        add  t5, s0, zero
+loop:   lbu  t2, 0(t5)
+        add  t2, t2, s3
+        slt  t4, t2, t3
+        bne  t4, zero, skip
+        add  s4, t0, zero
+        add  s5, t1, zero
+        add  t3, t2, zero
+skip:   sb   t2, 0(t5)
+        addi t5, t5, 1
+        addi t0, t0, 1
+        bne  t0, s1, loop
+        add  t0, zero, zero
+        addi t1, t1, 1
+        bne  t1, s2, loop
+\end{riscv}
+    The matrix is stored in column-major order: the elements of the first column come first, by increasing row index, then the elements of the second column, and so on. The rows and columns are indexed from zero. The following matrix is stored at the address \texttt{0x10000000}:
+    \[
+        \begin{bmatrix}
+            12 & 34 & 56 \\
+            78 & 113 & 24 \\
+            35 & 46 & 57 \\
+            11 & 122 & 33
+        \end{bmatrix}
+    \]
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the final values of \texttt{s4} and \texttt{s5} if $\texttt{s3} = 0$. What is the final value of the element at row and column zero if $\texttt{s3} = 0$, and if $\texttt{s3} = 8$?
+        \item The matrix contains unsigned numbers, but the program uses \texttt{slt}. Would \texttt{sltu} change its execution?
+        \item If there is no overflow or loss of information, what does the program do?
+        \item What is the content of the memory from the address \texttt{0x10000000} to \texttt{0x10000008} before the execution?
+        \item Initialize the matrix with the directive \texttt{.byte}, and the registers \texttt{s0} to \texttt{s3}.
+        \item What is the maximum number of bits needed for the result of \texttt{add t2, t2, s3}? Which instruction can truncate this result? Modify the program so that a result that is too large is replaced with the largest unsigned 8-bit number.
+    \end{enumerate}
+
+    \Answer
+    Let's first comment the code:
+\begin{riscv}
+start:  add  t0, zero, zero     # row index = 0
+        add  t1, zero, zero     # column index = 0
+        add  t3, zero, zero     # maximum = 0
+        add  t5, s0, zero       # address of the current element
+loop:   lbu  t2, 0(t5)          # load the element
+        add  t2, t2, s3         # add s3 to it
+        slt  t4, t2, t3         # t4 = 1 if element < maximum
+        bne  t4, zero, skip     # then keep the maximum
+        add  s4, t0, zero       # otherwise, save the row index,
+        add  s5, t1, zero       # the column index
+        add  t3, t2, zero       # and the new maximum
+skip:   sb   t2, 0(t5)          # store the updated element
+        addi t5, t5, 1          # move to the next element
+        addi t0, t0, 1          # next row
+        bne  t0, s1, loop       # repeat for all the rows
+        add  t0, zero, zero     # row index = 0
+        addi t1, t1, 1          # next column
+        bne  t1, s2, loop       # repeat for all the columns
+\end{riscv}
+    For (a), \texttt{s4} and \texttt{s5} are the row and column indices of the maximum. Here, the maximum is $122$, thus $\texttt{s4} = 3$ and $\texttt{s5} = 1$. If $\texttt{s3} = 0$, the matrix does not change and the element is still $12$. If $\texttt{s3} = 8$, all the elements are increased by $8$ and the element becomes $20$. \\
+    For (b), \texttt{lbu} fills the $24$ upper bits of \texttt{t2} with zeros, and \texttt{s3} is an unsigned 8-bit number. Hence, the sum \texttt{t2} is between $0$ and $510$, and so is the maximum \texttt{t3}. Their most significant bits are $0$, so the signed and unsigned comparisons give the same result. Therefore, the choice between \texttt{slt} and \texttt{sltu} has no impact. \\
+    For (c), the program adds \texttt{s3} to all the elements of the matrix, and it saves the row and column indices of the maximum element in \texttt{s4} and \texttt{s5}. If the maximum appears several times, the last one is saved. \\
+    For (d), the elements are read column by column, and each one takes one byte:
+    \[
+        \begin{array}{c|c}
+            \text{Address} & \text{Value} \\
+            \hline
+            \texttt{0x10000000} & 12 \\
+            \texttt{0x10000001} & 78 \\
+            \texttt{0x10000002} & 35 \\
+            \texttt{0x10000003} & 11 \\
+            \texttt{0x10000004} & 34 \\
+            \texttt{0x10000005} & 113 \\
+            \texttt{0x10000006} & 46 \\
+            \texttt{0x10000007} & 122 \\
+            \texttt{0x10000008} & 56
+        \end{array}
+    \]
+    The byte order has no effect here, since each element is a single byte. \\
+    For (e), we add the following lines before the program:
+\begin{riscv}
+.data
+matrix: .byte 12, 78, 35, 11       # column 0
+        .byte 34, 113, 46, 122     # column 1
+        .byte 56, 24, 57, 33       # column 2
+.text
+        la   s0, matrix            # address of the matrix
+        li   s1, 4                 # number of rows
+        li   s2, 3                 # number of columns
+        li   s3, 0                 # value to add
+\end{riscv}
+    For (f), the largest sum is $255 + 255 = 510 = 1 \; 1111 \; 1110_2$, thus we need $9$ bits. The instruction \texttt{sb t2, 0(t5)} stores only the eight least significant bits of \texttt{t2}. Hence, it loses information if the bit $8$ of the sum is $1$. To solve this, we check this bit right after the addition:
+\begin{riscv}
+loop:     lbu  t2, 0(t5)
+          add  t2, t2, s3
+          srli t6, t2, 8            # keep only the bit 8
+          beq  t6, zero, continue   # if it is 0, the sum is correct
+          addi t2, zero, 0xFF       # otherwise, replace the sum
+continue: slt  t4, t2, t3
+\end{riscv}
+    The rest of the program does not change.
+\end{exercise}
+
+\begin{exercise}[Week 13 Assignment, RISC-V Assembly Programming 4, Exercise 2]
+    Consider the following program, where the inputs are in \texttt{a0} and \texttt{a1} and the result is in \texttt{a0}:
+\begin{riscv}
+start: slli t0, a0, 16
+       srli t0, t0, 16
+       slli t1, a1, 16
+       srli t1, t1, 16
+       add  a0, zero, zero
+loop:  beq  t1, zero, end
+       andi t2, t1, 1
+       beq  t2, zero, cont
+       add  a0, a0, t0
+cont:  slli t0, t0, 1
+       srli t1, t1, 1
+       j    loop
+end:   nop
+\end{riscv}
+    \begin{enumerate}[label=(\alph*)]
+        \item Describe briefly what the program does.
+        \item What is the maximum effective size, in bits, of the inputs and of the result? Is there a risk of overflow?
+        \item Are the inputs treated as signed or unsigned numbers?
+        \item Does the program still do something useful if only the first \texttt{srli} is replaced with \texttt{srai}?
+        \item What if the first two \texttt{srli} are replaced with \texttt{srai}?
+        \item What if the three \texttt{srli} are replaced with \texttt{srai}?
+    \end{enumerate}
+
+    \Answer
+    For (a), the program multiplies two unsigned 16-bit numbers with the shift-and-add algorithm. The first four instructions set the upper $16$ bits of the operands to zero. Then, at each iteration, if the least significant bit of \texttt{t1} is $1$, \texttt{t0} is added to the product. After that, \texttt{t0} is multiplied by $2$ and \texttt{t1} moves to its next bit:
+\begin{riscv}
+start: slli t0, a0, 16      # t0 = 16 lower bits of a0
+       srli t0, t0, 16
+       slli t1, a1, 16      # t1 = 16 lower bits of a1
+       srli t1, t1, 16
+       add  a0, zero, zero  # product = 0
+loop:  beq  t1, zero, end   # stop if t1 = 0
+       andi t2, t1, 1       # t2 = least significant bit of t1
+       beq  t2, zero, cont  # if it is 0, skip the addition
+       add  a0, a0, t0      # otherwise, add t0 to the product
+cont:  slli t0, t0, 1       # shift t0 to the left
+       srli t1, t1, 1       # shift t1 to the right
+       j    loop
+end:   nop
+\end{riscv}
+    For (b), the inputs have at most $16$ effective bits, since the others are set to zero. The result has at most $32$ bits, because the largest product is:
+    \[
+        (2^{16} - 1)(2^{16} - 1) = 2^{32} - 2^{17} + 1 < 2^{32} - 1
+    \]
+    Hence, there is no risk of overflow. \\
+    For (c), the inputs are treated as unsigned numbers: \texttt{srli} fills the upper bits with zeros, without any sign extension. \\
+    For (d), the first operand is now signed and the second one is still unsigned. If the first operand is nonnegative, nothing changes. If it is negative, let $-O_1$ be its value and $O_2$ the value of the second operand. As an unsigned number, the first operand is $2^{32} - O_1$, and we have:
+    \[
+        (2^{32} - O_1) \cdot O_2 = 2^{32} \cdot O_2 - O_1 \cdot O_2
+    \]
+    The term $2^{32} \cdot O_2$ is lost, since the register has only $32$ bits. Thus, the result is $-O_1 \cdot O_2$ in two's complement. Therefore, the program computes the product of a signed number and an unsigned number, and the result must be interpreted as signed. \\
+    For (e), both operands are signed. If at most one of them is negative, this is similar to the previous case. If both are negative, with the values $-O_1$ and $-O_2$, we have:
+    \[
+        (2^{32} - O_1)(2^{32} - O_2) = 2^{32} \cdot (2^{32} - O_1 - O_2) + O_1 \cdot O_2
+    \]
+    The first term is again lost, and the result is $O_1 \cdot O_2$, which is correct. Therefore, the program computes the product of two signed 16-bit numbers. \\
+    For (f), the program is not correct anymore. If \texttt{t1} is negative, the arithmetic shift in the loop copies its sign bit. Then \texttt{t1} becomes \texttt{0xFFFFFFFF} and never reaches zero, so the loop is infinite.
+\end{exercise}
+
+\begin{exercise}[Week 13 Assignment, RISC-V Assembly Programming 4, Exercise 3]
+    Two vectors $A$ and $B$ of 16-bit signed values are stored in the memory, starting from the address in the register \texttt{s0}. The elements $A[i]$ and $B[i]$ are in the same 32-bit word:
+    \[
+        \begin{array}{c|c|c}
+            \text{Address} & \text{Bits $31$ to $16$} & \text{Bits $15$ to $0$} \\
+            \hline
+            \texttt{s0} & A[0] & B[0] \\
+            \texttt{s0} + 4 & A[1] & B[1] \\
+            \vdots & \vdots & \vdots \\
+            \texttt{s0} + 4n & A[n] & B[n] \\
+            \texttt{s0} + 4n + 4 & 0 & 0
+        \end{array}
+    \]
+    The end of the vectors is indicated by a word that contains only zeros, and no other word is zero. Write a program that counts the number of indices $i$ for which $A[i] > B[i]$, and writes the result in \texttt{s1}. Only \texttt{lw} can be used to access the memory, and the byte order is little-endian.
+
+    \Answer
+    For each word, we need to extract the two elements with their sign. An arithmetic shift right by $16$ gives $A[i]$. For $B[i]$, we first shift to the left by $16$ to remove $A[i]$, and then we use an arithmetic shift right by $16$:
+\begin{riscv}
+.data
+AB:     .word 0x40006, 0x30001, 0x70006, 0xC000C, 0x5000C, 0x0
+        # A = (4, 3, 7, 12, 5) and B = (6, 1, 6, 12, 12)
+.text
+        la   s0, AB            # address of the vectors
+        add  s1, zero, zero    # counter = 0
+        add  t0, zero, s0      # address of the current word
+loop:   lw   t2, 0(t0)         # load A[i] and B[i]
+        beq  t2, zero, finish  # stop if the word is zero
+        srai t3, t2, 16        # t3 = A[i] with its sign
+        slli t2, t2, 16        # remove A[i]
+        srai t2, t2, 16        # t2 = B[i] with its sign
+        slt  t4, t2, t3        # t4 = 1 if B[i] < A[i]
+        add  s1, s1, t4        # add it to the counter
+        addi t0, t0, 4         # move to the next word
+        j    loop
+finish: nop                    # end of the program
+\end{riscv}
+    With these vectors, we have $A[i] > B[i]$ for $i = 1$ and $i = 2$ only. Therefore, the program ends with $\texttt{s1} = 2$.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2024, Question 14]
+    Consider an array of 32-bit integers, stored consecutively in the memory from an address that is a multiple of $4$. The register \texttt{s0} contains the address of the array, and \texttt{s1} contains its number of elements.
+    \begin{enumerate}[label=(\alph*)]
+        \item Write a program that computes the sum of all the elements in the register \texttt{t0}, from the beginning of the array. Ignore the possible overflows.
+        \item Assume that the integers and their sum are signed. Explain how an overflow, positive or negative, can be detected during the computation. Then, modify the program to jump to a label \texttt{overflow\_signed}, placed at its end, if an overflow is detected. At the end, \texttt{s1} should contain the last correct sum before the overflow, and \texttt{s2} the number of elements that contributed to this sum. If there is no overflow, \texttt{s1} should contain the sum of all the elements, and \texttt{s2} the number of elements of the array.
+    \end{enumerate}
+
+    \Answer
+    For (a), we use \texttt{s0} as the address of the current element and \texttt{s1} as the number of remaining elements. The register \texttt{t2} contains the current element:
+\begin{riscv}
+      li   t0, 0         # sum = 0
+loop: beqz s1, end       # stop if no element remains
+      lw   t2, 0(s0)     # load the current element
+      add  t0, t0, t2    # add it to the sum
+      addi s0, s0, 4     # move to the next element
+      addi s1, s1, -1    # one element less
+      j    loop
+end:  nop
+\end{riscv}
+    The condition is at the beginning of the loop, thus the program is also correct if the array is empty. For example, with the array $(441, 186, 924, 9, 235, 767, 858, 676)$, it ends with $\texttt{t0} = 4096$. \\
+    For (b), the sum of two signed numbers without overflow is less than the first one if and only if the second one is negative. If this is not the case, there is an overflow. Hence, for each element, we compute two conditions: the element is negative, and the new sum is less than the previous one. If they are different, we jump to \texttt{overflow\_signed}. \\
+    Since \texttt{s1} must contain the last correct sum, we first copy the number of elements to \texttt{t1}. The new sum is computed in \texttt{t0}, and it is copied to \texttt{s1} only if it is correct:
+\begin{riscv}
+      mv   t1, s1                    # number of elements
+      li   s1, 0                     # last correct sum = 0
+      li   s2, 0                     # number of elements added = 0
+loop: bgeu s2, t1, end               # stop after the last element
+      lw   t2, 0(s0)                 # load the current element
+      add  t0, s1, t2                # new sum
+      slti t3, t2, 0                 # t3 = 1 if element < 0
+      slt  t4, t0, s1                # t4 = 1 if new sum < previous sum
+      bne  t3, t4, overflow_signed   # overflow if they are different
+      mv   s1, t0                    # the new sum is correct
+      addi s0, s0, 4                 # move to the next element
+      addi s2, s2, 1                 # one more element added
+      j    loop
+overflow_signed:
+      nop
+end:  nop
+\end{riscv}
+    For example, consider the array:
+\begin{riscv}
+array: .word -1234, -5678, 90, 0xE0000000, 0xD0000000
+       .word 0xC0000000, 0xB0000000, 0xA0000000
+\end{riscv}
+    The sum of the first five elements is \texttt{0xAFFFE55A}. The sixth element \texttt{0xC0000000} is negative, but the new sum \texttt{0x6FFFE55A} is positive. Therefore, an overflow is detected, and the program ends with $\texttt{s1} = \texttt{0xAFFFE55A}$ and $\texttt{s2} = 5$.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2025, Part II, Question 2]
+    The parity of a binary word is $1$ if it contains an odd number of ones, and $0$ otherwise.
+    \begin{enumerate}[label=(\alph*)]
+        \item Write a program that computes the parity of the 32-bit value in \texttt{a0}, and saves the result in \texttt{a0}. For example, the parity of $1011_2$ is $1$ and the parity of $10111000_2$ is $0$.
+        \item Write a program that computes the parity of each element of an array of 32-bit words. The register \texttt{a0} contains the address of the input array, \texttt{a1} its number of elements, and \texttt{a2} the address of the output array. The byte at index $i$ of the output array should be the parity of the word at index $i$ of the input array.
+        \item Create the data section of the program, with the input array $(1, 2, 3, 4, 5)$, a variable for the number of elements, and an output array of five bytes initialized to zero. Then, initialize the registers \texttt{a0}, \texttt{a1} and \texttt{a2}.
+        \item Propose a method that uses less memory to store the parities.
+    \end{enumerate}
+
+    \Answer
+    For (a), the parity is the XOR of all the bits of the word. We extract the least significant bit with a mask, combine it with the current parity, and shift the word to the right. The loop stops when no one remains in the word:
+\begin{riscv}
+      li   t0, 0          # parity = 0
+loop: andi t1, a0, 1      # least significant bit
+      xor  t0, t0, t1     # update the parity
+      srli a0, a0, 1      # move to the next bit
+      bnez a0, loop       # repeat while the word is not zero
+      mv   a0, t0         # save the result in a0
+\end{riscv}
+    For (b), we use the same idea for each element, inside a loop over the array. The input pointer is increased by $4$ (one word) and the output pointer by $1$ (one byte):
+\begin{riscv}
+        mv   t0, a0          # address of the current word
+        mv   t1, a1          # number of remaining elements
+        mv   t2, a2          # address of the current result
+loop:   beqz t1, done        # stop if no element remains
+        lw   t3, 0(t0)       # load the word
+        li   t4, 0           # parity = 0
+parity: beqz t3, store       # if the word is zero, store the parity
+        andi t5, t3, 1       # least significant bit
+        xor  t4, t4, t5      # update the parity
+        srli t3, t3, 1       # move to the next bit
+        j    parity
+store:  sb   t4, 0(t2)       # store the parity in one byte
+        addi t0, t0, 4       # next word
+        addi t1, t1, -1      # one element less
+        addi t2, t2, 1       # next result
+        j    loop
+done:   nop
+\end{riscv}
+    % TODO: source loads the length with "lw a1, length", replaced with la and lw, since lw needs a base register - Final Exam 2025, Part II, Exercise 2
+    For (c), \texttt{la} gives the addresses of the arrays. For the number of elements, we need the value of the variable, thus we load it from its address:
+\begin{riscv}
+.data
+array_in:  .word 1, 2, 3, 4, 5
+length:    .word 5
+array_out: .byte 0, 0, 0, 0, 0
+.text
+           la   a0, array_in     # address of the input array
+           la   a1, length       # address of the length
+           lw   a1, 0(a1)        # number of elements
+           la   a2, array_out    # address of the output array
+\end{riscv}
+    After the program of (b), the output array contains $1, 1, 0, 1, 0$, since $3 = 11_2$ and $5 = 101_2$ have two ones. \\
+    For (d), each parity is a single bit, but it is stored in a full byte. We can pack eight parities in each byte: the parity of the word $i$ is the bit $i \text{ mod } 8$ of the byte $\left\lfloor \frac{i}{8} \right\rfloor$. For $N$ elements, we then need $\left\lceil \frac{N}{8} \right\rceil$ bytes instead of $N$. The price is a more complex program, which must compute the position of each bit.
+\end{exercise}
+
+\begin{exercise}[Exercise Book, Part III, Exercise 22]
+    The remainder of the division of an unsigned integer by $15$ can be computed without a division. We compute the sum of the digits of its hexadecimal representation, and we repeat this with the result until there is only one hexadecimal digit. This digit is the remainder, except if it is $15$, in which case the remainder is $0$. For example, for $N = \texttt{0x32041EF2} = 839130866$, we have:
+    \[
+        3 + 2 + 0 + 4 + 1 + 14 + 15 + 2 = 41 = \texttt{0x29} \Implies 2 + 9 = 11
+    \]
+    and indeed $839130866 = 55942057 \cdot 15 + 11$. Write a program that computes in \texttt{a0} the remainder of the division by $15$ of the 32-bit unsigned number initially in \texttt{a0}, with this method.
+
+    \Answer
+    The method works because $16 = 15 + 1$. Hence, all the powers of $16$ have the remainder $1$, and a number has the same remainder as the sum of its hexadecimal digits. \\
+    To isolate a digit, we shift the number to the left to remove the digits on its left, and then to the right by $28$ to move it to the four least significant bits. The first digit needs a left shift of $28$, the second one of $24$, and so on until $0$. After the sum, if the result has more than one digit, we start again with this result:
+\begin{riscv}
+start: addi t0, zero, 28      # left shift for the first digit
+       addi t1, zero, 28      # right shift
+       add  t2, zero, zero    # sum = 0
+       addi t3, zero, 8       # number of remaining digits
+sum:   beq  t3, zero, rec     # stop after 8 digits
+       sll  t4, a0, t0        # remove the digits on the left
+       srl  t4, t4, t1        # t4 = current digit
+       add  t2, t2, t4        # add it to the sum
+       addi t0, t0, -4        # shift for the next digit
+       addi t3, t3, -1        # one digit less
+       j    sum
+rec:   li   t6, 0xFFF0        # mask without the last digit
+       and  t5, t2, t6
+       beq  t5, zero, fin     # stop if the sum has only one digit
+       add  a0, t2, zero      # otherwise, start again with the sum
+       j    start
+fin:   addi t0, zero, 15
+       bne  t2, t0, skip      # if the last digit is 15,
+       addi t2, zero, 0       # the remainder is 0
+skip:  add  a0, zero, t2      # save the result in a0
+       nop
+\end{riscv}
+    The mask \texttt{0xFFF0} is enough, since the sum of eight digits is at most $8 \cdot 15 = 120$. For $N = \texttt{0x32041EF2}$, the program computes the sum \texttt{0x29}, starts again, finds \texttt{0xB}, and ends with $\texttt{a0} = 11$.
+\end{exercise}
