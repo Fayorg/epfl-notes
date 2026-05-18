@@ -1,0 +1,494 @@
+\chapter{Processor Design}
+
+An instruction set only says what each instruction does. In this chapter, we first see how to measure the performance of a processor. Then, we build two processors that execute the same small subset of RV32I: a single-cycle CPU and a multicycle CPU.
+
+\section{CPU Performance}
+\begin{definition}[Performance]
+    Time is the measure of the performance of a computer. A computer that performs the same work in the least amount of time is the fastest one, and thus the most performant one.
+\end{definition}
+
+\begin{definition}[Wall Clock Time and CPU Time]
+    The wall clock time is the elapsed time between the start and the end of a program. It includes the overheads, which means the time spent on tasks other than running our program. \\
+    The CPU execution time, or simply CPU time, is the time that the CPU spends on our program. It ignores the overheads, such as reading from and writing to the input and output devices (keyboard, screen), and performing unrelated system tasks.
+\end{definition}
+Remark that both are measured in seconds, and that both depend on the program.
+
+\begin{definition}[Clock Cycle]
+    The time in a CPU is expressed in discrete time intervals called clock cycles. They are also called CPU cycles, clock periods, clock ticks, or simply cycles. The duration of one cycle, in seconds, is the clock cycle time. Its inverse, in Hz, is the clock rate:
+    \[
+        \text{Clock rate} = \frac{1}{\text{Clock cycle time}}
+    \]
+\end{definition}
+If we know how many cycles the CPU needs to run a program, we can compute the CPU time of this program:
+\[
+    \text{CPU time} = \text{CPU cycles} \cdot \text{Clock cycle time} = \frac{\text{CPU cycles}}{\text{Clock rate}}
+\]
+
+\begin{eg}
+    A CPU $A$ runs on a $2 \text{ GHz}$ clock, and the CPU time of our program is $10 \text{ s}$. Let's compute how many cycles this CPU takes to run the program. We have:
+    \[
+        \text{CPU time}_A = \frac{\text{CPU cycles}_A}{\text{Clock rate}_A} \Implies 10 \text{ s} = \frac{\text{CPU cycles}_A}{2 \cdot 10^9 \text{ cycles/s}}
+    \]
+    Thus:
+    \[
+        \text{CPU cycles}_A = 10 \cdot 2 \cdot 10^9 = 20 \cdot 10^9
+    \]
+    Therefore, CPU $A$ takes $20 \cdot 10^9$ cycles to run our program.
+\end{eg}
+
+\begin{eg}
+    We now want to build a CPU $B$ that runs the same program in $6 \text{ s}$. A large increase of the clock rate is possible, but it affects the rest of the CPU: $B$ requires $1.2$ times as many cycles as $A$ to run the program. Let's find the clock rate that we should target. We have:
+    \[
+        \text{CPU time}_B = \frac{1.2 \cdot \text{CPU cycles}_A}{\text{Clock rate}_B} = \frac{1.2 \cdot 20 \cdot 10^9}{\text{Clock rate}_B} = 6 \text{ s}
+    \]
+    Thus:
+    \[
+        \text{Clock rate}_B = \frac{24 \cdot 10^9}{6} = 4 \cdot 10^9 \text{ Hz} = 4 \text{ GHz}
+    \]
+    Therefore, the clock rate of $B$ must be twice the clock rate of $A$, even if the program is only $\frac{10}{6} \approx 1.67$ times faster.
+\end{eg}
+
+\subsection{Clock Cycles Per Instruction}
+So far, we did not use the number of instructions that the program executes, but the CPU time depends on it.
+
+\begin{definition}[Clock Cycles Per Instruction]
+    Depending on what they do, the instructions may take different numbers of cycles. The average number of clock cycles per instruction, denoted by CPI, is the average over all the instructions executed by the program:
+    \[
+        \text{CPI} = \frac{\text{CPU cycles}}{\text{Instruction count}}
+    \]
+    where the instruction count is the number of instructions executed by the program.
+\end{definition}
+If the instructions of a program belong to $n$ classes, and if class $i$ takes $\text{CPI}_i$ cycles per instruction and appears $\text{Count}_i$ times, then:
+\[
+    \text{CPU cycles} = \sum_{i=1}^{n} \text{CPI}_i \cdot \text{Count}_i
+\]
+
+\begin{eg}
+    Consider three classes of instructions $K_1$, $K_2$ and $K_3$, with CPIs of $1$, $2$ and $3$. A compiler can translate the same piece of code into two sequences:
+    \begin{citemize}
+        \item $\text{Seq}_A$ has $2$ instructions from $K_1$, $1$ from $K_2$ and $2$ from $K_3$
+        \item $\text{Seq}_B$ has $4$ instructions from $K_1$, $1$ from $K_2$ and $1$ from $K_3$
+    \end{citemize}
+    Let's find which sequence is faster. The numbers of cycles are:
+    \begin{align*}
+        \text{CPU cycles}_A &= 2 \cdot 1 + 1 \cdot 2 + 2 \cdot 3 = 10 \\
+        \text{CPU cycles}_B &= 4 \cdot 1 + 1 \cdot 2 + 1 \cdot 3 = 9
+    \end{align*}
+    Thus, $\text{Seq}_B$ is faster by one cycle, even if it has one more instruction. Let's compare the CPIs:
+    \[
+        \text{CPI}_A = \frac{10}{5} = 2 \quad \text{and} \quad \text{CPI}_B = \frac{9}{6} = 1.5
+    \]
+    Therefore, $\text{Seq}_B$ has more instructions, but it uses faster instructions on average.
+\end{eg}
+
+\subsection{The Classic CPU Performance Equation}
+\begin{theorem}[Classic CPU Performance Equation]
+    The CPU time of a program, in seconds, is:
+    \[
+        \text{CPU time} = \text{Instruction count} \cdot \text{CPI} \cdot \text{Clock cycle time}
+    \]
+\end{theorem}
+\begin{proof}
+    By the definition of the CPI, we have $\text{CPU cycles} = \text{Instruction count} \cdot \text{CPI}$. Therefore:
+    \[
+        \text{CPU time} = \text{CPU cycles} \cdot \text{Clock cycle time} = \text{Instruction count} \cdot \text{CPI} \cdot \text{Clock cycle time}
+    \]
+\end{proof}
+
+\begin{eg}
+    Consider two CPUs that implement the same instruction set. For some program, CPU $A$ has a clock cycle time of $250 \text{ ps}$ and a CPI of $2.0$, and CPU $B$ has a clock cycle time of $500 \text{ ps}$ and a CPI of $1.2$. Let's find which CPU is faster for this program. Since the instruction set is the same, both CPUs execute the same number $N$ of instructions. Thus:
+    \begin{align*}
+        \text{CPU time}_A &= N \cdot 2.0 \cdot 250 \text{ ps} = 500 N \text{ ps} \\
+        \text{CPU time}_B &= N \cdot 1.2 \cdot 500 \text{ ps} = 600 N \text{ ps}
+    \end{align*}
+    Hence, we have:
+    \[
+        \frac{\text{CPU time}_B}{\text{CPU time}_A} = \frac{600 N}{500 N} = 1.2
+    \]
+    Therefore, CPU $A$ is $1.2$ times faster than CPU $B$ for this program. Note that neither the CPI alone nor the clock rate alone is enough to compare two CPUs.
+\end{eg}
+The three factors of this equation do not depend on the same choices:
+\begin{citemize}
+    \item The algorithm determines the number of instructions that are executed, and their combination. The combination affects the CPI.
+    \item The instruction set affects all three factors: the instructions needed to perform a function, the cost in cycles of each instruction, and the clock rate of the CPU.
+\end{citemize}
+
+\subsection{Performance and Power}
+A higher clock frequency improves the performance, but it also increases the power dissipation. Recall that the dynamic power of a CMOS circuit with a switching frequency $f$, a capacitive load $C$ and a supply voltage $V$ is $P_D = f C V^2$.
+
+\begin{eg}
+    We develop a new and simpler CPU. Compared to the old one, its capacitive load is $85\%$ of the old load, its supply voltage is $25\%$ lower, and at this lower voltage its clock frequency is $10\%$ lower. Let's compute the ratio between the dynamic powers. We have:
+    \[
+        P_{\text{old}} = f C V^2 \quad \text{and} \quad P_{\text{new}} = (0.9 f)(0.85 C)(0.75 V)^2
+    \]
+    Thus:
+    \[
+        \frac{P_{\text{new}}}{P_{\text{old}}} = 0.9 \cdot 0.85 \cdot 0.75^2 \approx 0.43
+    \]
+    Therefore, the new CPU consumes less than half of the power of the old one. Remark that the voltage has the largest effect, since it is squared.
+\end{eg}
+
+\section{Single-Cycle CPU}
+\begin{definition}[Single-Cycle CPU]
+    In a single-cycle CPU, all the operations required by an instruction are performed within one clock cycle. Hence, its CPI is exactly $1$.
+\end{definition}
+We build a simple single-cycle CPU that supports only a subset of the RV32I instructions:
+\begin{citemize}
+    \item The R-type arithmetic and logic instructions \texttt{add}, \texttt{sub}, \texttt{and} and \texttt{or}
+    \item The memory instructions \texttt{lw} and \texttt{sw}
+    \item The control flow instruction \texttt{beq}
+\end{citemize}
+We add the components one by one, starting from what each instruction needs.
+
+% The drawing macros of the datapaths. The y axis points down.
+% \dpset{list} selects what is drawn: "all" draws everything, "only,key,..." draws only the listed parts,
+% and "key,..." highlights the listed parts and fades the other ones.
+\colorlet{faint}{definition-body-text!30!definition-background}
+\colorlet{faintprimary}{primary!35!definition-background}
+\tikzset{
+    datapath/.style={y=-1cm, >={Latex[length=1.4mm, width=1.1mm]}, line width=0.5pt},
+    bits/.style={postaction={decorate, decoration={markings, mark=at position 0.5 with {\draw[thin, -] (-2pt,-3pt) -- (2pt,3pt);}}}},
+    port/.style={font=\fontsize{6}{6.5}\selectfont\sffamily, align=left, inner sep=1.5pt},
+    unit/.style={font=\fontsize{6.5}{7}\selectfont\sffamily\bfseries, align=center, inner sep=1pt}
+}
+\newcommand{\dpskip}{}
+\newcommand{\dpset}[1]{\def\dpactive{,#1,}\gdef\dplate{}}
+% \dpswitch{key}{normal}{highlighted}{faded}
+\newcommand{\dpswitch}[4]{\IfSubStr{\dpactive}{,all,}{#2}{\IfSubStr{\dpactive}{,only,}{\IfSubStr{\dpactive}{,#1,}{#2}{}}{\IfSubStr{\dpactive}{,#1,}{#3}{#4}}}}
+\newcommand{\dpunit}[2]{\dpswitch{#1}{#2}{#2}{\begin{scope}[color=faint]\colorlet{primary}{faintprimary}\colorlet{secondary}{faint}#2\end{scope}}}
+\newcommand{\dpwire}[3][->]{\IfSubStr{\dpskip}{,#2,}{}{\dpswitch{#2}{\draw[#1] #3;}{\gappto\dplate{\draw[primary, very thick, #1] #3;}}{\draw[faint, #1] #3;}}}
+\newcommand{\dpctl}[3][]{\dpswitch{#2}{\draw[secondary, #1] #3;}{\gappto\dplate{\draw[secondary, very thick, #1] #3;}}{\draw[faint, #1] #3;}}
+\newcommand{\dpbox}[2]{\draw[primary, thick] #1 rectangle #2;}
+% \dpmux{key}{name}{(x,y)}{n}{labels}
+\newcommand{\dpmux}[5]{\dpunit{#1}{\begin{scope}[shift={#3}, xscale=0.6, yscale=-0.65]\mux{#2}{(0,0)}{#4}{#5}\end{scope}}}
+% \alushape{name}{(x,y) of the middle of the left side}{width}{height}
+\newcommand{\alushape}[4]{
+    \begin{scope}[shift={#2}]
+        \draw[primary, thick] (0, {-0.5*#4}) -- (#3, {-0.25*#4}) -- (#3, {0.25*#4}) -- (0, {0.5*#4}) -- (0, {0.1*#4}) -- ({0.15*#3}, 0) -- (0, {-0.1*#4}) -- cycle;
+        \coordinate (#1-a) at (0, {-0.32*#4});
+        \coordinate (#1-b) at (0, {0.32*#4});
+        \coordinate (#1-out) at (#3, 0);
+    \end{scope}
+}
+% \singlecycle{list}: the single-cycle CPU, with the control unit if the list contains "control"
+\newcommand{\singlecycle}[1]{
+    \dpset{#1}
+    \dpunit{pc}{\dpbox{(2.75,4.65)}{(3.2,5.95)} \node[unit] at (2.975,5.3) {PC};}
+    \dpunit{im}{
+        \dpbox{(3.58,5)}{(5,6.95)}
+        \node[port, right] at (3.58,5.3) {Read\\address};
+        \node[port, left, align=right] at (5,6.05) {Instruction\\{}[31-0]};
+        \node[unit] at (4.29,6.62) {Instruction\\memory};
+    }
+    \dpunit{add4}{\alushape{add4}{(4.3,1.45)}{0.8}{1.7} \node[unit] at (4.78,1.45) {Add};}
+    \dpunit{addb}{\alushape{addb}{(10.95,1.645)}{1.05}{1.7} \node[unit] at (11.55,1.645) {Add};}
+    \dpunit{shift}{\draw[primary, thick] (10.32,2.189) ellipse (0.4 and 0.36); \node[unit] at (10.32,2.189) {Shift\\left 1};}
+    \dpunit{rf}{
+        \dpbox{(7.44,4.87)}{(9.25,7.65)}
+        \node[port, right] at (7.44,5.2) {Read\\register 1};
+        \node[port, right] at (7.44,5.75) {Read\\register 2};
+        \node[port, right] at (7.44,6.4) {Write\\register};
+        \node[port, right] at (7.44,7.05) {Write\\data};
+        \node[port, left, align=right] at (9.25,5.45) {Read\\data 1};
+        \node[port, left, align=right] at (9.25,6.355) {Read\\data 2};
+        \node[unit] at (8.5,7.45) {Registers};
+    }
+    \dpunit{imm}{\draw[primary, thick] (8.35,8.4) ellipse (0.42 and 0.48); \node[unit] at (8.35,8.4) {Imm\\Gen};}
+    \dpunit{alu}{
+        \alushape{alu}{(10.85,6)}{1.3}{1.72}
+        \node[unit] at (11.35,6) {ALU};
+        \node[port, left] at (12.15,5.75) {Zero};
+        \node[port, left, align=right] at (12.15,6.2) {ALU\\result};
+    }
+    \dpunit{dm}{
+        \dpbox{(12.65,5.6)}{(14.15,7.88)}
+        \node[port, right] at (12.65,6.2) {Address};
+        \node[port, left, align=right] at (14.15,6.2) {Read\\data};
+        \node[port, right] at (12.65,7.5) {Write\\data};
+        \node[unit] at (13.4,6.85) {Data\\memory};
+    }
+    \dpmux{muxp}{muxp}{(13,1.45)}{2}{0,1}
+    \dpmux{muxa}{muxa}{(10.27,6.55)}{2}{0,1}
+    \dpmux{muxw}{muxw}{(14.7,6.395)}{2}{1,0}
+    % Wires of the datapath
+    \dpwire{pcim}{(3.2,5.3) -- (3.58,5.3)}
+    \dpwire{pcadd4}{(3.2,5.3) -- (3.38,5.3) node[junction] {} |- (4.3,0.906)}
+    \dpwire{four}{(4.05,1.994) node[port, left] {4} -- (4.3,1.994)}
+    \dpwire{pcaddb}{(3.2,5.3) -- (3.38,5.3) node[junction] {} -- (3.38,2.65) node[junction] {} -- (6.6,2.65) |- (10.95,1.101)}
+    \dpwire{pc4}{(5.1,1.45) -- (5.6,1.45) |- (12.4,0.55) |- (12.79,1.255)}
+    \dpwire{target}{(12,1.645) -- (12.79,1.645)}
+    \dpwire{pcback}{(13.21,1.45) -- (13.5,1.45) |- (2.45,0.2) |- (2.75,5.3)}
+    \dpwire{ir1}{(5,6.05) -- (5.22,6.05) node[junction] {} -- (5.22,5.2) node[junction] {} -- node[port, above] {Instruction [19-15]} (7.44,5.2)}
+    \dpwire{ir2}{(5,6.05) -- (5.22,6.05) node[junction] {} -- (5.22,5.75) node[junction] {} -- node[port, above] {Instruction [24-20]} (7.44,5.75)}
+    \dpwire{irw}{(5,6.05) -- (5.22,6.05) node[junction] {} -- (5.22,6.4) node[junction] {} -- node[port, above] {Instruction [11-7]} (7.44,6.4)}
+    \dpwire{irimm}{(5,6.05) -- (5.22,6.05) node[junction] {} |- node[port, above, pos=0.67] {Instruction [31-0]} (7.93,8.4)}
+    \dpwire{rd1}{(9.25,5.45) -- (10.85,5.45)}
+    \dpwire{rd2}{(9.25,6.355) -- (10.06,6.355)}
+    \dpwire{store}{(9.25,6.355) -- (9.4,6.355) node[junction] {} |- (12.65,7.5)}
+    \dpwire{immalu}{(8.77,8.4) -- (9.75,8.4) |- (10.06,6.745)}
+    \dpwire{immshift}{(8.77,8.4) -- (9.75,8.4) -- (9.75,6.745) node[junction] {} |- (9.92,2.189)}
+    \dpwire{offset}{(10.72,2.189) -- (10.95,2.189)}
+    \dpwire{op2}{(10.48,6.55) -- (10.85,6.55)}
+    \dpwire{addr}{(12.15,6.2) -- (12.65,6.2)}
+    \dpwire{bypass}{(12.15,6.2) -- (12.4,6.2) node[junction] {} |- (14.32,8.08) |- (14.49,6.59)}
+    \dpwire{load}{(14.15,6.2) -- (14.49,6.2)}
+    \dpwire{wb}{(14.91,6.395) -- (15.1,6.395) |- (7.1,9.75) |- (7.44,7.05)}
+    % Control
+    \IfSubStr{\dpactive}{,control,}{
+        \dpunit{control}{\draw[secondary, thick] (7.33,3.61) ellipse (0.48 and 1.15); \node[unit, secondary] at (7.33,3.61) {Control};}
+        \dpunit{aluctl}{\draw[secondary, thick] (10.85,8.5) ellipse (0.48 and 0.42); \node[unit, secondary] at (10.85,8.5) {ALU\\control};}
+        \dpunit{and}{\node[andgate, draw=secondary, scale=0.6] (dpand) at (12.75,2.98) {};}
+        \dpwire{irop}{(5,6.05) -- (5.22,6.05) node[junction] {} |- node[port, above, pos=0.75] {Instruction [6-0]} (6.85,3.61)}
+        \dpwire{irfunct}{(5,6.05) -- (5.22,6.05) node[junction] {} |- (6.5,8.4) node[junction] {} |- node[port, above, pos=0.76] {Instruction [30, 14-12]} (10.15,9.25) |- (10.37,8.5)}
+        \dpctl{branch}{(7.75,3.06) -- (11.9,3.06) |- (dpand.input 1)}
+        \dpctl{memread}{(7.79,3.31) -- (15.3,3.31) |- (13.4,8.3) -- (13.4,7.88)}
+        \dpctl{memtoreg}{(7.81,3.56) -| (14.7,5.97)}
+        \dpctl[very thick]{aluop}{(7.8,3.81) -- (9.57,3.81) |- (10.85,9.5) -- (10.85,8.92)}
+        \dpctl{memwrite}{(7.77,4.06) -| (13.4,5.6)}
+        \dpctl{alusrc}{(7.71,4.31) -| (10.27,6.03)}
+        \dpctl{regwrite}{(7.6,4.56) -| (8.7,4.87)}
+        \dpctl{zero}{(12.15,5.75) -- (12.28,5.75) |- (dpand.input 2)}
+        \dpctl{pcsrc}{(dpand.output) -| (13.2,2.3) -- (13,2.3) -- node[port, right] {PCSrc} (13,1.86)}
+        \dpctl[very thick]{aluoperation}{(11.33,8.5) -| (11.5,6.65)}
+        \foreach \s/\k/\yy in {Branch/branch/3.06, MemRead/memread/3.31, MemtoReg/memtoreg/3.56, ALUOp/aluop/3.81, MemWrite/memwrite/4.06, ALUSrc/alusrc/4.31, RegWrite/regwrite/4.56} {
+            \dpunit{\k}{\node[port, secondary, above right, inner sep=0.8pt] at (7.9,\yy) {\s};}
+        }
+    }{
+        \dpctl{regwrite}{(8.35,4.87) -- (8.35,4.55) node[port, above] {RegWrite}}
+        \dpctl{alusrc}{(10.27,6.03) -- (10.27,5.05) node[port, above] {ALUSrc}}
+        \dpctl{aluoperation}{(11.5,5.36) -- node[port, right] {4} (11.5,4.75) node[port, above] {ALU operation}}
+        \dpctl{memwrite}{(13.4,5.6) -- (13.4,5.25) node[port, above] {MemWrite}}
+        \dpctl{memread}{(13.4,7.88) -- (13.4,8.35) node[port, below] {MemRead}}
+        \dpctl{memtoreg}{(14.7,5.97) -- (14.7,5.25) node[port, above] {MemtoReg}}
+        \dpctl{pcsrc}{(13,1.86) -- (13,2.2) node[port, below] {PCSrc}}
+        \dpctl[->]{zero}{(12.15,5.75) -- (12.45,5.75)}
+    }
+    \dplate
+}
+
+\subsection{Instruction Fetch}
+\begin{definition}[Instruction Memory]
+    The instruction memory is an external memory unit that stores the program and supplies an instruction when it is given an address. It is byte addressable, with a $32$-bit address input and a $32$-bit instruction output.
+\end{definition}
+The capacity of this memory is much higher than the capacity of the registers. For simplicity, we treat it as read-only: the output reflects at any time the contents at the given address, and no control signal is needed to read.
+
+\begin{eg}
+    To fetch an instruction, we need three components:
+    \begin{citemize}
+        \item The program counter (PC), a dedicated $32$-bit register that holds the address of the current instruction
+        \item The instruction memory, which reads the instruction at this address
+        \item An adder that increments the PC by $4$ to get the address of the next instruction
+    \end{citemize}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[datapath]
+            \dpbox{(0,2)}{(0.45,3.3)}
+            \node[unit] at (0.225,2.65) {PC};
+            \dpbox{(1.3,2.35)}{(3.1,4.2)}
+            \node[port, right] at (1.3,2.65) {Read\\address};
+            \node[port, left] at (3.1,3.3) {Instruction};
+            \node[unit] at (2.2,3.85) {Instruction\\memory};
+            \alushape{adder}{(3,0.95)}{0.9}{1.6}
+            \node[unit] at (3.55,0.95) {Add};
+            \draw[->] (0.45,2.65) -- (1.3,2.65);
+            \draw[->] (0.85,2.65) node[junction] {} |- (adder-a);
+            \draw[->] (2.6,1.462) node[port, left] {4} -- (adder-b);
+            \draw[->] (adder-out) -- (4.4,0.95) |- (-0.5,-0.2) |- (0,2.65);
+            \draw[->] (3.1,3.3) -- (4,3.3);
+        \end{tikzpicture}
+    \end{center}
+    At each rising edge of the clock, the PC takes the value $\text{PC} + 4$, and the next instruction appears at the output of the memory.
+\end{eg}
+
+\subsection{Register File}
+\begin{definition}[Register File]
+    The $32$ general-purpose registers of the CPU are grouped into a register file. The registers are $32$ bits wide, and they are read or written by giving their index in the register file. For each word that is read, the register file needs:
+    \begin{citemize}
+        \item Read register, a $5$-bit input with the index of the register to read
+        \item Read data, a $32$-bit output with the value of this register
+    \end{citemize}
+    To write a word, it needs:
+    \begin{citemize}
+        \item Write register, a $5$-bit input with the index of the register to write
+        \item Write data, a $32$-bit input with the data to write
+        \item RegWrite, a $1$-bit control signal that must be asserted for the write to happen at the rising edge of the clock
+    \end{citemize}
+\end{definition}
+
+\begin{eg}
+    An R-type instruction takes its two operands from registers and writes its result into a third one. Hence, the register file must allow us to read two registers and to write one register in the same clock cycle. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[datapath]
+            \singlecycle{only,rf,regwrite}
+            \foreach \y in {5.2, 5.75, 6.4} {
+                \draw[->, bits] (6.6,\y) -- node[port, above] {5} (7.44,\y);
+            }
+            \draw[->, bits] (6.6,7.05) -- node[port, above] {32} (7.44,7.05);
+            \draw[->, bits] (9.25,5.45) -- node[port, above] {32} (10.1,5.45);
+            \draw[->, bits] (9.25,6.355) -- node[port, above] {32} (10.1,6.355);
+            \draw[decorate, decoration={brace, amplitude=4pt}] (6.5,6.6) -- (6.5,5) node[midway, left=5pt, port, align=right] {Register\\indices};
+            \node[port, left] at (6.5,7.05) {Data};
+            \draw[decorate, decoration={brace, amplitude=4pt}] (10.2,5.25) -- (10.2,6.55) node[midway, right=5pt, port] {Data};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+Remark that the reads are asynchronous: the outputs follow the indices without waiting for the clock. Only the writes are synchronous.
+
+\subsection{Arithmetic Logic Unit}
+\begin{definition}[Arithmetic Logic Unit]
+    The arithmetic logic unit (ALU) takes two $32$-bit operands and produces a $32$-bit result, along with some $1$-bit status signals called flags. For example, the Zero flag is asserted if the result is equal to zero. The $4$-bit control signal ALU operation selects the operation performed by the ALU. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[datapath]
+            \singlecycle{only,alu,aluoperation}
+            \draw[->, bits] (10,5.45) -- node[port, above] {32} (10.85,5.45);
+            \draw[->, bits] (10,6.55) -- node[port, above] {32} (10.85,6.55);
+            \draw[->] (12.15,5.75) -- (13,5.75);
+            \draw[->, bits] (12.15,6.2) -- node[port, below] {32} (13,6.2);
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+Since our CPU supports only a few operations, $4$ bits are enough to select the operation.
+
+\subsection{Data Memory}
+\begin{definition}[Data Memory]
+    The data memory is an external memory that holds the data of the program. Its interface has:
+    \begin{citemize}
+        \item Address, a $32$-bit input
+        \item Write data, a $32$-bit input
+        \item Read data, a $32$-bit output
+        \item MemRead, a $1$-bit control signal for reading
+        \item MemWrite, a $1$-bit control signal for writing
+    \end{citemize}
+\end{definition}
+The register file holds only $32 \cdot 4 \text{ B} = 128 \text{ B}$, but the memory holds up to $2^{32} \text{ B} = 4 \text{ GiB}$. On the other hand, reading and writing a memory is slower than accessing the register file, since the wires are longer and the capacitances are larger. This is why the data is transferred from the memory to the registers when it is needed, and back.
+
+\begin{definition}[Immediate Generation Unit]
+    The immediate generation unit, denoted by Imm Gen, extracts the $12$-bit immediate of an instruction and extends its sign to $32$ bits.
+\end{definition}
+In other words, the wire of the sign bit is replicated on the upper bits of the output. This unit is needed for the memory instructions \texttt{lw rd, imm(rs1)} and \texttt{sw rs2, imm(rs1)}, where the address is the sum of the base register \texttt{rs1} and the sign-extended immediate.
+
+\begin{eg}
+    Let's connect the register file, the ALU and the data memory to support the R-type instructions, \texttt{lw} and \texttt{sw}:
+    \begin{citemize}
+        \item For an R-type instruction, the second operand of the ALU is a register, and the result of the ALU goes to the register file.
+        \item For \texttt{lw}, the second operand is the immediate, the result is the address, and the data read from the memory goes to the register file.
+        \item For \texttt{sw}, the second operand is the immediate, the result is the address, and the second register that was read goes to the write data input of the memory.
+    \end{citemize}
+    Hence, we need two multiplexers. The first one, controlled by ALUSrc, selects the second operand of the ALU between a register and the immediate. The second one, controlled by MemtoReg, selects the data written into the register file between the output of the memory and the result of the ALU. We have:
+    \begin{center}
+        \begin{tikzpicture}[datapath]
+            \singlecycle{only,rf,imm,alu,dm,muxa,muxw,rd1,rd2,store,immalu,op2,addr,bypass,load,wb,regwrite,alusrc,aluoperation,memwrite,memread,memtoreg,zero}
+            \draw (5.4,5.75) -- node[port, above] {Instruction} (6.6,5.75) node[junction] {};
+            \draw[->] (6.6,5.75) -- (7.44,5.75);
+            \draw[->] (6.6,5.75) |- (7.44,5.2);
+            \draw[->] (6.6,5.75) -- (6.6,6.4) node[junction] {} -- (7.44,6.4);
+            \draw (6.6,6.4) |- (6.9,8.4);
+            \draw[->, bits] (6.9,8.4) -- node[port, above] {12} (7.93,8.4);
+            \draw[bits] (8.77,8.4) -- node[port, above] {32} (9.5,8.4);
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\subsection{Branch Support}
+For the instruction \texttt{beq rs1, rs2, imm}, the base of the address computation is the PC, and the immediate is multiplied by $2$ to get the offset. There are two cases for the address of the next instruction:
+\[
+    \text{PC} \leftarrow \begin{cases}
+        \text{PC} + \text{sext}(\text{imm}) \cdot 2 & \text{if } \texttt{rs1} = \texttt{rs2} \text{ (branch taken)} \\
+        \text{PC} + 4 & \text{if } \texttt{rs1} \neq \texttt{rs2} \text{ (branch not taken)}
+    \end{cases}
+\]
+In the first case, the new value of the PC is called the branch target address.
+
+\begin{eg}
+    To support \texttt{beq}, we need to compare two registers and to compute the branch target address in the same cycle. We have:
+    \begin{center}
+        \begin{tikzpicture}[datapath]
+            \begin{scope}[shift={(0,2.2)}]
+                \dpset{only,addb,shift,offset}
+                \dpunit{addb}{\alushape{addb}{(10.95,1.645)}{1.05}{1.7} \node[unit] at (11.55,1.645) {Add};}
+                \dpunit{shift}{\draw[primary, thick] (10.32,2.189) ellipse (0.4 and 0.36); \node[unit] at (10.32,2.189) {Shift\\left 1};}
+                \draw[->] (10.72,2.189) -- (10.95,2.189);
+                \draw[->] (9.4,1.101) node[port, left] {PC} -- (10.95,1.101);
+                \draw[->] (12,1.645) -- (12.7,1.645) node[port, right] {Branch\\target};
+            \end{scope}
+            \singlecycle{only,rf,imm,alu,rd1,regwrite}
+            \draw[->] (9.25,6.355) -- (10.4,6.355) |- (10.85,6.55);
+            \draw[->] (12.15,5.75) -- (12.7,5.75) node[port, right] {To the branch\\control logic};
+            \draw[secondary] (11.5,6.65) -- node[port, right] {4} (11.5,7.2) node[port, below] {ALU operation};
+            \draw[bits] (8.77,8.4) -- node[port, above] {32} (9.5,8.4);
+            \draw[->] (9.5,8.4) -- (9.75,8.4) |- (9.92,4.389);
+            \draw (5.4,5.75) -- node[port, above] {Instruction} (6.6,5.75) node[junction] {};
+            \draw[->] (6.6,5.75) -- (7.44,5.75);
+            \draw[->] (6.6,5.75) |- (7.44,5.2);
+            \draw (6.6,5.75) |- (6.9,8.4);
+            \draw[->, bits] (6.9,8.4) -- node[port, above] {12} (7.93,8.4);
+        \end{tikzpicture}
+    \end{center}
+    The ALU subtracts the two registers. If they are equal, the result is zero and the Zero flag is asserted. At the same time, the adder computes the branch target address, so that it is ready if the branch is taken. The shift by $1$ does not require any gate: it is done by connecting each wire one position higher.
+\end{eg}
+
+\subsection{Complete Datapath}
+\begin{eg}
+    Let's combine the previous parts. We need one more multiplexer, controlled by PCSrc, that selects the next value of the PC between $\text{PC} + 4$ and the branch target address:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[datapath]
+                \singlecycle{all}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    Remark that the instruction memory and the data memory are separate, and that there are two adders in addition to the ALU. Indeed, everything happens in the same clock cycle, so each component can be used only once per instruction.
+\end{eg}
+
+\begin{definition}[Control Signals of the Single-Cycle CPU]
+    A control signal is asserted if it is equal to $1$. The control signals of the datapath are:
+    \begin{center}
+        \renewcommand{\arraystretch}{1.2}
+        \begin{tabular}{l | p{0.76\linewidth}}
+            Signal & Effect \\
+            \hline
+            RegWrite & If asserted, the register given by the write register input is written with the value of the write data input. \\
+            ALUSrc & Selects the second operand of the ALU: a register ($0$) or the sign-extended immediate ($1$). \\
+            PCSrc & Selects the next value of the PC: $\text{PC} + 4$ ($0$) or the branch target address ($1$). \\
+            MemRead & If asserted, the contents of the data memory at the given address are put on the read data output. \\
+            MemWrite & If asserted, the contents of the data memory at the given address are replaced by the value of the write data input. \\
+            MemtoReg & Selects the value written into the register file: the result of the ALU ($0$) or the data read from the memory ($1$).
+        \end{tabular}
+    \end{center}
+\end{definition}
+
+\subsection{Control Unit}
+\begin{definition}[Control Unit]
+    The control unit sets the control signals of the datapath from the opcode of the instruction, which is in the bits $[6\text{-}0]$. For the ALU, it only sends a signal ALUOp that gives the type of the operation. The ALU control block then uses the function bits of the instruction, which are the bits $[30]$ and $[14\text{-}12]$, to generate the $4$-bit ALU operation.
+\end{definition}
+
+\begin{eg}
+    With the control unit, the complete single-cycle CPU is the following, where the datapath and the control are in different colors:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[datapath]
+                \singlecycle{all,control}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    The control unit can set all the signals from the instruction alone, except PCSrc. This signal must be asserted if the instruction is \texttt{beq} and if the Zero flag of the ALU is asserted, which explains the AND gate:
+    \[
+        \text{PCSrc} = \text{Branch} \cdot \text{Zero}
+    \]
+\end{eg}
+
+% Example added, not from the course
+\begin{eg}
+    From the definition of each signal, we can find the values that the control unit must generate for each instruction, where x is a don't care:
+    \[
+        \begin{array}{l|cccccc}
+            & \text{RegWrite} & \text{ALUSrc} & \text{MemRead} & \text{MemWrite} & \text{MemtoReg} & \text{Branch} \\
+            \hline
+            \text{R-type} & 1 & 0 & 0 & 0 & 0 & 0 \\
+            \texttt{lw} & 1 & 1 & 1 & 0 & 1 & 0 \\
+            \texttt{sw} & 0 & 1 & 0 & 1 & \text{x} & 0 \\
+            \texttt{beq} & 0 & 0 & 0 & 0 & \text{x} & 1
+        \end{array}
+    \]
+    For \texttt{sw} and \texttt{beq}, nothing is written into the register file, so the value of MemtoReg does not matter.
+\end{eg}
