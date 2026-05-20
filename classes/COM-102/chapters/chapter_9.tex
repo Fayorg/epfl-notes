@@ -516,3 +516,168 @@ Since the cosets partition $\mathbb{F}^n$, every element of $\mathbb{F}^n$ appea
     \]
     The coset leaders are not unique. For example, we could choose $110$ as the leader of the second row.
 \end{eg}
+
+\subsection{Coset Decoder}
+A decoder has to associate a codeword to every possible channel output. Hence it is specified by decoding regions $\mathcal{D}_0, \ldots, \mathcal{D}_{M-1}$ that partition $\mathbb{F}^n$: if $\vec{y} \in \mathcal{D}_i$, the decision is $\hat{c} = \vec{c_i}$.
+
+\begin{definition}[Coset Decoder]
+    The coset decoder uses the columns of the standard array as decoding regions, i.e. $\mathcal{D}_i$ is the column of $\vec{c_i}$:
+    \[
+        \mathcal{D}_0 = \{\vec{0}, \vec{t_1}, \ldots, \vec{t_{L-1}}\} \quad \text{and} \quad \mathcal{D}_i = \vec{c_i} + \mathcal{D}_0
+    \]
+\end{definition}
+In other words, if $\vec{y} = \vec{t_j} + \vec{c_i}$, the decoder assumes that the error pattern is the coset leader $\vec{t_j}$, and it decides that $\hat{c} = \vec{y} - \vec{t_j} = \vec{c_i}$. \\
+In practice, we cannot store the whole table for large codes. However, the first column is enough to describe all the decoding regions, and the syndrome tells us in which row $\vec{y}$ is.
+
+\begin{theorem}
+    Two vectors of $\mathbb{F}^n$ are in the same row of the standard array if and only if they have the same syndrome.
+\end{theorem}
+\begin{proof}
+    Let $H$ be a parity-check matrix of $\mathcal{C}$, and let $\vec{x}, \vec{y} \in \mathbb{F}^n$. We have:
+    \[
+        \vec{x} H^T = \vec{y} H^T \Iff (\vec{y} - \vec{x}) H^T = \vec{0} \Iff \vec{y} - \vec{x} \in \mathcal{C}
+    \]
+    The last statement means that $\vec{x}$ and $\vec{y}$ are in the same coset of $\mathcal{C}$.
+\end{proof}
+Hence the syndrome uniquely identifies the coset leader. Before the transmission, we store a table with all the coset leaders $\vec{t_j}$ and their syndromes $\vec{t_j} H^T$. To decode $\vec{y}$, we do the following steps:
+\begin{citemize}
+    \item Compute the syndrome $\vec{s} = \vec{y} H^T$.
+    \item Find the coset leader $\vec{t_j}$ that has the syndrome $\vec{s}$ in the table.
+    \item Decide that the transmitted codeword is $\hat{c} = \vec{y} - \vec{t_j}$.
+    \item Find the information vector $\hat{u}$ such that $\hat{u} G = \hat{c}$. If $G$ is in systematic form, it is given by the first $k$ components of $\hat{c}$.
+\end{citemize}
+
+\begin{eg}
+    For the code $\{000, 111\}$, we have the following parity-check matrix and table:
+    \[
+        H = \begin{bmatrix}
+            1 & 1 & 0 \\
+            1 & 0 & 1
+        \end{bmatrix}
+        \quad \text{and} \quad
+        \begin{array}{c|c}
+            \vec{t} & \vec{s} = \vec{t} H^T \\
+            \hline
+            000 & 00 \\
+            001 & 01 \\
+            010 & 10 \\
+            100 & 11
+        \end{array}
+    \]
+    If we receive $\vec{y} = 101$, the syndrome is $\vec{s} = 10$. Hence the coset leader is $\vec{t} = 010$, and the decoder decides that $\hat{c} = 101 - 010 = 111$.
+\end{eg}
+
+\subsection{Choice of the Coset Leaders}
+Every element of a row can be chosen as the coset leader. Which one should we take?
+
+\begin{theorem}
+    If each coset leader is a vector of minimum weight in its row, then the coset decoder is a minimum-distance decoder.
+\end{theorem}
+\begin{proof}
+    Let $\vec{y} = \vec{t_i} + \vec{c_j}$ be in the $i$-th row and the $j$-th column of the standard array. We want to show that $d(\vec{y}, \vec{c_j}) \leq d(\vec{y}, \vec{c_k})$ for every $k$. We have:
+    \begin{align*}
+        d(\vec{y}, \vec{c_j}) &= w(\vec{y} - \vec{c_j}) = w(\vec{t_i}) \\
+        d(\vec{y}, \vec{c_k}) &= w(\vec{y} - \vec{c_k}) = w(\vec{t_i} + \vec{c_j} - \vec{c_k})
+    \end{align*}
+    Since $\vec{c_j} - \vec{c_k} \in \mathcal{C}$, the vector $\vec{t_i} + \vec{c_j} - \vec{c_k}$ is in the same row as $\vec{t_i}$. By the choice of the coset leader, its weight is at least $w(\vec{t_i})$.
+\end{proof}
+
+\begin{eg}
+    Consider the binary $(6, 3)$ code defined by:
+    \[
+        H = \begin{bmatrix}
+            0 & 1 & 1 & 1 & 0 & 0 \\
+            1 & 0 & 1 & 0 & 1 & 0 \\
+            1 & 1 & 0 & 0 & 0 & 1
+        \end{bmatrix}
+        \Implies
+        G = \begin{bmatrix}
+            1 & 0 & 0 & 0 & 1 & 1 \\
+            0 & 1 & 0 & 1 & 0 & 1 \\
+            0 & 0 & 1 & 1 & 1 & 0
+        \end{bmatrix}
+    \]
+    The columns of $H$ are non-zero and different, and the first three columns are linearly dependent. Hence $d_{\min} = 3$ and all the errors of weight $1$ can be corrected. Therefore, we choose the six vectors of weight $1$ as coset leaders. There are $2^{6-3} = 8$ rows, so there is one leader left. We choose a vector of weight $2$ that is not in the first seven rows, for example $100100$. The standard array is:
+    \[
+        \begin{array}{c|ccccccc}
+            000000 & 001110 & 010101 & 011011 & 100011 & 101101 & 110110 & 111000 \\
+            \hline
+            000001 & 001111 & 010100 & 011010 & 100010 & 101100 & 110111 & 111001 \\
+            000010 & 001100 & 010111 & 011001 & 100001 & 101111 & 110100 & 111010 \\
+            000100 & 001010 & 010001 & 011111 & 100111 & 101001 & 110010 & 111100 \\
+            001000 & 000110 & 011101 & 010011 & 101011 & 100101 & 111110 & 110000 \\
+            010000 & 011110 & 000101 & 001011 & 110011 & 111101 & 100110 & 101000 \\
+            100000 & 101110 & 110101 & 111011 & 000011 & 001101 & 010110 & 011000 \\
+            100100 & 101010 & 110001 & 111111 & 000111 & 001001 & 010010 & 011100
+        \end{array}
+    \]
+    We only need to store the coset leaders and their syndromes:
+    \[
+        \begin{array}{c|cccccccc}
+            \vec{t} & 000000 & 000001 & 000010 & 000100 & 001000 & 010000 & 100000 & 100100 \\
+            \hline
+            \vec{s} & 000 & 001 & 010 & 100 & 110 & 101 & 011 & 111
+        \end{array}
+    \]
+    Suppose that we receive $\vec{y} = 011000$. The syndrome is $\vec{s} = 011$, so the coset leader is $\vec{t} = 100000$ and $\hat{c} = \vec{y} - \vec{t} = 111000$. The information vector is $\hat{u} = 111$. \\
+    This decoder corrects all the errors of weight $1$ and the error pattern $100100$. All the other non-zero error patterns lead to a decoding error.
+\end{eg}
+The coset decoder is interesting in theory, but the table has $|\mathbb{F}|^{n-k}$ rows, which is too much for most of the codes that are used in practice.
+
+\begin{eg}
+    One of the codes used in CDs has the parameters $|\mathbb{F}| = 2^8$, $n = 32$ and $k = 28$. There are $(2^8)^4 = 2^{32} \approx 4.29 \cdot 10^9$ coset leaders. Each coset leader has $8 \cdot 32 = 256$ bits and each syndrome has $8 \cdot 4 = 32$ bits. Hence the table needs more than $10^{12}$ bits, which is far more than the capacity of a CD.
+\end{eg}
+
+\section{Error Probability}
+
+\subsection{Binary Symmetric Channel}
+\begin{definition}[Binary Symmetric Channel]
+    The binary symmetric channel with parameter $\epsilon$, denoted by BSC($\epsilon$), flips each bit independently with probability $\epsilon$.
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \node (x0) at (0,1.5) {$0$};
+            \node (x1) at (0,0) {$1$};
+            \node (y0) at (4,1.5) {$0$};
+            \node (y1) at (4,0) {$1$};
+            \draw[->] (x0) -- (y0) node[midway, above] {$1 - \epsilon$};
+            \draw[->] (x1) -- (y1) node[midway, below] {$1 - \epsilon$};
+            \draw[->, primary] (x0) -- (y1) node[pos=0.85, above right] {$\epsilon$};
+            \draw[->, primary] (x1) -- (y0) node[pos=0.85, below right] {$\epsilon$};
+            \node[left] at (-0.4,0.75) {$X$};
+            \node[right] at (4.4,0.75) {$Y$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+Equivalently, the output is $\vec{y} = \vec{x} + \vec{e}$ in $\mathbb{F}_2^n$, where the components of the error pattern $\vec{e}$ are independent and equal to $1$ with probability $\epsilon$. Since $\vec{e}$ has $w(\vec{e})$ ones and $n - w(\vec{e})$ zeros, its probability is:
+\[
+    P(\vec{e}) = \epsilon^{w(\vec{e})} (1 - \epsilon)^{n - w(\vec{e})} = (1 - \epsilon)^n \left(\frac{\epsilon}{1 - \epsilon}\right)^{w(\vec{e})}
+\]
+We assume that $\epsilon < \frac{1}{2}$. Then $\frac{\epsilon}{1 - \epsilon} < 1$, and the probability of an error pattern decreases when its weight increases.
+
+\begin{eg}
+    For $n = 7$, the probability of $\vec{e} = 0100101$ is $\epsilon^3 (1 - \epsilon)^4$.
+\end{eg}
+
+\subsection{Probability of Correct Decoding}
+\begin{theorem}
+    Consider a coset decoder with the coset leaders $\vec{t_0} = \vec{0}, \vec{t_1}, \ldots, \vec{t_{L-1}}$ for a binary linear code used over a BSC($\epsilon$). For every transmitted codeword, the probability of correct decoding is:
+    \[
+        P_C = \sum_{j=0}^{L-1} \epsilon^{w(\vec{t_j})} (1 - \epsilon)^{n - w(\vec{t_j})}
+    \]
+\end{theorem}
+\begin{proof}
+    Suppose that $\vec{c_i}$ is transmitted. The decision is correct if and only if $\vec{y} \in \mathcal{D}_i$, i.e. $\vec{c_i} + \vec{e} \in \vec{c_i} + \mathcal{D}_0$. This is equivalent to $\vec{e} \in \mathcal{D}_0$, which does not depend on $\vec{c_i}$. Since the elements of $\mathcal{D}_0$ are the coset leaders, we obtain:
+    \[
+        P_C = P(\vec{e} \in \mathcal{D}_0) = \sum_{\vec{e} \in \mathcal{D}_0} P(\vec{e}) = \sum_{j=0}^{L-1} \epsilon^{w(\vec{t_j})} (1 - \epsilon)^{n - w(\vec{t_j})}
+    \]
+\end{proof}
+We cannot choose the cosets, but we can choose the leader of each one. Every term of the sum only depends on the weight of one coset leader, and it is the largest when this weight is the smallest. Hence, the probability of error $P_E = 1 - P_C$ is minimal if each coset leader has the minimum weight in its coset. In this case, the decoder is also a minimum-distance decoder. \\
+The same idea works for non-binary channels, as long as the probability of an error pattern decreases with its weight.
+
+\begin{eg}
+    For the $(6, 3)$ code of the previous example, there is one coset leader of weight $0$, there are six of weight $1$ and one of weight $2$. Hence:
+    \[
+        P_C = (1 - \epsilon)^6 + 6 \epsilon (1 - \epsilon)^5 + \epsilon^2 (1 - \epsilon)^4
+    \]
+    For $\epsilon = 0.1$, we obtain $P_C \approx 0.8923$. For comparison, the probability that there is no error at all in the $6$ bits is $(1 - \epsilon)^6 \approx 0.531$.
+\end{eg}
