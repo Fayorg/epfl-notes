@@ -1,0 +1,120 @@
+\chapter{Reed-Solomon Codes}
+The Reed-Solomon codes were invented by Irving Reed and Gustave Solomon in 1960. They are linear, they are MDS, their parameters are flexible, and there are efficient algorithms to decode them. They are used in CDs, DVDs, QR codes, digital television, modems and deep space communication. Their construction is based on polynomials.
+
+\section{Polynomials over Finite Fields}
+
+\subsection{Definition}
+\begin{definition}[Polynomial over a Finite Field]
+    Let $\mathbb{F}$ be a finite field and let $\vec{u} = (u_1, \ldots, u_k) \in \mathbb{F}^k$. We associate to $\vec{u}$ the polynomial:
+    \[
+        P_{\vec{u}}(x) = u_1 + u_2 x + u_3 x^2 + \ldots + u_k x^{k-1}
+    \]
+    It can be evaluated at any $x \in \mathbb{F}$. Its degree is the highest exponent whose coefficient is not zero. By convention, the zero polynomial has degree $-\infty$.
+\end{definition}
+
+\begin{eg}
+    Over $\mathbb{F}_5$, the vector $\vec{u} = (2, 4, 3)$ gives the polynomial $P_{\vec{u}}(x) = 2 + 4x + 3x^2$ of degree $2$. For $x = 2$, we have:
+    \[
+        P_{\vec{u}}(2) = 2 + 4 \cdot 2 + 3 \cdot 2^2 = 2 + 3 + 2 = 2
+    \]
+\end{eg}
+
+\begin{eg}
+    The polynomial $P(x) = 3x$ has degree $1$, $P(x) = 3$ has degree $0$ and $P(x) = 0$ has degree $-\infty$.
+\end{eg}
+
+\subsection{Lagrange's Interpolation}
+Suppose that we have $k$ points $(a_i, y_i) \in \mathbb{F}^2$, where the $a_i$ are all different. Is there a polynomial of degree at most $k - 1$ that goes through all of them?
+
+\begin{theorem}[Lagrange's Interpolation]
+    Let $a_1, \ldots, a_k \in \mathbb{F}$ be distinct and let $y_1, \ldots, y_k \in \mathbb{F}$. There exists a polynomial $P(x)$ over $\mathbb{F}$ of degree at most $k - 1$ such that $P(a_i) = y_i$ for all $i$. It is given by:
+    \[
+        P(x) = \sum_{i=1}^{k} y_i Q_i(x) \quad \text{with} \quad Q_i(x) = \prod_{j \neq i} \frac{x - a_j}{a_i - a_j}
+    \]
+\end{theorem}
+\begin{proof}
+    Since the $a_i$ are distinct, the denominators are not zero and $Q_i(x)$ is well-defined. It is a product of $k - 1$ factors of degree $1$, so its degree is $k - 1$. Moreover, we have:
+    \[
+        Q_i(a_i) = \prod_{j \neq i} \frac{a_i - a_j}{a_i - a_j} = 1
+    \]
+    For $l \neq i$, one of the factors of $Q_i(a_l)$ is $a_l - a_l = 0$, so $Q_i(a_l) = 0$. Therefore, only one term of the sum is not zero in $P(a_l)$, and we obtain $P(a_l) = y_l Q_l(a_l) = y_l$.
+\end{proof}
+
+\begin{eg}
+    For $k = 3$, the first polynomial is:
+    \[
+        Q_1(x) = \frac{(x - a_2)(x - a_3)}{(a_1 - a_2)(a_1 - a_3)}
+    \]
+    It is equal to $1$ at $a_1$ and to $0$ at $a_2$ and $a_3$.
+\end{eg}
+
+\begin{eg}
+    Over $\mathbb{F}_5$, let's find the polynomial of degree at most $2$ that goes through the points $(2, 3)$, $(1, 0)$ and $(0, 4)$. Since $y_2 = 0$, we do not need $Q_2(x)$. We use that $2^{-1} = 3$ in $\mathbb{F}_5$:
+    \begin{align*}
+        Q_1(x) &= \frac{(x - 1)(x - 0)}{(2 - 1)(2 - 0)} = \frac{x(x - 1)}{2} = 3x(x - 1) \\
+        Q_3(x) &= \frac{(x - 2)(x - 1)}{(0 - 2)(0 - 1)} = \frac{(x - 2)(x - 1)}{2} = 3(x - 2)(x - 1)
+    \end{align*}
+    Therefore, we have:
+    \begin{align*}
+        P(x) &= 3 Q_1(x) + 4 Q_3(x) \\
+        &= 9x(x - 1) + 12(x - 2)(x - 1) \\
+        &= 4x^2 - 4x + 2x^2 - 6x + 4 \\
+        &= x^2 + 4
+    \end{align*}
+    We can verify that $P(2) = 8 = 3$, $P(1) = 5 = 0$ and $P(0) = 4$.
+\end{eg}
+
+\subsection{Roots of Polynomials}
+\begin{definition}[Root]
+    Let $P(x)$ be a polynomial over a field $\mathbb{F}$. The roots of $P(x)$ are the elements $b \in \mathbb{F}$ such that $P(b) = 0$.
+\end{definition}
+
+\begin{eg}
+    Over $\R$, the polynomial $P(x) = ax + b$ with $a \neq 0$ has one root. The polynomial $P(x) = ax^2 + bx + c$ with $a \neq 0$ has $0$, $1$ or $2$ roots, depending on the sign of $b^2 - 4ac$. A polynomial of degree $3$ has $1$, $2$ or $3$ roots.
+    \begin{center}
+        \begin{tikzpicture}[scale=0.75]
+            \draw[->] (-1.6,0) -- (1.8,0) node[right] {$x$};
+            \draw[->] (0,-1.4) -- (0,2) node[right] {$P(x)$};
+            \draw[primary, thick, domain=-1.5:1.5, samples=40, smooth] plot (\x,{0.6*\x*\x+0.5});
+            \node at (0,-1.9) {$b^2 - 4ac < 0$};
+            \begin{scope}[xshift=5.2cm]
+                \draw[->] (-1.6,0) -- (1.8,0) node[right] {$x$};
+                \draw[->] (0,-1.4) -- (0,2) node[right] {$P(x)$};
+                \draw[primary, thick, domain=-1.5:1.5, samples=40, smooth] plot (\x,{0.8*\x*\x});
+                \node at (0,-1.9) {$b^2 - 4ac = 0$};
+            \end{scope}
+            \begin{scope}[xshift=10.4cm]
+                \draw[->] (-1.6,0) -- (1.8,0) node[right] {$x$};
+                \draw[->] (0,-1.4) -- (0,2) node[right] {$P(x)$};
+                \draw[primary, thick, domain=-1.5:1.5, samples=40, smooth] plot (\x,{1.2*\x*\x-1});
+                \node at (0,-1.9) {$b^2 - 4ac > 0$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{eg}
+    Over a finite field, we can find the roots by trying all the elements. In $\mathbb{F}_5$, we have:
+    \[
+        \begin{array}{c|ccccc}
+            x & 0 & 1 & 2 & 3 & 4 \\
+            \hline
+            x^2 + x + 1 & 1 & 3 & 2 & 3 & 1 \\
+            x^2 - 3x + 2 & 2 & 0 & 0 & 2 & 1
+        \end{array}
+    \]
+    Hence $x^2 + x + 1$ has no root, and the roots of $x^2 - 3x + 2$ are $1$ and $2$.
+\end{eg}
+
+\begin{theorem}[Fundamental Theorem of Algebra]
+    Let $P(x)$ be a polynomial of degree at most $k - 1$ over a field. If $P(x)$ is not the zero polynomial, then it has at most $k - 1$ distinct roots.
+\end{theorem}
+\begin{proof}
+    We prove the contrapositive for a finite field $\mathbb{F}$. Suppose that $P(x)$ has at least $k$ distinct roots $a_1, \ldots, a_k$. Let's show that $P(x)$ is the zero polynomial. Consider the map:
+    \[
+        \psi: \mathbb{F}^k \to \mathbb{F}^k, \quad \vec{u} \mapsto (P_{\vec{u}}(a_1), \ldots, P_{\vec{u}}(a_k))
+    \]
+    By Lagrange's interpolation, for every $(y_1, \ldots, y_k) \in \mathbb{F}^k$, there exists a $\vec{u} \in \mathbb{F}^k$ such that $P_{\vec{u}}(a_i) = y_i$ for all $i$. Hence $\psi$ is onto. Since the domain and the codomain have the same finite cardinality, by the Pigeonhole Principle, $\psi$ is a bijection. \\
+    Therefore, there is only one $\vec{u} \in \mathbb{F}^k$ such that $a_1, \ldots, a_k$ are roots of $P_{\vec{u}}(x)$. This is $\vec{u} = \vec{0}$, which corresponds to the zero polynomial.
+\end{proof}
+Remark that this proof also shows that the polynomial of degree at most $k - 1$ given by Lagrange's interpolation is unique.
