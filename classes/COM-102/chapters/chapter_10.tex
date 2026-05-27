@@ -118,3 +118,126 @@ Suppose that we have $k$ points $(a_i, y_i) \in \mathbb{F}^2$, where the $a_i$ a
     Therefore, there is only one $\vec{u} \in \mathbb{F}^k$ such that $a_1, \ldots, a_k$ are roots of $P_{\vec{u}}(x)$. This is $\vec{u} = \vec{0}$, which corresponds to the zero polynomial.
 \end{proof}
 Remark that this proof also shows that the polynomial of degree at most $k - 1$ given by Lagrange's interpolation is unique.
+
+\section{Reed-Solomon Codes}
+
+\subsection{Construction}
+\begin{definition}[Reed-Solomon Code]
+    Let $\mathbb{F}$ be a finite field with $q$ elements and let $0 < k \leq n \leq q$. Choose $n$ distinct elements $a_1, \ldots, a_n \in \mathbb{F}$. The Reed-Solomon code with these parameters is the block code of length $n$ over $\mathbb{F}$ defined by the encoding map:
+    \[
+        \mathbb{F}^k \to \mathbb{F}^n, \quad \vec{u} \mapsto \vec{c} = (P_{\vec{u}}(a_1), P_{\vec{u}}(a_2), \ldots, P_{\vec{u}}(a_n))
+    \]
+\end{definition}
+The condition $n \leq q$ is necessary, since otherwise we cannot find $n$ distinct elements in $\mathbb{F}$. Hence long codes need large fields.
+
+\begin{eg}
+    Let $k = 2$, $n = 3$ and $q = 3$. Over $\mathbb{F}_3$, we take $(a_1, a_2, a_3) = (0, 1, 2)$. There are $3^2 = 9$ codewords:
+    \[
+        \begin{array}{ccc|ccc|ccc}
+            \vec{u} & P_{\vec{u}}(x) & \vec{c} & \vec{u} & P_{\vec{u}}(x) & \vec{c} & \vec{u} & P_{\vec{u}}(x) & \vec{c} \\
+            \hline
+            00 & 0 & 000 & 10 & 1 & 111 & 20 & 2 & 222 \\
+            01 & x & 012 & 11 & 1 + x & 120 & 21 & 2 + x & 201 \\
+            02 & 2x & 021 & 12 & 1 + 2x & 102 & 22 & 2 + 2x & 210
+        \end{array}
+    \]
+    We can see that the smallest weight of a non-zero codeword is $2$.
+\end{eg}
+
+\subsection{Properties}
+\begin{theorem}
+    A Reed-Solomon code with the parameters $n$ and $k$ is a linear $(n, k)$ code. Its minimum distance is:
+    \[
+        d_{\min} = n - k + 1
+    \]
+    In particular, it is an MDS code.
+\end{theorem}
+\begin{proof}
+    Let's first show that the code is linear. Let $\vec{u}, \vec{v} \in \mathbb{F}^k$ and $\alpha, \beta \in \mathbb{F}$. We have:
+    \begin{align*}
+        P_{\alpha \vec{u} + \beta \vec{v}}(x) &= (\alpha u_1 + \beta v_1) + (\alpha u_2 + \beta v_2) x + \ldots + (\alpha u_k + \beta v_k) x^{k-1} \\
+        &= \alpha P_{\vec{u}}(x) + \beta P_{\vec{v}}(x)
+    \end{align*}
+    Hence if $\vec{u} \mapsto \vec{c}$ and $\vec{v} \mapsto \vec{d}$, then $\alpha \vec{u} + \beta \vec{v} \mapsto \alpha \vec{c} + \beta \vec{d}$. Therefore, every linear combination of codewords is a codeword. \\
+    Let's now show that the dimension is $k$, i.e. that the code has $q^k$ codewords. It is enough to show that the encoding map is one-to-one. Suppose that $\vec{u}$ and $\vec{v}$ are mapped to the same codeword. Then the polynomial $P_{\vec{u}}(x) - P_{\vec{v}}(x)$ has degree at most $k - 1$ and it has the $n$ roots $a_1, \ldots, a_n$. Since $n > k - 1$, it is the zero polynomial by the Fundamental Theorem of Algebra. Thus $\vec{u} = \vec{v}$. \\
+    Finally, let's find the minimum distance. Since the code is linear, $d_{\min}$ is the smallest weight of a non-zero codeword. Let $\vec{u} \neq \vec{0}$. The polynomial $P_{\vec{u}}(x)$ is not zero, so it has at most $k - 1$ roots. Hence at most $k - 1$ components of $\vec{c}$ are zero, and we have:
+    \[
+        w(\vec{c}) \geq n - (k - 1) = n - k + 1
+    \]
+    Therefore, $d_{\min} \geq n - k + 1$. By the Singleton bound, we also have $d_{\min} \leq n - k + 1$. Hence $d_{\min} = n - k + 1$.
+\end{proof}
+
+\subsection{Generator and Parity-Check Matrices}
+As for every linear code, any list of $k$ linearly independent codewords gives a generator matrix. How can we find the one that corresponds to the encoding map that defines the code? The $i$-th row of $G$ is the codeword of the information vector $\vec{u}$ that has a $1$ at position $i$ and $0$ elsewhere, whose polynomial is $P_{\vec{u}}(x) = x^{i-1}$. We obtain:
+\[
+    G = \begin{bmatrix}
+        1 & 1 & 1 & \ldots & 1 \\
+        a_1 & a_2 & a_3 & \ldots & a_n \\
+        a_1^2 & a_2^2 & a_3^2 & \ldots & a_n^2 \\
+        \vdots & \vdots & \vdots & \ddots & \vdots \\
+        a_1^{k-1} & a_2^{k-1} & a_3^{k-1} & \ldots & a_n^{k-1}
+    \end{bmatrix}
+\]
+The following theorem proves that the rows are linearly independent.
+
+\begin{theorem}
+    A linear and one-to-one encoding map sends linearly independent information vectors to linearly independent codewords.
+\end{theorem}
+\begin{proof}
+    Let $\vec{u_1}, \ldots, \vec{u_k}$ be linearly independent information vectors, and let $\vec{c_1}, \ldots, \vec{c_k}$ be the corresponding codewords. Suppose that $\sum_{i=1}^{k} \lambda_i \vec{c_i} = \vec{0}$. By linearity, this is the codeword of the information vector $\sum_{i=1}^{k} \lambda_i \vec{u_i}$. Since $\vec{0}$ is also mapped to the codeword $\vec{0}$ and the map is one-to-one, we have:
+    \[
+        \sum_{i=1}^{k} \lambda_i \vec{u_i} = \vec{0}
+    \]
+    By the linear independence of the information vectors, $\lambda_i = 0$ for all $i$. Therefore, the codewords are linearly independent.
+\end{proof}
+
+\begin{eg}
+    For the $(3, 2)$ code over $\mathbb{F}_3$ of the previous example, the generator matrix of the encoding map is:
+    \[
+        G = \begin{bmatrix}
+            1 & 1 & 1 \\
+            0 & 1 & 2
+        \end{bmatrix}
+    \]
+    There are $(3^2 - 1)(3^2 - 3) = 48$ generator matrices for this code. For example, the codewords $102$ and $012$ give the systematic form:
+    \[
+        G_s = \begin{bmatrix}
+            1 & 0 & 2 \\
+            0 & 1 & 2
+        \end{bmatrix}
+        \Implies
+        H = \begin{bmatrix} -2 & -2 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 1 & 1 \end{bmatrix}
+    \]
+    Hence the codewords are the vectors of $\mathbb{F}_3^3$ such that $c_1 + c_2 + c_3 = 0$. We can verify it with the table of the codewords.
+\end{eg}
+
+\subsection{Correction of Erasures}
+Since $d_{\min} = n - k + 1$, a Reed-Solomon code corrects all the erasures of weight $p \leq n - k$. In other words, any $k$ symbols of the codeword are enough to recover the whole codeword. This is easy to understand with polynomials. The symbols that are not erased give at least $k$ points of $P_{\vec{u}}(x)$, and there is only one polynomial of degree at most $k - 1$ that goes through them. We can find it with Lagrange's interpolation.
+
+\begin{eg}
+    With $n = 7$ and $k = 3$, we have $d_{\min} = 5$. Hence the decoder can correct $4$ erasures, for example if it receives $\vec{y} = (c_1, {?}, c_3, c_4, {?}, {?}, {?})$.
+\end{eg}
+
+\begin{eg}
+    Consider the code over $\mathbb{F}_{13}$ with $n = 4$, $k = 2$ and $(a_1, a_2, a_3, a_4) = (0, 1, 2, 3)$. Suppose that we receive $\vec{y} = ({?}, 2, {?}, 6)$. We are looking for a polynomial of degree at most $1$ such that $P_{\vec{u}}(1) = 2$ and $P_{\vec{u}}(3) = 6$. By Lagrange's interpolation, we have:
+    \begin{align*}
+        P_{\vec{u}}(x) &= 2 \cdot \frac{x - 3}{1 - 3} + 6 \cdot \frac{x - 1}{3 - 1} \\
+        &= -(x - 3) + 3(x - 1) \\
+        &= 2x
+    \end{align*}
+    The information vector is $\hat{u} = (0, 2)$, and the codeword is:
+    \[
+        \hat{c} = (P_{\vec{u}}(0), P_{\vec{u}}(1), P_{\vec{u}}(2), P_{\vec{u}}(3)) = (0, 2, 4, 6)
+    \]
+\end{eg}
+
+\subsection{Application to CDs}
+\begin{eg}
+    The CDs use two Reed-Solomon codes one after the other. Each byte of the source is seen as an element of $\mathbb{F}_{2^8}$.
+    \begin{citemize}
+        \item The source symbols are encoded with a $(28, 24)$ Reed-Solomon code over $\mathbb{F}_{2^8}$.
+        \item The symbols of a sequence of many codewords are interleaved, i.e. their order is changed.
+        \item The result is encoded with a $(32, 28)$ Reed-Solomon code over $\mathbb{F}_{2^8}$.
+    \end{citemize}
+    Both codes have $d_{\min} = 5$, which is small. However, a scratch on the disk creates a long burst of errors, and the interleaving distributes these errors among many codewords. Each codeword then only has a few errors, which can be corrected. In the end, bursts of up to about $4000$ bits can be corrected, which corresponds to roughly $2.5$ mm of the track.
+\end{eg}
