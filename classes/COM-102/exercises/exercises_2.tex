@@ -1,0 +1,250 @@
+\begin{exercise}[Week 3 Assignment, Exercise 3]
+    Paolo has a jar with $300$ fair coins and $100$ rigged coins that land on heads with probability $\frac{2}{3}$. He draws a random coin from the jar and throws it twice. Let $S_0 \in \{F, R\}$ be the type of the coin (fair or rigged), and let $S = (S_1, S_2)$ be the outcomes of the two throws, with $S_1, S_2 \in \{H, T\}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute $H(S_0)$, $H(S_1)$, $H(S_2)$ and $H(S)$. Are $S_1$ and $S_2$ independent?
+        \item Compute $H(S_1 \mid S_0)$, $H(S_2 \mid S_0)$ and $H(S \mid S_0)$.
+        \item Compute $H(S_0, S_1, S_2)$ and $H(S_0 \mid S)$ with the chain rule.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We have $P_{S_0}(F) = \frac{3}{4}$ and $P_{S_0}(R) = \frac{1}{4}$, so $H(S_0) = h\left(\frac{1}{4}\right) \approx 0.8113$ bits. By the law of total probability, we have:
+        \[
+            P_{S_1}(H) = \frac{1}{2} \cdot \frac{3}{4} + \frac{2}{3} \cdot \frac{1}{4} = \frac{13}{24}
+        \]
+        The distribution of $S_2$ is the same. Hence $H(S_1) = H(S_2) = h\left(\frac{13}{24}\right) \approx 0.9950$ bits. When the coin is known, the two throws are independent. Thus, we have:
+        \begin{align*}
+            P_S(H, H) &= \frac{1}{4} \cdot \frac{3}{4} + \frac{4}{9} \cdot \frac{1}{4} = \frac{43}{144} \\
+            P_S(H, T) = P_S(T, H) &= \frac{1}{4} \cdot \frac{3}{4} + \frac{2}{9} \cdot \frac{1}{4} = \frac{35}{144} \\
+            P_S(T, T) &= \frac{1}{4} \cdot \frac{3}{4} + \frac{1}{9} \cdot \frac{1}{4} = \frac{31}{144}
+        \end{align*}
+        This gives $H(S) \approx 1.9897$ bits. Since $H(S) < H(S_1) + H(S_2)$, the random variables $S_1$ and $S_2$ are not independent.
+        \item By the definition of the conditional entropy, we have:
+        \begin{align*}
+            H(S_1 \mid S_0) = H(S_2 \mid S_0) &= \frac{3}{4} \cdot 1 + \frac{1}{4} \cdot h\left(\frac{1}{3}\right) \approx 0.9796 \text{ bits} \\
+            H(S \mid S_0) &= \frac{3}{4} \cdot 2 + \frac{1}{4} \cdot 2h\left(\frac{1}{3}\right) \approx 1.9591 \text{ bits}
+        \end{align*}
+        These values are smaller than the ones of the first question, since conditioning reduces entropy. Remark that $H(S \mid S_0) = H(S_1 \mid S_0) + H(S_2 \mid S_0)$, because the throws are independent when $S_0$ is known.
+        \item By the chain rule, we have:
+        \begin{align*}
+            H(S_0, S_1, S_2) &= H(S_0) + H(S \mid S_0) \approx 0.8113 + 1.9591 = 2.7704 \text{ bits} \\
+            H(S_0 \mid S) &= H(S_0, S_1, S_2) - H(S) \approx 2.7704 - 1.9897 = 0.7807 \text{ bits}
+        \end{align*}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 3 Assignment, Exercise 4]
+    Let $X$ be a random variable over $\{-3, -2, -1, 0, 1, 2, 3\}$ with $P_X(0) = \frac{1}{2}$ and $P_X(x) = \frac{1}{12}$ for $x \neq 0$. Let $Y = 2X + 2$ and $Z = X^2$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute $H(X)$.
+        \item Compute $H(Y)$, $H(Y \mid X)$, $H(X \mid Y)$ and $H(X, Y)$.
+        \item Compute $H(Z)$, $H(Z \mid X)$, $H(X \mid Z)$ and $H(X, Z)$.
+        \item What can we say about $H(f(X))$ for a deterministic function $f$?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item By definition, we have:
+        \[
+            H(X) = \frac{1}{2} \log_2 2 + 6 \cdot \frac{1}{12} \log_2 12 = \frac{1}{2} \log_2 24 \approx 2.292 \text{ bits}
+        \]
+        \item The function $f(x) = 2x + 2$ is a bijection between the values of $X$ and the values of $Y$, so the probabilities are the same. Hence $H(Y) = H(X)$. If we know $X$, then we know $Y$, and conversely. Therefore, we have:
+        \[
+            H(Y \mid X) = 0, \quad H(X \mid Y) = 0, \quad H(X, Y) = H(X) + H(Y \mid X) = H(X)
+        \]
+        \item Here, the function is not a bijection, since $x$ and $-x$ have the same image. We have $P_Z(0) = \frac{1}{2}$ and $P_Z(1) = P_Z(4) = P_Z(9) = \frac{1}{6}$. Hence:
+        \[
+            H(Z) = \frac{1}{2} \log_2 2 + 3 \cdot \frac{1}{6} \log_2 6 = \frac{1}{2} \log_2 12 \approx 1.792 \text{ bits}
+        \]
+        If we know $X$, then we know $Z$, so $H(Z \mid X) = 0$ and $H(X, Z) = H(X)$. On the other hand, if $Z = z \neq 0$, then $X$ is uniformly distributed over $\{-\sqrt{z}, \sqrt{z}\}$. Therefore, we have:
+        \[
+            H(X \mid Z) = \frac{1}{2} \cdot 0 + 3 \cdot \frac{1}{6} \cdot 1 = \frac{1}{2} \text{ bit}
+        \]
+        We can verify that $H(Z) + H(X \mid Z) = \frac{1}{2} \log_2 12 + \frac{1}{2} \log_2 2 = \frac{1}{2} \log_2 24 = H(X, Z)$.
+        \item We always have $H(f(X) \mid X) = 0$. By the chain rule, we obtain:
+        \[
+            H(X) = H(X, f(X)) = H(f(X)) + H(X \mid f(X)) \geq H(f(X))
+        \]
+        There is equality if and only if $H(X \mid f(X)) = 0$, i.e. if $f$ is one-to-one on the values of $X$ that have a non-zero probability.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Exercise 1]
+    Consider a source $S$ that produces independent symbols of $\{a, b\}$ with $P(a) = 0.2$ and $P(b) = 0.8$. For $n = 1, 2, 3$, compute the average number of bits per source symbol of a binary Huffman code that encodes blocks of $n$ symbols. Compare it to $H(S)$.
+
+    \Answer
+    The entropy of one symbol is $H(S) = h(0.2) \approx 0.7219$ bits. Since the symbols are independent, $H(S_1, \ldots, S_n) = nH(S)$. \\
+    For $n = 1$, the Huffman code is $a \mapsto 0$ and $b \mapsto 1$, so the average length is $1$ bit per symbol. \\
+    For $n = 2$, we obtain the following code:
+    \[
+        \begin{array}{c|cccc}
+            \text{Block} & aa & ab & ba & bb \\
+            \hline
+            \text{Probability} & 0.04 & 0.16 & 0.16 & 0.64 \\
+            \text{Codeword} & 000 & 001 & 01 & 1
+        \end{array}
+    \]
+    The average length is $3 \cdot 0.04 + 3 \cdot 0.16 + 2 \cdot 0.16 + 1 \cdot 0.64 = 1.56$ bits per block, i.e. $0.78$ bits per symbol. \\
+    For $n = 3$, we obtain:
+    \[
+        \begin{array}{c|cccccccc}
+            \text{Block} & aaa & aab & aba & baa & abb & bab & bba & bbb \\
+            \hline
+            \text{Probability} & 0.008 & 0.032 & 0.032 & 0.032 & 0.128 & 0.128 & 0.128 & 0.512 \\
+            \text{Codeword} & 00000 & 00001 & 00010 & 00011 & 001 & 010 & 011 & 1
+        \end{array}
+    \]
+    The average length is $5 \cdot 0.008 + 3 \cdot 5 \cdot 0.032 + 3 \cdot 3 \cdot 0.128 + 0.512 = 2.184$ bits per block, i.e. $0.728$ bits per symbol. This is already very close to $H(S)$.
+    \begin{center}
+        \begin{tikzpicture}[xscale=1.6, yscale=9]
+            \draw[->] (0.5,0.68) -- (3.6,0.68) node[right] {$n$};
+            \draw[->] (0.5,0.68) -- (0.5,1.04) node[above] {Bits per symbol};
+            \foreach \x in {1,2,3} \draw (\x,0.675) -- (\x,0.685) node[below=4pt] {$\x$};
+            \foreach \y in {0.8,0.9,1.0} \draw (0.46,\y) -- (0.54,\y) node[left=6pt] {$\y$};
+            \draw[secondary, dashed] (0.5,0.7219) -- (3.5,0.7219) node[right] {$H(S)$};
+            \draw[primary, thick] (1,1) -- (2,0.78) -- (3,0.728);
+            \foreach \x/\y in {1/1,2/0.78,3/0.728} \node[circle, fill=primary, inner sep=1.5pt] at (\x,\y) {};
+        \end{tikzpicture}
+    \end{center}
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Exercise 2]
+    Let $X$ and $Y$ be two independent random variables over $\{0, 1, \ldots, m - 1\}$, and let $Z = (X + Y) \text{ mod } m$. Suppose that $X$ is uniformly distributed. Find the distribution of $Z$, $H(Z)$ and $H(Z \mid Y)$. What can we conclude?
+
+    \Answer
+    For every $z \in \{0, 1, \ldots, m-1\}$, we have:
+    \begin{align*}
+        P_Z(z) &= \sum_{y=0}^{m-1} P(X = (z - y) \text{ mod } m, Y = y) \\
+        &= \sum_{y=0}^{m-1} P_X((z - y) \text{ mod } m) P_Y(y) = \frac{1}{m} \sum_{y=0}^{m-1} P_Y(y) = \frac{1}{m}
+    \end{align*}
+    Hence $Z$ is uniformly distributed, whatever the distribution of $Y$ is, and $H(Z) = \log_2 m$. \\
+    When $Y = y$ is known, $Z = (X + y) \text{ mod } m$ is also uniformly distributed, since we only permute the values of $X$. Therefore, $H(Z \mid Y) = \log_2 m = H(Z)$, which means that $Z$ and $Y$ are independent.
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Exercise 3]
+    In this exercise, we compute the derivative of the cross-entropy loss with two labels. Let:
+    \[
+        L(P, Q_\theta) = -P(0) \ln Q_\theta(0) - P(1) \ln Q_\theta(1)
+    \]
+    Here, $Q_\theta(0) = \frac{e^{z_0}}{e^{z_0} + e^{z_1}}$ and $Q_\theta(1) = \frac{e^{z_1}}{e^{z_0} + e^{z_1}}$, with $z_0 = w_0 x + b_0$ and $z_1 = w_1 x + b_1$. Show that:
+    \[
+        \frac{d}{dw_0} L(P, Q_\theta) = \left(Q_\theta(0) - P(0)\right) x
+    \]
+
+    \Answer
+    Since $z_1$ does not depend on $w_0$ and $\frac{dz_0}{dw_0} = x$, the chain rule for derivatives gives:
+    \begin{align*}
+        \frac{d}{dw_0} Q_\theta(0) &= \frac{e^{z_0}(e^{z_0} + e^{z_1}) - e^{z_0}e^{z_0}}{(e^{z_0} + e^{z_1})^2} \cdot \frac{dz_0}{dw_0} = Q_\theta(0) Q_\theta(1) x \\
+        \frac{d}{dw_0} Q_\theta(1) &= -\frac{e^{z_1} e^{z_0}}{(e^{z_0} + e^{z_1})^2} \cdot \frac{dz_0}{dw_0} = -Q_\theta(0) Q_\theta(1) x
+    \end{align*}
+    Therefore, we have:
+    \begin{align*}
+        \frac{d}{dw_0} L(P, Q_\theta) &= -\frac{P(0)}{Q_\theta(0)} \cdot \frac{d}{dw_0} Q_\theta(0) - \frac{P(1)}{Q_\theta(1)} \cdot \frac{d}{dw_0} Q_\theta(1) \\
+        &= -P(0) Q_\theta(1) x + P(1) Q_\theta(0) x \\
+        &= -P(0) (1 - Q_\theta(0)) x + (1 - P(0)) Q_\theta(0) x \\
+        &= \left(Q_\theta(0) - P(0)\right) x
+    \end{align*}
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Exercise 4]
+    Consider a source with symbols in $\{0, 1\}$. The first symbol $S_0$ is $0$ with probability $\frac{5}{7}$. For $n \geq 0$, the next symbol only depends on the previous one:
+    \[
+        P_{S_{n+1} \mid S_n}(1 \mid 0) = \frac{3}{4} \quad \text{and} \quad P_{S_{n+1} \mid S_n}(1 \mid 1) = 0
+    \]
+    \begin{enumerate}[label=(\alph*)]
+        \item Calculate $H(S_{n+1} \mid S_n = 0)$ and $H(S_{n+1} \mid S_n = 1)$.
+        \item Prove by induction that $P_{S_n}(0) = \frac{1}{7}\left(4 + \left(-\frac{3}{4}\right)^n\right)$ for all $n \geq 0$.
+        \item Calculate $H(S_{n+1} \mid S_0, \ldots, S_n)$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item If $S_n = 0$, the next symbol is $1$ with probability $\frac{3}{4}$. If $S_n = 1$, the next symbol is always $0$. Hence:
+        \[
+            H(S_{n+1} \mid S_n = 0) = h\left(\frac{3}{4}\right) \approx 0.811 \text{ bits} \quad \text{and} \quad H(S_{n+1} \mid S_n = 1) = 0
+        \]
+        \item For $n = 0$, the formula gives $\frac{1}{7}(4 + 1) = \frac{5}{7}$, which is correct. Suppose now that it is true for $n$. By the law of total probability, we have:
+        \begin{align*}
+            P_{S_{n+1}}(0) &= \frac{1}{4} P_{S_n}(0) + 1 \cdot (1 - P_{S_n}(0)) = 1 - \frac{3}{4} P_{S_n}(0) \\
+            &= 1 - \frac{3}{4} \cdot \frac{1}{7}\left(4 + \left(-\frac{3}{4}\right)^n\right) = \frac{4}{7} + \frac{1}{7}\left(-\frac{3}{4}\right)^{n+1} \\
+            &= \frac{1}{7}\left(4 + \left(-\frac{3}{4}\right)^{n+1}\right)
+        \end{align*}
+        Hence the formula is true for $n + 1$, and by induction for all $n \geq 0$.
+        \item Since $S_{n+1}$ only depends on $S_n$, we have $H(S_{n+1} \mid S_0, \ldots, S_n) = H(S_{n+1} \mid S_n)$. By the definition of the conditional entropy, we obtain:
+        \begin{align*}
+            H(S_{n+1} \mid S_n) &= P_{S_n}(0) H(S_{n+1} \mid S_n = 0) + P_{S_n}(1) H(S_{n+1} \mid S_n = 1) \\
+            &= \frac{1}{7}\left(4 + \left(-\frac{3}{4}\right)^n\right) h\left(\frac{3}{4}\right)
+        \end{align*}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Quiz 1, Question 3]
+    We select one box uniformly at random among three boxes and we fill it with $1$. We fill each of the two other boxes with $0$ or $1$, independently and uniformly at random. Let $X_i$ be the value in the box $i$. Compute $H(X_1, X_2, X_3)$.
+
+    \Answer
+    Let $N$ be the number of $1$s in the three boxes. One box always contains a $1$ and the two others are uniform, so we have:
+    \[
+        P_N(1) = \frac{1}{4}, \quad P_N(2) = \frac{1}{2}, \quad P_N(3) = \frac{1}{4} \quad \Implies \quad H(N) = \frac{3}{2} \text{ bits}
+    \]
+    Since $N$ is a function of $(X_1, X_2, X_3)$, we have $H(N \mid X_1, X_2, X_3) = 0$. The chain rule, applied in two different orders, gives:
+    \[
+        H(X_1, X_2, X_3) = H(N) + H(X_1, X_2, X_3 \mid N)
+    \]
+    By symmetry, all the sequences with the same number of $1$s have the same probability. There are three sequences for $N = 1$, three for $N = 2$ and one for $N = 3$. Therefore, we have:
+    \[
+        H(X_1, X_2, X_3) = \frac{3}{2} + \frac{1}{4} \log_2 3 + \frac{1}{2} \log_2 3 + \frac{1}{4} \cdot 0 = \frac{3}{2} + \frac{3}{4} \log_2 3 \approx 2.689 \text{ bits}
+    \]
+\end{exercise}
+
+\begin{exercise}[Quiz 2, Question 3]
+    Let $X_1, X_2, \ldots$ be independent binary random variables with $P_{X_i}(1) = \frac{1}{4}$. Let $Y_1$ be a uniform binary random variable, independent of the $X_i$, and let $Y_i = Y_{i-1} \oplus X_{i-1}$ for $i \geq 2$. Compute $H(Y_1, \ldots, Y_n)$.
+
+    \Answer
+    The value of $Y_i$ only depends on $Y_{i-1}$ and on $X_{i-1}$, which is independent of $Y_1, \ldots, Y_{i-1}$. Hence $H(Y_i \mid Y_1, \ldots, Y_{i-1}) = H(Y_i \mid Y_{i-1})$. When $Y_{i-1} = y$ is known, $Y_i = y \oplus X_{i-1}$ is a bijection of $X_{i-1}$. Thus, for $i \geq 2$:
+    \[
+        H(Y_i \mid Y_{i-1}) = H(X_{i-1}) = h\left(\frac{1}{4}\right) = 2 - \frac{3}{4} \log_2 3
+    \]
+    Since $H(Y_1) = 1$, the chain rule gives:
+    \[
+        H(Y_1, \ldots, Y_n) = H(Y_1) + \sum_{i=2}^{n} H(Y_i \mid Y_1, \ldots, Y_{i-1}) = 1 + (n - 1)\left(2 - \frac{3}{4} \log_2 3\right)
+    \]
+\end{exercise}
+
+\begin{exercise}[Final Exam 2026, Question 2]
+    Let $X$ and $Y$ be two arbitrary random variables, and let $Z = f(X, Y)$ for a deterministic function $f$. Which of the following statements could be false?
+    \begin{enumerate}[label=(\alph*)]
+        \item $H(Z \mid X) \leq H(Y \mid X)$
+        \item $H(X, Y, Z) = H(X) + H(Y \mid X)$
+        \item $H(X \mid Z) \leq H(X \mid Y)$
+        \item $H(X, Z) \leq H(X) + H(Y)$
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item Always true. Since $Z$ is a function of $X$ and $Y$, we have $H(Z \mid X, Y) = 0$. The chain rule, applied in two different orders, gives:
+        \[
+            H(Y, Z \mid X) = H(Y \mid X) + H(Z \mid X, Y) = H(Y \mid X)
+        \]
+        \[
+            H(Y, Z \mid X) = H(Z \mid X) + H(Y \mid X, Z) \geq H(Z \mid X)
+        \]
+        \item Always true, since $H(X, Y, Z) = H(X) + H(Y \mid X) + H(Z \mid X, Y)$ and the last term is $0$.
+        \item This could be false. Let $X = Y$ be a fair coin flip and let $f(X, Y) = 0$. Then $H(X \mid Y) = 0$, but $H(X \mid Z) = H(X) = 1$.
+        \item Always true, since $H(X, Z) = H(X) + H(Z \mid X) \leq H(X) + H(Y \mid X) \leq H(X) + H(Y)$ by the first statement.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Final Exam 2026, Question 7]
+    Let $S_1$ and $S_2$ be two random variables over the same alphabet, with $H(S_1) = H(S_2) = 3$ bits. We flip a fair coin. If it lands on heads, we draw a symbol from $S_1$, and otherwise from $S_2$. Let $S$ be the result. Show that $3 \leq H(S) \leq 4$. When is there equality?
+
+    \Answer
+    Let $Z$ be the result of the coin flip, with $H(Z) = 1$ bit. By the definition of the conditional entropy, we have:
+    \[
+        H(S \mid Z) = \frac{1}{2} H(S_1) + \frac{1}{2} H(S_2) = 3 \text{ bits}
+    \]
+    Since conditioning reduces entropy, we have $H(S) \geq H(S \mid Z) = 3$. Moreover, we have:
+    \[
+        H(S) \leq H(S, Z) = H(Z) + H(S \mid Z) = 1 + 3 = 4
+    \]
+    We have $H(S) = 3$ if and only if $S$ and $Z$ are independent, i.e. if $S_1$ and $S_2$ have the same distribution. We have $H(S) = 4$ if and only if $H(Z \mid S) = 0$, i.e. if no symbol can be produced by both $S_1$ and $S_2$.
+\end{exercise}
