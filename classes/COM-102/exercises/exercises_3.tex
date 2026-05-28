@@ -1,0 +1,142 @@
+\begin{exercise}[Week 5 Assignment, Exercise 1]
+    We intercept the cryptogram $\texttt{EBGRYCXGBGHITURSYNEAVCGBGRYV}$, which was encrypted either with a monoalphabetic cipher or with a Vigenère cipher. We also know that the letters of the plaintext at the positions $0$, $18$, $21$ and $24$ are $\texttt{T}$, $\texttt{U}$, $\texttt{I}$ and $\texttt{I}$ (the first position is $0$). The key and the plaintext are made of English words.
+    \begin{enumerate}[label=(\alph*)]
+        \item Which cipher was used?
+        \item Find the key and the plaintext.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The letter $\texttt{I}$ of the plaintext is encrypted as $\texttt{C}$ at the position $21$ and as $\texttt{G}$ at the position $24$. With a monoalphabetic cipher, the same letter is always replaced by the same letter. Hence this is a Vigenère cipher.
+        \item With $\texttt{A} = 0, \ldots, \texttt{Z} = 25$, the key is obtained by subtracting the plaintext from the cryptogram modulo $26$. At the four positions, the letters of the key are:
+        \[
+            \begin{array}{c|cccc}
+                \text{Position} & 0 & 18 & 21 & 24 \\
+                \hline
+                \text{Cryptogram} & \texttt{E} & \texttt{E} & \texttt{C} & \texttt{G} \\
+                \text{Plaintext} & \texttt{T} & \texttt{U} & \texttt{I} & \texttt{I} \\
+                \text{Key} & \texttt{L} & \texttt{K} & \texttt{U} & \texttt{Y}
+            \end{array}
+        \]
+        Let's first find the length $n$ of the key. If $n$ divides $18$, $21$ or $24$, then the letter $\texttt{L}$ of the position $0$ would appear again at this position, which is not the case. Hence $n$ is not $1$, $2$, $3$, $4$, $6$, $7$, $8$ or $9$. We try $n = 5$. The positions $18$, $21$ and $24$ correspond to the positions $3$, $1$ and $4$ of the key:
+        \[
+            \texttt{L} \quad \texttt{U} \quad \texttt{?} \quad \texttt{K} \quad \texttt{Y}
+        \]
+        We guess that the key is $\texttt{LUCKY}$. By subtracting it from the cryptogram, we obtain the plaintext:
+        \[
+            \texttt{THE HARDER I WORK THE LUCKIER I GET}
+        \]
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 5 Assignment, Exercise 2]
+    Let $\mathcal{A} = \{a, b, \ldots, z\}$, and let $M$ be a message of length $2n$, uniformly distributed over $\mathcal{A}^{2n}$. We denote by $V_K(M)$ the Vigenère encryption of $M$ with the key $K$. All the keys are independent of the message.
+    \begin{enumerate}[label=(\alph*)]
+        \item The key $K$ is uniformly distributed over $\mathcal{A}^n$. Does $V_K(M)$ have perfect secrecy? Is there another cryptosystem with a key in $\mathcal{A}^n$ that has perfect secrecy for this message?
+        \item Let $K_1$ and $K_2$ be two independent keys, uniformly distributed over $\mathcal{A}^n$. Does the double encryption $V_{K_2}(V_{K_1}(M))$ have perfect secrecy?
+        \item Let $K_1 \| K_2$ be the concatenation of these two keys. Does $V_{K_1 \| K_2}(M)$ have perfect secrecy?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We have $H(M) = \log_2 26^{2n} = 2n \log_2 26$, whereas $H(K) = n \log_2 26$. Perfect secrecy requires $H(K) \geq H(M)$, so this system does not have perfect secrecy. For every other distribution of a key in $\mathcal{A}^n$, the entropy is at most $n \log_2 26$. Hence perfect secrecy is impossible with a key in $\mathcal{A}^n$.
+        \item No. Let $K_3$ be the key whose letters are the sums modulo $26$ of the letters of $K_1$ and $K_2$. Then we have:
+        \[
+            V_{K_2}(V_{K_1}(M)) = V_{K_3}(M)
+        \]
+        Hence the double encryption is the same as one encryption with the key $K_3$ of length $n$, and the first question shows that it does not have perfect secrecy.
+        \item Yes. The key $K = K_1 \| K_2$ is uniformly distributed over $\mathcal{A}^{2n}$ and has the same length as the message. For a fixed message $m$, the map $k \mapsto V_k(m)$ is a bijection of $\mathcal{A}^{2n}$. Therefore, for all $m, c \in \mathcal{A}^{2n}$, we have:
+        \[
+            P(V_K(M) = c \mid M = m) = P(V_K(m) = c) = \frac{1}{26^{2n}}
+        \]
+        This does not depend on $m$, so the cryptogram and the message are independent. We did not use the distribution of $M$, so this is true for every distribution of the message. This is the one-time pad with the alphabet $\mathcal{A}$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 5 Assignment, Exercise 2]
+    A crime lord sends messages of the form $A \| B$ to his hitman, with $A \in \{\texttt{kiss}, \texttt{kill}\}$ and $B \in \{\texttt{matt}, \texttt{axel}, \texttt{kyle}\}$. The messages are encrypted with a Vigenère cipher.
+    \begin{enumerate}[label=(\alph*)]
+        \item The keys have length $4$ and are different for each message. Decrypt $C_1 = \texttt{iolgielz}$ and $C_2 = \texttt{gikdiale}$.
+        \item The key now has length $8$, but the same key is used for two messages. Decrypt $C_1 = \texttt{xwcxlzkj}$ and $C_2 = \texttt{xwjenbsy}$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item Since the key has length $4$, the letters $i$ and $i + 4$ of the message are encrypted with the same letter of the key. \\
+        In $C_1$, the letters $1$ and $5$ are equal, so $A_1$ and $B_1$ start with the same letter. This is $\texttt{k}$, so $B_1 = \texttt{kyle}$. The letters $3$ and $7$ are also equal, so the third letter of $A_1$ is $\texttt{l}$. Hence the first message is $\texttt{killkyle}$. \\
+        In $C_2$, the second letter of $A_2$ is $\texttt{i}$ and it is encrypted as $\texttt{i}$, so the second letter of the key is $\texttt{a}$. Then the second letter of $B_2$ is $\texttt{a}$ and $B_2 = \texttt{matt}$. The third letter $\texttt{t}$ of $B_2$ is encrypted as $\texttt{l}$, so the third letter of the key is $\texttt{s}$, since $19 + 18 = 37 \equiv 11 \pmod{26}$. The third letter of $A_2$ is encrypted as $\texttt{k}$, so it is $\texttt{s}$, since $18 + 18 = 36 \equiv 10 \pmod{26}$. Hence the second message is $\texttt{kissmatt}$.
+        \item The key is the same, so the difference between two letters at the same position is the same in the cryptograms and in the messages. For the third letters, the difference is $\texttt{j} - \texttt{c} = 9 - 2 = 7$. In the messages, the third letters are $\texttt{s} = 18$ or $\texttt{l} = 11$. Hence the third letter is $\texttt{l}$ in the first message and $\texttt{s}$ in the second one. \\
+        For the fifth letters, the difference is $\texttt{n} - \texttt{l} = 13 - 11 = 2$. In the messages, the possible letters are $\texttt{m} = 12$, $\texttt{a} = 0$ and $\texttt{k} = 10$. Hence the fifth letter is $\texttt{k}$ in the first message and $\texttt{m}$ in the second one. The messages are $\texttt{killkyle}$ and $\texttt{kissmatt}$. \\
+        This shows that a key must never be used twice.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Quiz 2, Question 1]
+    Let $n \geq 2$, and let $M$ be a uniformly distributed binary message of length $2n$, encrypted with the one-time pad. Let $K_1$ be a uniformly distributed binary key of length $n$, independent of $M$, let $K_2$ be its complement and let $K_3$ be its reverse. Do the following keys provide perfect secrecy?
+    \begin{enumerate}[label=(\alph*)]
+        \item The keys $K_1 \| K_1$, $K_1 \| K_2$ and $K_1 \| K_3$.
+        \item The key $K_1 \| K_4$, where $K_4$ is either $K_2$ or $K_3$, with uniform probability.
+    \end{enumerate}
+
+    \Answer
+    Perfect secrecy requires that the entropy of the key is at least $H(M) = 2n$ bits.
+    \begin{enumerate}[label=(\alph*)]
+        \item No. In the three cases, the second half of the key is a function of the first half. Hence, by the chain rule, the entropy of the key is $H(K_1) + 0 = n < 2n$ bits.
+        \item No. When $K_1$ is known, there are at most two possible values for $K_4$, so $H(K_4 \mid K_1) \leq 1$. Therefore, the entropy of the key is at most $n + 1$ bits, and $n + 1 < 2n$ since $n \geq 2$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Quiz 3, Question 3]
+    Alice and Bob each have a score out of $30$, represented by the $5$ bits $s_1$ and $s_2$. They send it to Charlie with the one-time pad, but they both use the same uniformly distributed key $k$ of length $5$. A score of at least $28$ gives a grade of $6$, and a score of at least $24$ gives a grade of at least $5.75$. Are the following statements true?
+    \begin{enumerate}[label=(\alph*)]
+        \item David, who only intercepts the message of Bob, can tell if Bob got a $6$.
+        \item Eve, who intercepts both messages, can tell for sure if someone received all the points.
+        \item Eve can tell who got the best score.
+        \item Frank knows that Bob got a $6$. He can help Eve to find out if Alice got at least $5.75$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item No. The one-time pad has perfect secrecy, so one cryptogram alone gives no information about the score.
+        \item No. Eve can compute the sum of the two scores, but this does not determine $s_1$ or $s_2$:
+        \[
+            c_1 \oplus c_2 = (s_1 \oplus k) \oplus (s_2 \oplus k) = s_1 \oplus s_2
+        \]
+        \item No. The sum $s_1 \oplus s_2$ is the same if we exchange the two scores.
+        \item Yes. The score of Bob is $28$, $29$ or $30$, i.e. $s_2$ is $11100$, $11101$ or $11110$, so its first two bits are $11$. The score of Alice is at least $24$ if and only if the first two bits of $s_1$ are $11$. This is the case if and only if the first two bits of $s_1 \oplus s_2$ are $00$, which Eve can verify.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Final Exam 2026, Question 13]
+    Let the plaintext $T$ and the key $K$ be two independent bits with $P_T(0) = P_T(1) = \frac{1}{2}$, $P_K(0) = \frac{3}{4}$ and $P_K(1) = \frac{1}{4}$. Let $C = T \oplus K$. Is $C$ uniformly distributed? Does the cryptosystem have perfect secrecy?
+
+    \Answer
+    The cryptogram is uniformly distributed, since we have:
+    \[
+        P_C(0) = P_T(0)P_K(0) + P_T(1)P_K(1) = \frac{1}{2} \cdot \frac{3}{4} + \frac{1}{2} \cdot \frac{1}{4} = \frac{1}{2}
+    \]
+    However, the distribution of $C$ depends on $T$:
+    \[
+        P_{C \mid T}(0 \mid 0) = P_K(0) = \frac{3}{4} \quad \text{and} \quad P_{C \mid T}(0 \mid 1) = P_K(1) = \frac{1}{4}
+    \]
+    Hence $T$ and $C$ are not independent, and the cryptosystem does not have perfect secrecy. A uniformly distributed cryptogram is not sufficient.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2026, Question 15]
+    Consider a cryptosystem with perfect secrecy, where the key $K$ is independent of the plaintext $T$ and the cryptogram $C$ is a deterministic function of $T$ and $K$. Show that $H(T) \leq H(C) \leq H(K)$.
+
+    \Answer
+    Since $T$ and $K$ are independent and $C$ is a function of $T$ and $K$, we have:
+    \[
+        H(T, K, C) = H(T) + H(K) + H(C \mid T, K) = H(T) + H(K)
+    \]
+    By perfect secrecy, $H(T \mid C) = H(T)$. Therefore, the chain rule in another order gives:
+    \[
+        H(T, K, C) = H(C) + H(T \mid C) + H(K \mid T, C) \geq H(C) + H(T)
+    \]
+    By comparing the two expressions, we obtain $H(C) \leq H(K)$. Moreover, Bob can decrypt the cryptogram with the key, so $H(T \mid K, C) = 0$ and:
+    \[
+        H(T, K, C) = H(K) + H(C \mid K) + H(T \mid K, C) \leq H(K) + H(C)
+    \]
+    By comparing with the first expression, we obtain $H(T) \leq H(C)$.
+\end{exercise}
