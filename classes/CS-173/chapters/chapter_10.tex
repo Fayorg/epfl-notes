@@ -843,3 +843,443 @@ Remark that there is no shift unit before the ALU. In this datapath, we consider
     \]
     The registers $A$, $B$, MDR and ALUOut do not have a control signal: they are written at every clock cycle.
 \end{eg}
+
+\section{Execution of an Instruction Across Cycles}
+To find the value of each control signal, we need to look at what should happen in each cycle. We break the execution into a series of steps that take one cycle each, and we try to keep the amount of work per cycle roughly equal. Each step contains at most one memory access, one register file access and one ALU operation. Hence, the clock cycle can be as short as the longest of these three operations. \\
+At the end of each cycle, the data that is needed in a later cycle must be stored in one of the following elements:
+\begin{citemize}
+    \item The major state elements: the PC, the register file and the memory
+    \item The temporary registers $A$, $B$, MDR and ALUOut, that are written at every clock cycle
+    \item The temporary register IR, that is written only if IRWrite is asserted
+\end{citemize}
+Since all these elements are edge-triggered, we can read the current value of a register during a cycle, and its new value does not appear until the next cycle. \\
+In a single-cycle CPU, many components operate in series during the same cycle, and each one uses the output of the previous one. In a multicycle CPU, all the operations of one step occur in parallel within one clock cycle, and the successive steps operate in series in different clock cycles.
+
+\subsection{Instruction Fetch}
+\begin{definition}[Instruction Fetch]
+    In the first step, the instruction is fetched from the memory, and the address of the next instruction is computed:
+\begin{code}
+IR <= Memory[PC]
+PC <= PC + 4
+\end{code}
+    As with the nonblocking assignments of Verilog, all the right-hand sides are evaluated first, and then all the assignments are made at the end of the cycle.
+\end{definition}
+
+\begin{eg}
+    Let's find the control signals of this step:
+    \begin{citemize}
+        \item To read the instruction, we select the PC as the address with $\text{IorD} = 0$, and we assert MemRead and IRWrite.
+        \item To compute $\text{PC} + 4$, we send the PC to the first input of the ALU with $\text{ALUSrcA} = 0$, the constant $4$ to the second one with $\text{ALUSrcB} = 01$, and we ask for an addition with $\text{ALUOp} = 00$.
+        \item To save the result in the PC, we set $\text{PCSource} = 0$ and we assert PCWrite.
+    \end{citemize}
+    Graphically, the active parts of the datapath are:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[datapath]
+                \multicycle{pc,muxi,mem,ir,muxa,muxb,alu,aluctl,muxp,pcmux,pcalu,memaddr,memir,srca,srcb,four,resultpc,pcback,aluoperation}
+                \mcsignals{PCWrite/1, IorD/0, MemRead/1, IRWrite/1, ALUSrcA/0, ALUSrcB/01, ALUOp/00, PCSource/0}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    The memory access and the increment of the PC occur in parallel. The incremented PC is also saved in ALUOut, but this is harmless.
+\end{eg}
+
+\subsection{Instruction Decode and Register Fetch}
+During the first two steps, we do not know yet what the instruction is. Hence, we can only perform actions that apply to all the instructions, or that are not harmful if the instruction is not the one we expect.
+
+\begin{definition}[Instruction Decode and Register Fetch]
+    In the second step, the control unit decodes the instruction. Meanwhile, the two source registers are read, and the branch target address is computed:
+\begin{code}
+A <= Registers[IR[19:15]]
+B <= Registers[IR[24:20]]
+ALUOut <= PC + offset
+\end{code}
+\end{definition}
+These actions are optimistic: we ignore the values that turn out to be useless, and the other ones are ready earlier. This decreases the number of cycles needed to execute an instruction. It is possible because the formats of the instructions are regular: if an instruction has two register operands, they are always in the \texttt{rs1} and \texttt{rs2} fields.
+
+\begin{eg}
+    The register file and the registers $A$ and $B$ do not need any control signal. For the branch target address, we send the PC to the ALU with $\text{ALUSrcA} = 0$, the offset with $\text{ALUSrcB} = 10$, and we ask for an addition with $\text{ALUOp} = 00$. We have:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[datapath]
+                \multicycle{pc,ir,rf,a,b,imm,muxa,muxb,alu,aluctl,aluout,pcalu,ir1,ir2,rd1,rd2,irimm,immmux,srca,srcb,result,aluoperation}
+                \mcsignals{ALUSrcA/0, ALUSrcB/10, ALUOp/00}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+\end{eg}
+% TODO: source computes the branch target as PC + offset in step 2 and does not mention that the PC was already incremented in step 1, so the target is 4 too large compared to the definition of beq, remark added - w14c2, slide 21
+Remark that the PC was already incremented in the first step. Hence, this datapath computes $\text{PC} + 4 + \text{offset}$, where PC is the address of the branch, while the RISC-V instruction set defines the target as $\text{PC} + \text{offset}$. To follow the definition exactly, we would need to keep the address of the current instruction in one more register and send it to the ALU in this step. In the rest of this chapter, we keep the datapath as it is, and we simply write that ALUOut contains the branch target address.
+
+\subsection{Execution, Address Computation, or Branch Completion}
+In the third step, the ALU operates on the operands prepared in the previous cycle. The operation depends on the class of the instruction, which is now known.
+
+\begin{definition}[Memory Address Computation]
+    For a load or a store, the ALU adds the base register and the offset to form the memory address:
+\begin{code}
+ALUOut <= A + offset
+\end{code}
+\end{definition}
+
+\begin{eg}
+    The first operand is the register $A$, with $\text{ALUSrcA} = 1$. The second one is the output of Imm Gen, with $\text{ALUSrcB} = 10$. The ALU performs an addition, with $\text{ALUOp} = 00$. We have:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[datapath]
+                \multicycle{a,ir,imm,muxa,muxb,alu,aluctl,aluout,amux,irimm,immmux,srca,srcb,result,aluoperation}
+                \mcsignals{ALUSrcA/1, ALUSrcB/10, ALUOp/00}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+\end{eg}
+
+\begin{definition}[Execution]
+    For an R-type instruction, the ALU performs the operation of the instruction on the two registers:
+\begin{code}
+ALUOut <= A op B
+\end{code}
+\end{definition}
+
+\begin{eg}
+    Both operands are registers, with $\text{ALUSrcA} = 1$ and $\text{ALUSrcB} = 00$. The opcode is the same for \texttt{add}, \texttt{sub}, \texttt{and} and \texttt{or}, so the control unit cannot distinguish them. This is why it sets $\text{ALUOp} = 10$, and the ALU control uses the function bits of IR. We have:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[datapath]
+                \multicycle{a,b,ir,muxa,muxb,alu,aluctl,aluout,amux,bmux,irfunct,srca,srcb,result,aluoperation}
+                \mcsignals{ALUSrcA/1, ALUSrcB/00, ALUOp/10}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+\end{eg}
+
+\begin{definition}[Branch Completion]
+    For the instruction \texttt{beq}, the ALU compares the two registers, and the PC is updated if they are equal:
+\begin{code}
+if (A == B) PC <= ALUOut
+\end{code}
+\end{definition}
+
+\begin{eg}
+    The operands are $A$ and $B$, with $\text{ALUSrcA} = 1$ and $\text{ALUSrcB} = 00$. The ALU subtracts them, with $\text{ALUOp} = 01$. The Zero flag is asserted if $A = B$. We assert PCWriteCond, so that the PC is written only if Zero is asserted, and we set $\text{PCSource} = 1$, so that the new value comes from ALUOut. We have:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[datapath]
+                \multicycle{a,b,muxa,muxb,alu,aluctl,aluout,muxp,pc,amux,bmux,srca,srcb,zero,outpc,pcback,aluoperation}
+                \mcsignals{PCWriteCond/1, ALUSrcA/1, ALUSrcB/00, ALUOp/01, PCSource/1}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    During this cycle, ALUOut still holds the branch target address computed in the previous cycle. If the branch is not taken, the PC keeps the value $\text{PC} + 4$ written in the first step. In both cases, the instruction is complete.
+\end{eg}
+
+\subsection{Memory Access or R-Type Completion}
+In the fourth step, a load or a store accesses the memory, and an R-type instruction writes its result into the register file.
+
+\begin{definition}[Memory Access]
+    For a load, the data is read from the memory at the address computed in the previous cycle:
+\begin{code}
+MDR <= Memory[ALUOut]
+\end{code}
+    For a store, the value of the second register is written into the memory at this address:
+\begin{code}
+Memory[ALUOut] <= B
+\end{code}
+\end{definition}
+
+\begin{eg}
+    For both instructions, the address comes from ALUOut and not from the PC, with $\text{IorD} = 1$. For a load, we assert MemRead. No signal is needed for MDR, since it is overwritten in every clock cycle. We have:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[datapath]
+                \multicycle{aluout,muxi,mem,mdr,outmem,memaddr,memmdr}
+                \mcsignals{IorD/1, MemRead/1}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    For a store, we assert MemWrite instead, and the instruction is complete:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[datapath]
+                \multicycle{aluout,muxi,mem,b,outmem,memaddr,store}
+                \mcsignals{IorD/1, MemWrite/1}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    The register $B$ was overwritten since the second step, but always with the same value, because IR did not change.
+\end{eg}
+
+\begin{definition}[R-Type Completion]
+    For an R-type instruction, the result is copied from ALUOut to the destination register:
+\begin{code}
+Registers[IR[11:7]] <= ALUOut
+\end{code}
+\end{definition}
+
+\begin{eg}
+    The bits $[11\text{-}7]$ of IR give the index of the destination register. We select ALUOut with $\text{MemtoReg} = 0$, and we assert RegWrite. We have:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[datapath]
+                \multicycle{aluout,muxw,rf,ir,outwb,wbdata,irw}
+                \mcsignals{MemtoReg/0, RegWrite/1}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+\end{eg}
+
+\subsection{Memory Read Completion}
+\begin{definition}[Memory Read Completion]
+    In the fifth step, a load writes the data that was placed in MDR in the previous cycle into the destination register:
+\begin{code}
+Registers[IR[11:7]] <= MDR
+\end{code}
+\end{definition}
+
+\begin{eg}
+    This is the same as the completion of an R-type instruction, but we select MDR instead of ALUOut with $\text{MemtoReg} = 1$. We have:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[datapath]
+                \multicycle{mdr,muxw,rf,ir,mdrmux,wbdata,irw}
+                \mcsignals{MemtoReg/1, RegWrite/1}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+\end{eg}
+
+\begin{eg}
+    We can gather all the steps in one table, with one column for each class of instructions:
+    \begin{center}
+        \renewcommand{\arraystretch}{1.25}
+        \small
+        \begin{tabular}{c | l | l | l}
+            Step & R-type & \texttt{lw} and \texttt{sw} & \texttt{beq} \\
+            \hline
+            $1$ & \multicolumn{3}{l}{$\text{IR} \leftarrow \text{Memory}[\text{PC}]$ and $\text{PC} \leftarrow \text{PC} + 4$} \\
+            \hline
+            $2$ & \multicolumn{3}{l}{$A \leftarrow \text{Registers}[\text{IR}[19\text{:}15]]$, $B \leftarrow \text{Registers}[\text{IR}[24\text{:}20]]$, $\text{ALUOut} \leftarrow \text{PC} + \text{offset}$} \\
+            \hline
+            $3$ & $\text{ALUOut} \leftarrow A \text{ op } B$ & $\text{ALUOut} \leftarrow A + \text{offset}$ & if $A = B$, $\text{PC} \leftarrow \text{ALUOut}$ \\
+            \hline
+            $4$ & $\text{Registers}[\text{rd}] \leftarrow \text{ALUOut}$ & \texttt{lw}: $\text{MDR} \leftarrow \text{Memory}[\text{ALUOut}]$ & \\
+                & & \texttt{sw}: $\text{Memory}[\text{ALUOut}] \leftarrow B$ & \\
+            \hline
+            $5$ & & \texttt{lw}: $\text{Registers}[\text{rd}] \leftarrow \text{MDR}$ &
+        \end{tabular}
+    \end{center}
+    where $\text{rd}$ is the index in the bits $[11\text{-}7]$ of IR.
+\end{eg}
+
+\section{Control of the Multicycle CPU}
+In the single-cycle CPU, the control unit is a combinational circuit. In the multicycle CPU, it must specify both the signals of the current step and the next step in the sequence. Hence, it is a finite state machine.
+
+\begin{definition}[Control FSM]
+    The control FSM of the multicycle CPU is a Moore machine with one state for each possible step. Its input is the opcode of the instruction, and its outputs are the control signals. In its state diagram:
+    \begin{citemize}
+        \item The labels inside a state give the outputs in this state. A signal that is written without a value is asserted.
+        \item The labels on the arcs are the conditions that determine the next state. If there is no label, the next state is unconditional.
+    \end{citemize}
+    The signals that write or read an element (RegWrite, MemRead, MemWrite, IRWrite, PCWrite and PCWriteCond) are equal to $0$ in all the states where they are not written. The other ones only select an input or an operation, so they are don't cares when they are not written.
+\end{definition}
+
+\begin{eg}
+    We take the control signals found for each step in the previous section, and we get the complete FSM:
+    % TODO: source has a signal RegDst in states 4 and 7, which does not exist in this datapath, removed - w14c2, slide 73
+    \begin{center}
+        \begin{tikzpicture}[>={Latex[length=1.8mm, width=1.4mm]}, sname/.style={font=\scriptsize, secondary, align=center}, cond/.style={font=\scriptsize, sloped, above}, st/.style={state, font=\fontsize{6}{7}\selectfont\sffamily, inner sep=1pt}]
+            \node[st, minimum size=2.7cm] (s0) at (3.6,0) {MemRead\\IorD = 0\\IRWrite\\ALUSrcA = 0\\ALUSrcB = 01\\ALUOp = 00\\PCWrite\\PCSource = 0};
+            \node[st, minimum size=1.85cm] (s1) at (8.6,0) {ALUSrcA = 0\\ALUSrcB = 10\\ALUOp = 00};
+            \node[st, minimum size=1.85cm] (s2) at (1.2,-4.3) {ALUSrcA = 1\\ALUSrcB = 10\\ALUOp = 00};
+            \node[st, minimum size=1.85cm] (s6) at (5.9,-4.3) {ALUSrcA = 1\\ALUSrcB = 00\\ALUOp = 10};
+            \node[st, minimum size=2.1cm] (s8) at (9.2,-4.3) {ALUSrcA = 1\\ALUSrcB = 00\\ALUOp = 01\\PCWriteCond\\PCSource = 1};
+            \node[st, minimum size=1.7cm] (s3) at (1.2,-7.7) {MemRead\\IorD = 1};
+            \node[st, minimum size=1.7cm] (s5) at (4.2,-7.7) {MemWrite\\IorD = 1};
+            \node[st, minimum size=1.7cm] (s7) at (7.3,-7.7) {RegWrite\\MemtoReg = 0};
+            \node[st, minimum size=1.7cm] (s4) at (1.2,-10.7) {RegWrite\\MemtoReg = 1};
+            \foreach \s/\a/\p in {0/135/above left, 1/135/above left, 2/135/above left, 3/135/above left, 4/135/above left, 5/225/below left, 6/135/above left, 7/225/below left, 8/225/below left} {
+                \node[\p, inner sep=1pt] at (s\s.\a) {\small $\s$};
+            }
+            \node[sname, above right] at (s0.60) {Instruction fetch};
+            \node[sname, above] at (s1.north) {Instruction decode\\and register fetch};
+            \node[sname, above, xshift=-3pt, yshift=2pt] at (s2.north) {Memory address\\computation};
+            \node[sname, above, xshift=-6pt, yshift=2pt] at (s6.north) {Execution};
+            \node[sname, right] at (s8.east) {Branch\\completion};
+            \node[sname, right] at (s3.east) {Memory\\load};
+            \node[sname, right] at (s5.east) {Memory\\store};
+            \node[sname, right] at (s7.east) {R-type\\completion};
+            \node[sname, right, yshift=10pt] at (s4.east) {Memory read\\completion};
+            \draw[->] (1.2,0) node[left] {\small Start} -- (s0);
+            \draw[->] (s0) -- (s1);
+            \draw[->] (s1) -- node[cond] {\texttt{lw} or \texttt{sw}} (s2);
+            \draw[->] (s1) -- node[cond] {R-type} (s6);
+            \draw[->] (s1) -- node[cond] {\texttt{beq}} (s8);
+            \draw[->] (s2) -- node[cond] {\texttt{lw}} (s3);
+            \draw[->] (s2) -- node[cond] {\texttt{sw}} (s5);
+            \draw[->] (s6) -- (s7);
+            \draw[->] (s3) -- (s4);
+            \draw[->] (s4) -- (12.3,-10.7) -- (12.3,1.9) -| (s0);
+            \draw (s5) -- (4.2,-10.7) node[junction] {};
+            \draw (s7) -- (7.3,-10.7) node[junction] {};
+            \draw (s8) |- (12.3,-5.9) node[junction] {};
+        \end{tikzpicture}
+    \end{center}
+    The states $0$ and $1$ are common to all the instructions. From state $1$, the opcode determines which part of the FSM is used:
+    \begin{citemize}
+        \item The memory reference FSM has the states $2$ to $5$. The address is computed in state $2$. Then, a store ends in state $5$, while a load needs the states $3$ and $4$.
+        \item The R-type FSM has the states $6$ and $7$.
+        \item The branch if equal FSM has only the state $8$.
+    \end{citemize}
+    After the last step, the FSM returns to state $0$ to fetch the next instruction.
+\end{eg}
+
+\subsection{CPI of the Multicycle CPU}
+The number of cycles of an instruction is the number of states that it goes through:
+\[
+    \begin{array}{l|l|c}
+        \text{Instruction} & \text{States} & \text{Cycles} \\
+        \hline
+        \text{R-type} & 0, 1, 6, 7 & 4 \\
+        \text{Memory load} & 0, 1, 2, 3, 4 & 5 \\
+        \text{Memory store} & 0, 1, 2, 5 & 4 \\
+        \text{Branch if equal} & 0, 1, 8 & 3
+    \end{array}
+\]
+
+\begin{eg}
+    Let's compute the CPI of a program that executes $20\%$ of memory loads, $8\%$ of memory stores, $10\%$ of branches and $62\%$ of R-type instructions. If $N$ is the instruction count, we have:
+    \[
+        \text{CPI} = \frac{\text{CPU cycles}}{\text{Instruction count}} = \frac{1}{N} \sum_{i=1}^{4} \text{CPI}_i \cdot \text{Count}_i
+    \]
+    Thus:
+    \[
+        \text{CPI} = 5 \cdot 0.20 + 4 \cdot 0.08 + 3 \cdot 0.10 + 4 \cdot 0.62 = 4.10
+    \]
+    This is better than if all the instructions took the same number of cycles, which would be $5$ because of the loads.
+\end{eg}
+If the five steps of a load all take the same time $T$, the clock cycle of a single-cycle CPU is at least $5T$. For the program of the previous example, the CPU time of the single-cycle CPU is then at least $5NT$, while the CPU time of the multicycle CPU is $4.10NT$.
+
+\section{Timing Diagrams}
+% Rows of the timing diagrams: \tdrow moves to the next row, and then the row is drawn at the height \tdy
+\newcommand{\tdrow}[1][0.62]{\pgfmathsetmacro{\tdy}{\tdy-#1}}
+% \tdbus{label}{unknown parts start/end}{values start/end/value}
+\newcommand{\tdbus}[3]{\tdrow \foreach \s/\e in {#2} {\unknownwave[faint]{\tdy}{\s}{\e}} \buswave{\tdy}{\scriptsize #1}{#3}}
+% \tdbit{label}{unknown parts start/end}{levels start/end/0 or 1}
+\newcommand{\tdbit}[3]{\tdrow
+    \node[left, secondary] at (0,\tdy+0.25) {\scriptsize #1};
+    \foreach \s/\e in {#2} {\unknownwave[faint]{\tdy}{\s}{\e}}
+    \foreach \s/\e/\v [count=\i] in {#3} {
+        \draw[thick, secondary] (\s,\tdy+0.5*\v) -- (\e,\tdy+0.5*\v);
+        \ifnum\i>1 \draw[thick, secondary] (\s,\tdy) -- (\s,\tdy+0.5); \fi
+    }}
+A timing diagram shows how the values move through the datapath, cycle after cycle. In the following diagrams, the clock rises at the beginning of each cycle. The registers and the control signals change a short time after the edge, and the outputs of the memory, of the register file and of the ALU need more time. The hatched parts are the values that are unknown or that do not matter.
+
+\begin{eg}
+    Consider the instruction \texttt{lw x5, 0(zero)}, which is encoded as \texttt{0x00002283}. We denote by LA its memory load address, which is $0$ here. The instruction takes five cycles:
+    % TODO: source writes the 5-bit register indices as 2'b00000 and 2'b00101, corrected - w14c2, slide 76
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[x=2.15cm, y=0.66cm]
+                \def\tdy{0}
+                \foreach \t in {1,...,5} {
+                    \draw[faint!60!definition-background, dashed] (\t,0.7) -- (\t,-20.1);
+                }
+                \wave[secondary]{0}{\scriptsize $Clk$}{1}{0.5,1,1.5,2,2.5,3,3.5,4,4.5,5}{5.5}
+                \tdrow \buswave{\tdy}{\scriptsize State}{0/1/0: Fetch, 1/2/1: Decode, 2/3/2: Address, 3/4/3: Memory, 4/5/4: Completion, 5/5.5/0}
+                \tdrow[0.3]
+                \tdbus{PC}{}{0/1.25/PC, 1.25/5.5/PC + 4}
+                \tdbit{PCSource}{0/0.25, 1.25/5.25}{0.25/1.25/0, 5.25/5.5/0}
+                \tdbit{PCWrite}{0/0.25}{0.25/1.25/1, 1.25/5.25/0, 5.25/5.5/1}
+                \tdbit{IorD}{0/0.25}{0.25/3.25/0, 3.25/4.25/1, 4.25/5.5/0}
+                \tdbus{Memory address}{0/0.25}{0.25/1.25/PC, 1.25/3.25/PC + 4, 3.25/4.25/LA, 4.25/5.5/PC + 4}
+                \tdbit{MemRead}{0/0.25}{0.25/1.25/1, 1.25/3.25/0, 3.25/4.25/1, 4.25/5.25/0, 5.25/5.5/1}
+                \tdbus{MemData}{0/0.5}{0.5/3.5/{Memory[PC] = \texttt{0x00002283}}, 3.5/5.5/{Memory[LA]}}
+                \tdbit{MemWrite}{0/0.25}{0.25/5.5/0}
+                \tdrow[0.3]
+                \tdbit{IRWrite}{0/0.25}{0.25/1.25/1, 1.25/5.25/0, 5.25/5.5/1}
+                \tdbus{IR}{0/1.25}{1.25/5.5/{\texttt{lw x5, 0(zero)}}}
+                \tdbus{MDR}{0/1.25}{1.25/4.25/{Memory[PC] = \texttt{0x00002283}}, 4.25/5.5/{Memory[LA]}}
+                \tdbus{Imm Gen}{0/1.25}{1.25/5.5/$0$}
+                \tdrow[0.3]
+                \tdbit{ALUSrcA}{0/0.25, 3.25/5.25}{0.25/2.25/0, 2.25/3.25/1, 5.25/5.5/0}
+                \tdbus{First operand}{0/0.25, 3.25/5.25}{0.25/1.25/PC, 1.25/2.25/PC + 4, 2.25/3.25/$A$, 5.25/5.5/ }
+                \tdbus{\textcolor{secondary}{ALUSrcB}}{0/0.25, 3.25/5.25}{0.25/1.25/$01$, 1.25/3.25/$10$, 5.25/5.5/$01$}
+                \tdbus{Second operand}{0/0.25, 3.25/5.25}{0.25/1.25/$4$, 1.25/3.25/immediate, 5.25/5.5/$4$}
+                \tdbus{\textcolor{secondary}{ALUOp}}{0/0.25, 3.25/5.25}{0.25/3.25/$00$ (addition), 5.25/5.5/$00$}
+                \tdbus{ALU result}{0/0.5, 3.5/5.5}{0.5/1.5/PC + 4, 1.5/2.5/Branch target, 2.5/3.5/LA}
+                \tdbus{ALUOut}{0/1.25, 4.25/5.5}{1.25/2.25/PC + 4, 2.25/3.25/Branch target, 3.25/4.25/LA}
+                \tdrow[0.3]
+                \tdbus{Read register 1}{0/1.25}{1.25/5.5/$\text{IR}[19\text{:}15] = 00000$}
+                \tdbus{Read register 2}{0/1.25}{1.25/5.5/$\text{IR}[24\text{:}20] = 00000$}
+                \tdbus{Read data 1}{0/1.5}{1.5/5.5/$\texttt{x0} = 0$}
+                \tdbus{Read data 2}{0/1.5}{1.5/5.5/$\texttt{x0} = 0$}
+                \tdbus{$A$}{0/2.25}{2.25/5.5/$\texttt{x0} = 0$}
+                \tdbus{$B$}{0/2.25}{2.25/5.5/$\texttt{x0} = 0$}
+                \tdrow[0.3]
+                \tdbus{Write register}{0/1.25}{1.25/5.5/$\text{IR}[11\text{:}7] = 00101$}
+                \tdbit{RegWrite}{0/0.25}{0.25/4.25/0, 4.25/5.25/1, 5.25/5.5/0}
+                \tdbit{MemtoReg}{0/4.25, 5.25/5.5}{4.25/5.25/1}
+                \tdbus{Write data}{0/4.25, 5.25/5.5}{4.25/5.25/{Memory[LA]}}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    Let's follow the instruction, one item per cycle:
+    \begin{citemize}
+        \item The PC goes to the memory, which returns the instruction, and to the ALU, which returns $\text{PC} + 4$. At the next edge, IR and MDR take the instruction, and the PC takes $\text{PC} + 4$.
+        \item The indices in IR go to the register file, and the ALU computes a branch target address that is not used. At the next edge, $A$ and $B$ take the values of the two registers.
+        \item The ALU adds $A$ and the immediate. At the next edge, ALUOut takes the memory load address.
+        \item The address comes from ALUOut, and the memory returns the data. At the next edge, MDR takes the data.
+        \item MDR goes to the write data input of the register file, and RegWrite is asserted. At the next edge, which starts the next instruction, the data is written into \texttt{x5}.
+    \end{citemize}
+\end{eg}
+Remark that MDR is also written with the instruction, since it takes the output of the memory at every edge. On the other hand, IR keeps its value during the whole instruction, because IRWrite is asserted only in the first cycle.
+
+\begin{eg}
+    Consider now \texttt{and x5, x6, x7}, encoded as \texttt{0x007372B3}. This R-type instruction takes four cycles:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[x=2.55cm, y=0.72cm]
+                \def\tdy{0}
+                \foreach \t in {1,...,4} {
+                    \draw[faint!60!definition-background, dashed] (\t,0.7) -- (\t,-20.1);
+                }
+                \wave[secondary]{0}{\scriptsize $Clk$}{1}{0.5,1,1.5,2,2.5,3,3.5,4}{4.5}
+                \tdrow \buswave{\tdy}{\scriptsize State}{0/1/0: Fetch, 1/2/1: Decode, 2/3/6: Execution, 3/4/7: Completion, 4/4.5/0}
+                \tdrow[0.3]
+                \tdbus{PC}{}{0/1.25/PC, 1.25/4.5/PC + 4}
+                \tdbit{PCSource}{0/0.25, 1.25/4.25}{0.25/1.25/0, 4.25/4.5/0}
+                \tdbit{PCWrite}{0/0.25}{0.25/1.25/1, 1.25/4.25/0, 4.25/4.5/1}
+                \tdbit{IorD}{0/0.25}{0.25/4.5/0}
+                \tdbus{Memory address}{0/0.25}{0.25/1.25/PC, 1.25/4.5/PC + 4}
+                \tdbit{MemRead}{0/0.25}{0.25/1.25/1, 1.25/4.25/0, 4.25/4.5/1}
+                \tdbus{MemData}{0/0.5}{0.5/4.5/{Memory[PC] = \texttt{0x007372B3}}}
+                \tdbit{MemWrite}{0/0.25}{0.25/4.5/0}
+                \tdrow[0.3]
+                \tdbit{IRWrite}{0/0.25}{0.25/1.25/1, 1.25/4.25/0, 4.25/4.5/1}
+                \tdbus{IR}{0/1.25}{1.25/4.5/{\texttt{and x5, x6, x7}}}
+                \tdbus{MDR}{0/1.25}{1.25/4.5/{Memory[PC] = \texttt{0x007372B3}}}
+                \tdbus{Imm Gen}{0/1.25}{1.25/4.5/not used}
+                \tdrow[0.3]
+                \tdbit{ALUSrcA}{0/0.25, 3.25/4.25}{0.25/2.25/0, 2.25/3.25/1, 4.25/4.5/0}
+                \tdbus{First operand}{0/0.25, 3.25/4.25}{0.25/1.25/PC, 1.25/2.25/PC + 4, 2.25/3.25/$A$, 4.25/4.5/ }
+                \tdbus{\textcolor{secondary}{ALUSrcB}}{0/0.25, 3.25/4.25}{0.25/1.25/$01$, 1.25/2.25/$10$, 2.25/3.25/$00$, 4.25/4.5/$01$}
+                \tdbus{Second operand}{0/0.25, 3.25/4.25}{0.25/1.25/$4$, 1.25/2.25/immediate, 2.25/3.25/$B$, 4.25/4.5/$4$}
+                \tdbus{\textcolor{secondary}{ALUOp}}{0/0.25, 3.25/4.25}{0.25/2.25/$00$ (addition), 2.25/3.25/$10$ (function bits), 4.25/4.5/$00$}
+                \tdbus{ALU result}{0/0.5, 3.5/4.5}{0.5/1.5/PC + 4, 1.5/2.5/Branch target, 2.5/3.5/\texttt{x6} and \texttt{x7}}
+                \tdbus{ALUOut}{0/1.25, 4.25/4.5}{1.25/2.25/PC + 4, 2.25/3.25/Branch target, 3.25/4.25/\texttt{x6} and \texttt{x7}}
+                \tdrow[0.3]
+                \tdbus{Read register 1}{0/1.25}{1.25/4.5/$\text{IR}[19\text{:}15] = 00110$}
+                \tdbus{Read register 2}{0/1.25}{1.25/4.5/$\text{IR}[24\text{:}20] = 00111$}
+                \tdbus{Read data 1}{0/1.5}{1.5/4.5/value of \texttt{x6}}
+                \tdbus{Read data 2}{0/1.5}{1.5/4.5/value of \texttt{x7}}
+                \tdbus{$A$}{0/2.25}{2.25/4.5/value of \texttt{x6}}
+                \tdbus{$B$}{0/2.25}{2.25/4.5/value of \texttt{x7}}
+                \tdrow[0.3]
+                \tdbus{Write register}{0/1.25}{1.25/4.5/$\text{IR}[11\text{:}7] = 00101$}
+                \tdbit{RegWrite}{0/0.25}{0.25/3.25/0, 3.25/4.25/1, 4.25/4.5/0}
+                \tdbit{MemtoReg}{0/3.25, 4.25/4.5}{3.25/4.25/0}
+                \tdbus{Write data}{0/3.25, 4.25/4.5}{3.25/4.25/\texttt{x6} and \texttt{x7}}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    The first two cycles are the same as for the load. In the third cycle, the ALU control reads the function bits of IR, and the ALU computes the bitwise AND of $A$ and $B$. In the fourth cycle, ALUOut goes to the write data input of the register file with $\text{MemtoReg} = 0$. At the next edge, the result is written into \texttt{x5}.
+\end{eg}
