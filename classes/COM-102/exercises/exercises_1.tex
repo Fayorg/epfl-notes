@@ -1,0 +1,304 @@
+\begin{exercise}[Week 1 Assignment, Exercise 1]
+    Consider two random variables $X \in \{0, 1\}$ and $Y \in \{A, B, C\}$ with the following joint distribution:
+    \[
+        \begin{array}{c|ccc}
+            P_{X,Y} & Y = A & Y = B & Y = C \\
+            \hline
+            X = 0 & \frac{1}{16} & \frac{1}{8} & \frac{1}{16} \\[0.5ex]
+            X = 1 & \frac{1}{8} & \frac{1}{8} & \frac{1}{2}
+        \end{array}
+    \]
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the marginal distributions of $X$ and $Y$.
+        \item Find the conditional distributions of $X$ given $Y = B$ and given $Y = C$.
+        \item Find the conditional distribution of $Y$ given $X = 1$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We sum over the rows and the columns of the table:
+        \[
+            P_X(0) = \frac{1}{16} + \frac{1}{8} + \frac{1}{16} = \frac{1}{4} \quad \text{and} \quad P_X(1) = \frac{1}{8} + \frac{1}{8} + \frac{1}{2} = \frac{3}{4}
+        \]
+        \[
+            P_Y(A) = \frac{1}{16} + \frac{1}{8} = \frac{3}{16}, \quad P_Y(B) = \frac{1}{8} + \frac{1}{8} = \frac{1}{4}, \quad P_Y(C) = \frac{1}{16} + \frac{1}{2} = \frac{9}{16}
+        \]
+        \item We divide the elements of a column by their sum:
+        \begin{align*}
+            P_{X \mid Y}(0 \mid B) &= \frac{1/8}{1/4} = \frac{1}{2} \quad \text{and} \quad P_{X \mid Y}(1 \mid B) = \frac{1/8}{1/4} = \frac{1}{2} \\
+            P_{X \mid Y}(0 \mid C) &= \frac{1/16}{9/16} = \frac{1}{9} \quad \text{and} \quad P_{X \mid Y}(1 \mid C) = \frac{1/2}{9/16} = \frac{8}{9}
+        \end{align*}
+        \item We divide the elements of the second row by their sum:
+        \[
+            P_{Y \mid X}(A \mid 1) = \frac{1/8}{3/4} = \frac{1}{6}, \quad P_{Y \mid X}(B \mid 1) = \frac{1/8}{3/4} = \frac{1}{6}, \quad P_{Y \mid X}(C \mid 1) = \frac{1/2}{3/4} = \frac{2}{3}
+        \]
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 1 Assignment, Exercise 3]
+    Lisa has two coins in her pocket: a fair coin $A$ and a fake coin $B$, which only produces tails ($T$). She picks one of the coins at random and flips it twice. Let $X_0 \in \{A, B\}$ be the coin, and let $X_1, X_2 \in \{H, T\}$ be the results of the two flips. Find the distributions of $X_1$, $X_2$ and $(X_1, X_2)$. Are the events $\{X_1 = H\}$ and $\{X_2 = H\}$ independent?
+
+    \Answer
+    If the coin $A$ is chosen, the two flips are independent, so each pair $(s_1, s_2)$ has probability $\frac{1}{4}$. If the coin $B$ is chosen, the pair is always $(T, T)$. By the law of total probability, we have:
+    \begin{align*}
+        P_{X_1}(H) &= P_{X_1 \mid X_0}(H \mid A) P_{X_0}(A) + P_{X_1 \mid X_0}(H \mid B) P_{X_0}(B) = \frac{1}{2} \cdot \frac{1}{2} + 0 \cdot \frac{1}{2} = \frac{1}{4} \\
+        P_{X_1}(T) &= 1 - \frac{1}{4} = \frac{3}{4}
+    \end{align*}
+    The distribution of $X_2$ is the same. For the pair, we obtain:
+    \begin{align*}
+        P_{X_1, X_2}(H, H) &= P_{X_1, X_2}(H, T) = P_{X_1, X_2}(T, H) = \frac{1}{4} \cdot \frac{1}{2} + 0 \cdot \frac{1}{2} = \frac{1}{8} \\
+        P_{X_1, X_2}(T, T) &= \frac{1}{4} \cdot \frac{1}{2} + 1 \cdot \frac{1}{2} = \frac{5}{8}
+    \end{align*}
+    The events are not independent, since:
+    \[
+        P_{X_1, X_2}(H, H) = \frac{1}{8} \neq \frac{1}{16} = P_{X_1}(H) P_{X_2}(H)
+    \]
+    The two flips are only independent when we know which coin was chosen.
+\end{exercise}
+
+\begin{exercise}[Week 1 Assignment, Exercise 4]
+    We flip a fair coin $4$ times and denote the outcomes by $X = (X_0, X_1, X_2, X_3)$, where heads is encoded as $0$ and tails as $1$. Let $Y = (X_0, X_1)$, let $X' = 8X_3 + 4X_2 + 2X_1 + X_0$ and let $Z = X' \text{ mod } 5$. Compute $H(X)$, $H(Y)$ and $H(Z)$.
+
+    \Answer
+    The random variable $X$ is uniformly distributed over $2^4 = 16$ values and $Y$ over $2^2 = 4$ values. Hence:
+    \[
+        H(X) = \log_2 16 = 4 \text{ bits} \quad \text{and} \quad H(Y) = \log_2 4 = 2 \text{ bits}
+    \]
+    Since $(X_3, X_2, X_1, X_0)$ is the binary representation of $X'$, the integer $X'$ is uniformly distributed over $\{0, 1, \ldots, 15\}$. The value $Z = 0$ is obtained for the four integers $0, 5, 10$ and $15$. Each other value of $Z$ is obtained for three integers. Therefore, we have:
+    \[
+        H(Z) = -\frac{4}{16} \log_2 \frac{4}{16} - 4 \cdot \frac{3}{16} \log_2 \frac{3}{16} \approx 2.311 \text{ bits}
+    \]
+\end{exercise}
+
+\begin{exercise}[Week 1 Assignment, Exercise 5]
+    Three events $A$, $B$ and $C$ are called pairwise independent if $P(A \cap B) = P(A)P(B)$, $P(A \cap C) = P(A)P(C)$ and $P(B \cap C) = P(B)P(C)$. They are called mutually independent if we also have $P(A \cap B \cap C) = P(A)P(B)P(C)$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show with a counterexample that pairwise independence does not imply $P(A \cap B \cap C) = P(A)P(B)P(C)$.
+        \item Show with a counterexample that $P(A \cap B \cap C) = P(A)P(B)P(C)$ does not imply pairwise independence.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We draw one ball among four balls numbered from $1$ to $4$, with uniform probability. Let:
+        \[
+            A = \{1, 2\}, \quad B = \{1, 3\}, \quad C = \{1, 4\}
+        \]
+        We have $P(A) = P(B) = P(C) = \frac{1}{2}$. The intersection of any two events is $\{1\}$, which has probability $\frac{1}{4} = \frac{1}{2} \cdot \frac{1}{2}$. Hence the events are pairwise independent. However, the intersection of the three events is also $\{1\}$, and we have:
+        \[
+            P(A \cap B \cap C) = \frac{1}{4} \neq \frac{1}{8} = P(A)P(B)P(C)
+        \]
+        \item We throw two dice. Let $A$ be the event that the first die is $1$, $2$ or $3$, let $B$ be the event that the second die is $4$, $5$ or $6$, and let $C$ be the event that the sum is $9$:
+        \[
+            C = \{(3,6), (4,5), (5,4), (6,3)\}
+        \]
+        We have $P(A) = P(B) = \frac{1}{2}$ and $P(C) = \frac{4}{36} = \frac{1}{9}$. Since $A \cap B \cap C = \{(3,6)\}$, we have:
+        \[
+            P(A \cap B \cap C) = \frac{1}{36} = \frac{1}{2} \cdot \frac{1}{2} \cdot \frac{1}{9} = P(A)P(B)P(C)
+        \]
+        However, we also have $A \cap C = \{(3,6)\}$, so the events are not pairwise independent:
+        \[
+            P(A \cap C) = \frac{1}{36} \neq \frac{1}{18} = P(A)P(C)
+        \]
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 2 Assignment, Exercise 1]
+    Consider the following four codes:
+    \[
+        \begin{array}{c|cccc}
+            \text{Symbol} & A & B & C & D \\
+            \hline
+            a & 0101 & 012 & 111 & 00 \\
+            b & 1001 & 121 & 011 & 111 \\
+            c & 10 & 10 & 110 & 0111 \\
+            d & 000 & 001 & 001 & 110 \\
+            e & 11 & 2 & 0 & 1001 \\
+            f & 100 & 02 & 10 & 10
+        \end{array}
+    \]
+    \begin{enumerate}[label=(\alph*)]
+        \item Which codes satisfy Kraft's inequality?
+        \item Which codes are uniquely decodable? Which codes are instantaneous?
+        \item For each code that is not instantaneous, is there an instantaneous code with the same codeword lengths?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The code $B$ is ternary and the other ones are binary. We have:
+        \begin{align*}
+            A \text{ and } D: &\quad 2 \cdot 2^{-2} + 2 \cdot 2^{-3} + 2 \cdot 2^{-4} = \frac{7}{8} \leq 1 \\
+            B: &\quad 3^{-1} + 2 \cdot 3^{-2} + 3 \cdot 3^{-3} = \frac{2}{3} \leq 1 \\
+            C: &\quad 2^{-1} + 2^{-2} + 4 \cdot 2^{-3} = \frac{5}{4} > 1
+        \end{align*}
+        Hence only the code $C$ does not satisfy Kraft's inequality.
+        \item The code $A$ is not instantaneous, since $c = 10$ is a prefix of $b = 1001$. However, it is uniquely decodable, because the reversed code is prefix-free. \\
+        The code $B$ is prefix-free, so it is instantaneous and uniquely decodable. \\
+        The code $C$ does not satisfy Kraft's inequality, so it is not uniquely decodable. \\
+        The code $D$ satisfies Kraft's inequality, but it is not uniquely decodable. For example, we have:
+        \[
+            1001110111 = \underbrace{10}_{f} \underbrace{0111}_{c} \underbrace{0111}_{c} = \underbrace{1001}_{e} \underbrace{110}_{d} \underbrace{111}_{b}
+        \]
+        \item For the code $C$, this is impossible, since the lengths do not satisfy Kraft's inequality. For the codes $A$ and $D$, it is possible. For $A$, we can take the reversed codewords. For $D$, we can take for example:
+        \[
+            a \mapsto 00, \quad b \mapsto 111, \quad c \mapsto 0111, \quad d \mapsto 110, \quad e \mapsto 0101, \quad f \mapsto 10
+        \]
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 2 Assignment, Exercise 2]
+    Consider a source $S$ and a source $S'$ with the following distributions:
+    \[
+        \begin{array}{c|cccccc}
+            s & a & b & c & d & e & f \\
+            \hline
+            P_S(s) & 0.4 & 0.07 & 0.1 & 0.15 & 0.03 & 0.25 \\
+            P_{S'}(s) & 0.23 & 0.09 & 0.02 & 0.11 & 0.11 & 0.44
+        \end{array}
+    \]
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the codeword lengths of a binary Shannon-Fano code for $S$, and construct a binary Huffman code for $S$. Verify the bounds on the average codeword length.
+        \item Construct two binary Huffman codes for $S'$ with different codeword lengths, and compare their average codeword lengths.
+        \item Show that two Huffman codes for the same source always have the same average codeword length.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The lengths of the Shannon-Fano code are $l(s) = \lceil -\log_2 P_S(s) \rceil$. For the Huffman code, we merge the two smallest probabilities at each step:
+        \begin{align*}
+            0.03 + 0.07 &= 0.1 \quad (e, b) \\
+            0.1 + 0.1 &= 0.2 \quad (eb, c) \\
+            0.15 + 0.2 &= 0.35 \quad (d, ebc) \\
+            0.25 + 0.35 &= 0.6 \quad (f, ebcd) \\
+            0.4 + 0.6 &= 1
+        \end{align*}
+        This gives the following codes:
+        \[
+            \begin{array}{c|cccccc}
+                s & a & b & c & d & e & f \\
+                \hline
+                \text{Shannon-Fano length} & 2 & 4 & 4 & 3 & 6 & 2 \\
+                \text{Huffman code} & 1 & 00000 & 0001 & 001 & 00001 & 01 \\
+                \text{Huffman length} & 1 & 5 & 4 & 3 & 5 & 2
+            \end{array}
+        \]
+        The average codeword lengths are $L(S, \Gamma_{SF}) = 2.61$ bits and $L(S, \Gamma_H) = 2.25$ bits. The entropy is $H(S) \approx 2.19$ bits, and we have:
+        \[
+            H(S) \leq L(S, \Gamma_H) \leq L(S, \Gamma_{SF}) < H(S) + 1
+        \]
+        \item We first merge $0.02 + 0.09 = 0.11$. There are now three nodes with probability $0.11$, so we can choose which ones to merge. If we merge $d$ with $e$, or $d$ with the new node, we obtain:
+        \[
+            \begin{array}{c|cccccc|c}
+                s & a & b & c & d & e & f & L \\
+                \hline
+                \Gamma_1 & 00 & 0100 & 0101 & 0110 & 0111 & 1 & 2.22 \\
+                \Gamma_2 & 00 & 01000 & 01001 & 0101 & 011 & 1 & 2.22
+            \end{array}
+        \]
+        The codeword lengths are different, but the average codeword length is the same.
+        \item Let $\Gamma_1$ and $\Gamma_2$ be two Huffman codes for the same source. Since $\Gamma_1$ is optimal, its average length is at most the one of $\Gamma_2$. Since $\Gamma_2$ is also optimal, the converse is true. Hence the two average lengths are equal.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 2 Assignment, Exercise 3]
+    We have seen that a code is uniquely decodable if it is prefix-free or if its reverse is prefix-free. Is the converse true? Consider the code:
+    \[
+        \Gamma(a) = 10, \quad \Gamma(b) = 00, \quad \Gamma(c) = 11, \quad \Gamma(d) = 110
+    \]
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that neither $\Gamma$ nor its reverse is prefix-free.
+        \item Show that $\Gamma$ is uniquely decodable.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The codeword $\Gamma(c) = 11$ is a prefix of $\Gamma(d) = 110$, so $\Gamma$ is not prefix-free. In the reversed code, $a$ is encoded as $01$ and $d$ as $011$. Hence the reversed code is not prefix-free either.
+        \item Let's give a decoding algorithm. If the sequence starts with $10$, the first symbol is $a$, since no other codeword starts with $10$. If it starts with $00$, the first symbol is $b$ for the same reason. \\
+        If the sequence starts with $11$, the first symbol is $c$ or $d$. We count the number of $0$s between this $11$ and the next $1$ (or the end of the sequence). If this number is even, the first symbol is $c$, and the $0$s are the codewords of $b$. If it is odd, the first symbol is $d$, and the remaining $0$s are the codewords of $b$. \\
+        We then remove the first codeword and we repeat the procedure. Since each step has only one possible result, the code is uniquely decodable. Therefore, the converse is false.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Quiz 1, Question 1]
+    Let $S$ be a source over $\{a, b, c, d, e\}$ with $P_S(a) = P_S(b) = \frac{1}{3}$ and $P_S(c) = P_S(d) = P_S(e) = \frac{1}{9}$. Let $\Gamma_H$ be a $D$-ary Huffman code for $S$. True or false?
+    \begin{enumerate}[label=(\alph*)]
+        \item If $D = 3$, then $L(S, \Gamma_H) = H_3(S)$.
+        \item For every $D > 3$, we have $L(S, \Gamma_H) > H_D(S)$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item True. We merge $c$, $d$ and $e$, and then the three remaining nodes. The codeword lengths are $1, 1, 2, 2, 2$, and we have:
+        \begin{align*}
+            L(S, \Gamma_H) &= 2 \cdot \frac{1}{3} \cdot 1 + 3 \cdot \frac{1}{9} \cdot 2 = \frac{4}{3} \\
+            H_3(S) &= 2 \cdot \frac{1}{3} \log_3 3 + 3 \cdot \frac{1}{9} \log_3 9 = \frac{4}{3}
+        \end{align*}
+        \item True. For $D = 4$, we first merge only two leaves, so the codeword lengths are $1, 1, 1, 2, 2$. Hence:
+        \[
+            L(S, \Gamma_H) = \frac{7}{9} \cdot 1 + \frac{2}{9} \cdot 2 = \frac{11}{9} \approx 1.222 \quad \text{and} \quad H_4(S) = \frac{4}{3} \log_4 3 \approx 1.057
+        \]
+        For $D \geq 5$, we have $L(S, \Gamma_H) = 1$, whereas $H_D(S) = \frac{4}{3} \log_D 3 \leq \frac{4}{3} \log_5 3 \approx 0.910 < 1$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Quiz 1, Question 2]
+    A binary code for a source with $5$ symbols has the codeword lengths $1, 2, 4, 5, 6$. Is it possible that:
+    \begin{enumerate}[label=(\alph*)]
+        \item the code is uniquely decodable?
+        \item the average codeword length is equal to the entropy of the source?
+        \item the code is a Huffman code?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item Yes. The lengths satisfy Kraft's inequality, so there is a prefix-free code with these lengths:
+        \[
+            2^{-1} + 2^{-2} + 2^{-4} + 2^{-5} + 2^{-6} = \frac{55}{64} \leq 1
+        \]
+        \item No. There is equality only if $P_S(s) = 2^{-l(s)}$ for every symbol $s$. This is impossible, since the sum of these numbers is $\frac{55}{64} \neq 1$.
+        \item No. The two longest codewords of a binary Huffman code have the same length, which is not the case here.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Final Exam 2026, Question 4]
+    A source with at least two symbols is compressed with a binary Shannon-Fano code $\Gamma$. Let $l(s)$ be the length of the codeword of $s$, and let $K = \sum_{s \in \mathcal{A}} 2^{-l(s)}$. Show that $\frac{1}{2} < K \leq 1$, whatever the distribution of the source is.
+
+    \Answer
+    By definition, $l(s) = \lceil -\log_2 P_S(s) \rceil$. By the definition of the ceiling function, we have:
+    \[
+        -\log_2 P_S(s) \leq l(s) < -\log_2 P_S(s) + 1
+    \]
+    We multiply by $-1$ and we apply the function $x \mapsto 2^x$, which is increasing:
+    \[
+        \frac{P_S(s)}{2} < 2^{-l(s)} \leq P_S(s)
+    \]
+    By summing over all the symbols, we obtain $\frac{1}{2} < K \leq 1$.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2026, Question 8]
+    The following tree was obtained with the Huffman algorithm, but the probabilities $p$ and $q$ are unknown. Find all the possible values of $p$.
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            % Branches
+            \draw (-2.4, -2) -- (-1.6, -1) -- (-0.8, -2);
+            \draw (0.8, -2) -- (1.6, -1) -- (2.4, -2);
+            \draw (1.8, -3) -- (2.4, -2) -- (3, -3);
+            \draw (-1.6, -1) -- (0, 0) -- (1.6, -1);
+            % Leaves
+            \foreach \x/\y/\p in {-2.4/-2/p, -0.8/-2/0.2, 0.8/-2/q, 1.8/-3/0.1, 3/-3/0.15} \filldraw[primary] (\x, \y) circle (2pt) node[below] {$\p$};
+            % Intermediate nodes
+            \foreach \x/\y in {0/0, -1.6/-1, 1.6/-1, 2.4/-2} \filldraw[secondary] (\x, \y) circle (2pt);
+        \end{tikzpicture}
+    \end{center}
+
+    \Answer
+    The sum of the probabilities is $1$, so $q = 0.55 - p$. Let's look at the order in which the nodes were merged. At each step, the two merged nodes have the smallest probabilities.
+    \begin{citemize}
+        \item The leaves $0.1$ and $0.15$ are merged first, so $p \geq 0.15$ and $q \geq 0.15$.
+        \item The remaining nodes are $p$, $0.2$, $q$ and $0.25$. The nodes $p$ and $0.2$ are merged, so $p \leq 0.25$, $p \leq q$ and $0.2 \leq q$.
+        \item The remaining nodes are $p + 0.2$, $q$ and $0.25$. The nodes $q$ and $0.25$ are merged, so $q \leq p + 0.2$ and $0.25 \leq p + 0.2$.
+    \end{citemize}
+    The condition $q \leq p + 0.2$ gives $0.55 - p \leq p + 0.2$, i.e. $p \geq 0.175$. The other conditions give $p \leq 0.25$ and weaker bounds. Therefore, the possible values are:
+    \[
+        0.175 \leq p \leq 0.25
+    \]
+\end{exercise}
