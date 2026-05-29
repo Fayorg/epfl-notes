@@ -1,0 +1,223 @@
+\begin{exercise}[Week 6 Assignment, Exercise 1]
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute $6^{365} \text{ mod } 7$, $2^{981} \text{ mod } 5$, $3^{23} \cdot 5^{24} \text{ mod } 16$ and $392 \cdot 26019 \text{ mod } 13$.
+        \item Prove that for every integer $x$ that is not divisible by $3$ and every even integer $n \geq 0$, we have $x^n \equiv 1 \pmod{3}$.
+        \item Compute $2^{761435 + 97!} \text{ mod } 3$.
+        \item Show that no integer $n$ satisfies both $n \equiv 3 \pmod{4}$ and $n \equiv 5 \pmod{8}$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We replace the numbers by smaller ones that are congruent to them:
+        \begin{align*}
+            6^{365} &\equiv (-1)^{365} \equiv -1 \equiv 6 \pmod{7} \\
+            2^{981} &= 2 \cdot 4^{490} \equiv 2 \cdot (-1)^{490} \equiv 2 \pmod{5} \\
+            3^{23} \cdot 5^{24} &= 5 \cdot 15^{23} \equiv 5 \cdot (-1)^{23} \equiv -5 \equiv 11 \pmod{16} \\
+            392 \cdot 26019 &\equiv 2 \cdot 19 \equiv 38 \equiv 12 \pmod{13}
+        \end{align*}
+        \item Let $n = 2l$. Since $3$ is prime and does not divide $x$, it does not divide $x^l$. Hence $x^l \equiv 1 \pmod{3}$ or $x^l \equiv 2 \pmod{3}$. In the first case, $x^n = (x^l)^2 \equiv 1 \pmod{3}$. In the second case, $x^n \equiv 4 \equiv 1 \pmod{3}$.
+        \item The number $97!$ is even, so $761435 + 97!$ is odd. Since $2 \equiv -1 \pmod{3}$, we have:
+        \[
+            2^{761435 + 97!} \equiv (-1)^{761435 + 97!} \equiv -1 \equiv 2 \pmod{3}
+        \]
+        \item If $n \equiv 5 \pmod{8}$, then $n = 5 + 8k = 5 + 4(2k)$ for some integer $k$. Hence $n \equiv 5 \equiv 1 \pmod{4}$, so we cannot have $n \equiv 3 \pmod{4}$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 6 Assignment, Exercise 1]
+    Let $e = \sum_{i=0}^{k} b_i 2^i$ be the binary representation of $e$, with $b_i \in \{0, 1\}$. Let $x_0 = x \text{ mod } m$ and $x_i = x_{i-1}^2 \text{ mod } m$ for $i \geq 1$. Show that $x^e \equiv \prod_{i=0}^{k} x_i^{b_i} \pmod{m}$, and use this to compute $5^{59} \text{ mod } 23$.
+
+    \Answer
+    Let's first show by induction that $x_i \equiv x^{2^i} \pmod{m}$. This is true for $i = 0$. If it is true for $i$, then we have:
+    \[
+        x_{i+1} \equiv x_i^2 \equiv \left(x^{2^i}\right)^2 \equiv x^{2^{i+1}} \pmod{m}
+    \]
+    Therefore, we have:
+    \[
+        \prod_{i=0}^{k} x_i^{b_i} \equiv \prod_{i=0}^{k} x^{b_i 2^i} \equiv x^{\sum_{i=0}^{k} b_i 2^i} \equiv x^e \pmod{m}
+    \]
+    For $5^{59} \text{ mod } 23$, we have $59 = 32 + 16 + 8 + 2 + 1$, i.e. $111011$ in binary. The values of $x_i$ are:
+    \[
+        \begin{array}{c|cccccc}
+            i & 0 & 1 & 2 & 3 & 4 & 5 \\
+            \hline
+            b_i & 1 & 1 & 0 & 1 & 1 & 1 \\
+            x_i & 5 & 2 & 4 & 16 & 3 & 9
+        \end{array}
+    \]
+    Hence we obtain:
+    \[
+        5^{59} \equiv 5 \cdot 2 \cdot 16 \cdot 3 \cdot 9 = 4320 \equiv 19 \pmod{23}
+    \]
+    This method is called "square and multiply". It uses at most $2k$ multiplications, with $k = \lfloor \log_2 e \rfloor$.
+\end{exercise}
+
+\begin{exercise}[Week 6 Assignment, Exercise 2]
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that the multiplication $6453601 \cdot 23456 = 151975665056$ is not correct by reducing it modulo $9$.
+        \item Compute $9760145571116 \text{ mod } 11$ with the alternating sum of the digits.
+        \item Find a similar method to compute a number modulo $1001$, and use it to compute $4067007258442 \text{ mod } 1001$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item A number is congruent to the sum of its digits modulo $9$. We have:
+        \begin{align*}
+            6453601 &\equiv 6 + 4 + 5 + 3 + 6 + 0 + 1 \equiv 25 \equiv 7 \pmod{9} \\
+            23456 &\equiv 2 + 3 + 4 + 5 + 6 \equiv 20 \equiv 2 \pmod{9}
+        \end{align*}
+        Hence the product is congruent to $7 \cdot 2 = 14 \equiv 5 \pmod{9}$. However, the sum of the digits of $151975665056$ is $56 \equiv 2 \pmod{9}$. The result is not correct.
+        \item Since $10 \equiv -1 \pmod{11}$, we have $\sum_{i} d_i 10^i \equiv \sum_{i} (-1)^i d_i \pmod{11}$. Therefore:
+        \[
+            6 - 1 + 1 - 1 + 7 - 5 + 5 - 4 + 1 - 0 + 6 - 7 + 9 = 17 \equiv 6 \pmod{11}
+        \]
+        \item We have $1000 \equiv -1 \pmod{1001}$. Hence we can group the digits three by three, starting from the right, and take the alternating sum of the groups:
+        \[
+            4067007258442 \equiv 442 - 258 + 7 - 67 + 4 \equiv 128 \pmod{1001}
+        \]
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 6 Assignment, Exercise 3]
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute the check digits of the phone number $021 \; 395 \; 7894$ with the MOD 97-10 procedure.
+        \item Let $z$ be a number that contains the digit $9$ twice in a row, and let $z'$ be the number obtained by replacing this $99$ with $02$. Does the MOD 97-10 procedure detect this error?
+        \item A bank receives transfer orders with a $10$-digit account number, a $7$-digit amount and $2$ check digits. The order for the salary of an employee is:
+        \[
+            1461319897 \; 0010000 \; 10
+        \]
+        Is this procedure sufficient to protect the bank against someone who can modify two digits of the message?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We need the remainder of $21395789400$ modulo $97$. Since $100 \equiv 3 \pmod{97}$, we can group the digits two by two and compute the remainder step by step:
+        \begin{align*}
+            2 \cdot 3 + 13 &= 19 \\
+            19 \cdot 3 + 95 &= 152 \equiv 55 \pmod{97} \\
+            55 \cdot 3 + 78 &= 243 \equiv 49 \pmod{97} \\
+            49 \cdot 3 + 94 &= 241 \equiv 47 \pmod{97} \\
+            47 \cdot 3 + 0 &= 141 \equiv 44 \pmod{97}
+        \end{align*}
+        Hence the check digits are $98 - 44 = 54$.
+        \item Let $k$ be the position of the second $9$, starting from $0$ on the right. We have:
+        \[
+            z - z' = 99 \cdot 10^k - 2 \cdot 10^k = 97 \cdot 10^k \equiv 0 \pmod{97}
+        \]
+        Hence $100z \equiv 100z' \pmod{97}$. The check digits are the same, so the error is not detected.
+        \item No. If the first digits of the amount are changed from $00$ to $97$, the number increases by a multiple of $97$. The message $1461319897 \; 9710000 \; 10$ still passes the check, although the amount increased from $10000$ to $9710000$. Check digits are made to detect accidental errors, not to provide authenticity.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 7 Assignment, Exercise 1]
+    Until 2007, a book was identified by a $10$-digit ISBN number $x_1x_2 \ldots x_{10}$. The last digit is a check digit, given by:
+    \[
+        x_{10} = \left(\sum_{i=1}^{9} i x_i\right) \text{ mod } 11
+    \]
+    If $x_{10} = 10$, it is written as $X$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that the number is valid if and only if $\sum_{i=1}^{10} i x_i \equiv 0 \pmod{11}$.
+        \item Show that every error on one digit is detected.
+        \item Show that every transposition of two consecutive digits that are different is detected.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The number is valid if and only if $\sum_{i=1}^{9} i x_i - x_{10} \equiv 0 \pmod{11}$. Since $-1 \equiv 10 \pmod{11}$, this is the same as:
+        \[
+            \sum_{i=1}^{9} i x_i + 10x_{10} = \sum_{i=1}^{10} i x_i \equiv 0 \pmod{11}
+        \]
+        \item If $x_i$ is replaced by $y_i \neq x_i$, the sum changes by $i(y_i - x_i)$. Since $1 \leq i \leq 10$ and $1 \leq |y_i - x_i| \leq 10$, none of these two factors is divisible by $11$. Since $11$ is prime, their product is not divisible by $11$ either. Hence the new sum is not congruent to $0$, and the error is detected.
+        \item If $x_l$ and $x_{l+1}$ are exchanged, the sum changes by:
+        \[
+            \left(l x_{l+1} + (l+1) x_l\right) - \left(l x_l + (l+1) x_{l+1}\right) = x_l - x_{l+1}
+        \]
+        This is congruent to $0$ modulo $11$ only if $x_l = x_{l+1}$, since the digits are between $0$ and $10$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 7 Assignment, Exercise 3]
+    Solve the following system for $x, y \in \Z/7\Z$:
+    \[
+        \left\{
+        \begin{array}{l}
+            [2]_7 x + [5]_7 y = [5]_7 \\{}
+            [1]_7 x + [2]_7 y = [1]_7
+        \end{array}
+        \right.
+    \]
+
+    \Answer
+    We multiply the second equation by $[2]_7$ and we subtract it from the first one:
+    \[
+        ([5]_7 - [4]_7) y = [5]_7 - [2]_7 \quad \Implies \quad y = [3]_7
+    \]
+    The second equation then gives:
+    \[
+        x = [1]_7 - [2]_7 [3]_7 = [-5]_7 = [2]_7
+    \]
+    We verify that $2 \cdot 2 + 5 \cdot 3 = 19 \equiv 5 \pmod{7}$ and $2 + 2 \cdot 3 = 8 \equiv 1 \pmod{7}$.
+\end{exercise}
+
+\begin{exercise}[Week 7 Assignment, Exercise 4]
+    Find $\gcd(549, 174)$ and two integers $u$ and $v$ such that $\gcd(549, 174) = 549u + 174v$.
+
+    \Answer
+    We use the extended Euclidean algorithm:
+    \[
+        \begin{array}{c|c|c|c}
+            \gcd(a,b) & a = bq + r & u = \tilde{v} & v = \tilde{u} - q\tilde{v} \\
+            \hline
+            \gcd(549, 174) & 549 = 174 \cdot 3 + 27 & 13 & -2 - 3 \cdot 13 = -41 \\
+            \gcd(174, 27) & 174 = 27 \cdot 6 + 12 & -2 & 1 - 6 \cdot (-2) = 13 \\
+            \gcd(27, 12) & 27 = 12 \cdot 2 + 3 & 1 & 0 - 2 \cdot 1 = -2 \\
+            \gcd(12, 3) & 12 = 3 \cdot 4 + 0 & 0 & 1 - 4 \cdot 0 = 1 \\
+            \gcd(3, 0) & & 1 & 0
+        \end{array}
+    \]
+    Therefore, $\gcd(549, 174) = 3 = 549 \cdot 13 + 174 \cdot (-41)$.
+\end{exercise}
+
+\begin{exercise}[Week 7 Assignment, Exercise 5]
+    Let $m > 1$ and $0 < a < m$. Prove that if $a$ is not invertible modulo $m$, then there is an integer $b$ with $0 < b < m$ such that $ab \equiv 0 \pmod{m}$. Is this $b$ unique?
+
+    \Answer
+    Since $a$ is not invertible modulo $m$, we have $d = \gcd(a, m) > 1$. Let $b = \frac{m}{d}$, which is an integer with $0 < b < m$. Since $\frac{a}{d}$ is also an integer, we have:
+    \[
+        ab = a \cdot \frac{m}{d} = \frac{a}{d} \cdot m \equiv 0 \pmod{m}
+    \]
+    In general, $b$ is not unique. For example, for $a = 4$ and $m = 8$, we can take $b = 2$, $b = 4$ or $b = 6$.
+\end{exercise}
+
+\begin{exercise}[Week 7 Assignment, Exercise 6]
+    Show that there is no square in the sequence $11, 111, 1111, 11111, \ldots$
+
+    \Answer
+    All the numbers of the sequence are odd. The square of an even number is even, so they could only be squares of odd numbers. If $n = 2k + 1$, then we have:
+    \[
+        n^2 = 4k^2 + 4k + 1 = 4(k^2 + k) + 1 \equiv 1 \pmod{4}
+    \]
+    On the other hand, a number is congruent to its last two digits modulo $4$, since $4$ divides $100$. Hence each number of the sequence is congruent to $11 \equiv 3 \pmod{4}$, so it is not a square.
+\end{exercise}
+
+\begin{exercise}[Quiz 3, Question 4]
+    Find all the solutions of $[10]_{56} x = [38]_{56}$.
+
+    \Answer
+    Since $\gcd(10, 56) = 2$, the element $[10]_{56}$ has no inverse. However, we can come back to the integers. We have:
+    \[
+        10x = 38 + 56k \quad \Iff \quad 5x = 19 + 28k
+    \]
+    Hence the equation is equivalent to $[5]_{28} x = [19]_{28}$. The inverse of $[5]_{28}$ is $[17]_{28}$, since $5 \cdot 17 = 85 = 3 \cdot 28 + 1$. Therefore:
+    \[
+        x \equiv 17 \cdot 19 \equiv 323 \equiv 15 \pmod{28}
+    \]
+    The solutions are $x = [15]_{56}$ and $x = [43]_{56}$.
+\end{exercise}
+
+\begin{exercise}[Quiz 3, Question 5]
+    Find all the solutions of $[28]_{35} x + [12]_{35} = [21]_{35}$.
+
+    \Answer
+    The equation is equivalent to $[28]_{35} x = [9]_{35}$, i.e. $28x = 9 + 35k$ for some integer $k$. Since $7$ divides $28x$ and $35k$, it would also divide $9$, which is false. Hence there is no solution.
+\end{exercise}
