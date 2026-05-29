@@ -1,0 +1,202 @@
+\begin{exercise}[Week 9 Assignment, Exercise 1]
+    \begin{enumerate}[label=(\alph*)]
+        \item For each of the following elements $[a]_m$, find the inverse if it exists. Otherwise, find an integer $b$ with $0 < b < m$ such that $[a]_m[b]_m = [0]_m$.
+        \[
+            [13]_{380}, \quad [27]_{9999}, \quad [3^{431}]_{29}, \quad [28899]_{28925}
+        \]
+        \item Solve $[22]_{132} x + [63]_{132} = [19]_{132}$ and $[9999]_{100} x + [35]_{100} = [56]_{100}$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item For $[13]_{380}$, the extended Euclidean algorithm gives $1 = 380 \cdot (-4) + 13 \cdot 117$. Hence the inverse is $[117]_{380}$. \\
+        For $[27]_{9999}$, both numbers are divisible by $9$, so there is no inverse. Since $\frac{9999}{9} = 1111$, we have $[27]_{9999}[1111]_{9999} = [3]_{9999}[9999]_{9999} = [0]_{9999}$. \\
+        For $[3^{431}]_{29}$, Euler's Theorem gives $([3]_{29})^{28} = [1]_{29}$. Since $431 = 15 \cdot 28 + 11$, we have:
+        \[
+            3^{431} \equiv 3^{11} \equiv 3^2 \cdot (3^3)^3 \equiv 9 \cdot (-2)^3 \equiv -72 \equiv 15 \pmod{29}
+        \]
+        The inverse is $[2]_{29}$, since $15 \cdot 2 = 30 \equiv 1 \pmod{29}$. \\
+        For $[28899]_{28925}$, the Euclidean algorithm gives:
+        \[
+            \gcd(28925, 28899) = \gcd(28899, 26) = \gcd(26, 13) = 13
+        \]
+        Hence there is no inverse. We can take $b = \frac{28925}{13} = 2225$.
+        \item The first equation is $22x \equiv -44 \pmod{132}$, i.e. $22(x + 2) = 132k = 22 \cdot 6k$ for some integer $k$. By dividing by $22$, we obtain $x \equiv -2 \equiv 4 \pmod{6}$. Hence there are $22$ solutions in $\Z/132\Z$: $[4]_{132}, [10]_{132}, [16]_{132}, \ldots, [130]_{132}$. \\
+        For the second one, we have $9999 \equiv -1 \pmod{100}$. Hence $-x \equiv 21 \pmod{100}$, and the only solution is $x = [-21]_{100} = [79]_{100}$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 9 Assignment, Exercise 2]
+    \begin{enumerate}[label=(\alph*)]
+        \item For the RSA parameters $(p, q, e) = (29, 41, 9)$, $(67, 97, 11)$ and $(5, 73, 127)$, determine if they are valid. If they are, find a decoding exponent $d$.
+        \item With the first parameters, encrypt $t = 48$.
+        \item With the last parameters, decrypt $c = 84$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item In the three cases, $p$ and $q$ are distinct primes. We need $\gcd(e, k) = 1$ with $k = \text{lcm}(p-1, q-1)$.
+        \begin{citemize}
+            \item For $(29, 41, 9)$, we have $k = \text{lcm}(28, 40) = 280$, which is coprime with $9$. We have $1 = 280 \cdot 1 + 9 \cdot (-31)$, so we can take $d = -31 + 280 = 249$.
+            \item For $(67, 97, 11)$, we have $k = \text{lcm}(66, 96) = 1056 = 11 \cdot 96$. Since $\gcd(11, 1056) = 11$, the parameters are not valid.
+            \item For $(5, 73, 127)$, we have $k = \text{lcm}(4, 72) = 72$, which is coprime with $127$. We have $1 = 127 \cdot (-17) + 72 \cdot 30$, so we can take $d = -17 + 72 = 55$.
+        \end{citemize}
+        \item We have $m = 29 \cdot 41 = 1189$, so $c = 48^9 \text{ mod } 1189 = 997$.
+        \item We have $m = 5 \cdot 73 = 365$, so $t = 84^{55} \text{ mod } 365 = 224$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 9 Assignment, Exercise 3]
+    Consider the map $\psi: \Z/35\Z \to \Z/5\Z \times \Z/7\Z$, $[k]_{35} \mapsto ([k]_5, [k]_7)$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Give the table of $\psi$.
+        \item Use it to compute $3^{546458} \text{ mod } 35$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We write the numbers from $0$ to $34$ along the diagonal, and we continue on the opposite side when we reach a border:
+        \[
+            \begin{array}{c|ccccccc}
+                & [0]_7 & [1]_7 & [2]_7 & [3]_7 & [4]_7 & [5]_7 & [6]_7 \\
+                \hline
+                [0]_5 & 0 & 15 & 30 & 10 & 25 & 5 & 20 \\{}
+                [1]_5 & 21 & 1 & 16 & 31 & 11 & 26 & 6 \\{}
+                [2]_5 & 7 & 22 & 2 & 17 & 32 & 12 & 27 \\{}
+                [3]_5 & 28 & 8 & 23 & 3 & 18 & 33 & 13 \\{}
+                [4]_5 & 14 & 29 & 9 & 24 & 4 & 19 & 34
+            \end{array}
+        \]
+        \item We first compute the result modulo $5$ and modulo $7$. Since $3^2 \equiv -1 \pmod{5}$ and $3^3 \equiv -1 \pmod{7}$, we have:
+        \begin{align*}
+            3^{546458} &= (3^2)^{273229} \equiv (-1)^{273229} \equiv 4 \pmod{5} \\
+            3^{546458} &= 3^2 \cdot (3^3)^{182152} \equiv 9 \cdot (-1)^{182152} \equiv 2 \pmod{7}
+        \end{align*}
+        In the row $[4]_5$ and the column $[2]_7$ of the table, we read that $3^{546458} \text{ mod } 35 = 9$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 9 Assignment, Exercise 4]
+    Let $m$ and $n$ be coprime, and let $\psi$ be the map of the Chinese Remainders Theorem.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $k$ is coprime with $mn$ if and only if $k \text{ mod } m$ is coprime with $m$ and $k \text{ mod } n$ is coprime with $n$.
+        \item Conclude that $\phi(mn) = \phi(m)\phi(n)$.
+        \item Prove that for every integer $n \geq 2$, we have:
+        \[
+            \phi(n) = n \prod_{p} \left(1 - \frac{1}{p}\right)
+        \]
+        where the product is over all the prime factors $p$ of $n$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The integer $k$ is coprime with $mn$ if and only if no prime factor of $m$ or $n$ divides $k$, i.e. if and only if $\gcd(k, m) = 1$ and $\gcd(k, n) = 1$. By Euclid's theorem, we have $\gcd(k, m) = \gcd(k \text{ mod } m, m)$ and $\gcd(k, n) = \gcd(k \text{ mod } n, n)$, which gives the result.
+        \item By the Chinese Remainders Theorem, $\psi$ is a bijection between $\Z/mn\Z$ and $\Z/m\Z \times \Z/n\Z$. By the first question, the $\phi(mn)$ elements that are coprime with $mn$ correspond to the pairs whose components are coprime with $m$ and $n$. There are $\phi(m)\phi(n)$ such pairs.
+        \item Let $n = p_1^{k_1} \cdots p_r^{k_r}$ be the prime factorization of $n$. The prime powers are pairwise coprime, so we can apply the second question several times. Since $\phi(p^k) = p^k - p^{k-1}$, we have:
+        \begin{align*}
+            \phi(n) = \prod_{i=1}^{r} \phi(p_i^{k_i}) &= \prod_{i=1}^{r} \left(p_i^{k_i} - p_i^{k_i - 1}\right) \\
+            &= \prod_{i=1}^{r} p_i^{k_i} \prod_{i=1}^{r} \left(1 - \frac{1}{p_i}\right) = n \prod_{i=1}^{r} \left(1 - \frac{1}{p_i}\right)
+        \end{align*}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 9 Assignment, Exercise 5]
+    Let $m = pq$ be an RSA modulus with the decoding exponent $d$, and let $c$ be the cryptogram of an unknown plaintext $t$. Suppose that computing $x^y \text{ mod } z$ with $x, y < z$ takes $(\log_2 z)^3$ operations, and that all the other operations can be neglected. Let $d_p = d \text{ mod } (p - 1)$ and $d_q = d \text{ mod } (q - 1)$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $([c]_p)^{d_p} = [t]_p$ and $([c]_q)^{d_q} = [t]_q$ when $[c]_p$ and $[c]_q$ are not zero.
+        \item How can we recover $[t]_m$ from $[t]_p$ and $[t]_q$?
+        \item Compare the number of operations of this method with the usual decryption, if $\log_2 p \approx \log_2 q$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We have $d = (p - 1)l + d_p$ for some integer $l \geq 0$. Since $p$ is prime and $[c]_p \neq [0]_p$, Euler's Theorem gives $([c]_p)^{p-1} = [1]_p$. Hence:
+        \[
+            ([c]_p)^{d_p} = \left(([c]_p)^{p-1}\right)^l ([c]_p)^{d_p} = ([c]_p)^d = [t]_p
+        \]
+        where the last equality holds because $c^d \equiv t \pmod{pq}$ implies $c^d \equiv t \pmod{p}$. The proof is the same for $q$.
+        \item We use the inverse map of the Chinese Remainders Theorem. With the extended Euclidean algorithm, we find $u$ and $v$ such that $1 = pu + qv$. Then, we have:
+        \[
+            [t]_m = [qv \cdot (t \text{ mod } p) + pu \cdot (t \text{ mod } q)]_m
+        \]
+        \item The usual decryption computes $c^d \text{ mod } m$, which takes $(\log_2 m)^3$ operations. Since $m = pq$, we have $\log_2 p \approx \log_2 q \approx \frac{1}{2} \log_2 m$. Hence the new method takes:
+        \[
+            (\log_2 p)^3 + (\log_2 q)^3 \approx 2 \cdot \frac{(\log_2 m)^3}{8} = \frac{1}{4} (\log_2 m)^3
+        \]
+        It is approximately $4$ times faster.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Quiz 4, Question 1]
+    How many elements does the group $(\Z/207\Z^*, \cdot)$ have?
+
+    \Answer
+    We have $207 = 9 \cdot 23$. Since $9$ and $23$ are coprime, we have:
+    \[
+        \phi(207) = \phi(3^2) \cdot \phi(23) = (9 - 3) \cdot 22 = 132
+    \]
+\end{exercise}
+
+\begin{exercise}[Quiz 4, Question 2]
+    Alice has the RSA public key $(m, e)$. Bob encrypts $t_1$ with $(m, e_1)$ and obtains $c_1$. Carlos encrypts $t_2$ with $(m, e_2)$ and obtains $c_2$. He then sends $c_1c_2 \text{ mod } m$ to Alice, who decrypts it as usual. For which $e_1$ and $e_2$ does she obtain $t_1t_2 \text{ mod } m$ for all $t_1$ and $t_2$?
+
+    \Answer
+    Alice computes:
+    \[
+        (c_1c_2)^d \equiv (t_1^{e_1} t_2^{e_2})^d \equiv t_1^{e_1d} \cdot t_2^{e_2d} \pmod{m}
+    \]
+    This is always $t_1t_2$ if $e_1 = e_2 = e$, since $t^{ed} \equiv t \pmod{m}$ for every $t$. The product of two cryptograms is the cryptogram of the product.
+\end{exercise}
+
+\begin{exercise}[Quiz 4, Question 3]
+    Consider RSA with $p = 67$ and $q = 53$. Which of the following exponents are valid?
+    \begin{enumerate}[label=(\alph*)]
+        \item $(e, d) = (123, 79)$
+        \item $(e, d) = (631, 223)$
+        \item $(e, d) = (319, 23)$
+    \end{enumerate}
+
+    \Answer
+    The exponents are valid if and only if $[ed]_{p-1} = [1]_{p-1}$ and $[ed]_{q-1} = [1]_{q-1}$, i.e. $ed \equiv 1 \pmod{66}$ and $ed \equiv 1 \pmod{52}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Not valid, since $123 \cdot 79 \equiv 57 \cdot 13 \equiv 741 \equiv 15 \pmod{66}$.
+        \item Valid, since $631 \cdot 223 \equiv 37 \cdot 25 \equiv 925 \equiv 1 \pmod{66}$ and $631 \cdot 223 \equiv 7 \cdot 15 \equiv 105 \equiv 1 \pmod{52}$.
+        \item Not valid, since $319 \cdot 23 \equiv 55 \cdot 23 \equiv 1265 \equiv 11 \pmod{66}$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Final Exam 2026, Question 23]
+    Consider the RSA parameters $p = 17$, $q = 43$ and $e = 23$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that this choice is valid.
+        \item Compute a decoding exponent $d$.
+        \item Compute the cryptogram of the plaintext $t = 3$ by hand.
+        \item The plaintext of the cryptogram $c = 3$ is of the form $x^y \text{ mod } m$. Find $x$ and $y$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The numbers $17$ and $43$ are distinct primes. We have $m = 731$ and $k = \text{lcm}(16, 42) = 336 = 2^4 \cdot 3 \cdot 7$. Since $23$ is prime and does not divide $336$, we have $\gcd(e, k) = 1$.
+        \item We use the extended Euclidean algorithm:
+        \[
+            \begin{array}{c|c|c|c}
+                \gcd(a,b) & a = bq + r & u = \tilde{v} & v = \tilde{u} - q\tilde{v} \\
+                \hline
+                \gcd(336, 23) & 336 = 23 \cdot 14 + 14 & 5 & -3 - 14 \cdot 5 = -73 \\
+                \gcd(23, 14) & 23 = 14 \cdot 1 + 9 & -3 & 2 - 1 \cdot (-3) = 5 \\
+                \gcd(14, 9) & 14 = 9 \cdot 1 + 5 & 2 & -1 - 1 \cdot 2 = -3 \\
+                \gcd(9, 5) & 9 = 5 \cdot 1 + 4 & -1 & 1 - 1 \cdot (-1) = 2 \\
+                \gcd(5, 4) & 5 = 4 \cdot 1 + 1 & 1 & 0 - 1 \cdot 1 = -1 \\
+                \gcd(4, 1) & 4 = 1 \cdot 4 + 0 & 0 & 1 - 4 \cdot 0 = 1 \\
+                \gcd(1, 0) & & 1 & 0
+            \end{array}
+        \]
+        Hence $1 = 336 \cdot 5 + 23 \cdot (-73)$. To have a positive exponent, we take $d = -73 + 336 = 263$.
+        \item We have $3^5 = 243$ and $3^6 = 729 \equiv -2 \pmod{731}$. Therefore:
+        \[
+            3^{23} = (3^6)^3 \cdot 3^5 \equiv (-2)^3 \cdot 243 \equiv -1944 \equiv 249 \pmod{731}
+        \]
+        The cryptogram is $c = 249$.
+        \item We have $t = c^d \text{ mod } m = 3^{263} \text{ mod } 731$, so $x = 3$ and $y = 263$.
+    \end{enumerate}
+\end{exercise}
