@@ -1,0 +1,148 @@
+\begin{exercise}[Final Exam 2025, Part I, Question 6]
+    Consider the following code, which sums all the elements of an array stored in the memory. Each element is a $32$-bit word. The register \texttt{a0} holds the address of the first element, and the register \texttt{a1} holds the number of elements, which is one million:
+\begin{riscv}
+    li t0, 0
+    li t1, 0
+
+accumulate:
+    lw t2, 0(a0)
+    add t0, t0, t2
+    addi a0, a0, 4
+    addi t1, t1, 1
+    blt t1, a1, accumulate
+
+    nop
+\end{riscv}
+    The code executes on a multicycle processor with a CPI of $1.2$ and a clock frequency of $2 \text{ GHz}$. Approximately how much time does the processor take to execute this program?
+    \begin{citemize}
+        \item $0.6 \text{ ms}$
+        \item $2 \text{ ms}$
+        \item $2.4 \text{ ms}$
+        \item $3 \text{ ms}$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the fourth one. We use the Classic CPU Performance Equation, and we compute the three factors:
+    \begin{citemize}
+        \item The loop has $5$ instructions and iterates $10^6$ times. With the two instructions before the loop and the one after it, the instruction count is $5 \cdot 10^6 + 3 = 5000003$.
+        \item The CPI is $1.2$.
+        \item The clock cycle time is $\frac{1}{2 \cdot 10^9 \text{ Hz}} = 0.5 \text{ ns}$.
+    \end{citemize}
+    Therefore, we have:
+    \[
+        \text{CPU time} = 5000003 \cdot 1.2 \cdot 0.5 \text{ ns} = 3000001.8 \text{ ns} \approx 3 \text{ ms}
+    \]
+    Remark that the three instructions outside of the loop have no visible effect on the result.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2025, Part I, Question 5]
+    The single-cycle CPU of this chapter executes the instruction \texttt{add t1, t2, t6}. The registers \texttt{t2} and \texttt{t6} hold the values \texttt{0x11} and \texttt{0x5}. Under normal operation, this instruction writes $\texttt{0x11} + \texttt{0x5} = \texttt{0x16}$ into \texttt{t1}. \\
+    Now, suppose that the signal ALUSrc malfunctions: instead of being $0$, it is set to $1$ during the execution. Assume that the immediate generation unit generates an I-type (Register-Immediate) immediate. What value is written into \texttt{t1}?
+    \begin{citemize}
+        \item \texttt{0x30}
+        \item \texttt{0x24}
+        \item \texttt{0x18}
+        \item \texttt{0x10}
+    \end{citemize}
+
+    \Answer
+    The correct answer is the first one. With $\text{ALUSrc} = 1$, the second operand of the ALU is the output of the immediate generation unit instead of the value of \texttt{t6}. An I-type immediate is in the bits $[31\text{-}20]$ of the instruction. In an R-type instruction, these bits are the fields \texttt{funct7} and \texttt{rs2}:
+    \[
+        \underbrace{0000000}_{\texttt{funct7}} \underbrace{11111}_{\texttt{rs2}} \underbrace{00111}_{\texttt{rs1}} \underbrace{000}_{\texttt{funct3}} \underbrace{00110}_{\texttt{rd}} \underbrace{0110011}_{\texttt{opcode}}
+    \]
+    Indeed, \texttt{funct7} is $0$ for \texttt{add}, and \texttt{t6} is the register \texttt{x31}, so \texttt{rs2} is $31 = 11111_2$. Hence, the immediate is $000000011111_2 = \texttt{0x1F}$. Its sign bit is $0$, so the sign extension does not change its value. \\
+    The other signals are still those of an addition. Therefore, the value written into \texttt{t1} is:
+    \[
+        \texttt{0x11} + \texttt{0x1F} = 17 + 31 = 48 = \texttt{0x30}
+    \]
+    Remark that the value of \texttt{t6} is not used at all.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2025, Part II, Question 1]
+    The single-cycle CPU of this chapter executes the instruction \texttt{beq x7, x7, 4}.
+    \begin{enumerate}[label=(\alph*)]
+        \item Identify all the components involved in the execution of this instruction, from the fetch to the completion. For each one, explain its role, and give the values on its inputs and outputs if they are known.
+        \item List the control signals during the execution of this instruction, with their role and their value. ALUOp can be ignored.
+    \end{enumerate}
+
+    \Answer
+    (a) The components that are used are highlighted in the following figure:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[datapath]
+                \singlecycle{control,pc,im,add4,addb,shift,rf,imm,alu,muxa,muxp,aluctl,and,pcim,pcadd4,four,pcaddb,pc4,target,pcback,irop,ir1,ir2,irimm,irfunct,rd1,rd2,immshift,offset,op2,branch,aluop,alusrc,zero,pcsrc,aluoperation}
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    Instruction fetch:
+    \begin{citemize}
+        \item The PC holds the address of the current instruction and sends it to the instruction memory.
+        \item The instruction memory outputs the $32$ bits of the instruction.
+        \item The first adder computes $\text{PC} + 4$, which is the address of the next instruction if the branch is not taken.
+    \end{citemize}
+    Instruction decode and operand fetch:
+    \begin{citemize}
+        \item The control unit decodes the opcode of \texttt{beq} and sets the control signals, for example $\text{Branch} = 1$ and $\text{RegWrite} = 0$.
+        \item The register file receives $7$ on both read register inputs, and outputs the contents of \texttt{x7} on both read data outputs.
+    \end{citemize}
+    Execution:
+    \begin{citemize}
+        \item The ALU receives the contents of \texttt{x7} on both inputs and subtracts them to compare them. The result is $0$, so $\text{Zero} = 1$. The multiplexer before the second input selects the register, and the ALU control asks for the subtraction.
+        % TODO: source says that the immediate generation unit extracts a 13-bit offset in the list of components, corrected to the 12-bit immediate, since the shift comes after it - Final Exam 2025, page 17
+        \item The immediate generation unit extracts the $12$-bit immediate, which is $4$, and extends its sign to $32$ bits.
+        \item The shift unit shifts the immediate left by $1$, and outputs the offset $4 \cdot 2 = 8$ bytes.
+        \item The second adder computes the branch target address $\text{PC} + 8$.
+    \end{citemize}
+    PC update:
+    \begin{citemize}
+        \item The AND gate receives $\text{Branch} = 1$ and $\text{Zero} = 1$, and outputs $\text{PCSrc} = 1$. Hence, the branch is taken.
+        \item The multiplexer before the PC selects the branch target address. At the next rising edge of the clock, the PC takes the value $\text{PC} + 8$.
+    \end{citemize}
+    The data memory and the multiplexer after it are not used. Remark that the branch is always taken, since a register is always equal to itself. \\
+    % TODO: source takes 4 as the immediate field, while in assembly (chapter 9, for example beq t0, t1, 42) the operand is the offset in bytes, remark added, check - Final Exam 2025, page 18
+    Note that here, the operand $4$ is the value of the immediate field. In the assembly programs of the previous chapter, it is the offset in bytes. In this case, the immediate field is $2$ and the PC takes the value $\text{PC} + 4$. \\
+    (b) The control signals are:
+    \begin{citemize}
+        \item $\text{RegWrite} = 0$, since no register is written.
+        \item $\text{ALUSrc} = 0$, since the ALU uses two register operands.
+        \item $\text{MemRead} = 0$ and $\text{MemWrite} = 0$, since the instruction does not access the data memory.
+        \item $\text{MemtoReg} = \text{x}$, since nothing is written into the register file.
+        \item $\text{Branch} = 1$, since the instruction is a branch.
+        \item $\text{PCSrc} = 1$, since the branch is taken.
+    \end{citemize}
+\end{exercise}
+
+\begin{exercise}[Week 13 Assignment, RISC-V Assembly Programming 4, Exercise 1]
+    We want to add a new instruction, called \texttt{rdpc}, to the single-cycle CPU of this chapter. It copies the current value of the PC into a destination register of the register file. It does not have any source register or immediate. For example, \texttt{rdpc x2} copies the current value of the PC into \texttt{x2}, which is the address of this instruction in the memory. \\
+    Assume that the instruction set supports \texttt{rdpc} and that its opcode exists. Modify the datapath to support this instruction. We may add one new control signal called PCCopy to the CPU. Explain the changes, and when the new signal is active.
+
+    \Answer
+    The value written into the register file comes from the multiplexer controlled by MemtoReg, which selects either the result of the ALU or the output of the data memory. Neither of them is the PC. Hence, we add a second multiplexer, controlled by PCCopy, between this multiplexer and the write data input:
+    \begin{citemize}
+        \item If $\text{PCCopy} = 0$, it selects the output of the previous multiplexer, as in the original datapath.
+        \item If $\text{PCCopy} = 1$, it selects the PC.
+    \end{citemize}
+    We also add a wire from the output of the PC to this multiplexer, and the output PCCopy to the control unit. The additions are drawn with thick lines:
+    \begin{center}
+        \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}[datapath]
+                \renewcommand{\dpskip}{,wb,}
+                \singlecycle{all,control}
+                \begin{scope}[shift={(15.9,6.2)}, xscale=0.6, yscale=-0.65]
+                    \mux{muxc}{(0,0)}{2}{1,0}
+                \end{scope}
+                \draw[->] (14.91,6.395) -- (15.69,6.395);
+                \draw[->, primary, very thick] (3.38,0.906) node[junction] {} -- (3.38,-0.1) -| (15.55,6.005) -- (15.69,6.005);
+                \draw[->] (16.11,6.2) -- (16.3,6.2) |- (7.1,9.75) |- (7.44,7.05);
+                \draw[secondary, very thick] (7.594,2.65) -- (15.9,2.65) -- (15.9,5.78);
+                \node[port, secondary, above right, inner sep=0.8pt] at (7.9,2.65) {PCCopy};
+            \end{tikzpicture}
+        \end{adjustbox}
+    \end{center}
+    The signal PCCopy is active if and only if the instruction is \texttt{rdpc}. The other control signals must be:
+    \begin{citemize}
+        \item $\text{RegWrite} = 1$, since the destination register is written.
+        \item $\text{MemRead} = 0$, $\text{MemWrite} = 0$ and $\text{Branch} = 0$, since the instruction does not access the data memory and is not a branch. Hence, the PC is incremented by $4$ as usual.
+        \item ALUSrc, MemtoReg and ALUOp are don't cares, since the result of the ALU and the output of the data memory are not used.
+    \end{citemize}
+\end{exercise}
