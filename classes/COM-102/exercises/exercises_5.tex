@@ -1,0 +1,199 @@
+\begin{exercise}[Week 8 Assignment, Exercise 1]
+    \begin{enumerate}[label=(\alph*)]
+        \item Which of the following are commutative groups: $(\Z, \cdot)$, $(\{z \in \C \mid z^n = 1\}, \cdot)$ for a fixed $n \geq 1$, $(\{0, 1\}, \wedge)$ where $\wedge$ is the logical "and", and $(\Z/5\Z \setminus \{[0]_5\}, +)$?
+        \item Are the groups $(\Z/5\Z^*, \cdot)$ and $(\{z \in \C \mid z^4 = 1\}, \cdot)$ isomorphic?
+        \item Are the groups $(\Z/6\Z^*, \cdot)$ and $(\Z/3\Z^*, \cdot)$ isomorphic?
+        \item Are the groups $(\Z/15\Z^*, \cdot)$ and $(\Z/7\Z, +)$ isomorphic?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item Only the second one is a commutative group:
+        \begin{citemize}
+            \item $(\Z, \cdot)$: the identity element is $1$, but only $1$ and $-1$ have an inverse.
+            \item $(\{z \in \C \mid z^n = 1\}, \cdot)$: if $x^n = y^n = 1$, then $(xy)^n = 1$, so the set is closed under the operation. The identity element is $1$, and the inverse of $z$ is $\frac{1}{z}$, which is in the set since $\left(\frac{1}{z}\right)^n = 1$.
+            \item $(\{0, 1\}, \wedge)$: the identity element is $1$, but $0$ has no inverse since $0 \wedge 1 = 0 \wedge 0 = 0$.
+            \item $(\Z/5\Z \setminus \{[0]_5\}, +)$: the set is not closed under the operation, since $[1]_5 + [4]_5 = [0]_5$.
+        \end{citemize}
+        \item Yes. The second group is $\{1, i, -1, -i\}$, and the tables are:
+        \[
+            \begin{array}{c|cccc}
+                \cdot & 1 & 2 & 4 & 3 \\
+                \hline
+                1 & 1 & 2 & 4 & 3 \\
+                2 & 2 & 4 & 3 & 1 \\
+                4 & 4 & 3 & 1 & 2 \\
+                3 & 3 & 1 & 2 & 4
+            \end{array}
+            \qquad \qquad
+            \begin{array}{c|cccc}
+                \cdot & 1 & i & -1 & -i \\
+                \hline
+                1 & 1 & i & -1 & -i \\
+                i & i & -1 & -i & 1 \\
+                -1 & -1 & -i & 1 & i \\
+                -i & -i & 1 & i & -1
+            \end{array}
+        \]
+        The isomorphism is $\psi([1]_5) = 1$, $\psi([2]_5) = i$, $\psi([4]_5) = -1$ and $\psi([3]_5) = -i$.
+        \item Yes. The groups are $\{[1]_6, [5]_6\}$ and $\{[1]_3, [2]_3\}$. In both of them, the second element is its own inverse, since $5 \cdot 5 = 25 \equiv 1 \pmod{6}$ and $2 \cdot 2 = 4 \equiv 1 \pmod{3}$. Hence $\psi([1]_6) = [1]_3$ and $\psi([5]_6) = [2]_3$ is an isomorphism.
+        \item No. The first group has $\phi(15) = 8$ elements and the second one has $7$, so there is no bijection between them.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 8 Assignment, Exercise 2]
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute the order of each element of $(\Z/18\Z^*, \cdot)$.
+        \item Is there an integer $k$ such that $(\Z/18\Z^*, \cdot)$ and $(\Z/k\Z, +)$ are isomorphic?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The elements are the numbers that are coprime with $18$, i.e. $1, 5, 7, 11, 13, 17$. By Lagrange's Theorem, the order of an element divides $6$, so it is $1$, $2$, $3$ or $6$. Hence it is sufficient to compute the following powers:
+        \[
+            \begin{array}{c|cccccc}
+                a & 1 & 5 & 7 & 11 & 13 & 17 \\
+                \hline
+                a^2 & 1 & 7 & 13 & 13 & 7 & 1 \\
+                a^3 & 1 & 17 & 1 & 17 & 1 & 17 \\
+                \hline
+                \text{Order} & 1 & 6 & 3 & 6 & 3 & 2
+            \end{array}
+        \]
+        \item The two groups must have the same cardinality, so $k = 6$. The group $(\Z/18\Z^*, \cdot)$ is cyclic and $5$ is a generator. Therefore, $\psi([i]_6) = ([5]_{18})^i$ is an isomorphism:
+        \[
+            \begin{array}{c|cccccc}
+                \Z/6\Z & 0 & 1 & 2 & 3 & 4 & 5 \\
+                \hline
+                \Z/18\Z^* & 1 & 5 & 7 & 17 & 13 & 11
+            \end{array}
+        \]
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 8 Assignment, Exercise 3]
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $(x, y)$ is invertible in $(\Z/17\Z, \cdot) \times (\Z/121\Z, \cdot)$ if and only if $x$ is invertible in $(\Z/17\Z, \cdot)$ and $y$ is invertible in $(\Z/121\Z, \cdot)$. How many invertible elements are there?
+        \item Find all the positive integers $n$ such that $2^n \equiv 1 \pmod{13}$.
+        \item Solve the equation $x^{19} = x$ in $(\Z/19\Z, \cdot)$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item If $(a, b)$ is the inverse of $(x, y)$, then $(ax, by) = ([1]_{17}, [1]_{121})$, so $a$ is the inverse of $x$ and $b$ is the inverse of $y$. Conversely, if $x$ and $y$ have the inverses $a$ and $b$, then $(a, b)$ is the inverse of $(x, y)$. Therefore, the number of invertible elements is:
+        \[
+            \phi(17) \cdot \phi(121) = 16 \cdot (11^2 - 11) = 16 \cdot 110 = 1760
+        \]
+        \item The equation is satisfied if and only if $n$ is a multiple of the order of $[2]_{13}$. This order divides $\phi(13) = 12$. We have $2^4 = 16 \equiv 3 \pmod{13}$ and $2^6 = 64 \equiv 12 \pmod{13}$, so the order does not divide $4$ or $6$. The only remaining possibility is $12$. Hence the solutions are the positive multiples of $12$.
+        \item Since $19$ is prime, Fermat's Theorem says that $x^{19} = x$ for every $x \in \Z/19\Z$. Hence all the elements are solutions.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 8 Assignment, Exercise 4]
+    We consider ElGamal's encryption scheme, where Bob chooses $x$ and Alice chooses $y$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $p = 47$. Verify that $g = 5$ is a generator of $(\Z/47\Z^*, \cdot)$.
+        \item Bob publishes $g^x = 31$. Alice chooses $y = 2$ and wants to send $t = 13$. What is the cryptogram?
+        \item Show how Bob recovers $t$ with his secret number $x = 3$.
+        \item Now, let $p = 61$ and $g = 9$. Eve sees that Bob publishes $58$ and that Alice sends the cryptogram $(34, 28)$. Can she find $t$?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item By Lagrange's Theorem, the order of $5$ divides $46 = 2 \cdot 23$. We have $5^2 = 25 \not\equiv 1 \pmod{47}$. Since $5^3 \equiv 31$, $5^4 \equiv 14$ and $14^5 \equiv 3 \pmod{47}$, we also have:
+        \[
+            5^{23} = 5^3 \cdot (5^4)^5 \equiv 31 \cdot 3 \equiv 93 \equiv -1 \pmod{47}
+        \]
+        Hence the order is not $1$, $2$ or $23$. It must be $46$, so $5$ is a generator.
+        \item Alice computes $g^y = 5^2 = 25$ and $(g^x)^y \cdot t = 31^2 \cdot 13 \equiv 21 \cdot 13 \equiv 38 \pmod{47}$. She sends the cryptogram $(25, 38)$.
+        \item Bob computes $(g^y)^x = 25^3 \equiv 21 \pmod{47}$. The inverse of $21$ is $9$, since $21 \cdot 9 = 189 = 4 \cdot 47 + 1$. Therefore, he finds:
+        \[
+            t = 9 \cdot 38 \text{ mod } 47 = 342 \text{ mod } 47 = 13
+        \]
+        \item Yes, because the order of $9$ is very small. Modulo $61$, we have:
+        \[
+            9^1 \equiv 9, \quad 9^2 \equiv 20, \quad 9^3 \equiv 58, \quad 9^4 \equiv 34, \quad 9^5 \equiv 1
+        \]
+        Hence the order is $5$. Eve can read from this list that $x \equiv 3 \pmod{5}$ and $y \equiv 4 \pmod{5}$. Since $xy \equiv 12 \equiv 2 \pmod{5}$, the shared key is $9^{xy} \equiv 9^2 \equiv 20 \pmod{61}$, and its inverse is $9^{5 - 2} = 9^3 \equiv 58 \pmod{61}$. Finally:
+        \[
+            t = 58 \cdot 28 \text{ mod } 61 = 1624 \text{ mod } 61 = 38
+        \]
+        This shows that $g$ must have a very large order.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 8 Assignment, Exercise 5]
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $(G, \star)$ be a finite commutative group. Alice encrypts a plaintext $t \in G$ as $c = k \star t$, where the key $k$ is uniformly distributed over $G$ and independent of $t$. Does this provide perfect secrecy?
+        \item Let $t, k \in \{0, 1, \ldots, m - 1\}$, with $k$ uniformly distributed. Do $c = t + k$ and $c = (t + k) \text{ mod } m$ provide perfect secrecy?
+        \item Let $t, k \in \{1, \ldots, m - 1\}$, with $k$ uniformly distributed. Does $c = tk \text{ mod } m$ provide perfect secrecy?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item Yes. For given $t$ and $c$, there is exactly one key such that $c = k \star t$, which is $k = c \star t^{-1}$. Since the key is independent of the plaintext, we have:
+        \[
+            P_{C \mid T}(c \mid t) = P_K(c \star t^{-1}) = \frac{1}{|G|}
+        \]
+        This does not depend on $t$, so $C$ and $T$ are independent. This is a generalization of the one-time pad.
+        \item The first one does not, since for example $c = 0$ is only possible if $t = k = 0$. The second one does, by the first question with the group $(\Z/m\Z, +)$.
+        \item If $m$ is prime, it does, by the first question with the group $(\Z/m\Z^*, \cdot)$. If $m$ is not prime, this is not even an encryption, since $t$ cannot be recovered when $k$ is not invertible. For example, for $m = 6$ and $k = 3$, the plaintexts $t = 1$ and $t = 5$ both give $c = 3$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Final Exam 2026, Question 10]
+    Let $b$ be an element of a finite commutative group $(G, \star)$. Show that $b$ and $b^{-1}$ have the same order.
+
+    \Answer
+    Let $n$ be the order of $b$ and $n'$ the order of $b^{-1}$. We have:
+    \[
+        (b^{-1})^n = (b^{-1})^n \star e = (b^{-1})^n \star b^n = (b^{-1} \star b)^n = e
+    \]
+    Hence $n' \leq n$. Since the inverse of $b^{-1}$ is $b$, the same argument gives $n \leq n'$. Therefore, $n = n'$.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2026, Questions 11 and 12]
+    Are the following relations on $\N$ equivalence relations?
+    \begin{enumerate}[label=(\alph*)]
+        \item $a \sim b \Iff |a - b| \leq 1$
+        \item $a \sim b \Iff a$ divides $b$
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item No, it is not transitive. We have $0 \sim 1$ and $1 \sim 2$, but not $0 \sim 2$.
+        \item No, it is not symmetric. The number $1$ divides $2$, but $2$ does not divide $1$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Final Exam 2026, Question 14]
+    Let $(G, \star)$ be a finite commutative group, and let $a, b \in G$ be two elements with the orders $q_a$ and $q_b$. Show that the order $q_c$ of $c = a \star b$ satisfies $q_c \leq q_aq_b$. Do we always have $q_c \geq q_a + q_b$?
+
+    \Answer
+    Since the group is commutative, we have:
+    \[
+        c^{q_aq_b} = a^{q_aq_b} \star b^{q_aq_b} = (a^{q_a})^{q_b} \star (b^{q_b})^{q_a} = e \star e = e
+    \]
+    Hence the order of $c$ divides $q_aq_b$, and in particular $q_c \leq q_aq_b$. The other inequality is false. For example, if $b = e$, then $c = a$ and $q_c = q_a < q_a + 1 = q_a + q_b$.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2026, Question 22]
+    Which of the following groups are isomorphic?
+    \[
+        (\Z/4\Z, +), \quad (\Z/5\Z, +), \quad (\Z/5\Z^*, \cdot), \quad (\Z/8\Z^*, \cdot), \quad (\Z/2\Z, +) \times (\Z/2\Z, +)
+    \]
+
+    \Answer
+    The group $(\Z/5\Z, +)$ has $5$ elements and all the others have $4$ elements, so it is not isomorphic to any of them. For the other groups, we compare the orders of the elements:
+    \[
+        \begin{array}{c|c}
+            \text{Group} & \text{Orders of the elements} \\
+            \hline
+            (\Z/4\Z, +) & 1, 4, 2, 4 \\
+            (\Z/5\Z^*, \cdot) & 1, 4, 4, 2 \\
+            (\Z/8\Z^*, \cdot) & 1, 2, 2, 2 \\
+            (\Z/2\Z, +) \times (\Z/2\Z, +) & 1, 2, 2, 2
+        \end{array}
+    \]
+    Two finite commutative groups are isomorphic if and only if they have the same multiset of orders. Hence $(\Z/4\Z, +)$ and $(\Z/5\Z^*, \cdot)$ are isomorphic, and $(\Z/8\Z^*, \cdot)$ and $(\Z/2\Z, +) \times (\Z/2\Z, +)$ are isomorphic.
+\end{exercise}
