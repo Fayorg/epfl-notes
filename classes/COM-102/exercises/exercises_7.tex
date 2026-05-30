@@ -1,0 +1,112 @@
+\begin{exercise}[Week 10 Assignment, Exercise 1]
+    Consider the code $\mathcal{C} = \{00000, 12023, 13332, 22130, 32211\}$ over the alphabet $\{0, 1, 2, 3\}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item What is the rate of the code?
+        \item What is the minimum distance? Does it satisfy the Singleton bound?
+        \item Find the largest $p$ such that all the erasures of weight $p$ can be corrected. Can some erasures of a larger weight be corrected?
+        \item Find the largest $p$ such that all the errors of weight at most $p$ are detected, and the largest $p$ such that they are all corrected. Can some errors of a larger weight be corrected?
+        \item Construct a code over the same alphabet with block length $5$ and rate $\frac{1}{5}$ that corrects all the errors of weight at most $2$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We have $k = \log_4 |\mathcal{C}| = \log_4 5 \approx 1.161$, so the rate is $\frac{k}{n} = \frac{\log_4 5}{5} \approx 0.232$.
+        \item By comparing the $\binom{5}{2} = 10$ pairs of codewords, we find $d_{\min} = 4$. The Singleton bound is satisfied, since $d_{\min} - 1 = 3 \leq n - k \approx 3.839$.
+        \item All the erasures of weight $p$ are corrected if and only if $p < d_{\min}$, so the largest value is $p = 3$. However, some erasures of weight $4$ can also be corrected. For example, $0{?}{?}{?}{?}$ can only come from $00000$, since the other codewords do not start with $0$.
+        \item All the errors of weight $p < d_{\min} = 4$ are detected, so the largest value is $p = 3$. All the errors of weight $p < \frac{d_{\min}}{2} = 2$ are corrected, so the largest value is $p = 1$. Some errors of a larger weight can be corrected. For example, if $00000$ is transmitted and $00011$ is received, the closest codeword is still $00000$.
+        \item We need $4^k$ codewords with $\frac{k}{5} = \frac{1}{5}$, so there are $4$ codewords. We also need $2 < \frac{d_{\min}}{2}$, i.e. $d_{\min} = 5$. Hence the codewords must be different in every position. We can take $\{00000, 11111, 22222, 33333\}$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 10 Assignment, Exercise 2]
+    A parity-check code adds to the bits $x_1 \ldots x_k$ the parity bit $p = x_1 \oplus \ldots \oplus x_k$. In a two-dimensional parity-check code, a message of $3m$ bits is written in $3$ rows of length $m$. We add a parity bit $p_i$ to each row, a parity bit $q_j$ to each column, and the bit $r = p_1 \oplus p_2 \oplus p_3$:
+    \[
+        \begin{array}{cccc|c}
+            x_{1,1} & x_{1,2} & \ldots & x_{1,m} & p_1 \\
+            x_{2,1} & x_{2,2} & \ldots & x_{2,m} & p_2 \\
+            x_{3,1} & x_{3,2} & \ldots & x_{3,m} & p_3 \\
+            \hline
+            q_1 & q_2 & \ldots & q_m & r
+        \end{array}
+    \]
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the rate and the minimum distance of the parity-check code. Which errors does it detect and correct?
+        \item What is the rate of the two-dimensional code?
+        \item What is its minimum distance? What happens if we remove $r$?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The rate is $\frac{k}{k+1}$. The codewords are the sequences with an even number of $1$s. Two of them cannot differ in only one position, and for example $00 \ldots 0$ and $110 \ldots 0$ are at distance $2$. Hence $d_{\min} = 2$. The code detects all the errors of weight $1$, but it does not correct them all.
+        \item We add $3 + m + 1$ bits, so the rate is $\frac{3m}{3m + m + 4} = \frac{3m}{4m + 4}$.
+        \item The bit $r$ is the parity of the last column. It is also the parity of the last row, since both are the parity of all the bits of the message. Hence all the rows and all the columns of a codeword have an even number of $1$s. \\
+        Let $c \neq c'$ be two codewords. The table of $c \oplus c'$ also has this property, and it contains at least one $1$. The row of this $1$ contains at least another $1$, and the columns of these two $1$s both contain at least another $1$. Therefore, $d(c, c') \geq 4$. If we change one bit $x_{i,j}$ of the message, only $x_{i,j}$, $p_i$, $q_j$ and $r$ change. Hence $d_{\min} = 4$. \\
+        If we remove $r$, the distances decrease by at most $1$, and this last example gives a distance of $3$. Hence $d_{\min} = 3$. In both cases, the code corrects all the errors of weight $1$. With $r$, it detects all the errors of weight at most $3$ instead of $2$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 10 Assignment, Exercise 3]
+    A channel flips each bit independently with probability $\epsilon = 0.01$. We want to transmit $100$ bits.
+    \begin{enumerate}[label=(\alph*)]
+        \item What is the probability that all the bits are received correctly if we do not use a code?
+        \item We now use the code that maps $d_1d_2d_3d_4$ to $d_1d_2d_3d_4p_1p_2p_3$, with:
+        \[
+            p_1 = d_1 \oplus d_2 \oplus d_4, \quad p_2 = d_1 \oplus d_3 \oplus d_4, \quad p_3 = d_2 \oplus d_3 \oplus d_4
+        \]
+        Show that $d_{\min} = 3$.
+        \item Show that every sequence of $7$ bits is at distance at most $1$ from exactly one codeword. What does this imply for the errors of weight $2$?
+        \item We split the message into $25$ blocks of $4$ bits and we encode each block. What is the probability that all the bits are decoded correctly?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item The probability is $(1 - \epsilon)^{100} = 0.99^{100} \approx 0.366$.
+        \item Let's compare two different codewords. If they differ in one data bit, then at least two parity bits are different, since each $d_i$ appears in at least two of the equations. If they differ in two data bits, at least one parity bit is different, since no two data bits appear in exactly the same equations. If they differ in three or four data bits, the distance is at least $3$. Hence $d_{\min} \geq 3$. Since $0000000$ and $1000110$ are two codewords at distance $3$, we have $d_{\min} = 3$.
+        \item A sequence $y$ cannot be at distance at most $1$ from two codewords $c$ and $c'$, since the triangle inequality would give $d(c, c') \leq d(c, y) + d(y, c') \leq 2$. For each of the $2^4$ codewords, there are $1 + 7 = 8$ sequences at distance at most $1$. In total, this gives $2^4 \cdot 2^3 = 2^7$ sequences, i.e. all the sequences of $7$ bits. \\
+        After an error of weight $2$, the received sequence is at distance $1$ from another codeword. Therefore, no error of weight $2$ is corrected. A code with this property is called perfect.
+        \item A block is decoded correctly if there is at most one error among its $7$ bits. Hence the probability is:
+        \[
+            \left(0.99^7 + 7 \cdot 0.01 \cdot 0.99^6\right)^{25} \approx 0.950
+        \]
+        This is much better than $0.366$, but we send $175$ bits instead of $100$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 10 Assignment, Exercise 4]
+    For $x \in \{0,1\}^n$, let $B(x, e) = \{y \in \{0,1\}^n : d(x, y) \leq e\}$ be the ball of center $x$ and radius $e$. Let $\mathcal{C}$ be a binary code of block length $n$ with $2^k$ codewords that corrects all the errors of weight at most $e$.
+    \begin{enumerate}[label=(\alph*)]
+        \item How many elements does $B(x, e)$ have?
+        \item Show that the balls $B(c, e)$ and $B(c', e)$ are disjoint for all codewords $c \neq c'$.
+        \item Conclude that:
+        \[
+            2^n \geq 2^k \sum_{t=0}^{e} \binom{n}{t}
+        \]
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item There are $\binom{n}{t}$ sequences at distance $t$ from $x$, since we choose the $t$ positions that are different. Hence $|B(x, e)| = \sum_{t=0}^{e} \binom{n}{t}$.
+        \item Since the code corrects all the errors of weight $e$, we have $e < \frac{d_{\min}}{2}$. If $y$ was in both balls, the triangle inequality would give:
+        \[
+            d(c, c') \leq d(c, y) + d(y, c') \leq 2e < d_{\min}
+        \]
+        This is impossible for two different codewords.
+        \item There are $2^k$ disjoint balls in $\{0,1\}^n$, and each of them has $\sum_{t=0}^{e} \binom{n}{t}$ elements. The total number of elements cannot be larger than $|\{0,1\}^n| = 2^n$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Quiz 5, Question 1]
+    A codeword of a binary block code is chosen uniformly at random and sent through a channel that flips each bit independently with probability $\epsilon$. Show that if $0 < \epsilon < \frac{1}{2}$, the minimum-distance decoder minimizes the probability of error. Is this true for every $\epsilon$?
+
+    \Answer
+    Let $x$ be a codeword and let $y$ be the received sequence. The channel flips exactly $d(x, y)$ bits, so we have:
+    \[
+        P(y \mid x) = \epsilon^{d(x,y)} (1 - \epsilon)^{n - d(x,y)} = (1 - \epsilon)^n \left(\frac{\epsilon}{1 - \epsilon}\right)^{d(x,y)}
+    \]
+    To minimize the probability of error, the decoder has to choose the codeword that maximizes:
+    \[
+        P(x \mid y) = \frac{P(y \mid x) P(x)}{P(y)}
+    \]
+    Since $P(x)$ is the same for all the codewords, this is the codeword that maximizes $P(y \mid x)$. If $\epsilon < \frac{1}{2}$, then $\frac{\epsilon}{1 - \epsilon} < 1$, so this is the codeword with the smallest $d(x, y)$. \\
+    This is not true for $\epsilon > \frac{1}{2}$. In this case, the best choice is the codeword with the largest distance to $y$.
+\end{exercise}
