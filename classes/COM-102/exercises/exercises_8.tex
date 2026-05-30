@@ -1,0 +1,192 @@
+\begin{exercise}[Week 11 Assignment, Exercise 1]
+    \begin{enumerate}[label=(\alph*)]
+        \item Solve the following system over $\mathbb{F}_4 = \{0, 1, a, b\}$:
+        \[
+            \begin{cases}
+                x + y = a \\
+                ax + by = b
+            \end{cases}
+        \]
+        \item Are $(\Z/8\Z, +, \cdot)$ and $((\Z/2\Z)^3, +, \cdot)$ fields, where the operations of the second one are component by component?
+        \item Are the groups $(\mathbb{F}_8, +)$ and $((\Z/2\Z)^3, +)$ isomorphic?
+        \item Is $((1, 1, 0), (1, 2, 1), (2, 0, 1))$ a basis of $\mathbb{F}_3^3$?
+        \item What is the characteristic of $\mathbb{F}_{81}$?
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item We multiply the first equation by $a$, which gives $ax + ay = a^2 = b$. By subtracting it from the second one, we obtain $(b - a)y = 0$. Since $b - a \neq 0$, we have $y = 0$, and the first equation gives $x = a$.
+        \item No. In $\Z/8\Z$, the element $2$ is not zero but has no multiplicative inverse, since $\gcd(2, 8) \neq 1$. In $(\Z/2\Z)^3$, the element $(1, 0, 0)$ is not zero but has no multiplicative inverse, since the identity element is $(1, 1, 1)$.
+        \item Yes. The characteristic of $\mathbb{F}_8$ is $2$, so $x + x = 0$ for all $x \in \mathbb{F}_8$. Hence the orders of the elements are one $1$ and seven $2$s in both groups. Since they have the same multiset of orders, they are isomorphic.
+        \item No. The vectors are linearly dependent, since $(1, 1, 0) + (1, 2, 1) = (2, 0, 1)$.
+        \item The cardinality of a finite field is a power of its characteristic, which is prime. Since $81 = 3^4$, the characteristic is $3$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 11 Assignment, Exercise 2]
+    Let $E \subseteq \mathbb{F}_{13}^4$ be the set of solutions of the following system:
+    \[
+        \begin{cases}
+            x_1 + 5x_2 + 9x_3 + 7x_4 = 0 \\
+            3x_1 + 6x_2 + 9x_3 + 8x_4 = 0 \\
+            7x_1 + 12x_2 + 2x_3 + 6x_4 = 0
+        \end{cases}
+    \]
+    Find a basis of $E$. How many solutions does the system have?
+
+    \Answer
+    We use the Gaussian elimination on the matrix of the coefficients:
+    \begin{align*}
+        \begin{bmatrix}
+            1 & 5 & 9 & 7 \\
+            3 & 6 & 9 & 8 \\
+            7 & 12 & 2 & 6
+        \end{bmatrix}
+        &\xrightarrow{\substack{R_2 \leftarrow R_2 - 3R_1 \\ R_3 \leftarrow R_3 - 7R_1}}
+        \begin{bmatrix}
+            1 & 5 & 9 & 7 \\
+            0 & 4 & 8 & 0 \\
+            0 & 3 & 4 & 9
+        \end{bmatrix} \\
+        &\xrightarrow{R_2 \leftarrow R_2 - R_3}
+        \begin{bmatrix}
+            1 & 5 & 9 & 7 \\
+            0 & 1 & 4 & 4 \\
+            0 & 3 & 4 & 9
+        \end{bmatrix} \\
+        &\xrightarrow{R_3 \leftarrow R_3 - 3R_2}
+        \begin{bmatrix}
+            1 & 5 & 9 & 7 \\
+            0 & 1 & 4 & 4 \\
+            0 & 0 & 5 & 10
+        \end{bmatrix}
+    \end{align*}
+    The rank is $3$, so $\text{dim}(E) = 4 - 3 = 1$. We choose $x_4 = 1$ and we solve the equations from the last one to the first one:
+    \begin{align*}
+        5x_3 = -10 &\Implies x_3 = -2 = 11 \\
+        x_2 = -4 \cdot 11 - 4 = -48 &\Implies x_2 = 4 \\
+        x_1 = -5 \cdot 4 - 9 \cdot 11 - 7 = -126 &\Implies x_1 = 4
+    \end{align*}
+    Hence a basis of $E$ is the vector $(4, 4, 11, 1)$. The number of solutions is $|E| = 13^1 = 13$.
+\end{exercise}
+
+\begin{exercise}[Week 11 Assignment, Exercise 3]
+    Let $V$ be the subspace of $\mathbb{F}_{13}^3$ spanned by $\vec{a} = (6, 2, 5)$ and $\vec{b} = (2, 5, 10)$. Find its dimension, its cardinality and a system of equations that defines it.
+
+    \Answer
+    The vectors are linearly independent, since $\vec{b}$ is not a multiple of $\vec{a}$. Indeed, the last component would give $\vec{b} = 2\vec{a}$, but $2 \cdot 6 = 12 \neq 2$. Hence $\text{dim}(V) = 2$ and $|V| = 13^2 = 169$. \\
+    We need $3 - 2 = 1$ equation. Let's look for an equation of the form $v_1 + \alpha v_2 + \beta v_3 = 0$ that is satisfied by $\vec{a}$ and $\vec{b}$:
+    \[
+        \begin{cases}
+            6 + 2\alpha + 5\beta = 0 \\
+            2 + 5\alpha + 10\beta = 0
+        \end{cases}
+    \]
+    By subtracting twice the first equation from the second one, we obtain $\alpha - 10 = 0$, so $\alpha = 10$. The first equation then gives $5\beta = -26 = 0$, so $\beta = 0$. Therefore, we have:
+    \[
+        V = \{(v_1, v_2, v_3) \in \mathbb{F}_{13}^3 : v_1 + 10v_2 = 0\}
+    \]
+\end{exercise}
+
+\begin{exercise}[Week 11 Assignment, Exercise 4]
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that the field $\mathbb{F}_4$ is of the form $\{0, 1, \alpha, \alpha + 1\}$.
+        \item Let $V \subseteq \mathbb{F}_4^6$ be the set of the vectors $\vec{v}$ that satisfy $\vec{v} A^T = \vec{0}$, with:
+        \[
+            A = \begin{bmatrix}
+                1 & 0 & 0 & 1 & 1 & \alpha + 1 \\
+                0 & 1 & 0 & 1 & \alpha & \alpha \\
+                0 & 0 & 1 & 1 & \alpha + 1 & 1
+            \end{bmatrix}
+        \]
+        Find the dimension of $V$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item Since $4 = 2^2$, the characteristic is $2$, so $1 + 1 = 0$. Let $\alpha$ be an element different from $0$ and $1$. We have $\alpha + 1 \neq 0$ since $\alpha \neq 1$, we have $\alpha + 1 \neq 1$ since $\alpha \neq 0$, and we have $\alpha + 1 \neq \alpha$ since $1 \neq 0$. Hence $\alpha + 1$ is the fourth element.
+        \item The first three columns of $A$ form the identity matrix, so its three rows are linearly independent. The rank is $3$, and $\text{dim}(V) = 6 - 3 = 3$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 11 Assignment, Exercise 5]
+    Let $\mathbb{F}_q$ be a finite field with $q$ elements and characteristic $p$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $(x + y)^p = x^p + y^p$ for all $x, y \in \mathbb{F}_q$.
+        \item Show that $x^q = x$ for all $x \in \mathbb{F}_q$. Do we also have $x^p = x$?
+        \item Let $W \subseteq \mathbb{F}_q^n$ be the set of solutions of $m$ homogeneous linear equations. Show that $|W| \geq q^{n - m}$.
+    \end{enumerate}
+
+    \Answer
+    \begin{enumerate}[label=(\alph*)]
+        \item By the binomial formula, we have:
+        \[
+            (x + y)^p = x^p + \binom{p}{1} x^{p-1}y + \ldots + \binom{p}{p-1} xy^{p-1} + y^p
+        \]
+        For $1 \leq i \leq p - 1$, the prime $p$ divides $\binom{p}{i} = \frac{p!}{i!(p-i)!}$, since it divides the numerator but not the denominator. Since the characteristic is $p$, all these terms are $0$.
+        \item If $x = 0$, this is true. Otherwise, $x$ is an element of the group $(\mathbb{F}_q \setminus \{0\}, \cdot)$, which has $q - 1$ elements. By a consequence of Lagrange's Theorem, we have $x^{q-1} = 1$. By multiplying both sides by $x$, we obtain $x^q = x$. \\
+        However, $x^p = x$ is not always true. For example, in $\mathbb{F}_4$, we have $p = 2$ and $a^2 = b \neq a$.
+        \item The rank $r$ of the matrix of the coefficients is at most $m$. Hence $\text{dim}(W) = n - r \geq n - m$, and $|W| = q^{\text{dim}(W)} \geq q^{n-m}$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Quiz 5, Question 2]
+    How many $x \in \Z/23\Z$ satisfy $1 - x + x^2 - x^3 + \ldots + x^{22} - x^{23} = 0$?
+
+    \Answer
+    The left side is the geometric sum $\sum_{k=0}^{23} (-x)^k$, with $24$ terms. \\
+    If $x = -1$, all the terms are equal to $1$, so the sum is $24 = 1 \neq 0$. \\
+    If $x \neq -1$, we can use the formula of the geometric sum. Since $23$ is prime, Fermat's Theorem gives $x^{23} = x$, so $x^{24} = x^2$. Therefore:
+    \[
+        \sum_{k=0}^{23} (-x)^k = \frac{1 - (-x)^{24}}{1 - (-x)} = \frac{1 - x^2}{1 + x} = 1 - x
+    \]
+    Hence the only solution is $x = 1$.
+\end{exercise}
+
+\begin{exercise}[Quiz 5, Question 3]
+    What is the dimension of the subspace of $\mathbb{F}_7^4$ defined by the following system?
+    \[
+        \begin{cases}
+            x_1 + 6x_2 + 3x_3 + 4x_4 = 0 \\
+            3x_1 + 6x_2 + x_3 + 3x_4 = 0 \\
+            5x_1 + 2x_2 + x_3 + 3x_4 = 0
+        \end{cases}
+    \]
+
+    \Answer
+    We have:
+    \[
+        \begin{bmatrix}
+            1 & 6 & 3 & 4 \\
+            3 & 6 & 1 & 3 \\
+            5 & 2 & 1 & 3
+        \end{bmatrix}
+        \xrightarrow{\substack{R_2 \leftarrow R_2 - 3R_1 \\ R_3 \leftarrow R_3 - 5R_1}}
+        \begin{bmatrix}
+            1 & 6 & 3 & 4 \\
+            0 & 2 & 6 & 5 \\
+            0 & 0 & 0 & 4
+        \end{bmatrix}
+    \]
+    The three rows are linearly independent, so the rank is $3$ and the dimension is $4 - 3 = 1$.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2026, Question 17]
+    How many distinct solutions does the equation $x^{1953} + 1 = 0$ have in $\mathbb{F}_{64}$?
+
+    \Answer
+    Since $64 = 2^6$, the characteristic is $2$ and $-1 = 1$. Hence the equation is equivalent to $x^{1953} = 1$. The element $x = 0$ is not a solution. \\
+    The group $(\mathbb{F}_{64} \setminus \{0\}, \cdot)$ has $63$ elements, so $x^{63} = 1$ for every $x \neq 0$. Since $1953 = 63 \cdot 31$, we have:
+    \[
+        x^{1953} = \left(x^{63}\right)^{31} = 1
+    \]
+    Therefore, all the non-zero elements are solutions, and there are $63$ solutions.
+\end{exercise}
+
+\begin{exercise}[Final Exam 2026, Question 21]
+    Let $V = \{00000, 01010, 10101, 11111\} \subseteq \mathbb{F}_2^5$, and let $W$ be the set of all the $\vec{w} \in \mathbb{F}_2^5$ such that $w_1v_1 + \ldots + w_5v_5 = 0$ for every $\vec{v} \in V$. Is $W$ a subspace? What is its dimension? What is $V \cap W$?
+
+    \Answer
+    The set $W$ is defined by homogeneous linear equations, so it is a subspace. The coefficients of the equations are the elements of $V$, which is spanned by $01010$ and $10101$. These two vectors are linearly independent, so the rank is $2$ and $\text{dim}(W) = 5 - 2 = 3$. \\
+    More precisely, $\vec{w} \in W$ if and only if $w_2 + w_4 = 0$ and $w_1 + w_3 + w_5 = 0$. By verifying the four elements of $V$, we find that $V \cap W = \{00000, 01010\}$. Unlike in $\R^n$, a non-zero vector can be orthogonal to itself.
+\end{exercise}
