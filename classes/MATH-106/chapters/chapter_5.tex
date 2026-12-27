@@ -550,7 +550,7 @@ Recall that a continuous function on a compact set $D \subset \Rn$ reaches its m
                 ]
                 ({x}, {y}, {-6*x^2 + 2*x^2*y - 3*y^2 + 2*y + 1});
                 \addplot3[only marks, mark=*, mark size=1.5pt] coordinates {(0,0.333,1.333) (2,-2,-55) (-2,-2,-55)};
-                \node[above] at (axis cs:0,0.333,1.333) {max};
+                \node[above, text=white] at (axis cs:0,0.333,1.333) {max};
                 \node[below] at (axis cs:2,-2,-56) {min};
                 \node[below right] at (axis cs:-2,-2,-56) {min};
             \end{axis}
@@ -837,12 +837,10 @@ If $g(\bar{x}) = 0$ defines a compact set, then $f$ reaches its minimum and its 
         \end{cases} \Implies \begin{cases}
             x = \frac{2}{\lambda} \\
             y = \frac{1}{\lambda} \\
-            z = -\frac{1}{2\lambda} \\
-            x^2 + y^2 + z^2 = 21
+            z = -\frac{1}{2\lambda}
         \end{cases} \Implies \begin{cases}
             x = -4z \\
-            y = -2z \\
-            x^2 + y^2 + z^2 = 21
+            y = -2z
         \end{cases}
     \]
     since the first equation implies that $\lambda \neq 0$. By replacing $x$ and $y$ in the constraint, we have:
