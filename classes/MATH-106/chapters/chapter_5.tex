@@ -699,3 +699,121 @@ Since $\frac{\partial F}{\partial y} \neq 0$ in a neighborhood of $(a,b)$, we ca
         \end{tikzpicture}
     \end{center}
 \end{eg}
+
+\begin{eg}
+    Let $F(x,y,z) = x\cos y + y\cos z + z\cos x - 1$. Let's show that $F(x,y,z) = 0$ defines a function $z = f(x,y)$ in a neighborhood of $(0,0,1)$, and let's find $\nabla f(0,0)$. We have $F(0,0,1) = 0 + 0 + 1 \cdot \cos 0 - 1 = 0$. The gradient of $F$ is:
+    \[
+        \nabla F(x,y,z) = (\cos y - z\sin x, -x\sin y + \cos z, -y\sin z + \cos x)
+    \]
+    Thus, $\nabla F(0,0,1) = (1, \cos 1, 1)$. Since $\frac{\partial F}{\partial z}(0,0,1) = 1 \neq 0$, the Implicit Function Theorem gives a function $z = f(x,y)$ of class $C^1$ in a neighborhood of $(0,0)$, with $f(0,0) = 1$ and:
+    \[
+        \frac{\partial f}{\partial x}(0,0) = -\frac{\frac{\partial F}{\partial x}(0,0,1)}{\frac{\partial F}{\partial z}(0,0,1)} = -1 \quad \text{and} \quad \frac{\partial f}{\partial y}(0,0) = -\frac{\frac{\partial F}{\partial y}(0,0,1)}{\frac{\partial F}{\partial z}(0,0,1)} = -\cos 1
+    \]
+    Thus, $\nabla f(0,0) = (-1, -\cos 1)$. The tangent plane to the graph of $f$ at $(0,0,1)$ is:
+    \[
+        z = f(0,0) + \langle \nabla f(0,0), (x,y) \rangle = 1 - x - y\cos 1
+    \]
+\end{eg}
+
+\subsection{Tangent to a Curve or a Surface Given by an Equation}
+Let $F$ be of class $C^1$ with $F(\bar{a}) = 0$ and $\nabla F(\bar{a}) \neq \bar{0}$. Then there exists $i$ such that $\frac{\partial F}{\partial x_i}(\bar{a}) \neq 0$. By the Implicit Function Theorem, the equation $F(\bar{x}) = 0$ defines $x_i$ as a function of class $C^1$ of the other variables in a neighborhood of $\bar{a}$. Thus, the surface $F(\bar{x}) = 0$ is a graph around $\bar{a}$, and we find its tangent hyperplane with the formula we already know:
+\[
+    \langle \nabla F(\bar{a}), \bar{x} - \bar{a} \rangle = 0
+\]
+
+\begin{eg}
+    Let's find again the tangent plane to the surface $F(x,y,z) = x\cos y + y\cos z + z\cos x - 1 = 0$ at $(0,0,1)$. Since $\nabla F(0,0,1) = (1, \cos 1, 1) \neq \bar{0}$, the tangent plane is:
+    \[
+        \langle (1, \cos 1, 1), (x, y, z-1) \rangle = x + y\cos 1 + z - 1 = 0 \Iff z = 1 - x - y\cos 1
+    \]
+    This is the same plane as in the previous example.
+\end{eg}
+
+\begin{eg}
+    Let $F(x,y) = x^{\frac{2}{3}} + y^{\frac{2}{3}} - 4$. The curve $F(x,y) = 0$ is called an astroid. Let's find its tangent at the point $(a,b) = \left(2^{\frac{3}{2}}, 2^{\frac{3}{2}}\right)$. This point is on the curve, since $2 + 2 - 4 = 0$. We have:
+    \[
+        \nabla F(x,y) = \left(\frac{2}{3}x^{-\frac{1}{3}}, \frac{2}{3}y^{-\frac{1}{3}}\right) \Implies \nabla F(a,b) = \left(\frac{2}{3} \cdot 2^{-\frac{1}{2}}, \frac{2}{3} \cdot 2^{-\frac{1}{2}}\right) = \left(\frac{\sqrt{2}}{3}, \frac{\sqrt{2}}{3}\right) \neq \bar{0}
+    \]
+    Thus, the equation of the tangent is:
+    \[
+        \frac{\sqrt{2}}{3}\left(x - 2^{\frac{3}{2}}\right) + \frac{\sqrt{2}}{3}\left(y - 2^{\frac{3}{2}}\right) = 0 \Iff x + y = 2 \cdot 2^{\frac{3}{2}} \Iff y = \sqrt{32} - x
+    \]
+    Similarly, the point $\left(1, 3^{\frac{3}{2}}\right)$ is on the curve, since $1 + 3 - 4 = 0$. We have $\nabla F\left(1, 3^{\frac{3}{2}}\right) = \left(\frac{2}{3}, \frac{2}{3\sqrt{3}}\right)$, and the equation of the tangent is:
+    \[
+        \frac{2}{3}(x - 1) + \frac{2}{3\sqrt{3}}\left(y - 3\sqrt{3}\right) = 0 \Iff x - 1 + \frac{y}{\sqrt{3}} - 3 = 0 \Iff y = 4\sqrt{3} - \sqrt{3}x
+    \]
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.38]
+            \draw[->] (-9, 0) -- (9.5, 0) node[right] {$x$};
+            \draw[->] (0, -9) -- (0, 9.5) node[above] {$y$};
+            \draw[thick, primary, domain=0:360, samples=200] plot ({8*cos(\x)^3}, {8*sin(\x)^3});
+            \draw[secondary] (-2, 7.657) -- (8, -2.343) node[right] {$y = \sqrt{32} - x$};
+            \draw[secondary, dashed] (4.8, -1.386) -- (-0.8, 8.314) node[left] {$y = 4\sqrt{3} - \sqrt{3}x$};
+            \filldraw[secondary] (2.828, 2.828) circle (4pt) node[above right] {$(2\sqrt{2}, 2\sqrt{2})$};
+            \filldraw[secondary] (1, 5.196) circle (4pt) node[above right] {$(1, 3\sqrt{3})$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\section{Constrained Extrema and Lagrange Multipliers}
+\begin{definition}[Constrained Extremum]
+    Let $f, g: E \to \R$ with $E \subset \Rn$ open. A function $f$ has a local extremum at $\bar{a} \in E$ under the constraint $g(\bar{x}) = 0$ if $g(\bar{a}) = 0$ and if there exists $\delta > 0$ such that $f(\bar{x}) \leq f(\bar{a})$ (resp. $f(\bar{x}) \geq f(\bar{a})$) for all $\bar{x} \in B(\bar{a}, \delta) \cap E$ with $g(\bar{x}) = 0$.
+\end{definition}
+
+\begin{theorem}[Lagrange Multiplier Theorem]
+    Let $f, g: E \to \R$ with $E \subset \R^2$ open be two functions of class $C^1$. If $f$ has a local extremum at $(a,b) \in E$ under the constraint $g(x,y) = 0$ and if $\nabla g(a,b) \neq \bar{0}$, then there exists $\lambda \in \R$, called a Lagrange multiplier, such that:
+    \[
+        \nabla f(a,b) = \lambda \nabla g(a,b)
+    \]
+\end{theorem}
+\begin{proof}
+    Since $\nabla g(a,b) \neq \bar{0}$, one of the partial derivatives of $g$ is nonzero at $(a,b)$. Let's suppose that $\frac{\partial g}{\partial y}(a,b) \neq 0$ (the other case is similar). Since $g(a,b) = 0$, by the Implicit Function Theorem, there exists a function $y = h(x)$ of class $C^1$ in a neighborhood of $a$ such that $h(a) = b$ and:
+    \[
+        g(x, h(x)) = 0 \quad \text{and} \quad h'(x) = -\frac{\frac{\partial g}{\partial x}(x, h(x))}{\frac{\partial g}{\partial y}(x, h(x))}
+    \]
+    Let $S(x) = f(x, h(x))$. Since $f$ has a local extremum at $(a,b)$ under the constraint, $S$ has a local extremum at $a$. Thus, $S'(a) = 0$. By the Chain Rule, we have:
+    \[
+        S'(a) = \begin{bmatrix}
+            \frac{\partial f}{\partial x}(a,b) & \frac{\partial f}{\partial y}(a,b)
+        \end{bmatrix} \cdot \begin{bmatrix}
+            1 \\
+            h'(a)
+        \end{bmatrix} = \frac{\partial f}{\partial x}(a,b) - \frac{\partial f}{\partial y}(a,b) \cdot \frac{\frac{\partial g}{\partial x}(a,b)}{\frac{\partial g}{\partial y}(a,b)} = 0
+    \]
+    Let $\nabla f(a,b) = (v_1, v_2)$ and $\nabla g(a,b) = (u_1, u_2)$ with $u_2 \neq 0$. The equation becomes:
+    \[
+        v_1 = v_2 \cdot \frac{u_1}{u_2}
+    \]
+    With $\lambda = \frac{v_2}{u_2}$, we have $v_1 = \lambda u_1$ and $v_2 = \lambda u_2$. Therefore, $\nabla f(a,b) = \lambda \nabla g(a,b)$.
+\end{proof}
+
+\begin{eg}
+    Let's see the geometric meaning of this theorem. The constraint $g(x,y) = 0$ is a level curve of $g$, thus $\nabla g(a,b)$ is orthogonal to this curve at $(a,b)$. Moreover, if $f$ has a local extremum at $(a,b)$ along the curve, then $Df((a,b), \bar{v}) = \langle \nabla f(a,b), \bar{v} \rangle = 0$ for $\bar{v}$ tangent to the curve. Hence, there are two cases:
+    \begin{citemize}
+        \item $\nabla f(a,b) = \bar{0}$, which is $\nabla f(a,b) = \lambda \nabla g(a,b)$ with $\lambda = 0$.
+        \item $\nabla f(a,b) \neq \bar{0}$ is also orthogonal to the curve. Thus, it is parallel to $\nabla g(a,b)$, and we have $\nabla f(a,b) = \lambda \nabla g(a,b)$ with $\lambda \neq 0$.
+    \end{citemize}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            \draw[thick, primary] (0, 0) ellipse (2.4 and 1.4);
+            \node[primary] at (0, 0) {$g(x,y) = 0$};
+            \draw[dashed] (0.1, 2.27) -- (3.4, 0.08) node[right] {$\bar{v}$};
+            \draw[thick, ->] (1.55, 1.07) -- (2.75, 2.5) node[right] {$\nabla g(a,b)$};
+            \draw[very thick, ->, secondary] (1.55, 1.07) -- (2.15, 1.785) node[below right] {$\nabla f(a,b)$};
+            \filldraw[secondary] (1.55, 1.07) circle (1.5pt) node[below left] {$(a,b)$};
+            \draw[thick, ->] (-1.85, 0.89) -- (-2.5, 1.55) node[above] {$\nabla g(x,y)$};
+            \draw[thick, ->] (-1.2, -1.21) -- (-1.6, -2.1) node[left] {$\nabla g(x,y)$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+This result can be generalized to functions of $n$ variables with several constraints.
+
+% TODO: proof not given - w11c1, slide 270
+\begin{theorem}
+    Let $f, g_1, \ldots, g_m: E \to \R$ with $E \subset \Rn$ open and $m \leq n-1$ be functions of class $C^1$. If $f$ has a local extremum at $\bar{a} \in E$ under the constraints $g_1(\bar{x}) = \cdots = g_m(\bar{x}) = 0$ and if the vectors $\nabla g_1(\bar{a}), \ldots, \nabla g_m(\bar{a})$ are linearly independent, then there exist $\lambda_1, \ldots, \lambda_m \in \R$ such that:
+    \[
+        \nabla f(\bar{a}) = \sum_{k=1}^m \lambda_k \nabla g_k(\bar{a})
+    \]
+\end{theorem}

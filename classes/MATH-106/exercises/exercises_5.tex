@@ -92,3 +92,55 @@
     \]
     Therefore, the tangent is $x - \frac{\pi}{2} = 0 \cdot \left(y - \frac{\pi}{4}\right)$, which is $x = \frac{\pi}{2}$. Since the tangent to the curve is vertical at this point, there is no function $y = g(x)$ of class $C^1$.
 \end{exercise}
+
+\begin{exercise}[Week 11 Class]
+    Let $F(x,y,z) = x\cos y + y\cos z + z\cos x - 1$. Show that there exists a function $y = g(x,z)$ such that $F(x, g(x,z), z) = 0$ in a neighborhood of $(0,0,1)$, and find the equation of the tangent plane to the surface $y = g(x,z)$ at the point $(x,z) = (0,1)$.
+
+    % TODO: check answer, no official solution
+    \Answer
+    We have $F(0,0,1) = 0$ and $\nabla F(0,0,1) = (1, \cos 1, 1)$. Since $\frac{\partial F}{\partial y}(0,0,1) = \cos 1 \neq 0$, the Implicit Function Theorem gives a function $y = g(x,z)$ of class $C^1$ in a neighborhood of $(0,1)$, with $g(0,1) = 0$ and:
+    \[
+        \frac{\partial g}{\partial x}(0,1) = -\frac{\frac{\partial F}{\partial x}(0,0,1)}{\frac{\partial F}{\partial y}(0,0,1)} = -\frac{1}{\cos 1} \quad \text{and} \quad \frac{\partial g}{\partial z}(0,1) = -\frac{\frac{\partial F}{\partial z}(0,0,1)}{\frac{\partial F}{\partial y}(0,0,1)} = -\frac{1}{\cos 1}
+    \]
+    Thus, the equation of the tangent plane is:
+    \[
+        y = 0 - \frac{1}{\cos 1}x - \frac{1}{\cos 1}(z - 1) \Iff x + y\cos 1 + z - 1 = 0
+    \]
+    This is the same plane as the tangent plane to $z = f(x,y)$ at $(0,0,1)$, since both functions describe the same surface.
+\end{exercise}
+
+\begin{exercise}[Lecture 21 Quiz]
+    Let $f(x,y) = \ln(x + y^2) - y^2 - x^2$. On its domain, the function $f$ has exactly:
+    \begin{citemize}
+        \item two local maxima and two local minima
+        \item one local maximum and one local minimum
+        \item three saddle points
+        \item two local maxima and one saddle point
+    \end{citemize}
+
+    \Answer
+    The correct answer is the fourth one. The domain of $f$ is $\{(x,y) \in \R^2 : x + y^2 > 0\}$. Since $f$ is of class $C^{\infty}$ on its domain, let's look for the stationary points:
+    \[
+        \begin{cases}
+            \frac{\partial f}{\partial x} = \frac{1}{x + y^2} - 2x = 0 \\
+            \frac{\partial f}{\partial y} = \frac{2y}{x + y^2} - 2y = 0
+        \end{cases}
+    \]
+    Case 1: If $y = 0$, the first equation becomes $\frac{1}{x} = 2x$, thus $x = \pm\frac{1}{\sqrt{2}}$. Since $x + y^2 > 0$, only $\left(\frac{1}{\sqrt{2}}, 0\right)$ is in the domain. \\
+    Case 2: If $y \neq 0$, the second equation gives $x + y^2 = 1$. Then, the first equation gives $x = \frac{1}{2}$, thus $y = \pm\frac{1}{\sqrt{2}}$. \\
+    There are three stationary points. The second partial derivatives of $f$ are:
+    \[
+        \frac{\partial^2 f}{\partial x^2} = -\frac{1}{(x + y^2)^2} - 2, \quad \frac{\partial^2 f}{\partial y^2} = \frac{2(x + y^2) - 4y^2}{(x + y^2)^2} - 2 \quad \text{and} \quad \frac{\partial^2 f}{\partial x \partial y} = -\frac{2y}{(x + y^2)^2}
+    \]
+    Thus, we have:
+    \[
+        \text{Hess}_f\left(\frac{1}{\sqrt{2}}, 0\right) = \begin{bmatrix}
+            -4 & 0 \\
+            0 & 2\sqrt{2} - 2
+        \end{bmatrix} \quad \text{and} \quad \text{Hess}_f\left(\frac{1}{2}, \pm\frac{1}{\sqrt{2}}\right) = \begin{bmatrix}
+            -3 & \mp\sqrt{2} \\
+            \mp\sqrt{2} & -2
+        \end{bmatrix}
+    \]
+    The first matrix has a negative and a positive eigenvalue, thus $\left(\frac{1}{\sqrt{2}}, 0\right)$ is a saddle point. The determinant of the second one is $6 - 2 = 4 > 0$ and $-3 < 0$, thus $\left(\frac{1}{2}, \pm\frac{1}{\sqrt{2}}\right)$ are two local maxima.
+\end{exercise}
