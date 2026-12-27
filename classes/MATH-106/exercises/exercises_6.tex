@@ -43,3 +43,71 @@
     In general, the integral of a function that is odd with respect to one variable is $0$ on a domain that is symmetric with respect to this variable. \\
     The other functions are even with respect to $x$ and to $y$. On $E$, we have $|xy| \leq 1$, $0 \leq x^2 y^2 \leq 1$ and $0 \leq y^2 \leq 1$, thus all the sines and cosines in the first three integrals are nonnegative. Since these functions are continuous, nonnegative and not identically zero, their integrals are strictly positive.
 \end{exercise}
+
+\begin{exercise}[Week 13 Class]
+    Compute $\iint_D x^2 \, dx \, dy$ without a change of variables, where $D$ is the domain bounded by the lines $x - y = 0$, $x - y = 2$, $x + y = 0$ and $x + y = 2$.
+
+    % TODO: check answer, no official solution
+    \Answer
+    The domain $D$ is the square with vertices $(0,0)$, $(1,1)$, $(2,0)$ and $(1,-1)$. We divide it into two domains of type $1$. For $0 \leq x \leq 1$, we have $-x \leq y \leq x$. For $1 \leq x \leq 2$, we have $x - 2 \leq y \leq 2 - x$. Thus, we have:
+    \begin{align*}
+        \iint_D x^2 \, dx \, dy &= \int_0^1 \left( \int_{-x}^x x^2 \, dy \right) dx + \int_1^2 \left( \int_{x-2}^{2-x} x^2 \, dy \right) dx \\
+                                &= \int_0^1 2x^3 \, dx + \int_1^2 (4x^2 - 2x^3) \, dx = \left[ \frac{1}{2}x^4 \right]_0^1 + \left[ \frac{4}{3}x^3 - \frac{1}{2}x^4 \right]_1^2 \\
+                                &= \frac{1}{2} + \left(\frac{32}{3} - 8\right) - \left(\frac{4}{3} - \frac{1}{2}\right) = \frac{7}{3}
+    \end{align*}
+\end{exercise}
+
+\begin{exercise}[Lecture 24 Quiz]
+    The area of the domain $D$ between the curves $y = -x^2 + 2x + 1$ and $y = 1 - x$ is given by the integral:
+    \begin{citemize}
+        \item $\int_1^2 \left( \int_{1-\sqrt{2-y}}^{1+\sqrt{2-y}} 1 \, dx \right) dy + \int_{-2}^1 \left( \int_{1-y}^{1+\sqrt{2-y}} 1 \, dx \right) dy$
+        \item $\int_{-2}^2 \left( \int_{1-y}^{1+\sqrt{2-y}} 1 \, dx \right) dy$
+        \item $\int_1^2 \left( \int_{1-y}^{1+\sqrt{2-y}} 1 \, dx \right) dy + \int_{-2}^1 \left( \int_{1-\sqrt{2-y}}^{1+\sqrt{2-y}} 1 \, dx \right) dy$
+        \item $\int_{-2}^1 \left( \int_{1-y}^{2-2\sqrt{y}} 1 \, dx \right) dy$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the first one. The curves intersect when $-x^2 + 2x + 1 = 1 - x$, which is $x(3 - x) = 0$. Thus, the intersection points are $(0,1)$ and $(3,-2)$. Since $y = -x^2 + 2x + 1 = -(x-1)^2 + 2$, we can write the parabola as $x = 1 \pm \sqrt{2-y}$, and its vertex is $(1,2)$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            \fill[primary, opacity=0.25] (0, 1) -- plot[domain=0:2, samples=40] (\x, {-\x*\x + 2*\x + 1}) -- cycle;
+            \fill[secondary, opacity=0.25] (0, 1) -- (2, 1) -- plot[domain=2:3, samples=30] (\x, {-\x*\x + 2*\x + 1}) -- cycle;
+            \draw[->] (-1, 0) -- (4, 0) node[right] {$x$};
+            \draw[->] (0, -2.6) -- (0, 2.8) node[above] {$y$};
+            \draw[thick, primary, domain=-0.75:3.1, samples=60] plot (\x, {-\x*\x + 2*\x + 1});
+            \draw[thick, secondary] (-0.6, 1.6) -- (3.5, -2.5) node[right] {$x = 1 - y$};
+            \draw[dashed] (0, 1) -- (2, 1);
+            \node[primary] at (-1.7, 1.9) {$x = 1 - \sqrt{2-y}$};
+            \node[primary] at (3.4, 1.4) {$x = 1 + \sqrt{2-y}$};
+            \node at (1, 1.45) {$D_1$};
+            \node at (1.75, 0.3) {$D_2$};
+            \node[below left] at (0, 1) {$1$};
+            \draw[dashed] (3, -2) -- (0, -2) node[left] {$-2$};
+            \draw[dashed] (1, 2) -- (0, 2) node[left] {$2$};
+        \end{tikzpicture}
+    \end{center}
+    Hence, $D$ is the union of two domains of type $2$:
+    \begin{align*}
+        D_1 &= \{(x,y) \in \R^2 : 1 < y < 2, \, 1 - \sqrt{2-y} < x < 1 + \sqrt{2-y}\} \\
+        D_2 &= \{(x,y) \in \R^2 : -2 < y < 1, \, 1 - y < x < 1 + \sqrt{2-y}\}
+    \end{align*}
+    This gives the integral of the first answer. It is simpler to compute the area by considering $D$ as a domain of type $1$:
+    \[
+        \int_0^3 \left( \int_{1-x}^{-x^2+2x+1} 1 \, dy \right) dx = \int_0^3 (-x^2 + 3x) \, dx = \left[ -\frac{1}{3}x^3 + \frac{3}{2}x^2 \right]_0^3 = -9 + \frac{27}{2} = \frac{9}{2}
+    \]
+\end{exercise}
+
+\begin{exercise}[Week 13 Class]
+    Let $D$ be the domain between the curves $y = -x^2 + 2x + 1$ and $y = 1 - x$. Find the area of $D$ by considering it as a union of domains of type $2$.
+
+    % TODO: check answer, no official solution
+    \Answer
+    From the previous exercise, we have:
+    \begin{align*}
+        \text{Area}(D) &= \int_1^2 \left( \int_{1-\sqrt{2-y}}^{1+\sqrt{2-y}} 1 \, dx \right) dy + \int_{-2}^1 \left( \int_{1-y}^{1+\sqrt{2-y}} 1 \, dx \right) dy \\
+                       &= \int_1^2 2\sqrt{2-y} \, dy + \int_{-2}^1 \left(\sqrt{2-y} + y\right) \, dy \\
+                       &= \left[ -\frac{4}{3}(2-y)^{\frac{3}{2}} \right]_1^2 + \left[ -\frac{2}{3}(2-y)^{\frac{3}{2}} + \frac{1}{2}y^2 \right]_{-2}^1 \\
+                       &= \frac{4}{3} + \left(-\frac{2}{3} + \frac{1}{2}\right) - \left(-\frac{16}{3} + 2\right) = \frac{4}{3} + \frac{19}{6} = \frac{9}{2}
+    \end{align*}
+    This is the same result as with the domain of type $1$.
+\end{exercise}

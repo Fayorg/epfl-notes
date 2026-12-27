@@ -286,3 +286,288 @@ In general, if $f(x,y) = f_1(x) \cdot f_2(y)$ with $f_1$ and $f_2$ continuous on
         \end{tikzpicture}
     \end{center}
 \end{eg}
+
+\section{Integral on a Bounded Domain}
+\begin{definition}[Integral on a Bounded Domain]
+    Let $E \subset P \subset \Rn$ where $P$ is a closed box, and let $f: E \to \R$ be a bounded function. Consider the extension of $f$ to $P$:
+    \[
+        \hat{f}(\bar{x}) = \begin{cases}
+            f(\bar{x}) & \text{if } \bar{x} \in E \\
+            0 & \text{if } \bar{x} \in P \setminus E
+        \end{cases}
+    \]
+    The function $f$ is integrable on $E$ if $\hat{f}$ is integrable on $P$. In this case, we define:
+    \[
+        \int_E f(\bar{x}) \, d\bar{x} = \int_P \hat{f}(\bar{x}) \, d\bar{x}
+    \]
+\end{definition}
+Remark that this definition does not depend on the choice of the closed box $P$ around $E$.
+
+\begin{definition}[Regular Boundary]
+    The boundary $\partial E$ is regular if it has measure zero. In other words, for all $\epsilon > 0$, there exist closed boxes $q_i$ such that:
+    \[
+        \partial E \subset \bigcup_{i \in I} q_i \quad \text{and} \quad \sum_{i \in I} |q_i| < \epsilon
+    \]
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            \draw[thick] (-3, -1.6) rectangle (3, 1.6);
+            \node[right] at (3, 1.4) {$P$};
+            \draw[thick, primary] (0, 0) ellipse (2.1 and 1.1);
+            \node[primary] at (0, 0) {$E$};
+            \node[primary] at (-2.35, 0.75) {$\partial E$};
+            \foreach \t in {35, 43, 51, 59, 67, 75} {
+                \draw[secondary] ({2.1*cos(\t) - 0.17}, {1.1*sin(\t) - 0.13}) rectangle ({2.1*cos(\t) + 0.17}, {1.1*sin(\t) + 0.13});
+            }
+            \node[secondary] at (2.1, 1.1) {$q_i$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+If $f$ is bounded on $E$ and continuous on $\overline{E}$, and if the boundary $\partial E$ is regular, then $f$ is integrable on $E$. The curves that we use in practice are regular, but there exist curves in the plane whose measure is not zero.
+
+\section{Fubini's Theorem on a Regular Domain}
+\begin{theorem}[Fubini's Theorem on a Regular Domain]
+    Let $D \subset \R^2$ and let $f: \overline{D} \to \R$ be a continuous function.
+    \begin{citemize}
+        \item Domain of type $1$: Let $\phi_1, \phi_2: [a,b] \to \R$ be continuous functions with $\phi_1(x) < \phi_2(x)$ on $(a,b)$. If $D = \{(x,y) \in \R^2 : a < x < b, \, \phi_1(x) < y < \phi_2(x)\}$, then:
+        \[
+            \iint_D f(x,y) \, dx \, dy = \int_a^b \left( \int_{\phi_1(x)}^{\phi_2(x)} f(x,y) \, dy \right) dx
+        \]
+        \item Domain of type $2$: Let $\psi_1, \psi_2: [c,d] \to \R$ be continuous functions with $\psi_1(y) < \psi_2(y)$ on $(c,d)$. If $D = \{(x,y) \in \R^2 : c < y < d, \, \psi_1(y) < x < \psi_2(y)\}$, then:
+        \[
+            \iint_D f(x,y) \, dx \, dy = \int_c^d \left( \int_{\psi_1(y)}^{\psi_2(y)} f(x,y) \, dx \right) dy
+        \]
+    \end{citemize}
+\end{theorem}
+Contrary to the case of a closed box, we cannot simply exchange the two integrals. The bounds of the outer integral must be constants, and the bounds of the inner integral can only depend on the outer variable.
+
+\begin{eg}
+    Graphically, a domain of type $1$ is on the left and a domain of type $2$ is on the right:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.95]
+            \fill[secondary, opacity=0.2] plot[domain=1:4, samples=30] (\x, {1.4 - 0.35*sin(60*(\x-1))}) -- plot[domain=4:1, samples=30] (\x, {2.6 + 0.4*sin(80*(\x-1))}) -- cycle;
+            \draw[->] (-0.3, 0) -- (5, 0) node[right] {$x$};
+            \draw[->] (0, -0.3) -- (0, 3.8) node[above] {$y$};
+            \draw[dashed] (1, 0) node[below] {$a$} -- (1, 3.4) (4, 0) node[below] {$b$} -- (4, 3.4);
+            \draw[thick, primary, domain=1:4, samples=30] plot (\x, {1.4 - 0.35*sin(60*(\x-1))});
+            \draw[thick, primary, domain=1:4, samples=30] plot (\x, {2.6 + 0.4*sin(80*(\x-1))});
+            \draw[thick, secondary, <->] (2.1, 1.08) -- (2.1, 3);
+            \node[primary] at (3, 0.7) {$\phi_1(x)$};
+            \node[primary] at (2.7, 3.35) {$\phi_2(x)$};
+            \node[secondary] at (2.9, 1.9) {$D$};
+        \end{tikzpicture}
+        \quad
+        \begin{tikzpicture}[scale=0.95]
+            \fill[secondary, opacity=0.2] plot[domain=0.8:3.2, samples=30, variable=\t] ({1.8 - 0.4*sin(75*(\t-0.8))}, \t) -- plot[domain=3.2:0.8, samples=30, variable=\t] ({3.6 + 0.4*sin(100*(\t-0.8))}, \t) -- cycle;
+            \draw[->] (-0.3, 0) -- (5, 0) node[right] {$x$};
+            \draw[->] (0, -0.3) -- (0, 3.8) node[above] {$y$};
+            \draw[dashed] (0, 0.8) node[left] {$c$} -- (4.5, 0.8) (0, 3.2) node[left] {$d$} -- (4.5, 3.2);
+            \draw[thick, primary, domain=0.8:3.2, samples=30, variable=\t] plot ({1.8 - 0.4*sin(75*(\t-0.8))}, \t);
+            \draw[thick, primary, domain=0.8:3.2, samples=30, variable=\t] plot ({3.6 + 0.4*sin(100*(\t-0.8))}, \t);
+            \draw[thick, secondary, <->] (1.42, 1.8) -- (3.99, 1.8);
+            \node[primary] at (0.8, 2.4) {$\psi_1(y)$};
+            \node[primary] at (4.5, 2.4) {$\psi_2(y)$};
+            \node[secondary] at (2.4, 2.4) {$D$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{eg}
+    Let's compute $\iint_D xy \, dx \, dy$ on $D = \{(x,y) \in \R^2 : 0 < x < 1, \, 0 < y < 2 - 2x\}$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.2]
+            \fill[secondary, opacity=0.2] (0, 0) -- (1, 0) -- (0, 2) -- cycle;
+            \draw[->] (-0.5, 0) -- (2, 0) node[right] {$x$};
+            \draw[->] (0, -0.5) -- (0, 2.6) node[above] {$y$};
+            \draw[thick, primary] (-0.2, 2.4) -- (1.2, -0.4);
+            \node[primary, right] at (0.55, 1.2) {$y = 2 - 2x \Iff x = 1 - \frac{1}{2}y$};
+            \node[secondary] at (0.33, 0.6) {$D$};
+            \node[below left] at (1, 0) {$1$};
+            \node[left] at (0, 1.9) {$2$};
+        \end{tikzpicture}
+    \end{center}
+    Type $1$: With $\phi_1(x) = 0$ and $\phi_2(x) = 2 - 2x$, we have:
+    \begin{align*}
+        \iint_D xy \, dx \, dy &= \int_0^1 \left( \int_0^{2-2x} xy \, dy \right) dx = \int_0^1 x \left[ \frac{1}{2}y^2 \right]_{y=0}^{y=2-2x} \, dx = \frac{1}{2} \int_0^1 x(2-2x)^2 \, dx \\
+                               &= 2 \int_0^1 (x - 2x^2 + x^3) \, dx = 2\left[ \frac{1}{2}x^2 - \frac{2}{3}x^3 + \frac{1}{4}x^4 \right]_0^1 = 2 \cdot \frac{1}{12} = \frac{1}{6}
+    \end{align*}
+    Type $2$: We have $D = \{(x,y) \in \R^2 : 0 < y < 2, \, 0 < x < 1 - \frac{1}{2}y\}$. With $\psi_1(y) = 0$ and $\psi_2(y) = 1 - \frac{1}{2}y$, we have:
+    \begin{align*}
+        \iint_D xy \, dx \, dy &= \int_0^2 \left( \int_0^{1-\frac{1}{2}y} xy \, dx \right) dy = \int_0^2 y \left[ \frac{1}{2}x^2 \right]_{x=0}^{x=1-\frac{1}{2}y} \, dy = \frac{1}{2} \int_0^2 y\left(1 - \frac{1}{2}y\right)^2 \, dy \\
+                               &= \frac{1}{2} \int_0^2 \left(y - y^2 + \frac{1}{4}y^3\right) \, dy = \frac{1}{2}\left[ \frac{1}{2}y^2 - \frac{1}{3}y^3 + \frac{1}{16}y^4 \right]_0^2 = \frac{1}{2}\left(2 - \frac{8}{3} + 1\right) = \frac{1}{6}
+    \end{align*}
+    As expected, both computations give the same result.
+\end{eg}
+
+\subsection{Other Domains}
+If $D$ is neither of type $1$ nor of type $2$, we divide it into a finite union of domains $D_i$ of type $1$ or $2$ with disjoint interiors, and we use the additivity of the integral:
+\[
+    \iint_D f(x,y) \, dx \, dy = \sum_i \iint_{D_i} f(x,y) \, dx \, dy
+\]
+
+\begin{eg}
+    Consider the domain $D$ below. Its boundary is given by four functions, and we divide it into three domains of type $1$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            \fill[primary, opacity=0.2] (1, 1.8) -- (2.2, 3.2) -- (2.2, 1.22) to[out=165, in=-60] (1, 1.8);
+            \fill[secondary, opacity=0.25] (2.2, 3.2) to[out=-25, in=190] (5.5, 3) -- (5.5, 1.5) to[out=190, in=-15] (2.2, 1.22) -- cycle;
+            \fill[primary, opacity=0.2] (5.5, 3) to[out=10, in=180] (7, 3.1) to[out=-110, in=30] (5.5, 1.5) -- cycle;
+            \draw[->] (-0.3, 0) -- (7.8, 0) node[right] {$x$};
+            \draw[->] (0, -0.3) -- (0, 3.8) node[above] {$y$};
+            \draw[thick, primary] (1, 1.8) -- (2.2, 3.2) to[out=-25, in=190] (5.5, 3) to[out=10, in=180] (7, 3.1) to[out=-110, in=30] (5.5, 1.5) to[out=190, in=-15] (2.2, 1.22) to[out=165, in=-60] (1, 1.8);
+            \draw[dashed] (1, 1.8) -- (1, 0) node[below] {$x_1$};
+            \draw[dashed] (2.2, 3.2) -- (2.2, 0) node[below] {$x_2$};
+            \draw[dashed] (5.5, 3) -- (5.5, 0) node[below] {$x_3$};
+            \draw[dashed] (7, 3.1) -- (7, 0) node[below] {$x_4$};
+            \node[primary] at (1.05, 2.7) {$\phi_1(x)$};
+            \node[primary] at (4.1, 3.2) {$\phi_2(x)$};
+            \node[primary] at (3.7, 0.9) {$\phi_3(x)$};
+            \node[primary] at (7.55, 1.9) {$\phi_4(x)$};
+            \node at (1.8, 2) {$D_1$};
+            \node at (3.9, 2) {$D_2$};
+            \node at (5.95, 2.4) {$D_3$};
+        \end{tikzpicture}
+    \end{center}
+    Thus, for every continuous function $f: \overline{D} \to \R$, we have:
+    \[
+        \iint_D f \, dx \, dy = \int_{x_1}^{x_2} \left( \int_{\phi_3(x)}^{\phi_1(x)} f \, dy \right) dx + \int_{x_2}^{x_3} \left( \int_{\phi_3(x)}^{\phi_2(x)} f \, dy \right) dx + \int_{x_3}^{x_4} \left( \int_{\phi_4(x)}^{\phi_2(x)} f \, dy \right) dx
+    \]
+\end{eg}
+
+\begin{eg}
+    Let's compute $I = \iint_D \frac{x}{4+y^2} \, dx \, dy$ on $D = \{(x,y) \in \R^2 : 0 \leq x \leq \sqrt{4-y^2}, \, y \leq x\}$. The curve $x = \sqrt{4-y^2}$ is the right half of the circle $x^2 + y^2 = 4$. It intersects the line $y = x$ when:
+    \[
+        \sqrt{4 - y^2} = y \Implies 4 - y^2 = y^2 \Implies y^2 = 2 \Implies y = \sqrt{2}
+    \]
+    since $y \geq 0$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \fill[primary, opacity=0.25] (0, 0) -- (0, -2) arc (-90:0:2) -- cycle;
+            \fill[secondary, opacity=0.25] (0, 0) -- (2, 0) arc (0:45:2) -- cycle;
+            \draw[->] (-2.6, 0) -- (2.8, 0) node[right] {$x$};
+            \draw[->] (0, -2.5) -- (0, 2.7) node[above] {$y$};
+            \draw[primary] (0, 0) circle (2);
+            \draw[secondary] (-1.8, -1.8) -- (2.2, 2.2) node[right] {$y = x$};
+            \draw[dashed] (1.414, 1.414) -- (0, 1.414) node[left] {$\sqrt{2}$};
+            \node[below right] at (2, 0) {$2$};
+            \node[below left] at (0, -2) {$-2$};
+            \node at (0.8, -0.8) {$D_1$};
+            \node at (1.25, 0.5) {$D_2$};
+        \end{tikzpicture}
+    \end{center}
+    Hence, we have $D = D_1 \cup D_2$ where $D_1$ and $D_2$ are of type $2$:
+    \begin{align*}
+        D_1 &= \{(x,y) \in \R^2 : -2 \leq y \leq 0, \, 0 \leq x \leq \sqrt{4-y^2}\} \\
+        D_2 &= \{(x,y) \in \R^2 : 0 \leq y \leq \sqrt{2}, \, y \leq x \leq \sqrt{4-y^2}\}
+    \end{align*}
+    Thus, we have:
+    \begin{align*}
+        I &= \int_{-2}^0 \left( \int_0^{\sqrt{4-y^2}} \frac{x}{4+y^2} \, dx \right) dy + \int_0^{\sqrt{2}} \left( \int_y^{\sqrt{4-y^2}} \frac{x}{4+y^2} \, dx \right) dy \\
+          &= \int_{-2}^0 \frac{1}{2} \cdot \frac{4-y^2}{4+y^2} \, dy + \int_0^{\sqrt{2}} \frac{1}{2} \cdot \frac{4-y^2-y^2}{4+y^2} \, dy \\
+          &= \frac{1}{2} \int_{-2}^0 \left(-1 + \frac{8}{4+y^2}\right) \, dy + \frac{1}{2} \int_0^{\sqrt{2}} \left(-2 + \frac{12}{4+y^2}\right) \, dy
+    \end{align*}
+    Since $\int \frac{1}{4+y^2} \, dy = \frac{1}{2}\arctan\left(\frac{y}{2}\right) + C$, we find:
+    \begin{align*}
+        I &= \frac{1}{2}\left[ -y + 4\arctan\left(\frac{y}{2}\right) \right]_{-2}^0 + \frac{1}{2}\left[ -2y + 6\arctan\left(\frac{y}{2}\right) \right]_0^{\sqrt{2}} \\
+          &= \frac{1}{2}\left(0 - \left(2 + 4 \cdot \left(-\frac{\pi}{4}\right)\right)\right) + \frac{1}{2}\left(-2\sqrt{2} + 6\arctan\left(\frac{\sqrt{2}}{2}\right)\right) \\
+          &= -1 + \frac{\pi}{2} - \sqrt{2} + 3\arctan\left(\frac{\sqrt{2}}{2}\right)
+    \end{align*}
+\end{eg}
+
+\subsection{Area of a Domain}
+\begin{definition}[Area of a Domain]
+    The area of a regular domain $D \subset \R^2$ is:
+    \[
+        \text{Area}(D) = \iint_D 1 \, dx \, dy
+    \]
+\end{definition}
+Indeed, the solid $E = D \times [0,1]$ of height $1$ has the volume $\text{Area}(D) \cdot 1$, and this volume is the integral of the constant function $f(x,y) = 1$ on $D$.
+
+\section{Change of Variables}
+% TODO: proof not given - w13c1, slide 319
+\begin{theorem}[Change of Variables]
+    Let $E \subset \Rn$ be open and bounded, and let $\Psi: E \to \Rn$ be a function of class $C^1$ that is a bijection from $E$ to $D = \Psi(E)$, and such that the Jacobian matrix $J_{\Psi}(\bar{u})$ is invertible for all $\bar{u} \in E$. If $f: \overline{D} \to \R$ is continuous, then:
+    \[
+        \int_D f(\bar{x}) \, d\bar{x} = \int_E f(\Psi(\bar{u})) \cdot \left|\det J_{\Psi}(\bar{u})\right| \, d\bar{u}
+    \]
+\end{theorem}
+Remark that this theorem uses the absolute value of the determinant of the Jacobian matrix. This factor describes how $\Psi$ changes the volumes.
+
+\begin{eg}
+    Let $\Psi(u,v) = (3u, 2v) = (x,y)$ on $E = \{(u,v) \in \R^2 : 0 \leq u \leq 1, 0 \leq v \leq 1\}$. This function is of class $C^1$ and is a bijection from $E$ to $D = \{(x,y) \in \R^2 : 0 \leq x \leq 3, 0 \leq y \leq 2\}$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \filldraw[primary, fill opacity=0.2] (0, 0) rectangle (1, 1);
+            \draw[->] (-0.3, 0) -- (1.7, 0) node[right] {$u$};
+            \draw[->] (0, -0.3) -- (0, 1.7) node[above] {$v$};
+            \node[primary] at (0.5, 0.5) {$E$};
+            \node[below] at (1, 0) {$1$};
+            \node[left] at (0, 1) {$1$};
+            \draw[thick, ->] (2.4, 1) to[bend left] (4.2, 1);
+            \node at (3.3, 1.6) {$\Psi$};
+            \begin{scope}[shift={(5.3, 0)}]
+                \filldraw[secondary, fill opacity=0.2] (0, 0) rectangle (3, 2);
+                \draw[->] (-0.3, 0) -- (3.7, 0) node[right] {$x$};
+                \draw[->] (0, -0.3) -- (0, 2.6) node[above] {$y$};
+                \node[secondary] at (1.5, 1) {$D = \Psi(E)$};
+                \node[below] at (3, 0) {$3$};
+                \node[left] at (0, 2) {$2$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    Let's compute the area of $D$. Directly, we have $\iint_D 1 \, dx \, dy = \int_0^3 1 \, dx \cdot \int_0^2 1 \, dy = 3 \cdot 2 = 6$. With the change of variables, we have:
+    \[
+        J_{\Psi}(u,v) = \begin{bmatrix}
+            3 & 0 \\
+            0 & 2
+        \end{bmatrix} \Implies \left|\det J_{\Psi}(u,v)\right| = 6
+    \]
+    Thus, we have:
+    \[
+        \iint_D 1 \, dx \, dy = \iint_E 1 \cdot 6 \, du \, dv = 6 \int_0^1 1 \, du \cdot \int_0^1 1 \, dv = 6
+    \]
+    This is the same result as before.
+\end{eg}
+
+\begin{eg}
+    Let's compute $\iint_D x^2 \, dx \, dy$ where $D$ is the domain bounded by the lines $x - y = 0$, $x - y = 2$, $x + y = 0$ and $x + y = 2$. We could divide $D$ into two domains of type $1$, but a change of variables is simpler. Let $u = x - y$ and $v = x + y$. By solving this system, we have:
+    \[
+        (x,y) = \Psi(u,v) = \left(\frac{1}{2}(u+v), \frac{1}{2}(v-u)\right) \quad \text{with} \quad E = \{(u,v) \in \R^2 : 0 < u < 2, \, 0 < v < 2\}
+    \]
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.1]
+            \filldraw[primary, fill opacity=0.2] (0, 0) rectangle (2, 2);
+            \draw[->] (-0.4, 0) -- (2.6, 0) node[right] {$u$};
+            \draw[->] (0, -0.4) -- (0, 2.6) node[above] {$v$};
+            \node[primary] at (1, 1) {$E$};
+            \node[below] at (2, 0) {$2$};
+            \node[left] at (0, 2) {$2$};
+            \draw[thick, ->] (3.1, 1.2) to[bend left] (4.7, 1.2);
+            \node at (3.9, 1.8) {$\Psi$};
+            \begin{scope}[shift={(5.6, 1)}]
+                \filldraw[secondary, fill opacity=0.2] (0, 0) -- (1, 1) -- (2, 0) -- (1, -1) -- cycle;
+                \draw[->] (-0.4, 0) -- (3, 0) node[right] {$x$};
+                \draw[->] (0, -1.4) -- (0, 1.6) node[above] {$y$};
+                \node[secondary] at (1, 0.35) {$D$};
+                \node[secondary] at (1.05, 1.3) {$x - y = 0$};
+                \node[secondary] at (2.35, 0.65) {$x + y = 2$};
+                \node[secondary] at (2.35, -0.65) {$x - y = 2$};
+                \node[secondary] at (1.05, -1.3) {$x + y = 0$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    The Jacobian matrix of $\Psi$ is:
+    \[
+        J_{\Psi}(u,v) = \begin{bmatrix}
+            \frac{1}{2} & \frac{1}{2} \\[0.1cm]
+            -\frac{1}{2} & \frac{1}{2}
+        \end{bmatrix} \Implies \det J_{\Psi}(u,v) = \frac{1}{4} + \frac{1}{4} = \frac{1}{2} \neq 0
+    \]
+    Therefore, we have:
+    \begin{align*}
+        \iint_D x^2 \, dx \, dy &= \iint_E \frac{1}{4}(u+v)^2 \cdot \frac{1}{2} \, du \, dv = \int_0^2 \left( \int_0^2 \frac{1}{8}(u+v)^2 \, du \right) dv \\
+                                &= \int_0^2 \frac{1}{24}\left[ (u+v)^3 \right]_{u=0}^{u=2} \, dv = \frac{1}{24} \int_0^2 \left((v+2)^3 - v^3\right) \, dv \\
+                                &= \frac{1}{24} \cdot \frac{1}{4}\left[ (v+2)^4 - v^4 \right]_0^2 = \frac{1}{96}\left(4^4 - 2^4 - 2^4\right) = \frac{224}{96} = \frac{7}{3}
+    \end{align*}
+\end{eg}
