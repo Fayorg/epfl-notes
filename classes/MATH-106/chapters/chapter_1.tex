@@ -3,15 +3,15 @@
 \section{Ordinary Differential Equations}
 \subsection{Definitions and Examples}
 \begin{definition}[Ordinary Differential Equation]
-    An ordinary differential equation (ODE) is an equation that relates a function \( y(t) \) of a single variable \( t \) to its derivatives. The general form of an ODE can be expressed as:
+    An ordinary differential equation (ODE) is an equation that relates a function $y(t)$ of a single variable $t$ to its derivatives. The general form of an ODE can be expressed as:
     \[
-    F\left(t, y(t), y'(t), y''(t), \ldots, y^{(n)}(t)\right) = 0
+        F\left(t, y(t), y'(t), y''(t), \ldots, y^{(n)}(t)\right) = 0
     \]
-    where \( F \) is a given function and \( n \in \mathbb{N}_+ \) is the order of the ODE.
+    where $F$ is a given function and $n \in \mathbb{N}_+$ is the order of the ODE.
 \end{definition}
 
 \begin{definition}[Solution of an ODE]
-    A solution of the differential equation is a function $y: I \to \mathbb{R}$ of class $C^n$ defined on a open interval $I \subset \mathbb{R}$ such that when substituted into the ODE, it satisfies the equation for all $t \in I$.
+    A solution of the differential equation is a function $y: I \to \mathbb{R}$ of class $C^n$ defined on an open interval $I \subset \mathbb{R}$ such that, when substituted into the ODE, it satisfies the equation for all $t \in I$.
 \end{definition}
 
 \begin{definition}[General Solution]
@@ -53,7 +53,7 @@ In the given equation, if $y^{(n)}$ is the highest derivative present, then the 
 \begin{definition}[Linear Differential Equation]
     A differential equation is said to be linear if it can be expressed in the form:
     \[
-    a_n(x) y^{(n)} + a_{n-1}(x) y^{(n-1)} + \ldots + a_1(x) y' + a_0(x) y = g(x)
+        a_n(x) y^{(n)} + a_{n-1}(x) y^{(n-1)} + \ldots + a_1(x) y' + a_0(x) y = g(x)
     \]
     where $a_n(x), a_{n-1}(x), \ldots, a_0(x)$ and $g(x)$ are given functions of $x$ that are continuous.
 \end{definition}
@@ -89,7 +89,7 @@ Note that a solution $y$ of a separable differential equation is a function $y: 
     \]
     We then can integrate both side to find the general solution:
     \[
-        \int \frac{1}{y} dy = \int -1 dx \Implies \ln |y| + C_1 = -x + C_2 \Implies |y| = e^{-x + C} = \underbrace{e^C}_{= C_3 > 0} e^{-x}
+        \int \frac{1}{y} \, dy = \int -1 \, dx \Implies \ln |y| + C_1 = -x + C_2 \Implies |y| = e^{-x + C} = \underbrace{e^C}_{= C_3 > 0} e^{-x}
     \]
     where $C = C_2 - C_1$ is an arbitrary constant. Thus:
     \[
@@ -102,6 +102,29 @@ Note that a solution $y$ of a separable differential equation is a function $y: 
     where $C$ is an arbitrary constant that can take any real value, including zero.
 \end{eg}
 
+\begin{eg}
+    Let's consider the equation $y'(t) = ky(t)$ with $k \in \mathbb{R}$ and the initial condition $y(0) = y_0$. By separating the variables, we have:
+    \[
+        \int \frac{1}{y} \, dy = \int k \, dt \Implies \ln |y| = kt + C_1 \Implies y(t) = Ce^{kt}
+    \]
+    With the initial condition, we get $C = y_0$. Thus, the solution is:
+    \[
+        y(t) = y_0 e^{kt} \quad \forall t \in \mathbb{R}
+    \]
+    This equation describes an exponential growth if $k > 0$ (the growth of a population), and an exponential decay if $k < 0$ (radioactive decay, the quantity of a substance in a chemical reaction or a speed slowed down by friction). Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            % Axes
+            \draw[->] (-3, 0) -- (3.2, 0) node[right] {$t$};
+            \draw[->] (0, -0.5) -- (0, 3.2) node[above] {$y(t)$};
+            % Solutions
+            \draw[thick, primary, domain=-3:2.2, samples=100] plot (\x, {exp(0.5*\x)}) node[right] {$k > 0$};
+            \draw[thick, secondary, domain=-2.2:3, samples=100] plot (\x, {exp(-0.5*\x)}) node[above] {$k < 0$};
+            \filldraw (0, 1) circle (1.5pt) node[below left] {$y_0$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
 \section{Cauchy's Problem}
 \begin{definition}[Cauchy's Problem]
     Cauchy's problem, also known as the initial value problem, is a type of problem in the theory of ordinary differential equations. It consists of finding a solution to a given ordinary differential equation that satisfies specified initial conditions. Formally, given an ODE of the form:
@@ -112,7 +135,7 @@ Note that a solution $y$ of a separable differential equation is a function $y: 
     \[
         y(t_0) = y_0, \quad y'(t_0) = y_1, \quad \ldots, \quad y^{(n-1)}(t_0) = y_{n-1}
     \]
-    where \( t_0 \) is the initial time and \( y_0, y_1, \ldots, y_{n-1} \) are given constants, the goal is to find a function \( y(t) \) and it's interval of definition that satisfies both the ODE and the initial conditions.
+    where $t_0$ is the initial time and $y_0, y_1, \ldots, y_{n-1}$ are given constants, the goal is to find a function $y(t)$ and its interval of definition that satisfy both the ODE and the initial conditions.
 \end{definition}
 
 \begin{definition}[Maximal Solution]
@@ -153,24 +176,25 @@ Note that a solution $y$ of a separable differential equation is a function $y: 
 
 % LEARN: THEOREM SELECTED FOR EXAMS
 \begin{theorem}[Existence and Uniqueness Theorem for Separable ODEs]
-    Let $f: I \to \mathbb{R}$ be a continuous function such that $f(y) \neq 0$ for all $y \in I$ and $g: J \to \mathbb{R}$ continuous. The for any couple $(x_0 \in J, b_0 \in I)$ the equation:
+    Let $f: I \to \mathbb{R}$ be a continuous function such that $f(y) \neq 0$ for all $y \in I$ and $g: J \to \mathbb{R}$ continuous. Then for any couple $(x_0 \in J, b_0 \in I)$ the equation:
     \[
         f(y) y' = g(x)
     \]
     has a solution $y: J' \subset J \to I$ verifying the initial condition $y(x_0) = b_0$. Moreover, if $y_1$ and $y_2$ are two solutions verifying the same initial condition, then $y_1 = y_2$ on the intersection of their domains.
 \end{theorem}
+% TODO: proof of the uniqueness not given - w1c2
 \begin{proof}
     Let's prove the existence of a solution. Let:
     \[
-        F(y) = \int_{b_0}^{y} f(t) dt
+        F(y) = \int_{b_0}^{y} f(t) \, dt
     \]
-    Then $F$ is differentiable and monotone since $F'(y) = f(y) \neq 0$ on $I$. Thus, $F(I)$ is a open interval and since:
+    Then $F$ is differentiable and monotone since $F'(y) = f(y) \neq 0$ on $I$. Thus, $F(I)$ is an open interval, and we have:
     \[
         b_0 \in I \Implies F(b_0) = 0 \in F(I)
     \]
-    Thus $F$ is a bijection of $I$ in a neighbourhood of $0$ and thus it admits an inverse function $F^{-1}$ defined on a neighbourhood of $0$. Let:
+    Therefore, $F$ is a bijection from $I$ to a neighbourhood of $0$ and it admits an inverse function $F^{-1}$ defined on this neighbourhood. Let:
     \[
-        G(x) = \int_{x_0}^{x} g(t) dt
+        G(x) = \int_{x_0}^{x} g(t) \, dt
     \]
     Again, $G$ is differentiable on $J$, $G'(x) = g(x)$ and $G(x_0) = 0$. Let $y(x) = F^{-1}(G(x))$ (defined on a neighbourhood of $x_0$). We have:
     \[
@@ -190,7 +214,7 @@ Note that a solution $y$ of a separable differential equation is a function $y: 
     \]
     we have that $f(y)$ is not equal to $0$ for all $y \in \mathbb{R}$ and $g(x)$ is continuous on $\mathbb{R} \setminus \{0\}$. We can then integrate both sides to find the solution:
     \[
-        \int e^{-y} dy = \int \frac{1}{x^2} dx \Implies -e^{-y} = -\frac{1}{x} + C \Implies -y = \ln\left(\frac{1}{x} - C\right)
+        \int e^{-y} \, dy = \int \frac{1}{x^2} \, dx \Implies -e^{-y} = -\frac{1}{x} + C \Implies -y = \ln\left(\frac{1}{x} - C\right)
     \]
     Thus:
     \[
@@ -214,7 +238,7 @@ Note that a solution $y$ of a separable differential equation is a function $y: 
             \end{cases*}
         \]
     \end{citemize}
-    Thus the general solution of the ODE $x^2y' = e^y$ is given by:
+    Thus, the general solution of the ODE $x^2y' = e^y$ is given by:
     \[
         \begin{cases}
             y = -\ln(\frac{1}{x}) = \ln x, & x \in (0, \infty) \\
@@ -231,7 +255,25 @@ Note that a solution $y$ of a separable differential equation is a function $y: 
     \[
         y(x) = -\ln\left(\frac{1}{x} + \frac{3}{2}\right)
     \]
-    which is defined on the interval $\left(-\infty, -\frac{2}{3}\right)$.
+    which is defined on the interval $\left(-\infty, \frac{1}{C}\right) = \left(-\infty, -\frac{2}{3}\right)$, since this is the interval that contains $-2$. Moreover, we have:
+    \[
+        \lim_{x \to -\infty} y(x) = -\ln \left(\frac{3}{2}\right) = \ln \left(\frac{2}{3}\right) \quad \text{and} \quad \lim_{x \to -\frac{2}{3}^-} y(x) = \infty
+    \]
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            % Axes
+            \draw[->] (-7, 0) -- (1, 0) node[right] {$x$};
+            \draw[->] (0, -1.2) -- (0, 3) node[above] {$y$};
+            % Solution
+            \draw[thick, primary, domain=-7:-0.689, samples=200] plot (\x, {-ln(1/\x + 1.5)});
+            % Asymptotes
+            \draw[secondary, dashed] (-0.667, -1.2) -- (-0.667, 3) node[above left] {$x = -\frac{2}{3}$};
+            \draw[secondary, dashed] (-7, -0.405) -- (0, -0.405) node[right] {$\ln \frac{2}{3}$};
+            % Initial condition
+            \filldraw[secondary] (-2, 0) circle (2pt) node[above left] {$-2$};
+        \end{tikzpicture}
+    \end{center}
 \end{eg}
 
 \begin{eg}
@@ -245,13 +287,13 @@ Note that a solution $y$ of a separable differential equation is a function $y: 
     \]
     we have that $f(y)$ is not equal to $0$ for all $y \in \mathbb{R}^*$ and $g(x)$ is continuous on $\mathbb{R}$. We can then integrate both sides to find the solution:
     \[
-        \int \frac{1}{y^2} dy = \int 1 dx \Implies -\frac{1}{y} = x + C \Implies y = -\frac{1}{x + C}
+        \int \frac{1}{y^2} \, dy = \int 1 \, dx \Implies -\frac{1}{y} = x + C \Implies y = -\frac{1}{x + C}
     \]
-    Applying the initial condition $y(0) = b_0$, we have:
+    which is the general solution, defined on the intervals $\left(- \infty, -C\right)$ and $\left(-C, \infty\right)$. Applying the initial condition $y(0) = b_0$, we have:
     \[
         b_0 = -\frac{1}{C} \Implies C = -\frac{1}{b_0}
     \]
-    Which is the general solution defined on the intervals $\left(- \infty, -C\right)$ and $\left(-C, \infty\right)$. The particular solution that satisfies the initial condition is given by:
+    The particular solution that satisfies the initial condition is given by:
     \[
         y(x) = -\frac{1}{x - \frac{1}{b_0}} = \frac{1}{\frac{1}{b_0} - x}
     \]
@@ -264,6 +306,7 @@ Note that a solution $y$ of a separable differential equation is a function $y: 
     \]
     Note that we chose the intervals to include the point $x = 0$ in the maximal interval since it is the point at which the initial condition is defined.
 \end{eg}
+More generally, if $f(y) \neq 0$ on $I$, the previous theorem implies that there exists a unique maximal solution, and that every solution with the same initial condition is a restriction of the maximal solution.
 
 \section{First Order Linear Differential Equations}
 \begin{definition}[First Order Linear Differential Equation]
@@ -281,8 +324,25 @@ Note that a solution $y$ of a separable differential equation is a function $y: 
     \]
 \end{definition}
 
-\subsection{Principal of Superposition}
 \begin{theorem}
+    Let $p: I \to \mathbb{R}$ be a continuous function and $P$ a primitive of $p$ on $I$. The general solution of the associated homogeneous equation $y' + p(x) y = 0$ is given by:
+    \[
+        y(x) = Ce^{-P(x)} \quad C \in \mathbb{R}, \ x \in I
+    \]
+\end{theorem}
+\begin{proof}
+    The function $y(x) = 0$ is a solution on $I$. If $y(x) \neq 0$, the equation is separable and we have:
+    \[
+        \int \frac{1}{y} \, dy = -\int p(x) \, dx \Implies \ln |y| = -P(x) + C_1 \Implies |y| = \underbrace{e^{C_1}}_{= C_2 > 0} e^{-P(x)}
+    \]
+    Thus, $y(x) = \pm C_2 e^{-P(x)}$. Together with the solution $y(x) = 0$, we get $y(x) = Ce^{-P(x)}$ where $C \in \mathbb{R}$ is an arbitrary constant. We can verify that this is indeed a solution:
+    \[
+        y'(x) + p(x)y(x) = -p(x) Ce^{-P(x)} + p(x) Ce^{-P(x)} = 0 \quad \forall x \in I
+    \]
+\end{proof}
+
+\subsection{Principle of Superposition}
+\begin{theorem}[Principle of Superposition]
     Let $p,f_1, f_2: I \to \mathbb{R}$ be continuous functions defined on an open interval $I$. If $v_1$ is a solution of:
     \[
         y' + p(x)y = f_1(x)
@@ -319,10 +379,11 @@ of the form $v(x) = C(x) e^{-P(x)}$, where $P(x)$ is a primitive of $p(x)$ and $
 \end{align*}
 which implies that $C'(x) = f(x) e^{P(x)}$. Integrating both sides, we get:
 \[
-    C(x) = \int f(x) e^{P(x)} dx
-\]Thus, a particular solution of the equation $y' + p(x) y = f(x)$ is given by:
+    C(x) = \int f(x) e^{P(x)} \, dx
+\]
+Thus, a particular solution of the equation $y' + p(x) y = f(x)$ is given by:
 \[
-    v(x) = e^{-P(x)} \int f(x) e^{P(x)} dx
+    v(x) = e^{-P(x)} \int f(x) e^{P(x)} \, dx
 \]
 where $P$ is a primitive of $p$.
 
@@ -334,15 +395,15 @@ where $P$ is a primitive of $p$.
     where $P$ is a primitive of $p$ on $I$ and $C \in \mathbb{R}$.
 \end{theorem}
 \begin{proof}
-    Let $v_1$ be an arbitrary solution of the equation 
+    Let $v_1$ be an arbitrary solution of the equation:
     \[
         y' + p(x)y = f(x)
-    \] 
+    \]
     Let's show that there exists $C \in \mathbb{R}$ such that:
     \[
         v_1(x) = v_0(x) + Ce^{-P(x)}
     \]
-    where $v_0$ is a particular solution of the equation. We have by the principal of superposition that $v_1 - v_0$ is a solution of the associated homogeneous equation $y' + p(x) y = 0$. Thus, there exists $C \in \mathbb{R}$ such that: 
+    where $v_0$ is a particular solution of the equation. By the principle of superposition, $v_1 - v_0$ is a solution of the associated homogeneous equation $y' + p(x) y = 0$. Thus, there exists $C \in \mathbb{R}$ such that:
     \[
         v_1 - v_0 = Ce^{-P(x)} \Implies v_1(x) = v_0(x) + Ce^{-P(x)}
     \]
@@ -368,7 +429,7 @@ To solve a first order linear differential equation of the form $y' + p(x) y = f
     \]
     Integrating both sides, we get:
     \[
-        \int \frac{1}{y} dy = \int -\frac{1}{x} dx \Implies \ln |y| = -\ln |x| + K \Implies |y| = e^{- \ln |x| + K} = \underbrace{e^K}_{= C > 0} \frac{1}{x}
+        \int \frac{1}{y} \, dy = \int -\frac{1}{x} \, dx \Implies \ln |y| = -\ln |x| + K \Implies |y| = e^{- \ln |x| + K} = \underbrace{e^K}_{= C > 0} \frac{1}{x}
     \]
     Thus, the general solution of the homogeneous equation is given by:
     \[
@@ -376,7 +437,7 @@ To solve a first order linear differential equation of the form $y' + p(x) y = f
     \]
     where $C$ is an arbitrary constant. Next, we find a particular solution of the original equation using the method of variation of parameters. We have:
     \[
-        C(x) = \int f(x) e^{P(x)} dx = \int \frac{1}{x + 1} e^{\ln x} dx = \int \frac{x}{x + 1} dx
+        C(x) = \int f(x) e^{P(x)} \, dx = \int \frac{1}{x + 1} e^{\ln x} \, dx = \int \frac{x}{x + 1} \, dx
     \]
     We can rewrite the integrand as:
     \[
@@ -384,7 +445,7 @@ To solve a first order linear differential equation of the form $y' + p(x) y = f
     \]
     Thus, we have:
     \[
-        C(x) = \int \left(1 - \frac{1}{x + 1}\right) dx = \int 1 dx - \int \frac{1}{x + 1} dx = x - \ln |x + 1| = x - \ln (x + 1)
+        C(x) = \int \left(1 - \frac{1}{x + 1}\right) \, dx = \int 1 \, dx - \int \frac{1}{x + 1} \, dx = x - \ln |x + 1| = x - \ln (x + 1)
     \]
     Thus, a particular solution of the original equation is given by:
     \[
@@ -393,8 +454,8 @@ To solve a first order linear differential equation of the form $y' + p(x) y = f
     We can verify that this is indeed a solution of the original equation by substituting it back into the equation:
     \begin{align*}
         y' + \frac{1}{x} y & = \left(1 - \frac{\ln (x + 1)}{x}\right)' + \frac{1}{x} \left(1 - \frac{\ln (x + 1)}{x}\right) \\
-        & = \ldots \\
-        & = \frac{1}{x + 1}
+        & = -\frac{1}{x(x + 1)} + \frac{\ln (x + 1)}{x^2} + \frac{1}{x} - \frac{\ln (x + 1)}{x^2} \\
+        & = \frac{-1 + x + 1}{x(x + 1)} = \frac{1}{x + 1}
     \end{align*}
     Thus, the general solution of the original equation is given by:
     \[
@@ -410,7 +471,7 @@ To solve a first order linear differential equation of the form $y' + p(x) y = f
     \]
     First, let's find the interval of definition of the functions $p(x) = -\frac{2}{x}$ and $f(x) = x^3 + 1$. Since $p(x) = -\frac{2}{x}$ is undefined at $x = 0$, the interval of definition is either $(-\infty, 0)$ or $(0, \infty)$. Let's compute $P(x)$, a primitive of $p(x)$:
     \[
-        P(x) = \int -\frac{2}{x} dx = -2 \ln |x| = -\ln \left(x^2\right)
+        P(x) = \int -\frac{2}{x} \, dx = -2 \ln |x| = -\ln \left(x^2\right)
     \]
     Thus, the general solution of the associated homogeneous equation $y' - \frac{2}{x} y = 0$ is given by:
     \[
@@ -422,7 +483,7 @@ To solve a first order linear differential equation of the form $y' + p(x) y = f
     \]
     Next, we find a particular solution of the original equation using the method of variation of parameters. We have:
     \[
-        \int f(x) e^{P(x)} dx = \int (x^3 + 1) e^{-\ln \left(x^2\right)} dx = \int (x^3 + 1) \frac{1}{x^2} dx = \int \left(x + \frac{1}{x^2}\right) dx = \frac{x^2}{2} - \frac{1}{x}
+        \int f(x) e^{P(x)} \, dx = \int (x^3 + 1) e^{-\ln \left(x^2\right)} \, dx = \int (x^3 + 1) \frac{1}{x^2} \, dx = \int \left(x + \frac{1}{x^2}\right) \, dx = \frac{x^2}{2} - \frac{1}{x}
     \]
     Thus, a particular solution of the original equation is given by:
     \[
@@ -448,7 +509,7 @@ Note that if, instead, we were considering the equation $xy' - 2y = x^4 + x$, th
         C_2 x^2 + \frac{1}{2}x^4 - x, & x < 0 \\
     \end{cases}
 \]
-for all $x \in \mathbb{R}$, where $C_1$ and $C_2$ are arbitrary constants. This is because the function is defined at $x = 0$ and it's derivative at $x = 0$ is $-1$ for all $C \in \mathbb{R}$. Thus, we can choose any value of $C$ for the solution defined on the interval $(-\infty, 0)$ and any value of $C$ for the solution defined on the interval $(0, \infty)$.
+for all $x \in \mathbb{R}$, where $C_1$ and $C_2$ are arbitrary constants. This is because the function is defined at $x = 0$ and its derivative at $x = 0$ is $-1$ for all $C \in \mathbb{R}$. Thus, we can choose any value of $C$ for the solution defined on the interval $(-\infty, 0)$ and any value of $C$ for the solution defined on the interval $(0, \infty)$.
 
 \begin{eg}
     Let's solve the equation:
@@ -457,7 +518,7 @@ for all $x \in \mathbb{R}$, where $C_1$ and $C_2$ are arbitrary constants. This 
     \]
     with the initial condition $y(0) = 3$. First, let's find the interval of definition of the functions $p(x) = -\tan x$ and $f(x) = \cos x$. Since $\tan x$ is undefined at $x = (2k + 1) \frac{\pi}{2}$ for all $k \in \mathbb{Z}$, we take the interval of definition that contains $0$, which is $I = \left(-\frac{\pi}{2}, \frac{\pi}{2}\right)$. Let's compute $P(x)$, a primitive of $p(x)$:
     \[
-        P(x) = \int -\tan x dx = \ln |\cos x| = \ln (\cos x)
+        P(x) = \int -\tan x \, dx = \ln |\cos x| = \ln (\cos x)
     \]
     Thus, the general solution of the associated homogeneous equation $y' - (\tan x) y = 0$ is given by:
     \[
@@ -469,7 +530,7 @@ for all $x \in \mathbb{R}$, where $C_1$ and $C_2$ are arbitrary constants. This 
     \]
     Next, we find a particular solution of the original equation using the method of variation of parameters. We have:
     \[
-        \int f(x) e^{P(x)} dx = \int \cos x e^{\ln (\cos x)} dx = \int \cos^2 x dx
+        \int f(x) e^{P(x)} \, dx = \int \cos x e^{\ln (\cos x)} \, dx = \int \cos^2 x \, dx
     \]
     We can rewrite the integrand as:
     \[
@@ -477,7 +538,7 @@ for all $x \in \mathbb{R}$, where $C_1$ and $C_2$ are arbitrary constants. This 
     \]
     Thus, we have:
     \[
-        \int \cos^2 x dx = \int \frac{1 + \cos (2x)}{2} dx = \frac{x}{2} + \frac{\sin (2x)}{4}
+        \int \cos^2 x \, dx = \int \frac{1 + \cos (2x)}{2} \, dx = \frac{x}{2} + \frac{\sin (2x)}{4}
     \]
     Thus, a particular solution of the original equation is given by:
     \[
@@ -486,8 +547,9 @@ for all $x \in \mathbb{R}$, where $C_1$ and $C_2$ are arbitrary constants. This 
     We can verify that this is indeed a solution of the original equation by substituting it back into the equation:
     \begin{align*}
         y' - (\tan x) y & = \left(\frac{x}{2 \cos x} + \frac{\sin x}{2}\right)' - (\tan x) \left(\frac{x}{2 \cos x} + \frac{\sin x}{2}\right) \\
-        & = \ldots \\
-        & = \cos x
+        & = \frac{\cos x + x \sin x}{2 \cos^2 x} + \frac{\cos x}{2} - \frac{x \sin x}{2 \cos^2 x} - \frac{\sin^2 x}{2 \cos x} \\
+        & = \frac{1}{2 \cos x} + \frac{\cos^2 x - (1 - \cos^2 x)}{2 \cos x} \\
+        & = \frac{2 \cos^2 x}{2 \cos x} = \cos x
     \end{align*}
     Thus, the general solution of the original equation is given by:
     \[
@@ -502,6 +564,24 @@ for all $x \in \mathbb{R}$, where $C_1$ and $C_2$ are arbitrary constants. This 
         y(x) = \frac{x}{2 \cos x} + \frac{\sin x}{2} + \frac{3}{\cos x}
     \]
     for all $x \in \left(-\frac{\pi}{2}, \frac{\pi}{2}\right)$.
+\end{eg}
+
+\begin{eg}
+    Let's determine whether the following equations are separable or linear of first order:
+    \begin{citemize}
+        \item $(e^y)' \cdot e^{2x} = 2x + 5$ is separable, since we can rewrite it as $e^y y' = e^{-2x}(2x + 5)$.
+        \item $3x(y' + 5 \ln x) = y$ is linear of first order, since we can rewrite it as $y' - \frac{1}{3x} y = -5 \ln x$.
+        \item $(y + e^y)e^x = (1 + e^{-x})y'$ is separable, since we can rewrite it as:
+        \[
+            \frac{1}{y + e^y} y' = \frac{e^x}{1 + e^{-x}}
+        \]
+        \item $y' = 4x^2 + 4xy + y^2$ is neither separable nor linear.
+    \end{citemize}
+    However, we can still solve the last equation with a change of variable. Since $y' = (2x + y)^2$, let $z(x) = 2x + y(x)$. We have $z'(x) = 2 + y'(x)$, thus:
+    \[
+        z' - 2 = z^2 \Implies \frac{1}{z^2 + 2} z' = 1
+    \]
+    which is a separable equation for $z$.
 \end{eg}
 
 \section{Linear Differential Equations of Second Order}
@@ -526,9 +606,9 @@ Note that again, if $f(x) = 0$ for all $x \in I$, (i.e. the equation is $y'' + p
     for all $x \in \mathbb{R}$, where $C_1$ and $C_2$ are arbitrary constants.
 \end{eg}
 
-\subsection{Equation with Constant Coefficients}
-\begin{definition}[Linear Differential Equation of Second Order with Constant Coefficients]
-    A linear differential equation of second order with constant coefficients is an equation of the form:
+\subsection{Homogeneous Equation with Constant Coefficients}
+\begin{definition}[Homogeneous Linear Differential Equation of Second Order with Constant Coefficients]
+    A homogeneous linear differential equation of second order with constant coefficients is an equation of the form:
     \[
         y'' + py' + qy = 0
     \]
@@ -536,80 +616,73 @@ Note that again, if $f(x) = 0$ for all $x \in I$, (i.e. the equation is $y'' + p
 \end{definition}
 
 \begin{definition}[Characteristic Polynomial]
-    The characteristic polynomial of the linear differential equation of second order with constant coefficients $y'' + py' + qy = 0$ is the polynomial:
+    The characteristic polynomial of the equation $y'' + py' + qy = 0$ is the polynomial:
     \[
-        P(\lambda) = \lambda^2 + p\lambda + q = 0
+        P(\lambda) = \lambda^2 + p\lambda + q
     \]
+    The equation $P(\lambda) = 0$ is called the characteristic equation.
 \end{definition}
-Thus to solve a linear differential equation of second order with constant coefficients, we need to find the roots of the characteristic polynomial:
-\[
-    (\lambda - a) (\lambda - b) = \lambda^2 - (a + b) \lambda + ab = 0
-\]
-where $a,b \in \mathbb{C}$. Thus the equation can be rewritten as:
-\[
-    y''(x) - (a + b)y'(x) + aby(x) = 0 \Implies \underbrace{(y'(x) - ay(x))'}_{z'(x)} - b\underbrace{(y'(x)-ay(x))}_{z(x)} = 0
-\]
-Thus, we have $z'(x) - bz(x) = 0$, which is a first order linear differential equation whose general solution is given by $z(x) = C e^{bx}$ for some constant $C \in \mathbb{R}$. Thus, we have:
-\[
-    y'(x) - ay(x) = C e^{bx} \Implies y'(x) - ay(x) = C e^{bx}
-\]
-which is a first order linear differential equation. We can solve it using the method of variation of parameters. We have:
-\[
-    P(x) = \int -a dx = -ax
-\]
-Thus, the general solution of the associated homogeneous equation $y' - ay = 0$ is given by:
-\[
-    y(x) = C_1e^{-P(x)} = C_1e^{ax}
-\]
-Next, we find a particular solution of the original equation using the method of variation of parameters. We have:
-\[
-    c(x) = \int f(x) e^{P(x)} dx = \int C e^{bx} e^{-ax} dx = \int C e^{(b - a)x} dx = \begin{cases}
-    \frac{C}{b - a} e^{(b - a)x}, & a \neq b \\
-    Cx, & a = b
-    \end{cases}
-\]
-Thus, a particular solution of the original equation is given by:
-\[
-    y(x) = c(x) e^{-P(x)} = \begin{cases}
-    \frac{C}{b - a} e^{bx} = K e^{bx}, & a \neq b \\
-    Cx e^{ax}, & a = b
-    \end{cases}
-\]
-where $K = \frac{C}{b - a}$ is an arbitrary constant. Thus, the general solution of the original equation is given by:
-\[
-    y(x) = \begin{cases}
-    C_1 e^{ax} + K e^{bx}, & a \neq b \\
-    C_1 e^{ax} + C x e^{ax}, & a = b
-    \end{cases}
-\]
-where $C$ and $C_1$ are arbitrary constants. Note that if $a,b \notin \mathbb{R}$, then $b = \overline{a}$ since $p,q \in \mathbb{R}$. Let $a = \alpha + i\beta$ where $\beta \neq 0$, then we have:
-\[
-    y(x) = Ce^{ax} + \overline{C} e^{\overline{a}x}
-\]
-where $C = \frac{1}{2}(C_2 - i C_3)$, we get:
-\[
-    y(x) = \frac{1}{2} (C_2 - i C_3) e^{\alpha x} e^{i \beta x} + \frac{1}{2} (C_2 + i C_3) e^{\alpha x} e^{-i \beta x} = e^{\alpha x} \left(C_2 \cos (\beta x) + C_3 \sin (\beta x)\right)
-\]
-where $C_2$ and $C_3$ are arbitrary constants. Thus, the general solution of the original equation is given by:
-\[
-    y(x) = \begin{cases}
-    C_1 e^{ax} + K e^{bx}, & a \neq b, a,b \in \mathbb{R} \\
-    C_1 e^{ax} + C x e^{ax}, & a = b, a,b \in \mathbb{R} \\
-    e^{\alpha x} \left(C_2 \cos (\beta x) + C_3 \sin (\beta x)\right), & a,b = \alpha \pm i \beta \notin \mathbb{R}
-    \end{cases}
-\]
-where $C, C_1, C_2$ and $C_3$ are arbitrary constants.
+
+\begin{theorem}
+    Let $a, b \in \mathbb{C}$ be the roots of the characteristic polynomial of the equation $y'' + py' + qy = 0$ with $p, q \in \mathbb{R}$. The general solution of this equation is given by:
+    \[
+        y(x) = \begin{cases}
+            C_1 e^{ax} + C_2 e^{bx} & \text{if } a, b \in \mathbb{R} \text{ and } a \neq b \\
+            C_1 e^{ax} + C_2 x e^{ax} & \text{if } a = b \in \mathbb{R} \\
+            C_1 e^{\alpha x} \cos (\beta x) + C_2 e^{\alpha x} \sin (\beta x) & \text{if } a, b = \alpha \pm i\beta \notin \mathbb{R}
+        \end{cases}
+    \]
+    where $C_1, C_2 \in \mathbb{R}$ are arbitrary constants, for all $x \in \mathbb{R}$.
+\end{theorem}
+\begin{proof}
+    Since $a$ and $b$ are the roots of the characteristic polynomial, we have:
+    \[
+        \lambda^2 + p\lambda + q = (\lambda - a)(\lambda - b) = \lambda^2 - (a + b)\lambda + ab \Implies \begin{cases}
+            p = -(a + b) \\
+            q = ab
+        \end{cases}
+    \]
+    Thus, the equation can be rewritten as:
+    \[
+        y'' - (a + b)y' + aby = 0 \Implies \underbrace{(y' - ay)'}_{z'(x)} - b\underbrace{(y' - ay)}_{z(x)} = 0
+    \]
+    Therefore, we have $z' - bz = 0$, which is a homogeneous linear differential equation of first order whose general solution is $z(x) = C_1 e^{bx}$. By the definition of $z$, we get an equation for $y$:
+    \[
+        y' - ay = C_1 e^{bx}
+    \]
+    which is linear of first order with $P(x) = \int -a \, dx = -ax$. The general solution of its associated homogeneous equation is $y_{hom}(x) = C_2 e^{ax}$. Let's find a particular solution using the variation of parameters. We have:
+    \[
+        c(x) = \int C_1 e^{bx} e^{-ax} \, dx = C_1 \int e^{(b - a)x} \, dx = \begin{cases}
+            \frac{C_1}{b - a} e^{(b - a)x} & \text{if } a \neq b \\
+            C_1 x & \text{if } a = b
+        \end{cases}
+    \]
+    Thus, a particular solution is given by:
+    \[
+        y_{part}(x) = c(x) e^{ax} = \begin{cases}
+            \frac{C_1}{b - a} e^{bx} & \text{if } a \neq b \\
+            C_1 x e^{ax} & \text{if } a = b
+        \end{cases}
+    \]
+    Since $\frac{C_1}{b - a}$ is also an arbitrary constant, adding $y_{hom}$ gives the first two cases. \\
+    If $a, b \notin \mathbb{R}$, then $b = \overline{a}$ since $p, q \in \mathbb{R}$. Let $a = \alpha + i\beta$ with $\beta \neq 0$. To get a real solution, we take $y(x) = Ce^{ax} + \overline{C} e^{\overline{a}x}$ with $C = \frac{1}{2}(C_1 - iC_2)$ and $C_1, C_2 \in \mathbb{R}$. We have:
+    \begin{align*}
+        y(x) &= \frac{1}{2} (C_1 - iC_2) e^{\alpha x} e^{i\beta x} + \frac{1}{2} (C_1 + iC_2) e^{\alpha x} e^{-i\beta x} \\
+        &= C_1 e^{\alpha x} \underbrace{\left(\frac{e^{i\beta x} + e^{-i\beta x}}{2}\right)}_{= \cos (\beta x)} + C_2 e^{\alpha x} \underbrace{\left(\frac{e^{i\beta x} - e^{-i\beta x}}{2i}\right)}_{= \sin (\beta x)}
+    \end{align*}
+    which gives the third case.
+\end{proof}
 
 \begin{eg}
     Let's find the general solution of the equation:
     \[
         y'' + 9y = 0
     \]
-    The characteristic polynomial of this equation is given by:
+    The characteristic equation is given by:
     \[
-        P(\lambda) = \lambda^2 + 9 = 0
+        \lambda^2 + 9 = 0
     \]
-    which has the roots $3i$ and $-3i$. Thus, the general solution of the equation is given by:
+    which has the roots $3i$ and $-3i$, thus $\alpha = 0$ and $\beta = 3$. Therefore, the general solution of the equation is given by:
     \[
         y(x) = e^{0 \cdot x} \left(C_1 \cos (3x) + C_2 \sin (3x)\right) = C_1 \cos (3x) + C_2 \sin (3x)
     \]
@@ -625,15 +698,18 @@ where $C, C_1, C_2$ and $C_3$ are arbitrary constants.
     \[
         y'' - 6y' + 9y = 0
     \]
-    The characteristic polynomial of this equation is given by:
+    The characteristic equation is given by:
     \[
-        P(\lambda) = \lambda^2 - 6\lambda + 9 = 0
+        \lambda^2 - 6\lambda + 9 = (\lambda - 3)^2 = 0
     \]
     which has the root $3$ with multiplicity $2$. Thus, the general solution of the equation is given by:
     \[
         y(x) = C_1 e^{3x} + C_2 x e^{3x}
     \]
-    where $C_1$ and $C_2$ are arbitrary constants, for all $x \in \mathbb{R}$.
+    where $C_1$ and $C_2$ are arbitrary constants, for all $x \in \mathbb{R}$. Let's check it for $xe^{3x}$, whose derivatives are $e^{3x} + 3xe^{3x}$ and $6e^{3x} + 9xe^{3x}$. We have:
+    \[
+        6e^{3x} + 9xe^{3x} - 6(e^{3x} + 3xe^{3x}) + 9xe^{3x} = 0
+    \]
 \end{eg}
 
 \subsection{General Homogeneous Linear Differential Equations of Second Order}
@@ -641,57 +717,75 @@ Let's consider the general homogeneous linear differential equation of second or
 \[
     y'' + p(x) y' + q(x) y = 0
 \]
-where $p, q: I \to \mathbb{R}$ are continuous functions defined on an open interval $I$. \\
-Remark that the principal of superposition still holds for the general homogeneous linear differential equation of second order. Thus, if $y_1$ and $y_2$ are two solutions of the equation, then for all $C_1, C_2 \in \mathbb{R}$, the function $y = C_1 y_1 + C_2 y_2$ is also a solution of the equation.
-\begin{theorem}
-    A linear differential equation of the second order has a unique solution $y(x)$ of class $C^2$ that satisfies the initial conditions $y(x_0) = y_0$ and $y'(x_0) = y_1$ for all $x_0 \in I$ and for all $y_0, y_1 \in \mathbb{R}$.
+where $p, q: I \to \mathbb{R}$ are continuous functions defined on an open interval $I$. Remark that the principle of superposition still holds. Thus, if $y_1$ and $y_2$ are two solutions of the equation, then for all $C_1, C_2 \in \mathbb{R}$, the function $y = C_1 y_1 + C_2 y_2$ is also a solution of the equation. Indeed:
+\[
+    y'' + p(x)y' + q(x)y = C_1 \underbrace{(y_1'' + p(x)y_1' + q(x)y_1)}_{= 0} + C_2 \underbrace{(y_2'' + p(x)y_2' + q(x)y_2)}_{= 0} = 0
+\]
+
+% TODO: proof not given - w2c2
+\begin{theorem}[Existence and Uniqueness Theorem for Homogeneous Linear ODEs of Second Order]
+    A homogeneous linear differential equation of second order has a unique solution $y(x)$ of class $C^2$ that satisfies the initial conditions $y(x_0) = y_0$ and $y'(x_0) = y_1$ for all $x_0 \in I$ and for all $y_0, y_1 \in \mathbb{R}$.
 \end{theorem}
-By the theorem, we have the the vector space of solutions of the equation is of dimension $2$. There is no known formula to find the general solution of the equation, but if we have one solution $v_1(x) \neq 0$ of the equation, we can find a second solution $v_2$ that is linearly independent of $v_1$ using the following formula:
-\[
-    v_2(x) = c(x) v_1(x)
-\]
-such that $c(x)$ is not a constant function. We have:
-\begin{align*}
-    v_2' & = c'(x) v_1 + c(x) v_1' \\
-    v_2'' & = c''(x) v_1 + 2 c'(x) v_1' + c(x) v_1''
-\end{align*}
-Substituting $v_2$ into the equation, we get:
-\[
-    c''(x) v_1(x) + 2c'(x) v_1'(x) + p(x) c'(x) v_1(x) = 0
-\]
-Let's suppose that $v_1(x) \neq 0$ for all $x \in I$ and that $c'(x) \neq 0$ for all $x \in I$, then we have:
-\[
-    \frac{c''(x)}{c'(x)} = -p(x)-2\frac{v_1'(x)}{v_1(x)}
-\]
-Integrating both sides, we get:
-\[
-    \ln |c'(x)| = -\int p(x) dx - 2\int \frac{v_1'(x)}{v_1(x)} dx = \ln (e^{-P(x)}) - 2 \ln |v_1(x)| + \ln K = \ln \left(\frac{Ke^{-P(x)}}{v_1^2(x)}\right)
-\]
-where $P$ is a primitive of $p$ and $K$ is an arbitrary constant. Thus, we have:
-\[
-    c'(x) = \pm \frac{Ke^{-P(x)}}{v_1^2(x)} = \frac{K_2e^{-P(x)}}{v_1^2(x)} \Implies c(x) =\int K_2 \frac{e^{-P(x)}}{v_1^2(x)} dx + K_3
-\]
-where $K_2$ and $K_3$ are arbitrary constants. Thus, a second solution of the equation that is linearly independent of $v_1$ is given by:
-\[
-    v_2(x) = c(x) v_1(x) = v_1(x) \int\frac{e^{-P(x)}}{v_1^2(x)} dx
-\]
-where $K_3 = 0$ and $K_2 = 1$.
+Remark that a solution is thus determined by the two numbers $y_0$ and $y_1$. In other words, the vector space of the solutions of the equation is of dimension $2$.
+
+\begin{definition}[Linearly Independent Solutions]
+    Two solutions $y_1, y_2: I \to \mathbb{R}$ of a homogeneous linear differential equation of second order are linearly independent on $I$ if there is no constant $C \in \mathbb{R}$ such that $y_2 = Cy_1$ or $y_1 = Cy_2$ on $I$.
+\end{definition}
+In particular, neither $y_1$ nor $y_2$ is the zero function on $I$. \\
+There is no general formula to find the solutions of the equation when the coefficients are not constant. However, if we know one solution $v_1$, we can find a second solution that is linearly independent of $v_1$.
+
+\begin{theorem}
+    Let $v_1: I \to \mathbb{R}$ be a solution of $y'' + p(x)y' + q(x)y = 0$ such that $v_1(x) \neq 0$ for all $x \in I$, and let $P$ be a primitive of $p$ on $I$. Then a second solution, linearly independent of $v_1$, is given by:
+    \[
+        v_2(x) = v_1(x) \int \frac{e^{-P(x)}}{v_1^2(x)} \, dx
+    \]
+\end{theorem}
+\begin{proof}
+    We are looking for a solution of the form $v_2(x) = c(x) v_1(x)$ where $c(x)$ is not a constant function. We have:
+    \begin{align*}
+        v_2' & = c'(x) v_1 + c(x) v_1' \\
+        v_2'' & = c''(x) v_1 + 2 c'(x) v_1' + c(x) v_1''
+    \end{align*}
+    Substituting $v_2$ into the equation, we get:
+    \[
+        c''(x) v_1 + 2c'(x) v_1' + p(x) c'(x) v_1 + c(x) \underbrace{(v_1'' + p(x) v_1' + q(x) v_1)}_{= 0} = 0
+    \]
+    since $v_1$ is a solution of the equation. Let's suppose that $c'(x) \neq 0$ for all $x \in I$. Since $v_1(x) \neq 0$ for all $x \in I$, we have:
+    \[
+        \frac{c''(x)}{c'(x)} = -p(x) - 2\frac{v_1'(x)}{v_1(x)}
+    \]
+    which is a separable equation for $c'(x)$. Integrating both sides, we get:
+    \[
+        \ln |c'(x)| = -P(x) - 2 \ln |v_1(x)| + \ln K = \ln \left(\frac{Ke^{-P(x)}}{v_1^2(x)}\right)
+    \]
+    where $K > 0$ is an arbitrary constant. Thus, we have:
+    \[
+        c'(x) = \pm \frac{Ke^{-P(x)}}{v_1^2(x)} = \frac{K_2e^{-P(x)}}{v_1^2(x)} \Implies c(x) = \int K_2 \frac{e^{-P(x)}}{v_1^2(x)} \, dx + K_3
+    \]
+    where $K_2 \in \mathbb{R}^*$ and $K_3 \in \mathbb{R}$ are arbitrary constants. We get the result by choosing $K_2 = 1$ and $K_3 = 0$.
+\end{proof}
 
 \begin{eg}
     Let's find a second solution to the previous equation $y'' - 6y' + 9y = 0$ given that $v_1(x) = e^{3x}$ is a solution of the equation. We have:
-\[    P(x) = \int -6 dx = -6x
-\]
-We have:
-\[
-    c(x) = \int \frac{e^{-P(x)}}{v_1^2(x)} dx = \int \frac{e^{6x}}{e^{6x}} dx = \int 1 dx = x
-\]
-Thus, a second solution of the equation that is linearly independent of $v_1$ is given by:
-\[
-    v_2(x) = c(x) v_1(x) = x e^{3x}
-\]
-and the general solution of the equation is given by:
-\[
-    y(x) = C_1 e^{3x} + C_2 x e^{3x}
-\]
-where $C_1$ and $C_2$ are arbitrary constants, for all $x \in \mathbb{R}$.
+    \[
+        P(x) = \int -6 \, dx = -6x
+    \]
+    Thus:
+    \[
+        c(x) = \int \frac{e^{-P(x)}}{v_1^2(x)} \, dx = \int \frac{e^{6x}}{e^{6x}} \, dx = \int 1 \, dx = x
+    \]
+    Thus, a second solution of the equation that is linearly independent of $v_1$ is given by:
+    \[
+        v_2(x) = c(x) v_1(x) = x e^{3x}
+    \]
+    and the general solution of the equation is given by:
+    \[
+        y(x) = C_1 e^{3x} + C_2 x e^{3x}
+    \]
+    where $C_1$ and $C_2$ are arbitrary constants, for all $x \in \mathbb{R}$. \\
+    Similarly, if we start with $v_1(x) = xe^{3x}$ on $(0, \infty)$, we have:
+    \[
+        c(x) = \int \frac{e^{6x}}{x^2 e^{6x}} \, dx = \int \frac{1}{x^2} \, dx = -\frac{1}{x} \Implies v_2(x) = -\frac{1}{x} \cdot xe^{3x} = -e^{3x}
+    \]
+    which leads to the same general solution.
 \end{eg}

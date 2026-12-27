@@ -1,18 +1,18 @@
-\begin{exercise}[Course 2, Quizz]
+\begin{exercise}[Lecture 2 Quiz]
     The differential equation $2yy' = 4x^3$ with the initial condition $y(0) = 0$ has:
     \begin{citemize}
-        \item No solution on $\mathbb{R}$.
-        \item A unique solution on $\mathbb{R}$.
-        \item Two distinct solutions on $\mathbb{R}$.
-        \item Four distinct solutions on $\mathbb{R}$.
+        \item No solution on $\R$.
+        \item A unique solution on $\R$.
+        \item Two distinct solutions on $\R$.
+        \item Four distinct solutions on $\R$.
     \end{citemize}
 
     \Answer
-    The correct answer is the fourth one, $4$ distinct solutions on $\mathbb{R}$. Let's solve the equation. We can rewrite it as:
+    The correct answer is the fourth one, $4$ distinct solutions on $\R$. Let's solve the equation. We can rewrite it as:
     \[
         \int 2y \, dy = \int 4x^3 \, dx \Implies y^2 = x^4 + C \Implies y = \pm \sqrt{x^4 + C}
     \]
-    with $C \in \mathbb{R}$. Now, we need to determine the value of $C$ using the initial condition $y(0) = 0$. We have:
+    with $C \in \R$. Now, we need to determine the value of $C$ using the initial condition $y(0) = 0$. We have:
     \[
         0 = y(0) = \pm \sqrt{0^4 + C} \Implies C = 0
     \]
@@ -30,40 +30,20 @@
             -x^2 & \text{if } x > 0
         \end{cases}
     \]
-    % Graphically:
-    % \begin{center}
-    %     \begin{tikzpicture}[node distance=10mm]
-    %     \node (a) {
-    %         \begin{tikzpicture}
-    %         \begin{axis}[width=6cm,height=6cm]
-    %             \addplot {x^2} node[pos=0.5, pin={\footnotesize $y_1$}] {};
-    %         \end{axis}
-    %         \end{tikzpicture}
-    %     };
-
-    %     \node (b) [right=of a] {
-    %         \begin{tikzpicture}
-    %         \begin{axis}[width=6cm,height=6cm]
-    %             \addplot {-x^2} node[pos=0.5, pin={\footnotesize $y_2$}] {};
-    %         \end{axis}
-    %         \end{tikzpicture}
-    %     };
-
-    %     \node (c) [below=of a] {
-    %         \begin{tikzpicture}
-    %         \begin{axis}[width=6cm,height=6cm]
-    %             \addplot {x^2};
-    %         \end{axis}
-    %         \end{tikzpicture}
-    %     };
-
-    %     \node (d) [right=of c] {
-    %         \begin{tikzpicture}
-    %         \begin{axis}[width=6cm,height=6cm]
-    %             \addplot {cos(deg(x))};
-    %         \end{axis}
-    %         \end{tikzpicture}
-    %     };
-    %     \end{tikzpicture}
-    % \end{center}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \foreach \s/\l/\r/\n in {0/1/1/1, 4.2/-1/-1/2, 8.4/-1/1/3, 12.6/1/-1/4}{
+                \begin{scope}[shift={(\s, 0)}]
+                    % Axes
+                    \draw[->] (-1.6, 0) -- (1.6, 0) node[right] {$x$};
+                    \draw[->] (0, -2) -- (0, 2) node[above] {$y_\n$};
+                    % Solution
+                    \draw[thick, primary, domain=-1.35:0, samples=50] plot (\x, {\l*\x*\x});
+                    \draw[thick, primary, domain=0:1.35, samples=50] plot (\x, {\r*\x*\x});
+                \end{scope}
+            }
+        \end{tikzpicture}
+    \end{center}
+    Remark that this does not contradict the existence and uniqueness theorem, since $f(y) = 2y$ is zero at $y = 0$.
 \end{exercise}
