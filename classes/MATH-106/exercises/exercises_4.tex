@@ -22,3 +22,32 @@
         &= \lim_{t \to 0} \frac{\sqrt{3} \sin\left|\frac{t}{2}\right|}{\sqrt{6} |t|} = \lim_{t \to 0} \frac{\sqrt{3}}{2\sqrt{6}} \cdot \underbrace{\frac{\sin\left|\frac{t}{2}\right|}{\left|\frac{t}{2}\right|}}_{\to 1} = \frac{\sqrt{3}}{2\sqrt{6}} = \frac{1}{2\sqrt{2}}
     \end{align*}
 \end{exercise}
+
+\begin{exercise}[Lecture 12 Quiz]
+    Consider the surface:
+    \[
+        S = \{(x,y,z) \in \R^3 : \cos(\pi y) + z^2 x + e^{xy} + yz = 1 + e\}
+    \]
+    Then the equation of the tangent plane to $S$ at the point $(x_0, 2, 0)$ is:
+    \begin{citemize}
+        \item $x + \frac{1}{4}y + e^{-1}z = \frac{1}{2}$
+        \item $2ex + \left(\frac{1}{2}e - \pi\right)y + 2z = 2(e + \pi)$
+        \item $x + y + 2e^{-1}z = \frac{5}{2}$
+        \item $ex + \frac{1}{4}ey + z = e$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the fourth one. Let's first find $x_0$. Since $(x_0, 2, 0) \in S$, we have:
+    \[
+        \cos(2\pi) + 0 + e^{2x_0} + 0 = 1 + e \Implies e^{2x_0} = e \Implies x_0 = \frac{1}{2}
+    \]
+    Let $F(x,y,z) = \cos(\pi y) + z^2 x + e^{xy} + yz - 1 - e$. The surface $S$ is given by $F(x,y,z) = 0$, and we have:
+    \[
+        \nabla F(x,y,z) = \left(z^2 + ye^{xy}, -\pi\sin(\pi y) + xe^{xy} + z, 2zx + y\right)
+    \]
+    Thus, $\nabla F\left(\frac{1}{2}, 2, 0\right) = \left(2e, \frac{1}{2}e, 2\right)$. The equation of the tangent plane is:
+    \[
+        2e\left(x - \frac{1}{2}\right) + \frac{1}{2}e(y - 2) + 2(z - 0) = 0 \Iff 2ex + \frac{1}{2}ey + 2z = 2e
+    \]
+    By dividing by $2$, we find $ex + \frac{1}{4}ey + z = e$.
+\end{exercise}
