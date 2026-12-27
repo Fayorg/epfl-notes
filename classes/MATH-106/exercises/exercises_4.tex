@@ -333,3 +333,195 @@
     The first proposition is true. We have $g = f \circ \bar{h}$ with $\bar{h}(x,y) = (y,x)$. The function $\bar{h}$ is differentiable at $(0,0)$ and $\bar{h}(0,0) = (0,0)$. Therefore, $g$ is differentiable at $(0,0)$ as the composition of two differentiable functions. \\
     The second proposition is false. The maximum of $Df((0,0), \bar{v})$ for $\|\bar{v}\| = 1$ is $\|\nabla f(0,0)\| = \|(1,-1)\| = \sqrt{2} > 1$. It is reached for $\bar{v} = \frac{1}{\sqrt{2}}(1,-1)$.
 \end{exercise}
+
+\begin{exercise}[Week 7 Assignment, Exercise 2]
+    Let $f: \R^2 \to \R$ be the function defined by:
+    \[
+        f(x,y) = \begin{cases}
+            \frac{xy^2}{x^2 + y^2} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{if } (x,y) = (0,0)
+        \end{cases}
+    \]
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $f$ is continuous on $\R^2$.
+        \item Show that $\frac{\partial f}{\partial x}$ and $\frac{\partial f}{\partial y}$ are defined on $\R^2$.
+        \item Show that $f$ is differentiable at every point $(x,y) \neq (0,0)$, but not at $(0,0)$.
+        \item Are $\frac{\partial f}{\partial x}$ and $\frac{\partial f}{\partial y}$ continuous at $(0,0)$?
+    \end{enumerate}
+
+    % TODO: the official solution uses x^2y instead of xy^2, adapted to the statement
+    \Answer
+    On $\R^2 \setminus \{(0,0)\}$, $f$ is a rational function whose denominator is never zero. Thus, it is of class $C^\infty$ there. In particular, it is continuous and differentiable at every $(x,y) \neq (0,0)$, and its partial derivatives are defined. Let's study the point $(0,0)$.
+    \begin{enumerate}[label=(\alph*)]
+        \item We have $|f(x,y) - f(0,0)| = |x| \cdot \frac{y^2}{x^2 + y^2} \leq |x| \to 0$. By the Sandwich Theorem, $f$ is continuous at $(0,0)$.
+        \item Since $f(t,0) = f(0,t) = 0$ for all $t \in \R$, we have $\frac{\partial f}{\partial x}(0,0) = \frac{\partial f}{\partial y}(0,0) = 0$.
+        \item We have $r(x,y) = f(x,y) - f(0,0) - \langle \nabla f(0,0), (x,y) \rangle = f(x,y)$. For $t > 0$, we have:
+        \[
+            \frac{r(t,t)}{\|(t,t)\|} = \frac{t^3}{2t^2 \cdot \sqrt{2}t} = \frac{1}{2\sqrt{2}} \neq 0
+        \]
+        Therefore, $f$ is not differentiable at $(0,0)$.
+        \item If both partial derivatives were continuous at $(0,0)$, $f$ would be differentiable at $(0,0)$, which is not the case. In fact, neither of them is continuous. For $(x,y) \neq (0,0)$, we have:
+        \[
+            \frac{\partial f}{\partial x}(x,y) = \frac{y^2(y^2 - x^2)}{(x^2 + y^2)^2} \quad \text{and} \quad \frac{\partial f}{\partial y}(x,y) = \frac{2x^3y}{(x^2 + y^2)^2}
+        \]
+        Thus, $\frac{\partial f}{\partial x}(0,t) = 1$ and $\frac{\partial f}{\partial y}(t,t) = \frac{1}{2}$ for all $t \neq 0$, but both partial derivatives are $0$ at $(0,0)$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 7 Assignment, Exercise 8]
+    Let $f: D \to \R$ and $(x_0,y_0) \in D$, where $D \subset \R^2$ is open. Are the following propositions true or false?
+    \begin{enumerate}[label=(\alph*)]
+        \item If $f$ is differentiable at $(x_0,y_0)$, then $\frac{\partial f}{\partial x}(x_0,y_0)$ and $\frac{\partial f}{\partial y}(x_0,y_0)$ exist.
+        \item If the directional derivatives $Df((x_0,y_0), \bar{v})$ exist for all $\bar{v} \in \R^2$, then $f$ is differentiable at $(x_0,y_0)$.
+        \item If for all $\bar{v} \in \R^2$ the directional derivatives $Df((x,y), \bar{v})$ exist in a neighborhood of $(x_0,y_0)$ and are continuous at $(x_0,y_0)$, then $f$ is differentiable at $(x_0,y_0)$.
+        \item If $\frac{\partial f}{\partial x}$ and $\frac{\partial f}{\partial y}$ exist and are continuous in a neighborhood of $(x_0,y_0)$, then for all $\bar{v} \in \R^2$ the directional derivatives $Df((x,y), \bar{v})$ exist in a neighborhood of $(x_0,y_0)$ and are continuous at $(x_0,y_0)$.
+        \item If $f$ is differentiable at $(x_0,y_0)$ and $Df((x_0,y_0), \bar{v}) = \|\nabla f(x_0,y_0)\|$ with $\|\bar{v}\| = 1$, then $\bar{v}$ is unique.
+    \end{enumerate}
+
+    \Answer
+    The propositions (a), (c) and (d) are true, and the propositions (b) and (e) are false.
+    \begin{enumerate}[label=(\alph*)]
+        \item True. If $f$ is differentiable at a point, then its partial derivatives exist at this point.
+        \item False. For example, let $f(x,y) = \frac{x^2y}{x^4 + y^2}$ for $(x,y) \neq (0,0)$ and $f(0,0) = 0$. For $\bar{v} = (v_1,v_2)$ with $v_2 \neq 0$, we have:
+        \[
+            Df((0,0), \bar{v}) = \lim_{t \to 0} \frac{f(tv_1,tv_2)}{t} = \lim_{t \to 0} \frac{t^3v_1^2v_2}{t(t^4v_1^4 + t^2v_2^2)} = \lim_{t \to 0} \frac{v_1^2v_2}{t^2v_1^4 + v_2^2} = \frac{v_1^2}{v_2}
+        \]
+        If $v_2 = 0$, then $Df((0,0), \bar{v}) = 0$. Thus, all the directional derivatives exist at $(0,0)$. However, $f(t,t^2) = \frac{1}{2}$ for all $t \neq 0$, thus $f$ is not continuous at $(0,0)$, and it is not differentiable at $(0,0)$.
+        \item True. With $\bar{v} = \bar{e}_1$ and $\bar{v} = \bar{e}_2$, the partial derivatives exist in a neighborhood of $(x_0,y_0)$ and are continuous at $(x_0,y_0)$. Therefore, $f$ is differentiable at $(x_0,y_0)$.
+        \item True. With these hypotheses, $f$ is differentiable at each point $(x,y)$ of a neighborhood of $(x_0,y_0)$. Hence, $Df((x,y), \bar{v}) = \langle \nabla f(x,y), \bar{v} \rangle$, which is continuous at $(x_0,y_0)$ since the components of the gradient are continuous.
+        \item False. If $\nabla f(x_0,y_0) = \bar{0}$, then $Df((x_0,y_0), \bar{v}) = 0$ for every $\bar{v}$. For example, this is the case for $f(x,y) = x^2 + y^2$ at $(0,0)$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 8 Assignment, Exercise 3]
+    Let $f(x,y,z) = xyz$ and $\bar{p} = (1,-1,2)$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the directional derivative of $f$ at $\bar{p}$ along the vector $\bar{v} = \frac{1}{3}(2,-1,2)$.
+        \item Let $\bar{u} = (\sin\theta\cos\phi, \sin\theta\sin\phi, \cos\theta)$ with $\theta \in [0,\pi]$ and $\phi \in [0,2\pi)$. Find the slope of $f$ at $\bar{p}$ in the direction of $\bar{u}$.
+        \item For which $\theta$ and $\phi$ is this slope maximal? For which ones is it minimal?
+    \end{enumerate}
+
+    \Answer
+    The function $f$ is a polynomial, thus it is differentiable and $Df(\bar{p}, \bar{v}) = \langle \nabla f(\bar{p}), \bar{v} \rangle$. We have $\nabla f(x,y,z) = (yz,xz,xy)$, thus $\nabla f(\bar{p}) = (-2,2,-1)$.
+    \begin{enumerate}[label=(\alph*)]
+        \item We have $Df(\bar{p}, \bar{v}) = \frac{1}{3}\langle (-2,2,-1), (2,-1,2) \rangle = \frac{1}{3}(-4 - 2 - 2) = -\frac{8}{3}$.
+        \item We have $\|\bar{u}\| = 1$. Therefore, the slope is:
+        \[
+            Df(\bar{p}, \bar{u}) = \langle (-2,2,-1), \bar{u} \rangle = 2\sin\theta(\sin\phi - \cos\phi) - \cos\theta
+        \]
+        \item The slope is maximal in the direction of the gradient, $\bar{u} = \frac{\nabla f(\bar{p})}{\|\nabla f(\bar{p})\|} = \frac{1}{3}(-2,2,-1)$, and its value is $\|\nabla f(\bar{p})\| = 3$. We have $\cos\theta = -\frac{1}{3}$ and $\sin\theta = \sqrt{1 - \frac{1}{9}} = \frac{2\sqrt{2}}{3}$, thus:
+        \[
+            \cos\phi = \frac{-\frac{2}{3}}{\frac{2\sqrt{2}}{3}} = -\frac{1}{\sqrt{2}} \quad \text{and} \quad \sin\phi = \frac{\frac{2}{3}}{\frac{2\sqrt{2}}{3}} = \frac{1}{\sqrt{2}} \Implies \phi = \frac{3\pi}{4}
+        \]
+        Therefore, the slope is maximal for $\theta = \arccos\left(-\frac{1}{3}\right)$ and $\phi = \frac{3\pi}{4}$. \\
+        The slope is minimal in the opposite direction, $\bar{u} = \frac{1}{3}(2,-2,1)$, and its value is $-3$. In the same way, we find $\theta = \arccos\left(\frac{1}{3}\right)$ and $\phi = \frac{7\pi}{4}$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 8 Assignment, Exercise 8]
+    Consider the following composite functions.
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $\bar{f}: \R^2 \to \R^2$ be defined by $\bar{f}(x,y) = (xy, x - y)$. Find the Jacobian matrix of $\bar{f} \circ \bar{f}$.
+        \item Let $\bar{g}: \R^2 \to \R^3$ and $\bar{h}: \R^3 \to \R^2$ be defined by $\bar{g}(x,y) = (ye^x, xe^y, \sin(x-y))$ and $\bar{h}(u,v,w) = (uw, w^2 - v)$. Find $J_{\bar{h} \circ \bar{g}}(x,y)$ and $\det J_{\bar{g} \circ \bar{h}}(u,v,w)$.
+    \end{enumerate}
+
+    \Answer
+    For the first question, we have $J_{\bar{f}}(x,y) = \begin{bmatrix}
+        y & x \\
+        1 & -1
+    \end{bmatrix}$. By the Chain Rule, we evaluate the first matrix at $\bar{f}(x,y) = (xy, x-y)$:
+    \[
+        J_{\bar{f} \circ \bar{f}}(x,y) = J_{\bar{f}}(\bar{f}(x,y)) \cdot J_{\bar{f}}(x,y) = \begin{bmatrix}
+            x - y & xy \\
+            1 & -1
+        \end{bmatrix} \begin{bmatrix}
+            y & x \\
+            1 & -1
+        \end{bmatrix} = \begin{bmatrix}
+            2xy - y^2 & x^2 - 2xy \\
+            y - 1 & x + 1
+        \end{bmatrix}
+    \]
+    For the second question, we have:
+    \[
+        J_{\bar{g}}(x,y) = \begin{bmatrix}
+            ye^x & e^x \\
+            e^y & xe^y \\
+            \cos(x-y) & -\cos(x-y)
+        \end{bmatrix} \quad \text{and} \quad J_{\bar{h}}(u,v,w) = \begin{bmatrix}
+            w & 0 & u \\
+            0 & -1 & 2w
+        \end{bmatrix}
+    \]
+    By the Chain Rule, with $u = ye^x$ and $w = \sin(x-y)$, we have:
+    \begin{align*}
+        J_{\bar{h} \circ \bar{g}}(x,y) &= J_{\bar{h}}(\bar{g}(x,y)) \cdot J_{\bar{g}}(x,y) \\
+        &= \begin{bmatrix}
+            \sin(x-y) & 0 & ye^x \\
+            0 & -1 & 2\sin(x-y)
+        \end{bmatrix} \begin{bmatrix}
+            ye^x & e^x \\
+            e^y & xe^y \\
+            \cos(x-y) & -\cos(x-y)
+        \end{bmatrix} \\
+        &= \begin{bmatrix}
+            ye^x(\sin(x-y) + \cos(x-y)) & e^x(\sin(x-y) - y\cos(x-y)) \\
+            -e^y + \sin(2(x-y)) & -xe^y - \sin(2(x-y))
+        \end{bmatrix}
+    \end{align*}
+    Finally, $J_{\bar{g} \circ \bar{h}}(u,v,w) = J_{\bar{g}}(\bar{h}(u,v,w)) \cdot J_{\bar{h}}(u,v,w)$ is the product of a $3 \times 2$ matrix and a $2 \times 3$ matrix. Its rank is at most $2$, and it is a $3 \times 3$ matrix. Therefore, $\det J_{\bar{g} \circ \bar{h}}(u,v,w) = 0$ for all $(u,v,w) \in \R^3$.
+\end{exercise}
+
+\begin{exercise}[Week 9 Assignment, Exercise 5]
+    Let $\bar{g}: \R^2 \to \R^2$ be a function of class $C^1$ such that $\bar{g}(1,1) = (1,1)$. For each of the following Jacobian matrices, find $\bar{g}(-1,2)$ and the points around which $\bar{g}$ is locally bijective by the Inverse Function Theorem.
+    \begin{enumerate}[label=(\alph*)]
+        \item $J_{\bar{g}}(x,y) = \begin{bmatrix}
+            2x & -2y \\
+            2y & 2x
+        \end{bmatrix}$
+        \item $J_{\bar{g}}(x,y) = \begin{bmatrix}
+            y^2 & 2xy \\
+            4x & -1
+        \end{bmatrix}$
+    \end{enumerate}
+
+    \Answer
+    For the first matrix, we have $\frac{\partial g_1}{\partial x} = 2x$, thus $g_1(x,y) = x^2 + h(y)$. Then $\frac{\partial g_1}{\partial y} = h'(y) = -2y$, thus $g_1(x,y) = x^2 - y^2 + C_1$. In the same way, $\frac{\partial g_2}{\partial x} = 2y$ and $\frac{\partial g_2}{\partial y} = 2x$ give $g_2(x,y) = 2xy + C_2$. With $\bar{g}(1,1) = (C_1, 2 + C_2) = (1,1)$, we have $C_1 = 1$ and $C_2 = -1$. Therefore:
+    \[
+        \bar{g}(x,y) = (x^2 - y^2 + 1, 2xy - 1) \Implies \bar{g}(-1,2) = (-2,-5)
+    \]
+    We have $\det J_{\bar{g}}(x,y) = 4x^2 + 4y^2$, which is zero only at $(0,0)$. By the Inverse Function Theorem, $\bar{g}$ is locally bijective around every point of $\R^2 \setminus \{(0,0)\}$. \\
+    For the second matrix, we find in the same way:
+    \[
+        \bar{g}(x,y) = (xy^2 + C_1, 2x^2 - y + C_2)
+    \]
+    With $\bar{g}(1,1) = (1 + C_1, 1 + C_2) = (1,1)$, we have $C_1 = C_2 = 0$, thus $\bar{g}(-1,2) = (-4,0)$. The determinant is:
+    \[
+        \det J_{\bar{g}}(x,y) = -y^2 - 8x^2y = -y(y + 8x^2)
+    \]
+    It is zero if and only if $y = 0$ or $y = -8x^2$. Therefore, $\bar{g}$ is locally bijective around every point $(x,y) \in \R^2$ such that $y \neq 0$ and $y \neq -8x^2$.
+\end{exercise}
+
+\begin{exercise}[Week 9 Assignment, Exercise 8]
+    Compute the following derivatives.
+    \begin{enumerate}[label=(\alph*)]
+        \item $F'(1)$ for $F(t) = \int_0^{t^2} e^{te^x} \, dx$
+        \item $F'\left(\frac{\pi}{4}\right)$ for $F(t) = \int_{\sin t}^{\cos t} e^{t^2x^2} \, dx$
+    \end{enumerate}
+
+    \Answer
+    These are integrals that depend on a parameter, whose bounds also depend on the parameter. For the first one, we have for $t > 0$:
+    \begin{align*}
+        F'(t) &= e^{te^{t^2}} \cdot 2t - 0 + \int_0^{t^2} e^xe^{te^x} \, dx = 2te^{te^{t^2}} + \left[ \frac{1}{t}e^{te^x} \right]_{x=0}^{x=t^2} \\
+              &= 2te^{te^{t^2}} + \frac{1}{t}e^{te^{t^2}} - \frac{1}{t}e^t
+    \end{align*}
+    Therefore, $F'(1) = 2e^e + e^e - e = 3e^e - e$. \\
+    For the second one, we have:
+    \[
+        F'(t) = e^{t^2\cos^2 t} \cdot (-\sin t) - e^{t^2\sin^2 t} \cdot \cos t + \int_{\sin t}^{\cos t} 2tx^2e^{t^2x^2} \, dx
+    \]
+    For $t = \frac{\pi}{4}$, we have $\sin t = \cos t = \frac{\sqrt{2}}{2}$. Thus, the last integral is zero, and $t^2\cos^2 t = t^2\sin^2 t = \frac{\pi^2}{32}$. Therefore:
+    \[
+        F'\left(\frac{\pi}{4}\right) = -\frac{\sqrt{2}}{2}e^{\frac{\pi^2}{32}} - \frac{\sqrt{2}}{2}e^{\frac{\pi^2}{32}} = -\sqrt{2}e^{\frac{\pi^2}{32}}
+    \]
+\end{exercise}
