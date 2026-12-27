@@ -106,3 +106,33 @@
     \]
     Since $\lim_{t \to 0} \frac{t}{|t|}$ does not exist, the limit of $\frac{r(x,y)}{\|(x,y)\|}$ at $(0,0)$ does not exist. Therefore, $f$ is not differentiable at $(0,0)$.
 \end{exercise}
+
+\begin{exercise}[Lecture 14 Quiz]
+    Let $p, q \in \N = \{0, 1, 2, \ldots\}$ and consider the function:
+    \[
+        f(x,y) = \begin{cases}
+            \frac{xy^p}{(x^2 + y^2)^q} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{if } (x,y) = (0,0)
+        \end{cases}
+    \]
+    Which of the following statements is true?
+    \begin{citemize}
+        \item If $p > q$, then $f$ is continuous at $(0,0)$.
+        \item If $p > 2q$, then $f$ is differentiable at $(0,0)$.
+        \item For all $p, q \in \N$, we have $\nabla f(0,0) = (0,0)$.
+        \item If $p < q$, then $\frac{\partial f}{\partial y}(0,0)$ does not exist.
+    \end{citemize}
+
+    \Answer
+    The correct answer is the second one. Let's first find a counterexample for the other statements:
+    \begin{citemize}
+        \item For $p = 3$ and $q = 2$, we have $f(x,y) = \frac{xy^3}{(x^2 + y^2)^2}$, which is not continuous at $(0,0)$. Indeed, $\lim_{t \to 0} f(0,t) = 0$, but $\lim_{t \to 0} f(t,t) = \lim_{t \to 0} \frac{t^4}{4t^4} = \frac{1}{4}$.
+        \item For $p = 0$ and $q = 0$, we have $f(x,y) = x$, thus $\nabla f(0,0) = (1,0)$.
+        \item For $p = 1$ and $q = 2$, we have $\frac{\partial f}{\partial y}(0,0) = \lim_{t \to 0} \frac{0 \cdot t}{t \cdot t^4} = 0$, which exists.
+    \end{citemize}
+    Let's now show the second statement. If $p > 2q$, we can write $p = 2q + k$ with $k \geq 1$. In particular, $p \geq 1$, thus $f(t,0) = f(0,t) = 0$ for all $t$, and $\nabla f(0,0) = \bar{0}$. Therefore, we have $r(x,y) = f(x,y) - f(0,0) - \langle \nabla f(0,0), (x,y) \rangle = f(x,y)$. In polar coordinates:
+    \[
+        \frac{r(x,y)}{\|(x,y)\|} = \frac{xy^{2q+k}}{(x^2 + y^2)^{q + \frac{1}{2}}} = \frac{r^{2q+k+1} \cos \phi \sin^{2q+k} \phi}{r^{2q+1}} = \underbrace{r^k}_{\to 0} \underbrace{\cos \phi \sin^{2q+k} \phi}_{\text{bounded}} \to 0
+    \]
+    Hence, $f$ is differentiable at $(0,0)$ for all $p > 2q$.
+\end{exercise}

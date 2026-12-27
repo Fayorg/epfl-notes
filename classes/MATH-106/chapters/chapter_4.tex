@@ -705,3 +705,120 @@ Remark that the tangent plane to the graph of $f$ at $(x_0, y_0, f(x_0, y_0))$ i
         \end{tikzpicture}
     \end{center}
 \end{eg}
+
+\section{Higher-Order Partial Derivatives}
+\begin{definition}[Partial Derivative Function]
+    Let $f: E \to \R$ be such that $\frac{\partial f}{\partial x_k}$ exists at every point of the open subset $E \subset \Rn$. Then, $\frac{\partial f}{\partial x_k}: E \to \R$ is the $k$-th partial derivative function of $f$.
+\end{definition}
+
+\begin{definition}[Higher-Order Partial Derivatives]
+    If the function $\frac{\partial f}{\partial x_k}$ has a partial derivative with respect to $x_i$, we denote the second partial derivative by:
+    \[
+        \frac{\partial^2 f}{\partial x_i \partial x_k} = \frac{\partial}{\partial x_i}\left(\frac{\partial f}{\partial x_k}\right) \quad \text{and} \quad \frac{\partial^2 f}{\partial x_i^2} = \frac{\partial}{\partial x_i}\left(\frac{\partial f}{\partial x_i}\right)
+    \]
+    The partial derivatives of order $p$ are defined recursively in the same way. For example:
+    \[
+        \frac{\partial^3 f}{\partial x_j \partial x_i \partial x_k} = \frac{\partial}{\partial x_j}\left(\frac{\partial}{\partial x_i}\left(\frac{\partial f}{\partial x_k}\right)\right)
+    \]
+\end{definition}
+Note that the order of the indices in this notation can be different in some books.
+
+\begin{eg}
+    Let $f(x,y) = \sin(xy)$ on $\R^2$. We have $\frac{\partial f}{\partial x} = y\cos(xy)$ and $\frac{\partial f}{\partial y} = x\cos(xy)$. Thus, the second partial derivatives are:
+    \begin{align*}
+        \frac{\partial^2 f}{\partial x^2} &= \frac{\partial}{\partial x}\left(y\cos(xy)\right) = -y^2\sin(xy) \\
+        \frac{\partial^2 f}{\partial y^2} &= \frac{\partial}{\partial y}\left(x\cos(xy)\right) = -x^2\sin(xy) \\
+        \frac{\partial^2 f}{\partial y \partial x} &= \frac{\partial}{\partial y}\left(y\cos(xy)\right) = \cos(xy) - xy\sin(xy) \\
+        \frac{\partial^2 f}{\partial x \partial y} &= \frac{\partial}{\partial x}\left(x\cos(xy)\right) = \cos(xy) - xy\sin(xy)
+    \end{align*}
+    Remark that $\frac{\partial^2 f}{\partial x \partial y} = \frac{\partial^2 f}{\partial y \partial x}$ for all $(x,y) \in \R^2$. Let's now compute some partial derivatives of order $3$:
+    \begin{align*}
+        \frac{\partial^3 f}{\partial x \partial y \partial x} &= \frac{\partial}{\partial x}\left(\cos(xy) - xy\sin(xy)\right) \\
+        &= -y\sin(xy) - y\sin(xy) - xy^2\cos(xy) = -2y\sin(xy) - xy^2\cos(xy) \\
+        \frac{\partial^3 f}{\partial y \partial x^2} &= \frac{\partial}{\partial y}\left(-y^2\sin(xy)\right) = -2y\sin(xy) - xy^2\cos(xy)
+    \end{align*}
+    Since $\frac{\partial^2 f}{\partial x \partial y} = \frac{\partial^2 f}{\partial y \partial x}$, we also have $\frac{\partial^3 f}{\partial x^2 \partial y} = \frac{\partial^3 f}{\partial x \partial y \partial x}$. Thus:
+    \[
+        \frac{\partial^3 f}{\partial x^2 \partial y} = \frac{\partial^3 f}{\partial x \partial y \partial x} = \frac{\partial^3 f}{\partial y \partial x^2} = -2y\sin(xy) - xy^2\cos(xy)
+    \]
+    Similarly, by exchanging the roles of $x$ and $y$, we have:
+    \[
+        \frac{\partial^3 f}{\partial y^2 \partial x} = \frac{\partial^3 f}{\partial y \partial x \partial y} = \frac{\partial^3 f}{\partial x \partial y^2} = -2x\sin(xy) - x^2 y\cos(xy)
+    \]
+\end{eg}
+For this function, the partial derivatives of every order $p \geq 1$ exist and are continuous on $\R^2$, and only the number of derivatives with respect to $x$ and to $y$ matters, not their order. This is very often the case, but not always.
+
+% TODO: proof not given - w7c2, slide 183
+\begin{theorem}[Schwarz's Theorem]
+    Let $f: E \to \R$ be such that the second partial derivatives $\frac{\partial^2 f}{\partial x_i \partial x_j}$ and $\frac{\partial^2 f}{\partial x_j \partial x_i}$ exist in a neighborhood of $\bar{a}$ and are continuous at $\bar{a}$. Then:
+    \[
+        \frac{\partial^2 f}{\partial x_i \partial x_j}(\bar{a}) = \frac{\partial^2 f}{\partial x_j \partial x_i}(\bar{a})
+    \]
+\end{theorem}
+
+\begin{eg}
+    Let's show that the continuity is necessary. Consider the function from a previous example:
+    \[
+        f(x,y) = \begin{cases}
+            \frac{xy^3}{x^2 + y^2} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{if } (x,y) = (0,0)
+        \end{cases}
+    \]
+    We have already found that $\frac{\partial f}{\partial x}(0,0) = \frac{\partial f}{\partial y}(0,0) = 0$ and, for $(x,y) \neq (0,0)$:
+    \[
+        \frac{\partial f}{\partial x}(x,y) = \frac{y^5 - x^2 y^3}{(x^2 + y^2)^2} \quad \text{and} \quad \frac{\partial f}{\partial y}(x,y) = \frac{3x^3 y^2 + xy^4}{(x^2 + y^2)^2}
+    \]
+    Let's compute the two mixed derivatives at $(0,0)$ with the definition:
+    \begin{align*}
+        \frac{\partial^2 f}{\partial y \partial x}(0,0) &= \lim_{t \to 0} \frac{\frac{\partial f}{\partial x}(0,t) - \frac{\partial f}{\partial x}(0,0)}{t} = \lim_{t \to 0} \frac{t^5}{t \cdot t^4} = 1 \\
+        \frac{\partial^2 f}{\partial x \partial y}(0,0) &= \lim_{t \to 0} \frac{\frac{\partial f}{\partial y}(t,0) - \frac{\partial f}{\partial y}(0,0)}{t} = \lim_{t \to 0} \frac{0}{t \cdot t^4} = 0
+    \end{align*}
+    Therefore, $\frac{\partial^2 f}{\partial x \partial y}(0,0) \neq \frac{\partial^2 f}{\partial y \partial x}(0,0)$. By Schwarz's Theorem, the mixed derivatives cannot be both continuous at $(0,0)$. Let's verify it. For $(x,y) \neq (0,0)$, we have:
+    \[
+        \frac{\partial^2 f}{\partial x \partial y}(x,y) = \frac{\partial^2 f}{\partial y \partial x}(x,y) = \frac{y^6 + 6x^2 y^4 - 3x^4 y^2}{(x^2 + y^2)^3}
+    \]
+    Along the curves $(t,t)$ and $(t,0)$, we have:
+    \[
+        \lim_{t \to 0} \frac{\partial^2 f}{\partial x \partial y}(t,t) = \lim_{t \to 0} \frac{t^6 + 6t^6 - 3t^6}{8t^6} = \frac{1}{2} \quad \text{and} \quad \lim_{t \to 0} \frac{\partial^2 f}{\partial x \partial y}(t,0) = \lim_{t \to 0} \frac{0}{t^6} = 0
+    \]
+    Thus, the limit at $(0,0)$ does not exist, and the mixed derivatives are not continuous at $(0,0)$.
+\end{eg}
+
+\begin{definition}[Function of Class $C^p$]
+    Let $E \subset \Rn$ be open. A function $f: E \to \R$ is of class $C^p$ on $E$, denoted by $f \in C^p(E)$, if all its partial derivatives of order $\leq p$ exist and are continuous on $E$. If $f$ is of class $C^p$ for all $p \geq 1$, we say that $f$ is of class $C^{\infty}$ on $E$.
+\end{definition}
+From the previous theorems, we have:
+\begin{citemize}
+    \item If $f \in C^1(E)$, then $f$ is differentiable on $E$.
+    \item If $f \in C^2(E)$, then $\frac{\partial^2 f}{\partial x_i \partial x_j} = \frac{\partial^2 f}{\partial x_j \partial x_i}$ on $E$ for all $i, j$.
+    \item If $f \in C^p(E)$, then we can exchange the order of the partial derivatives up to the order $p$.
+\end{citemize}
+
+\begin{eg}
+    The function $f(x,y) = \sin(xy)$ is of class $C^{\infty}$ on $\R^2$. \\
+    The function $f(x,y) = \frac{xy^3}{x^2 + y^2}$, with $f(0,0) = 0$, is of class $C^1$ on $\R^2$, but it is not of class $C^2$ on $\R^2$, since $\frac{\partial^2 f}{\partial x \partial y}(0,0) \neq \frac{\partial^2 f}{\partial y \partial x}(0,0)$.
+\end{eg}
+
+\begin{definition}[Hessian Matrix]
+    Let $f: E \to \R$ with $E \subset \Rn$ open. If all the second partial derivatives of $f$ exist at $\bar{a} \in E$, the Hessian matrix of $f$ at $\bar{a}$ is defined as:
+    \[
+        \text{Hess}_f(\bar{a}) = \begin{bmatrix}
+            \frac{\partial^2 f}{\partial x_1^2}(\bar{a}) & \frac{\partial^2 f}{\partial x_2 \partial x_1}(\bar{a}) & \ldots & \frac{\partial^2 f}{\partial x_n \partial x_1}(\bar{a}) \\[0.2cm]
+            \frac{\partial^2 f}{\partial x_1 \partial x_2}(\bar{a}) & \frac{\partial^2 f}{\partial x_2^2}(\bar{a}) & \ldots & \frac{\partial^2 f}{\partial x_n \partial x_2}(\bar{a}) \\
+            \vdots & \vdots & \ddots & \vdots \\
+            \frac{\partial^2 f}{\partial x_1 \partial x_n}(\bar{a}) & \frac{\partial^2 f}{\partial x_2 \partial x_n}(\bar{a}) & \ldots & \frac{\partial^2 f}{\partial x_n^2}(\bar{a})
+        \end{bmatrix}
+    \]
+\end{definition}
+If $f$ is of class $C^2$ in a neighborhood of $\bar{a}$, then this matrix is symmetric by Schwarz's Theorem: $\text{Hess}_f(\bar{a})^T = \text{Hess}_f(\bar{a})$.
+
+\begin{eg}
+    Let $f(x,y) = \sin(xy)$, which is of class $C^{\infty}$ on $\R^2$. From the second partial derivatives computed above, we have:
+    \[
+        \text{Hess}_f(x,y) = \begin{bmatrix}
+            -y^2\sin(xy) & \cos(xy) - xy\sin(xy) \\
+            \cos(xy) - xy\sin(xy) & -x^2\sin(xy)
+        \end{bmatrix}
+    \]
+    This matrix is symmetric.
+\end{eg}
