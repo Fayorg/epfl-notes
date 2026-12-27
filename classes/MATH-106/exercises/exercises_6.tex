@@ -111,3 +111,177 @@
     \end{align*}
     This is the same result as with the domain of type $1$.
 \end{exercise}
+
+\begin{exercise}[Week 13 Class]
+    Let $D = \{(x,y) \in \R^2 : 1 < x < 2, \, \frac{1}{x} < y < x\}$. Compute $\iint_D \left(x + \frac{1}{y}\right) \, dx \, dy$ by integrating with respect to $x$ first.
+
+    % TODO: check answer, no official solution
+    \Answer
+    The right side of $D$ is the line $x = 2$, for $\frac{1}{2} < y < 2$. The left side is the curve $x = \frac{1}{y}$ if $y < 1$, and the line $x = y$ if $y > 1$. Thus, $D$ is the union of two domains of type $2$:
+    \begin{align*}
+        D_1 &= \{(x,y) \in \R^2 : 1 < y < 2, \, y < x < 2\} \\
+        D_2 &= \{(x,y) \in \R^2 : \frac{1}{2} < y < 1, \, \frac{1}{y} < x < 2\}
+    \end{align*}
+    On $D_1$, we have:
+    \begin{align*}
+        \int_1^2 \left( \int_y^2 \left(x + \frac{1}{y}\right) \, dx \right) dy &= \int_1^2 \left[ \frac{1}{2}x^2 + \frac{x}{y} \right]_{x=y}^{x=2} \, dy = \int_1^2 \left(1 + \frac{2}{y} - \frac{1}{2}y^2\right) \, dy \\
+                                                                               &= \left[ y + 2\ln y - \frac{1}{6}y^3 \right]_1^2 = 2\ln 2 - \frac{1}{6}
+    \end{align*}
+    On $D_2$, we have:
+    \begin{align*}
+        \int_{\frac{1}{2}}^1 \left( \int_{\frac{1}{y}}^2 \left(x + \frac{1}{y}\right) \, dx \right) dy &= \int_{\frac{1}{2}}^1 \left(2 + \frac{2}{y} - \frac{1}{2y^2} - \frac{1}{y^2}\right) \, dy \\
+                                                                                                       &= \left[ 2y + 2\ln y + \frac{3}{2y} \right]_{\frac{1}{2}}^1 = \frac{7}{2} - (4 - 2\ln 2) = 2\ln 2 - \frac{1}{2}
+    \end{align*}
+    Therefore, the integral is $4\ln 2 - \frac{2}{3}$, which is the same result as with the other order of integration.
+\end{exercise}
+
+\begin{exercise}[Week 13 Class]
+    Compute $\int_0^1 \frac{1}{2}(\arccos y)^2 \, dy$ with a substitution.
+
+    % TODO: check answer, no official solution
+    \Answer
+    Let $y = \cos u$ with $u \in \left[0, \frac{\pi}{2}\right]$. Then $dy = -\sin u \, du$, and $u = \frac{\pi}{2}$ for $y = 0$ and $u = 0$ for $y = 1$. By integrating by parts, we have:
+    \begin{align*}
+        \int_0^1 \frac{1}{2}(\arccos y)^2 \, dy &= -\int_{\frac{\pi}{2}}^0 \frac{1}{2}u^2 \sin u \, du = \int_0^{\frac{\pi}{2}} \frac{1}{2}u^2 \sin u \, du \\
+                                                &= \left[ -\frac{1}{2}u^2 \cos u \right]_0^{\frac{\pi}{2}} + \int_0^{\frac{\pi}{2}} u\cos u \, du = 0 + \left[ u\sin u + \cos u \right]_0^{\frac{\pi}{2}} = \frac{\pi}{2} - 1
+    \end{align*}
+\end{exercise}
+
+\begin{exercise}[Week 13 Class]
+    Compute the volume of $E = \{(x,y,z) \in \R^3 : 0 < z < y < x < 1\}$ with the six possible orders of integration.
+
+    \Answer
+    The six descriptions of $E$ give the following integrals:
+    \begin{align*}
+        \int_0^1 \int_0^x \int_0^y 1 \, dz \, dy \, dx &= \int_0^1 \int_0^x y \, dy \, dx = \int_0^1 \frac{1}{2}x^2 \, dx = \frac{1}{6} \\
+        \int_0^1 \int_0^x \int_z^x 1 \, dy \, dz \, dx &= \int_0^1 \int_0^x (x - z) \, dz \, dx = \int_0^1 \frac{1}{2}x^2 \, dx = \frac{1}{6} \\
+        \int_0^1 \int_y^1 \int_0^y 1 \, dz \, dx \, dy &= \int_0^1 \int_y^1 y \, dx \, dy = \int_0^1 (y - y^2) \, dy = \frac{1}{2} - \frac{1}{3} = \frac{1}{6} \\
+        \int_0^1 \int_0^y \int_y^1 1 \, dx \, dz \, dy &= \int_0^1 \int_0^y (1 - y) \, dz \, dy = \int_0^1 (y - y^2) \, dy = \frac{1}{6} \\
+        \int_0^1 \int_z^1 \int_y^1 1 \, dx \, dy \, dz &= \int_0^1 \int_z^1 (1 - y) \, dy \, dz = \int_0^1 \frac{1}{2}(1 - z)^2 \, dz = \frac{1}{6} \\
+        \int_0^1 \int_z^1 \int_z^x 1 \, dy \, dx \, dz &= \int_0^1 \int_z^1 (x - z) \, dx \, dz = \int_0^1 \frac{1}{2}(1 - z)^2 \, dz = \frac{1}{6}
+    \end{align*}
+    As expected, the volume is $\frac{1}{6}$ for every order of integration.
+\end{exercise}
+
+\begin{exercise}[Week 13 Class]
+    Show that the domain between the planes $x = 0$, $y = 0$, $z = 0$ and $z = 6 - 2x - 3y$ has the same volume as the domain between the planes $x = 0$, $y = 0$, $z = 0$ and $2x + 3y - z = 6$.
+
+    % TODO: check answer, no official solution
+    \Answer
+    Let $E'$ be the first domain and $E$ the second one. We have:
+    \begin{align*}
+        E' &= \{(x,y,z) \in \R^3 : 0 < x < 3, \, 0 < y < 2 - \frac{2}{3}x, \, 0 < z < 6 - 2x - 3y\} \\
+        E &= \{(x,y,z) \in \R^3 : 0 < x < 3, \, 0 < y < 2 - \frac{2}{3}x, \, 2x + 3y - 6 < z < 0\}
+    \end{align*}
+    Hence, $\Psi(x,y,z) = (x,y,-z)$ is a bijection of class $C^1$ from $E$ to $E'$, and we have:
+    \[
+        \det J_{\Psi}(x,y,z) = \det \begin{bmatrix}
+            1 & 0 & 0 \\
+            0 & 1 & 0 \\
+            0 & 0 & -1
+        \end{bmatrix} = -1
+    \]
+    By the change of variables, $\iiint_{E'} 1 \, dx \, dy \, dz = \iiint_E 1 \cdot |-1| \, dx \, dy \, dz$. Therefore, both volumes are equal to $6$.
+\end{exercise}
+
+\begin{exercise}[Week 13 Class]
+    Compute the area of the unit disk $D = \{(x,y) \in \R^2 : x^2 + y^2 \leq 1\}$ in Cartesian coordinates.
+
+    \Answer
+    The disk is a domain of type $1$ with $-1 \leq x \leq 1$ and $-\sqrt{1-x^2} \leq y \leq \sqrt{1-x^2}$. Since the function $\sqrt{1-x^2}$ is even, we have:
+    \[
+        \text{Area}(D) = \int_{-1}^1 \left( \int_{-\sqrt{1-x^2}}^{\sqrt{1-x^2}} 1 \, dy \right) dx = \int_{-1}^1 2\sqrt{1-x^2} \, dx = 4 \int_0^1 \sqrt{1-x^2} \, dx
+    \]
+    With the substitution $x = \sin t$ for $t \in \left[0, \frac{\pi}{2}\right]$, we have $\sqrt{1 - \sin^2 t} = |\cos t| = \cos t$. Thus:
+    \[
+        \text{Area}(D) = 4 \int_0^{\frac{\pi}{2}} \cos^2 t \, dt = 2 \int_0^{\frac{\pi}{2}} (1 + \cos(2t)) \, dt = 2\left[ t + \frac{1}{2}\sin(2t) \right]_0^{\frac{\pi}{2}} = \pi
+    \]
+    With the polar coordinates, we directly find $\frac{1}{2} \cdot 1^2 \cdot 2\pi = \pi$.
+\end{exercise}
+
+\begin{exercise}[Lecture 25 Quiz]
+    The volume of a ball of radius $R$ is given by the integral:
+    \begin{citemize}
+        \item $\int_{-R}^R \left( \int_{-\sqrt{R^2-x^2-y^2}}^{\sqrt{R^2-x^2-y^2}} \left( \int_{-\sqrt{R^2-x^2-z^2}}^{\sqrt{R^2-x^2-z^2}} 1 \, dz \right) dx \right) dy$
+        \item $\int_{-R}^R \left( \int_{-\sqrt{R^2-x^2}}^{\sqrt{R^2-x^2}} \left( \int_{-\sqrt{R^2-x^2-y^2}}^{\sqrt{R^2-x^2-y^2}} 1 \, dz \right) dy \right) dx$
+        \item $\int_{-R}^R \left( \int_{-\sqrt{R^2-x^2}}^{\sqrt{R^2-x^2}} \left( \int_{-\sqrt{R^2-y^2}}^{\sqrt{R^2-y^2}} 1 \, dz \right) dy \right) dx$
+        \item $\int_{-R}^R \left( \int_{-\sqrt{R^2-x^2-z^2}}^{\sqrt{R^2-x^2-z^2}} \left( \int_{-\sqrt{R^2-x^2}}^{\sqrt{R^2-x^2}} 1 \, dz \right) dx \right) dy$
+        \item All of the above
+    \end{citemize}
+
+    \Answer
+    The correct answer is the second one. In the first and in the fourth one, the bounds of an integral depend on its own integration variable, which is not possible. \\
+    The equation of the sphere of radius $R$ is $x^2 + y^2 + z^2 = R^2$. In the plane $z = 0$, it gives the circle $x^2 + y^2 = R^2$. Thus, the ball is above and below the disk:
+    \[
+        D = \{(x,y) \in \R^2 : -R < x < R, \, -\sqrt{R^2-x^2} < y < \sqrt{R^2-x^2}\}
+    \]
+    For $(x,y) \in D$, we have $-\sqrt{R^2-x^2-y^2} < z < \sqrt{R^2-x^2-y^2}$. This gives the second integral.
+\end{exercise}
+
+\begin{exercise}[Week 13 Class]
+    The third integral of the previous exercise is the volume of another solid. Describe this solid and compute its volume.
+
+    % TODO: check answer, only the result (16/3 R^3) is given in the course
+    \Answer
+    The integral is the volume of the solid:
+    \[
+        S = \{(x,y,z) \in \R^3 : x^2 + y^2 < R^2, \, y^2 + z^2 < R^2\}
+    \]
+    This is the intersection of two cylinders of radius $R$, whose axes are the $z$-axis and the $x$-axis. It is called a Steinmetz solid. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \begin{axis}[
+                axis lines=box,
+                axis equal image,
+                view={35}{30},
+                xlabel={$x$},
+                ylabel={$y$},
+                zlabel={$z$},
+                xmin=-1.2, xmax=1.2,
+                ymin=-1.2, ymax=1.2,
+                zmin=-1.2,  zmax=1.2,
+                xtick={-1,0,1},
+                ytick={-1,0,1},
+                ztick={-1,0,1},
+                xticklabels={$-R$,$0$,$R$},
+                yticklabels={$-R$,$0$,$R$},
+                zticklabels={$-R$,$0$,$R$},
+                enlargelimits=false,
+            ]
+                \addplot3[
+                    surf,
+                    domain=-145:35,
+                    y domain=-1:1,
+                    samples=40,
+                    samples y=2,
+                    shader=interp,
+                    colormap={onlysecondary}{
+                        color=(secondary)
+                        color=(secondary)
+                    },
+                    opacity=0.5,
+                ]
+                ({cos(x)}, {sin(x)}, {y*abs(cos(x))});
+                \addplot3[
+                    surf,
+                    z buffer=sort,
+                    domain=0:360,
+                    y domain=0:1,
+                    samples=49,
+                    samples y=12,
+                    shader=interp,
+                    colormap={onlyprimary}{
+                        color=(primary)
+                        color=(secondary)
+                    },
+                ]
+                ({y*cos(x)}, {y*sin(x)}, {sqrt(1 - (y*sin(x))^2)});
+            \end{axis}
+        \end{tikzpicture}
+    \end{center}
+    The bounds of $x$ and $z$ only depend on $y$. Hence, it is simpler to choose $y$ as the outer variable:
+    \begin{align*}
+        V &= \int_{-R}^R \left( \int_{-\sqrt{R^2-y^2}}^{\sqrt{R^2-y^2}} \left( \int_{-\sqrt{R^2-y^2}}^{\sqrt{R^2-y^2}} 1 \, dz \right) dx \right) dy = \int_{-R}^R \left(2\sqrt{R^2-y^2}\right)^2 \, dy \\
+          &= \int_{-R}^R 4(R^2 - y^2) \, dy = \left[ 4R^2 y - \frac{4}{3}y^3 \right]_{-R}^R = 8R^3 - \frac{8}{3}R^3 = \frac{16}{3}R^3
+    \end{align*}
+\end{exercise}

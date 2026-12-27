@@ -399,6 +399,56 @@ Contrary to the case of a closed box, we cannot simply exchange the two integral
     As expected, both computations give the same result.
 \end{eg}
 
+\begin{eg}
+    Let $D = \{(x,y) \in \R^2 : 1 < x < 2, \, \frac{1}{x} < y < x\}$. The curves $y = \frac{1}{x}$ and $y = x$ intersect at $x = 1$ for $x > 0$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.3]
+            \fill[secondary, opacity=0.2] plot[domain=1:2, samples=20] (\x, {1/\x}) -- (2, 2) -- cycle;
+            \draw[->] (-0.4, 0) -- (3.1, 0) node[right] {$x$};
+            \draw[->] (0, -0.4) -- (0, 2.7) node[above] {$y$};
+            \draw[thick, primary, domain=0.4:2.8, samples=50] plot (\x, {1/\x}) node[above] {$y = \frac{1}{x}$};
+            \draw[thick, primary] (-0.3, -0.3) -- (2.5, 2.5) node[right] {$y = x$};
+            \draw[dashed] (1, 1) -- (1, 0) node[below] {$1$};
+            \draw[dashed] (2, 2) -- (2, 0) node[below] {$2$};
+            \node[secondary] at (1.7, 1.1) {$D$};
+        \end{tikzpicture}
+    \end{center}
+    This is a domain of type $1$. Let's compute the integral of $f(x,y) = x + \frac{1}{y}$ on $D$:
+    \begin{align*}
+        \iint_D \left(x + \frac{1}{y}\right) \, dx \, dy &= \int_1^2 \left( \int_{\frac{1}{x}}^x \left(x + \frac{1}{y}\right) \, dy \right) dx = \int_1^2 \left[ xy + \ln y \right]_{y=\frac{1}{x}}^{y=x} \, dx \\
+                                                         &= \int_1^2 \left(x^2 + \ln x - 1 - \ln\left(\frac{1}{x}\right)\right) \, dx = \int_1^2 (x^2 - 1 + 2\ln x) \, dx
+    \end{align*}
+    Since $x\ln x - x$ is an antiderivative of $\ln x$, we have:
+    \[
+        \iint_D \left(x + \frac{1}{y}\right) \, dx \, dy = \left[ \frac{1}{3}x^3 - x + 2x\ln x - 2x \right]_1^2 = \left(\frac{8}{3} - 6 + 4\ln 2\right) - \left(\frac{1}{3} - 3\right) = 4\ln 2 - \frac{2}{3}
+    \]
+\end{eg}
+
+\begin{eg}
+    Let's compute $\iint_D x \, dx \, dy$ on $D = \{(x,y) \in \R^2 : 0 < y < 1, \, 0 < x < \arccos y\}$. This domain is given as a domain of type $2$:
+    \[
+        \iint_D x \, dx \, dy = \int_0^1 \left( \int_0^{\arccos y} x \, dx \right) dy = \int_0^1 \frac{1}{2}(\arccos y)^2 \, dy
+    \]
+    This integral is not simple. Since $x = \arccos y$ is the same curve as $y = \cos x$ for $0 \leq x \leq \frac{\pi}{2}$, we can also write $D$ as a domain of type $1$. We have $D = \{(x,y) \in \R^2 : 0 < x < \frac{\pi}{2}, \, 0 < y < \cos x\}$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.6]
+            \fill[secondary, opacity=0.2] (0, 0) -- plot[domain=0:1.5708, samples=30] (\x, {cos(deg(\x))}) -- cycle;
+            \draw[->] (-0.4, 0) -- (2.4, 0) node[right] {$x$};
+            \draw[->] (0, -0.3) -- (0, 1.5) node[above] {$y$};
+            \draw[thick, primary, domain=0:1.5708, samples=30] plot (\x, {cos(deg(\x))});
+            \node[primary] at (2.75, 0.75) {$y = \cos x \Iff x = \arccos y$};
+            \node[secondary] at (0.6, 0.4) {$D$};
+            \node[left] at (0, 1) {$1$};
+            \node[below] at (1.5708, 0) {$\frac{\pi}{2}$};
+        \end{tikzpicture}
+    \end{center}
+    By integrating by parts, we have:
+    \[
+        \iint_D x \, dx \, dy = \int_0^{\frac{\pi}{2}} \left( \int_0^{\cos x} x \, dy \right) dx = \int_0^{\frac{\pi}{2}} x\cos x \, dx = \left[ x\sin x \right]_0^{\frac{\pi}{2}} - \int_0^{\frac{\pi}{2}} \sin x \, dx = \frac{\pi}{2} - 1
+    \]
+    Therefore, choosing the type of the domain is as important as choosing the order of integration on a closed box.
+\end{eg}
+
 \subsection{Other Domains}
 If $D$ is neither of type $1$ nor of type $2$, we divide it into a finite union of domains $D_i$ of type $1$ or $2$ with disjoint interiors, and we use the additivity of the integral:
 \[
@@ -482,6 +532,156 @@ If $D$ is neither of type $1$ nor of type $2$, we divide it into a finite union 
     \]
 \end{definition}
 Indeed, the solid $E = D \times [0,1]$ of height $1$ has the volume $\text{Area}(D) \cdot 1$, and this volume is the integral of the constant function $f(x,y) = 1$ on $D$.
+
+\subsection{Triple Integrals}
+\begin{theorem}[Fubini's Theorem for Triple Integrals]
+    Let $D = \{(x,y) \in \R^2 : a < x < b, \, \phi_1(x) < y < \phi_2(x)\}$ be a domain of type $1$, and let $G, H: \overline{D} \to \R$ be continuous functions with $G(x,y) < H(x,y)$ on $D$. Consider the domain:
+    \[
+        E = \{(x,y,z) \in \R^3 : (x,y) \in D, \, G(x,y) < z < H(x,y)\}
+    \]
+    If $f: \overline{E} \to \R$ is continuous, then $f$ is integrable on $E$ and:
+    \[
+        \iiint_E f(x,y,z) \, dx \, dy \, dz = \int_a^b \left( \int_{\phi_1(x)}^{\phi_2(x)} \left( \int_{G(x,y)}^{H(x,y)} f(x,y,z) \, dz \right) dy \right) dx
+    \]
+\end{theorem}
+Depending on the geometry of the domain, the roles of the variables $x$, $y$ and $z$ can be exchanged.
+
+\begin{eg}
+    The domain $E$ is between the surfaces $z = G(x,y)$ and $z = H(x,y)$, above the domain $D$ in the plane $z = 0$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \begin{axis}[
+                axis lines=box,
+                view={35}{20},
+                xlabel={$x$},
+                ylabel={$y$},
+                zlabel={$z$},
+                xmin=0, xmax=4,
+                ymin=0, ymax=4,
+                zmin=0,  zmax=5,
+                xtick={0,2,4},
+                ytick={0,2,4},
+                ztick={0,2,4},
+                enlargelimits=false,
+                clip=false,
+            ]
+                \addplot3[
+                    surf,
+                    domain=0.5:3.5,
+                    y domain=0:1,
+                    samples=25,
+                    samples y=2,
+                    shader=interp,
+                    colormap={onlysecondary}{
+                        color=(secondary)
+                        color=(secondary)
+                    },
+                    opacity=0.4,
+                ]
+                ({x}, {1 + 0.3*sin(80*x) + y*(2 + 0.3*cos(70*x) - 0.3*sin(80*x))}, {0});
+                \addplot3[
+                    surf,
+                    z buffer=sort,
+                    domain=0.5:3.5,
+                    y domain=0:1,
+                    samples=25,
+                    samples y=15,
+                    shader=interp,
+                    colormap={onlyprimary}{
+                        color=(primary)
+                        color=(secondary)
+                    },
+                ]
+                ({x}, {1 + 0.3*sin(80*x) + y*(2 + 0.3*cos(70*x) - 0.3*sin(80*x))}, {1.4 + 0.3*sin(60*x) + 0.3*y});
+                \addplot3[
+                    surf,
+                    z buffer=sort,
+                    domain=0.5:3.5,
+                    y domain=0:1,
+                    samples=25,
+                    samples y=15,
+                    shader=interp,
+                    colormap={onlyprimary}{
+                        color=(primary)
+                        color=(secondary)
+                    },
+                ]
+                ({x}, {1 + 0.3*sin(80*x) + y*(2 + 0.3*cos(70*x) - 0.3*sin(80*x))}, {3.6 + 0.35*cos(80*x) - 0.3*y});
+                \node[right] at (axis cs:4, 4, 4) {$z = H(x,y)$};
+                \node[right] at (axis cs:4, 4, 1.7) {$z = G(x,y)$};
+                \node at (axis cs:2, 2, 0) {$D$};
+            \end{axis}
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{eg}
+    Let's compute the integral of $f(x,y,z) = e^{x^3}$ on $E = \{(x,y,z) \in \R^3 : 0 < z < y < x < 1\}$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[x={(-1.5cm,-1.1cm)}, y={(2.8cm,0cm)}, z={(0cm,2.6cm)}]
+            \draw[->] (0, 0, 0) -- (1.4, 0, 0) node[left] {$x$};
+            \draw[->] (0, 0, 0) -- (0, 1.3, 0) node[right] {$y$};
+            \draw[->] (0, 0, 0) -- (0, 0, 1.2) node[above] {$z$};
+            \fill[secondary, opacity=0.2] (0, 0, 0) -- (1, 1, 0) -- (1, 1, 1) -- cycle;
+            \fill[primary, opacity=0.3] (1, 0, 0) -- (1, 1, 0) -- (1, 1, 1) -- cycle;
+            \fill[secondary, opacity=0.2] (0, 0, 0) -- (1, 0, 0) -- (1, 1, 1) -- cycle;
+            \draw[thick, primary] (0, 0, 0) -- (1, 0, 0) -- (1, 1, 0) -- (1, 1, 1) -- (1, 0, 0) (0, 0, 0) -- (1, 1, 1);
+            \draw[thick, primary, dashed] (0, 0, 0) -- (1, 1, 0);
+            \node[above left] at (1, 0, 0) {$(1,0,0)$};
+            \node[below right] at (1, 1, 0) {$(1,1,0)$};
+            \node[right] at (1, 1, 1) {$(1,1,1)$};
+        \end{tikzpicture}
+    \end{center}
+    We have $E = \{(x,y,z) \in \R^3 : 0 < x < 1, \, 0 < y < x, \, 0 < z < y\}$. Thus:
+    \begin{align*}
+        \iiint_E e^{x^3} \, dx \, dy \, dz &= \int_0^1 \left( \int_0^x \left( \int_0^y e^{x^3} \, dz \right) dy \right) dx = \int_0^1 \left( \int_0^x ye^{x^3} \, dy \right) dx \\
+                                           &= \int_0^1 \frac{1}{2}x^2 e^{x^3} \, dx = \left[ \frac{1}{6}e^{x^3} \right]_0^1 = \frac{1}{6}(e - 1)
+    \end{align*}
+    We can also write $E = \{(x,y,z) \in \R^3 : 0 < x < 1, \, 0 < z < x, \, z < y < x\}$. In this case, we have:
+    \begin{align*}
+        \iiint_E e^{x^3} \, dx \, dy \, dz &= \int_0^1 \left( \int_0^x \left( \int_z^x e^{x^3} \, dy \right) dz \right) dx = \int_0^1 \left( \int_0^x (x-z)e^{x^3} \, dz \right) dx \\
+                                           &= \int_0^1 \left[ xz - \frac{1}{2}z^2 \right]_{z=0}^{z=x} e^{x^3} \, dx = \int_0^1 \frac{1}{2}x^2 e^{x^3} \, dx = \frac{1}{6}(e - 1)
+    \end{align*}
+    In both cases, $x$ is the outer variable. This is necessary here, since the antiderivative of $e^{x^3}$ with respect to $x$ cannot be written with elementary functions.
+\end{eg}
+As for the area of a domain, the volume of a regular domain $E \subset \R^3$ is $\iiint_E 1 \, dx \, dy \, dz$.
+
+\begin{eg}
+    Let's find the volume of the domain $E \subset \R^3$ between the planes $x = 0$, $y = 0$, $z = 0$ and $2x + 3y - z = 6$. The last plane intersects the axes at $(3,0,0)$, $(0,2,0)$ and $(0,0,-6)$. In the plane $z = 0$, it gives the line $2x + 3y = 6$, which is $y = 2 - \frac{2}{3}x$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[x={(-0.75cm,-0.45cm)}, y={(1.2cm,-0.15cm)}, z={(0cm,0.55cm)}]
+            \fill[primary, opacity=0.15] (0, 0, 0) -- (3, 0, 0) -- (0, 2, 0) -- cycle;
+            \fill[secondary, opacity=0.25] (3, 0, 0) -- (0, 2, 0) -- (0, 0, -6) -- cycle;
+            \draw[->] (0, 0, 0) -- (4.2, 0, 0) node[left] {$x$};
+            \draw[->] (0, 0, 0) -- (0, 3, 0) node[right] {$y$};
+            \draw[dashed] (0, 0, 0) -- (0, 0, -6);
+            \draw[->] (0, 0, 0) -- (0, 0, 2) node[above] {$z$};
+            \draw[thick, primary] (3, 0, 0) -- (0, 2, 0) -- (0, 0, -6) -- cycle;
+            \node[above left] at (3, 0, 0) {$3$};
+            \node[above] at (0, 2, 0) {$2$};
+            \node[right] at (0, 0, -6) {$-6$};
+        \end{tikzpicture}
+        \quad
+        \begin{tikzpicture}[scale=0.9]
+            \fill[primary, opacity=0.2] (0, 0) -- (3, 0) -- (0, 2) -- cycle;
+            \draw[->] (-0.5, 0) -- (4, 0) node[right] {$x$};
+            \draw[->] (0, -0.8) -- (0, 3) node[above] {$y$};
+            \draw[thick, primary] (-0.6, 2.4) -- (3.9, -0.6);
+            \node[primary] at (2.7, 1.5) {$y = 2 - \frac{2}{3}x$};
+            \node[primary] at (0.9, 0.6) {$D$};
+            \node[below left] at (3, 0) {$3$};
+            \node[left] at (0, 1.85) {$2$};
+        \end{tikzpicture}
+    \end{center}
+    Thus, $E = \{(x,y,z) \in \R^3 : 0 < x < 3, \, 0 < y < 2 - \frac{2}{3}x, \, 2x + 3y - 6 < z < 0\}$, and we have:
+    \begin{align*}
+        V &= \iiint_E 1 \, dx \, dy \, dz = \int_0^3 \left( \int_0^{2-\frac{2}{3}x} (6 - 2x - 3y) \, dy \right) dx \\
+          &= \int_0^3 \left[ (6 - 2x)y - \frac{3}{2}y^2 \right]_{y=0}^{y=2-\frac{2}{3}x} \, dx = \int_0^3 \left( 3\left(2 - \frac{2}{3}x\right)^2 - \frac{3}{2}\left(2 - \frac{2}{3}x\right)^2 \right) dx \\
+          &= \int_0^3 \frac{3}{2}\left(4 - \frac{8}{3}x + \frac{4}{9}x^2\right) \, dx = \int_0^3 \left(6 - 4x + \frac{2}{3}x^2\right) \, dx \\
+          &= \left[ 6x - 2x^2 + \frac{2}{9}x^3 \right]_0^3 = 18 - 18 + 6 = 6
+    \end{align*}
+    where we used that $6 - 2x = 3\left(2 - \frac{2}{3}x\right)$.
+\end{eg}
 
 \section{Change of Variables}
 % TODO: proof not given - w13c1, slide 319
@@ -570,4 +770,91 @@ Remark that this theorem uses the absolute value of the determinant of the Jacob
                                 &= \int_0^2 \frac{1}{24}\left[ (u+v)^3 \right]_{u=0}^{u=2} \, dv = \frac{1}{24} \int_0^2 \left((v+2)^3 - v^3\right) \, dv \\
                                 &= \frac{1}{24} \cdot \frac{1}{4}\left[ (v+2)^4 - v^4 \right]_0^2 = \frac{1}{96}\left(4^4 - 2^4 - 2^4\right) = \frac{224}{96} = \frac{7}{3}
     \end{align*}
+\end{eg}
+
+\subsection{Polar Coordinates}
+\begin{definition}[Polar Coordinates]
+    The polar coordinates are defined by the transformation $\Psi: (0, \infty) \times [0, 2\pi) \to \R^2 \setminus \{(0,0)\}$, which is a bijection:
+    \[
+        \Psi(r,\phi) = \begin{cases}
+            x = r\cos \phi \\
+            y = r\sin \phi
+        \end{cases}
+    \]
+\end{definition}
+The Jacobian matrix of this transformation and its determinant are:
+\[
+    J_{\Psi}(r,\phi) = \begin{bmatrix}
+        \cos \phi & -r\sin \phi \\
+        \sin \phi & r\cos \phi
+    \end{bmatrix} \Implies \det J_{\Psi}(r,\phi) = r(\cos^2 \phi + \sin^2 \phi) = r > 0
+\]
+Thus, for a domain $D$ that is described by $E = \Psi^{-1}(D)$ in polar coordinates, we have:
+\[
+    \iint_D f(x,y) \, dx \, dy = \iint_E f(r\cos \phi, r\sin \phi) \cdot r \, dr \, d\phi
+\]
+We can ignore the origin, since a point has measure zero and does not change the integral.
+
+\begin{eg}
+    In polar coordinates, a domain is often given by $\phi_1 < \phi < \phi_2$ and $r_1(\phi) < r < r_2(\phi)$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.95]
+            \fill[primary, opacity=0.2] plot[domain=0.7:2.1, samples=30, variable=\t] ({1 + 0.15*sin(deg(4*\t))}, \t) -- plot[domain=2.1:0.7, samples=30, variable=\t] ({2.6 + 0.25*sin(deg(5*\t))}, \t) -- cycle;
+            \draw[->] (-0.3, 0) -- (3.7, 0) node[right] {$r$};
+            \draw[->] (0, -0.3) -- (0, 3) node[above] {$\phi$};
+            \draw[dashed] (0, 0.7) node[left] {$\phi_1$} -- (3.3, 0.7) (0, 2.1) node[left] {$\phi_2$} -- (3.3, 2.1);
+            \draw[thick, primary, domain=0.7:2.1, samples=30, variable=\t] plot ({1 + 0.15*sin(deg(4*\t))}, \t);
+            \draw[thick, primary, domain=0.7:2.1, samples=30, variable=\t] plot ({2.6 + 0.25*sin(deg(5*\t))}, \t);
+            \node[primary] at (0.85, 2.45) {$r_1(\phi)$};
+            \node[primary] at (2.6, 2.45) {$r_2(\phi)$};
+            \node[primary] at (1.8, 1.4) {$E$};
+            \draw[thick, ->] (4.3, 1.6) to[bend left] (5.7, 1.6);
+            \node at (5, 2.2) {$\Psi$};
+            \begin{scope}[shift={(6.7, 0)}]
+                \fill[secondary, opacity=0.2] plot[domain=0.3:1.2, samples=30, variable=\t] ({(1.5 + 0.15*sin(deg(6*\t)))*cos(deg(\t))}, {(1.5 + 0.15*sin(deg(6*\t)))*sin(deg(\t))}) -- plot[domain=1.2:0.3, samples=30, variable=\t] ({(3 + 0.2*sin(deg(7*\t)))*cos(deg(\t))}, {(3 + 0.2*sin(deg(7*\t)))*sin(deg(\t))}) -- cycle;
+                \draw[->] (-0.3, 0) -- (3.9, 0) node[right] {$x$};
+                \draw[->] (0, -0.3) -- (0, 3.4) node[above] {$y$};
+                \draw[dashed] (0, 0) -- (17.19:3.7) (0, 0) -- (68.75:3.6);
+                \draw[thick, secondary, domain=0.3:1.2, samples=30, variable=\t] plot ({(1.5 + 0.15*sin(deg(6*\t)))*cos(deg(\t))}, {(1.5 + 0.15*sin(deg(6*\t)))*sin(deg(\t))});
+                \draw[thick, secondary, domain=0.3:1.2, samples=30, variable=\t] plot ({(3 + 0.2*sin(deg(7*\t)))*cos(deg(\t))}, {(3 + 0.2*sin(deg(7*\t)))*sin(deg(\t))});
+                \draw[->] (0.95, 0) arc (0:17.19:0.95);
+                \node at (1.25, 0.17) {$\phi_1$};
+                \draw[->] (0.4, 0) arc (0:68.75:0.4);
+                \node at (0.55, 0.55) {$\phi_2$};
+                \node[secondary] at (1.65, 1.5) {$D$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{eg}
+    Let's find the area of the circular sector $S_{\alpha,R}$ of angle $\alpha$ and radius $R$. In polar coordinates, it is described by $E_{\alpha,R} = \{(r,\phi) : 0 < r < R, \, 0 < \phi < \alpha\}$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.95]
+            \fill[primary, opacity=0.2] (0, 0) rectangle (2, 1.8);
+            \draw[->] (-0.3, 0) -- (2.8, 0) node[right] {$r$};
+            \draw[->] (0, -0.3) -- (0, 2.5) node[above] {$\phi$};
+            \draw[thick, primary] (0, 0) rectangle (2, 1.8);
+            \node[left] at (0, 1.8) {$\alpha$};
+            \node[below] at (2, 0) {$R$};
+            \node[primary] at (1, 0.9) {$E_{\alpha,R}$};
+            \draw[thick, ->] (3.5, 1.2) to[bend left] (4.9, 1.2);
+            \node at (4.2, 1.8) {$\Psi$};
+            \begin{scope}[shift={(7.3, 0.2)}]
+                \fill[secondary, opacity=0.2] (0, 0) -- (2, 0) arc (0:130:2) -- cycle;
+                \draw[->] (-1.8, 0) -- (2.7, 0) node[right] {$x$};
+                \draw[->] (0, -0.5) -- (0, 2.4) node[above] {$y$};
+                \draw[thick, secondary] (0, 0) -- (2, 0) arc (0:130:2) -- cycle;
+                \draw[->] (0.5, 0) arc (0:130:0.5);
+                \node at (0.55, 0.5) {$\alpha$};
+                \node[below] at (2, 0) {$R$};
+                \node[secondary] at (1, 1.1) {$S_{\alpha,R}$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    Therefore, we have:
+    \[
+        \text{Area}(S_{\alpha,R}) = \iint_{S_{\alpha,R}} 1 \, dx \, dy = \iint_{E_{\alpha,R}} r \, dr \, d\phi = \int_0^{\alpha} 1 \, d\phi \cdot \int_0^R r \, dr = \frac{1}{2}R^2 \alpha
+    \]
+    In particular, for $\alpha = 2\pi$, the area of a disk of radius $R$ is $\frac{1}{2}R^2 \cdot 2\pi = \pi R^2$.
 \end{eg}
