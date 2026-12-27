@@ -481,3 +481,227 @@ For example, the partial derivatives of $f(x,y) = \ln(x^2 + y)$ are continuous o
     \]
     These two expressions have no limit when $t \to 0$. Hence, neither $\frac{\partial f}{\partial x}$ nor $\frac{\partial f}{\partial y}$ is continuous at $(0,0)$.
 \end{eg}
+
+\subsection{Checking the Differentiability of a Function}
+To check whether $f$ is differentiable at $\bar{a}$, we can use the following methods:
+\begin{citemize}
+    \item If $f$ is not continuous at $\bar{a}$, then $f$ is not differentiable at $\bar{a}$.
+    \item If all the partial derivatives of $f$ exist around $\bar{a}$ and are continuous at $\bar{a}$, then $f$ is differentiable at $\bar{a}$.
+    \item If $\nabla f(\bar{a})$ does not exist, then $f$ is not differentiable at $\bar{a}$. If it exists, let $r(\bar{x}) = f(\bar{x}) - f(\bar{a}) - \langle \nabla f(\bar{a}), \bar{x} - \bar{a} \rangle$. Then, by definition, $f$ is differentiable at $\bar{a}$ if and only if:
+    \[
+        \lim_{\bar{x} \to \bar{a}} \frac{r(\bar{x})}{\|\bar{x} - \bar{a}\|} = 0
+    \]
+\end{citemize}
+
+\begin{eg}
+    Let's show that even the existence of all the directional derivatives is not enough. Consider the function:
+    \[
+        f(x,y) = \begin{cases}
+            \frac{x^2 y^3}{x^4 + y^6} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{if } (x,y) = (0,0)
+        \end{cases}
+    \]
+    This function is not continuous at $(0,0)$. Indeed:
+    \[
+        \lim_{t \to 0} f(t,t) = \lim_{t \to 0} \frac{t^5}{t^4 + t^6} = \lim_{t \to 0} \frac{t}{1 + t^2} = 0 \quad \text{and} \quad \lim_{t \to 0} f(t^3,t^2) = \lim_{t \to 0} \frac{t^6 \cdot t^6}{t^{12} + t^{12}} = \frac{1}{2}
+    \]
+    Thus, $f$ is not differentiable at $(0,0)$. However, for $\bar{v} = (v_1, v_2) \neq (0,0)$, we have:
+    \[
+        Df(\bar{0}, \bar{v}) = \lim_{t \to 0} \frac{f(t\bar{v}) - f(\bar{0})}{t} = \lim_{t \to 0} \frac{t^5 v_1^2 v_2^3}{t(t^4 v_1^4 + t^6 v_2^6)} = \lim_{t \to 0} \frac{v_1^2 v_2^3}{v_1^4 + t^2 v_2^6}
+    \]
+    If $v_1 \neq 0$, this limit is $\frac{v_1^2 v_2^3}{v_1^4} = \frac{v_2^3}{v_1^2}$. If $v_1 = 0$, then $v_2 \neq 0$ and the expression is $0$ for all $t \neq 0$. Thus:
+    \[
+        Df(\bar{0}, \bar{v}) = \begin{cases}
+            \frac{v_2^3}{v_1^2} & \text{if } v_1 \neq 0 \\
+            0 & \text{if } v_1 = 0
+        \end{cases}
+    \]
+    Therefore, all the directional derivatives of $f$ exist at $(0,0)$, but $f$ is not differentiable at $(0,0)$. In particular, we have $\frac{\partial f}{\partial x}(0,0) = Df(\bar{0}, (1,0)) = 0$ and $\frac{\partial f}{\partial y}(0,0) = Df(\bar{0}, (0,1)) = 0$. Thus, $\nabla f(0,0) = \bar{0}$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \begin{axis}[
+                axis lines=box,
+                axis on top,
+                z buffer=sort,
+                view={35}{45},
+                xlabel={$x$},
+                ylabel={$y$},
+                zlabel={$z$},
+                xmin=-2, xmax=2,
+                ymin=-2, ymax=2,
+                zmin=-0.5,  zmax=0.5,
+                xtick={-2,0,2},
+                ytick={-2,0,2},
+                ztick={-0.5,0,0.5},
+                enlargelimits=false,
+            ]
+                \addplot3[
+                    surf,
+                    domain=-2:2,
+                    y domain=-2:2,
+                    samples=48,
+                    samples y=48,
+                    shader=interp,
+                    colormap={onlyprimary}{
+                        color=(primary)
+                        color=(secondary)
+                    },
+                ]
+                ({x}, {y}, {x^2*y^3/(x^4 + y^6)});
+            \end{axis}
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{eg}
+    Let's study the differentiability at $(0,0)$ of the function:
+    \[
+        f(x,y) = \begin{cases}
+            \frac{x y^3}{x^2 + y^2} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{if } (x,y) = (0,0)
+        \end{cases}
+    \]
+    Let's first compute the partial derivatives at $(0,0)$:
+    \[
+        \frac{\partial f}{\partial x}(0,0) = \lim_{t \to 0} \frac{f(t,0) - f(0,0)}{t} = \lim_{t \to 0} \frac{t \cdot 0}{t^3} = 0 \quad \text{and} \quad \frac{\partial f}{\partial y}(0,0) = \lim_{t \to 0} \frac{0 \cdot t^3}{t^3} = 0
+    \]
+    Thus, $\nabla f(0,0) = \bar{0}$ and $r(x,y) = f(x,y) - f(0,0) - \langle \nabla f(0,0), (x,y) \rangle = f(x,y)$. In polar coordinates, we have:
+    \[
+        \frac{r(x,y)}{\|(x,y)\|} = \frac{x y^3}{(x^2 + y^2)\sqrt{x^2 + y^2}} = \frac{r^4 \cos \phi \sin^3 \phi}{r^3} = \underbrace{r}_{\to 0} \underbrace{\cos \phi \sin^3 \phi}_{\text{bounded}} \to 0
+    \]
+    Therefore, $f$ is differentiable at $(0,0)$. \\
+    We can also use the partial derivatives. For $(x,y) \neq (0,0)$, we have:
+    \begin{align*}
+        \frac{\partial f}{\partial x}(x,y) &= \frac{y^3(x^2 + y^2) - 2x^2 y^3}{(x^2 + y^2)^2} = \frac{y^5 - x^2 y^3}{(x^2 + y^2)^2} \\
+        &= \frac{r^5(\sin^5 \phi - \cos^2 \phi \sin^3 \phi)}{r^4} = r(\sin^5 \phi - \cos^2 \phi \sin^3 \phi) \to 0 = \frac{\partial f}{\partial x}(0,0)
+    \end{align*}
+    Similarly:
+    \begin{align*}
+        \frac{\partial f}{\partial y}(x,y) &= \frac{3xy^2(x^2 + y^2) - 2xy^4}{(x^2 + y^2)^2} = \frac{3x^3 y^2 + x y^4}{(x^2 + y^2)^2} \\
+        &= r(3\cos^3 \phi \sin^2 \phi + \cos \phi \sin^4 \phi) \to 0 = \frac{\partial f}{\partial y}(0,0)
+    \end{align*}
+    Thus, the partial derivatives are continuous at $(0,0)$, which also implies that $f$ is differentiable at $(0,0)$.
+\end{eg}
+Note that if one of the partial derivatives is not continuous at $\bar{a}$, we cannot conclude that $f$ is not differentiable at $\bar{a}$, as the following example shows.
+
+\begin{eg}
+    Consider the function:
+    \[
+        f(x,y) = \begin{cases}
+            x^2 \sin\left(\frac{1}{x}\right) & \text{if } x \neq 0 \\
+            0 & \text{if } x = 0
+        \end{cases}
+    \]
+    This function is continuous on $\R^2$, since $\lim_{x \to 0} x^2 \sin\left(\frac{1}{x}\right) = 0$. We have $\frac{\partial f}{\partial y} = 0$ on $\R^2$ and, for $x \neq 0$:
+    \[
+        \frac{\partial f}{\partial x}(x,y) = 2x \sin\left(\frac{1}{x}\right) + x^2 \cos\left(\frac{1}{x}\right) \cdot \left(-\frac{1}{x^2}\right) = 2x \sin\left(\frac{1}{x}\right) - \cos\left(\frac{1}{x}\right)
+    \]
+    At the points $(0, y_0)$, we have:
+    \[
+        \frac{\partial f}{\partial x}(0, y_0) = \lim_{t \to 0} \frac{t^2 \sin\left(\frac{1}{t}\right) - 0}{t} = \lim_{t \to 0} t \underbrace{\sin\left(\frac{1}{t}\right)}_{\text{bounded}} = 0
+    \]
+    However, $\frac{\partial f}{\partial x}$ is not continuous at $(0, y_0)$, since the following limit does not exist:
+    \[
+        \lim_{(x,y) \to (0,y_0)} \left( \underbrace{2x \sin\left(\frac{1}{x}\right)}_{\to 0} - \underbrace{\cos\left(\frac{1}{x}\right)}_{\text{no limit}} \right)
+    \]
+    Let's now use the definition to study the differentiability of $f$ at $(0, y_0)$. Since $f(0,y_0) = 0$ and $\nabla f(0,y_0) = \bar{0}$, we have $r(x,y) = f(x,y)$. For $x \neq 0$, we have:
+    \[
+        0 \leq \frac{|r(x,y)|}{\|(x,y) - (0,y_0)\|} = \frac{x^2 \left|\sin\left(\frac{1}{x}\right)\right|}{\sqrt{x^2 + (y - y_0)^2}} \leq \frac{x^2 \left|\sin\left(\frac{1}{x}\right)\right|}{\sqrt{x^2}} \leq |x| \to 0
+    \]
+    By the Sandwich Theorem, we conclude that $f$ is differentiable at $(0, y_0)$ for all $y_0 \in \R$. Hence, $f$ is differentiable on $\R^2$, even if $\frac{\partial f}{\partial x}$ is not continuous at the points $(0, y_0)$.
+\end{eg}
+Remark that the tangent plane to the graph of $f$ at $(x_0, y_0, f(x_0, y_0))$ is defined only if $f$ is differentiable at $(x_0, y_0)$. If $f$ is not differentiable at $(x_0,y_0)$, the plane $z = f(x_0, y_0) + \langle \nabla f(x_0, y_0), (x - x_0, y - y_0) \rangle$ is not a tangent plane, even if the gradient exists.
+
+\begin{eg}
+    For the last function $f(x,y) = x^2 \sin\left(\frac{1}{x}\right)$, which is differentiable on $\R^2$, the tangent plane at $(0, y_0, 0)$ is:
+    \[
+        z = 0 + \langle \nabla f(0,y_0), (x, y - y_0) \rangle = 0
+    \]
+    For the function $f(x,y) = \frac{x^2 y^3}{x^4 + y^6}$, with $f(0,0) = 0$, we also have $\nabla f(0,0) = \bar{0}$. We can write the equation of the plane $z = 0$, but it is not the tangent plane to the graph of $f$ at $(0,0,0)$: since $f$ is not differentiable at $(0,0)$, the tangent plane is not defined.
+\end{eg}
+
+\begin{eg}
+    Let's show that a continuous function is not always differentiable, even if its gradient exists. Consider the function:
+    \[
+        f(x,y) = \begin{cases}
+            \frac{x^4 y}{(x^2 + y^2)^2} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{if } (x,y) = (0,0)
+        \end{cases}
+    \]
+    In polar coordinates, we have:
+    \[
+        f(r \cos \phi, r \sin \phi) = \frac{r^5 \cos^4 \phi \sin \phi}{r^4} = \underbrace{r}_{\to 0} \underbrace{\cos^4 \phi \sin \phi}_{\text{bounded}} \to 0 = f(0,0)
+    \]
+    Thus, $f$ is continuous at $(0,0)$. Moreover, we have:
+    \[
+        \frac{\partial f}{\partial x}(0,0) = \lim_{t \to 0} \frac{t^4 \cdot 0}{t(t^2 + 0)^2} = 0 \quad \text{and} \quad \frac{\partial f}{\partial y}(0,0) = \lim_{t \to 0} \frac{0 \cdot t}{t(0 + t^2)^2} = 0 \Implies \nabla f(0,0) = \bar{0}
+    \]
+    If $f$ was differentiable at $(0,0)$, then $r(x,y) = f(x,y) - f(0,0) - \langle \nabla f(0,0), (x,y) \rangle = f(x,y)$ would satisfy $\lim_{(x,y) \to (0,0)} \frac{r(x,y)}{\|(x,y)\|} = 0$. However, along the curve $(t,t)$, we have:
+    \[
+        \frac{r(t,t)}{\|(t,t)\|} = \frac{t^5}{(2t^2)^2 \sqrt{2t^2}} = \frac{t}{4\sqrt{2}|t|}
+    \]
+    This expression is $\frac{1}{4\sqrt{2}}$ for $t > 0$ and $-\frac{1}{4\sqrt{2}}$ for $t < 0$. Hence, the limit does not exist, and $f$ is not differentiable at $(0,0)$. In particular, the plane $z = 0$ is not tangent to the graph of $f$ at $(0,0,0)$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \begin{axis}[
+                axis lines=box,
+                axis on top,
+                z buffer=sort,
+                view={35}{30},
+                xlabel={$x$},
+                ylabel={$y$},
+                zlabel={$z$},
+                xmin=-1, xmax=1,
+                ymin=-1, ymax=1,
+                zmin=-0.4,  zmax=0.4,
+                xtick={-1,0,1},
+                ytick={-1,0,1},
+                ztick={-0.3,0,0.3},
+                enlargelimits=false,
+            ]
+                \addplot3[
+                    surf,
+                    domain=-1:1,
+                    y domain=-1:1,
+                    samples=40,
+                    samples y=40,
+                    shader=interp,
+                    colormap={onlyprimary}{
+                        color=(primary)
+                        color=(secondary)
+                    },
+                ]
+                ({x}, {y}, {x^4*y/(x^2 + y^2)^2});
+            \end{axis}
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{definition}[Function of Class $C^1$]
+    Let $E \subset \Rn$ be open. A function $f: E \to \R$ is of class $C^1$ on $E$ if all its partial derivatives exist and are continuous on $E$.
+\end{definition}
+
+\begin{eg}
+    Let $f: E \to \R$ with $E \subset \Rn$ open, and let $\bar{a} \in E$. The following diagram summarizes the results of this section. The implications in dashed lines are false in general, and each of them has a counterexample above. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1, every node/.style={align=center}, n/.style={inner sep=5pt, outer sep=2pt, draw, rounded corners}]
+            \node[n] (c1) at (0, 0) {$f$ is of\\class $C^1$ on $E$};
+            \node[n] (d) at (4.2, 0) {$f$ is differentiable\\at $\bar{a}$};
+            \node[n] (dd) at (8.9, 0) {$Df(\bar{a}, \bar{v})$ exists\\for all $\bar{v} \neq \bar{0}$};
+            \node[n] (p) at (8.9, -3) {$\frac{\partial f}{\partial x_k}(\bar{a})$ exists\\for all $k$};
+            \node[n] (c) at (4.2, -3) {$f$ is continuous\\at $\bar{a}$};
+            % True implications
+            \draw[thick, ->, primary] ([yshift=4pt]c1.east) -- ([yshift=4pt]d.west);
+            \draw[thick, ->, primary] ([yshift=4pt]d.east) -- ([yshift=4pt]dd.west);
+            \draw[thick, ->, primary] ([xshift=6pt]dd.south) -- ([xshift=6pt]p.north);
+            \draw[thick, ->, primary] ([xshift=6pt]d.south) -- ([xshift=6pt]c.north);
+            % False implications
+            \draw[thick, dashed, ->, secondary] ([yshift=-4pt]d.west) -- ([yshift=-4pt]c1.east);
+            \draw[thick, dashed, ->, secondary] ([yshift=-4pt]dd.west) -- ([yshift=-4pt]d.east);
+            \draw[thick, dashed, ->, secondary] ([xshift=-6pt]p.north) -- ([xshift=-6pt]dd.south);
+            \draw[thick, dashed, ->, secondary] ([xshift=-6pt]c.north) -- ([xshift=-6pt]d.south);
+            \draw[thick, dashed, ->, secondary] (dd.215) -- (c.25);
+            \draw[thick, dashed, ->, secondary] (p.180) -- (c.0);
+        \end{tikzpicture}
+    \end{center}
+\end{eg}

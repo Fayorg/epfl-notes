@@ -51,3 +51,58 @@
     \]
     By dividing by $2$, we find $ex + \frac{1}{4}ey + z = e$.
 \end{exercise}
+
+\begin{exercise}[Week 7 Class]
+    Consider the function $f(x,y) = \frac{x^2 y^3}{x^4 + y^6}$ if $(x,y) \neq (0,0)$ and $f(0,0) = 0$. Verify that its partial derivatives are not continuous at $(0,0)$.
+
+    % TODO: check answer, no official solution
+    \Answer
+    We have already seen that $\frac{\partial f}{\partial x}(0,0) = \frac{\partial f}{\partial y}(0,0) = 0$. For $(x,y) \neq (0,0)$, we have:
+    \[
+        \frac{\partial f}{\partial x}(x,y) = \frac{2xy^3(x^4 + y^6) - 4x^5 y^3}{(x^4 + y^6)^2} = \frac{2xy^9 - 2x^5 y^3}{(x^4 + y^6)^2}
+    \]
+    \[
+        \frac{\partial f}{\partial y}(x,y) = \frac{3x^2 y^2(x^4 + y^6) - 6x^2 y^8}{(x^4 + y^6)^2} = \frac{3x^6 y^2 - 3x^2 y^8}{(x^4 + y^6)^2}
+    \]
+    Along the curve $(t,t)$, we have:
+    \[
+        \lim_{t \to 0} \frac{\partial f}{\partial x}(t,t) = \lim_{t \to 0} \frac{2t^{10} - 2t^8}{(t^4 + t^6)^2} = \lim_{t \to 0} \frac{2t^2 - 2}{(1 + t^2)^2} = -2 \neq 0
+    \]
+    \[
+        \lim_{t \to 0} \frac{\partial f}{\partial y}(t,t) = \lim_{t \to 0} \frac{3t^8 - 3t^{10}}{(t^4 + t^6)^2} = \lim_{t \to 0} \frac{3 - 3t^2}{(1 + t^2)^2} = 3 \neq 0
+    \]
+    Therefore, neither $\frac{\partial f}{\partial x}$ nor $\frac{\partial f}{\partial y}$ is continuous at $(0,0)$.
+\end{exercise}
+
+\begin{exercise}[Lecture 13 Quiz]
+    Consider the function:
+    \[
+        f(x,y) = \begin{cases}
+            \frac{y \sin |x|}{\sqrt{3x^2 + y^2}} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{if } (x,y) = (0,0)
+        \end{cases}
+    \]
+    Which of the following statements is true?
+    \begin{citemize}
+        \item $f$ is continuous at $(0,0)$, $\nabla f(0,0)$ exists, but $f$ is not differentiable at $(0,0)$.
+        \item $f$ is continuous at $(0,0)$, but $\nabla f(0,0)$ does not exist.
+        \item $f$ is not continuous at $(0,0)$.
+        \item $f$ is continuous and differentiable at $(0,0)$.
+    \end{citemize}
+
+    \Answer
+    The correct answer is the first one. Let's first show that $f$ is continuous at $(0,0)$. For $|x| \leq \pi$ and $y \neq 0$, we have:
+    \[
+        0 \leq |f(x,y) - 0| = \frac{|y| \sin |x|}{\sqrt{3x^2 + y^2}} \leq \frac{|y| \sin |x|}{|y|} = \sin |x| \to 0
+    \]
+    If $y = 0$, then $f(x,y) = 0$. By the Sandwich Theorem, $\lim_{(x,y) \to (0,0)} f(x,y) = 0 = f(0,0)$. \\
+    Let's now compute the gradient at $(0,0)$. We have:
+    \[
+        \frac{\partial f}{\partial x}(0,0) = \lim_{t \to 0} \frac{0 \cdot \sin |t|}{t\sqrt{3t^2}} = 0 \quad \text{and} \quad \frac{\partial f}{\partial y}(0,0) = \lim_{t \to 0} \frac{t \sin 0}{t\sqrt{t^2}} = 0 \Implies \nabla f(0,0) = \bar{0}
+    \]
+    Finally, $r(x,y) = f(x,y) - f(0,0) - \langle \nabla f(0,0), (x,y) \rangle = f(x,y)$. Along the curve $(t,t)$, we have:
+    \[
+        \frac{r(t,t)}{\|(t,t)\|} = \frac{t \sin |t|}{2|t| \cdot \sqrt{2}|t|} = \frac{1}{2\sqrt{2}} \cdot \frac{t}{|t|} \cdot \underbrace{\frac{\sin |t|}{|t|}}_{\to 1}
+    \]
+    Since $\lim_{t \to 0} \frac{t}{|t|}$ does not exist, the limit of $\frac{r(x,y)}{\|(x,y)\|}$ at $(0,0)$ does not exist. Therefore, $f$ is not differentiable at $(0,0)$.
+\end{exercise}
