@@ -1,0 +1,54 @@
+\begin{exercise}[Lecture 9 Quiz]
+    Consider the following functions:
+    \[
+        f(x,y) = \begin{cases}
+            \frac{\cos (xy) \sin (x^3 + 2y^3)}{x^2 + y^2} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{otherwise}
+        \end{cases}
+    \]
+    \[
+        g(x,y) = \begin{cases}
+            \frac{x^2 - y^4}{y^2 + x^4 + x^6} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{otherwise}
+        \end{cases}
+    \]
+    Do the limits of $f$ and $g$ exist when $(x,y) \to (0,0)$?
+
+    \Answer
+    Let's start with $f$. In polar coordinates, using $|\cos z| \leq 1$ and $|\sin z| \leq |z|$, we have:
+    \[
+        |f(r \cos \phi, r \sin \phi) - 0| \leq \frac{|\sin (r^3 (\cos^3 \phi + 2 \sin^3 \phi))|}{r^2} \leq \frac{r^3 \overbrace{|\cos^3 \phi + 2 \sin^3 \phi|}^{\leq 3}}{r^2} \leq 3r \to 0
+    \]
+    By the Sandwich Theorem in polar coordinates, we conclude that $\lim_{(x,y) \to (0,0)} f(x,y) = 0$. \\
+    For $g$, let's consider the curves $\gamma_1(t) = (0,t)$ and $\gamma_2(t) = (t,0)$. We have:
+    \[
+        \lim_{t \to 0^+} g(0,t) = \lim_{t \to 0^+} \frac{-t^4}{t^2} = 0 \quad \text{and} \quad \lim_{t \to 0^+} g(t,0) = \lim_{t \to 0^+} \frac{t^2}{t^4 + t^6} = \lim_{t \to 0^+} \frac{1}{t^2 + t^4} = \infty
+    \]
+    Therefore, $\lim_{(x,y) \to (0,0)} g(x,y)$ does not exist.
+\end{exercise}
+
+\begin{exercise}[Lecture 10 Quiz]
+    Consider the following functions:
+    \[
+        f(x,y) = \begin{cases}
+            \frac{1 - e^{y^2}}{x^2 + y^2} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{otherwise}
+        \end{cases} \quad \text{and} \quad g(x,y) = \begin{cases}
+            \frac{1 - e^{x^3}}{x^2 + y^2} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{otherwise}
+        \end{cases}
+    \]
+    Do the limits of $f$ and $g$ exist when $(x,y) \to (0,0)$?
+
+    \Answer
+    For $f$, let's consider the curves $\gamma_1(t) = (t,0)$ and $\gamma_2(t) = (0,t)$. We have:
+    \[
+        \lim_{t \to 0^+} f(t,0) = \lim_{t \to 0^+} \frac{1 - 1}{t^2} = 0 \quad \text{and} \quad \lim_{t \to 0^+} f(0,t) = \lim_{t \to 0^+} \frac{1 - e^{t^2}}{t^2} = -1
+    \]
+    Therefore, $\lim_{(x,y) \to (0,0)} f(x,y)$ does not exist. \\
+    For $g$, we use the expansion $e^{x^3} = 1 + x^3 + x^3 \epsilon(x^3)$ with $\lim_{x \to 0} \epsilon(x^3) = 0$. We have:
+    \[
+        0 \leq |g(x,y) - 0| = \left|\frac{-x^3 (1 + \epsilon(x^3))}{x^2 + y^2}\right| = \underbrace{\frac{x^2}{x^2 + y^2}}_{\leq 1} |x| |1 + \epsilon(x^3)| \leq \underbrace{|x|}_{\to 0} \underbrace{|1 + \epsilon(x^3)|}_{\to 1}
+    \]
+    By the Sandwich Theorem, we conclude that $\lim_{(x,y) \to (0,0)} g(x,y) = 0$.
+\end{exercise}
