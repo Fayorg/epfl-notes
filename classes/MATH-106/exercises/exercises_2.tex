@@ -96,3 +96,51 @@
         \lim_{k \to \infty} \bar{a}_{8k+5} &= \left(-\frac{\sqrt{2}}{2}, -1\right) & \lim_{k \to \infty} \bar{a}_{8k+6} &= (-1,1)
     \end{align*}
 \end{exercise}
+
+\begin{exercise}[Mock Exam 2026, Question 4]
+    Let $a \in \R$. The subset $E = \{(x,y) \in \R^2 : x^2 - y \leq a \text{ and } x^2 + (y-2)^2 < 1\}$ is:
+    \begin{citemize}
+        \item Empty for all $a < 1$.
+        \item Open for all $a \geq 0$.
+        \item Not bounded for all $a < 1$.
+        \item Closed for all $a \geq 0$.
+    \end{citemize}
+
+    \Answer
+    The correct answer is the second one. The second condition describes the open ball $B((0,2), 1)$. If $(x,y)$ is in this ball, then $x^2 < 1$ and $y > 1$, thus $x^2 - y < 0$. Hence, for $a \geq 0$, the first condition is always satisfied, and $E = B((0,2), 1)$ is open. \\
+    For $a \geq 0$, the set $E$ is not empty and not closed, thus the first and the fourth ones are false. The third one is also false, since $E \subset B((0,2), 1)$ is bounded for all $a \in \R$.
+\end{exercise}
+
+\begin{exercise}[Mock Exam 2026, Question 5]
+    Consider the sequence of elements of $\R^2$ defined by:
+    \[
+        \bar{x}_n = \left( n^2 \left(1 - \cos\left(\frac{1}{n}\right)\right), \, n\left(\left(1 + \frac{1}{n}\right)^{\frac{1}{3}} - 1\right) \right) \quad \text{with} \quad n \geq 1
+    \]
+    Then:
+    \begin{citemize}
+        \item $\lim_{n \to \infty} \bar{x}_n = \left(\frac{1}{2}, 0\right)$
+        \item $\lim_{n \to \infty} \bar{x}_n = \left(\frac{1}{2}, \frac{1}{3}\right)$
+        \item $\lim_{n \to \infty} \bar{x}_n$ does not exist.
+        \item $\lim_{n \to \infty} \bar{x}_n = (0,0)$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the second one. A sequence converges in $\R^2$ if and only if its two components converge. With $t = \frac{1}{n} \to 0$, we have:
+    \begin{align*}
+        \lim_{n \to \infty} n^2 \left(1 - \cos\left(\frac{1}{n}\right)\right) &= \lim_{t \to 0} \frac{1 - \cos t}{t^2} = \frac{1}{2} \\
+        \lim_{n \to \infty} n\left(\left(1 + \frac{1}{n}\right)^{\frac{1}{3}} - 1\right) &= \lim_{t \to 0} \frac{(1 + t)^{\frac{1}{3}} - 1}{t} = \frac{1}{3}
+    \end{align*}
+    The last limit is the derivative of $(1 + t)^{\frac{1}{3}}$ at $t = 0$.
+\end{exercise}
+
+\begin{exercise}[Mock Exam 2026, Questions 9 and 10]
+    Are the following propositions true or false?
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $A$ and $B$ be two non-empty subsets of $\R^3$. If $A$ is open and $B$ is closed, then $A \cap B$ is neither open nor closed.
+        \item Let $E \subset \Rn$. If the boundary $\partial E$ contains finitely many points, then $E$ contains finitely many points.
+    \end{enumerate}
+
+    \Answer
+    Both propositions are false. For the first one, let $A = \R^3$, which is open, and let $B$ be any non-empty closed subset. Then $A \cap B = B$ is closed. \\
+    For the second one, let $E = \Rn \setminus \{\bar{0}\}$. Then $\partial E = \{\bar{0}\}$ contains only one point, but $E$ contains infinitely many points.
+\end{exercise}

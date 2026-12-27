@@ -267,3 +267,69 @@
     \]
     Therefore, $\frac{\partial (f \circ \bar{g})}{\partial y}(1,\pi) = 2$.
 \end{exercise}
+
+\begin{exercise}[Mock Exam 2026, Question 7]
+    Let $f: \R^2 \to \R$ be the function defined by:
+    \[
+        f(x,y) = \begin{cases}
+            \frac{\sin(x^2) - x^2 + x^2y + y^3}{x^2 + y^2} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{if } (x,y) = (0,0)
+        \end{cases}
+    \]
+    Then:
+    \begin{citemize}
+        \item The partial derivatives $\frac{\partial f}{\partial x}(0,0)$ and $\frac{\partial f}{\partial y}(0,0)$ exist, but $f$ is not differentiable at $(0,0)$.
+        \item The partial derivative $\frac{\partial f}{\partial x}(0,0)$ does not exist.
+        \item The function $f$ is differentiable at $(0,0)$.
+        \item The partial derivative $\frac{\partial f}{\partial y}(0,0)$ does not exist.
+    \end{citemize}
+
+    \Answer
+    The correct answer is the third one. Since $x^2y + y^3 = y(x^2 + y^2)$, for $(x,y) \neq (0,0)$ we have:
+    \[
+        f(x,y) = y + \frac{\sin(x^2) - x^2}{x^2 + y^2}
+    \]
+    For the partial derivatives, we use $\sin(t) - t = -\frac{t^3}{6} + t^3\epsilon(t)$ with $\lim_{t \to 0} \epsilon(t) = 0$. We have:
+    \begin{align*}
+        \frac{\partial f}{\partial x}(0,0) &= \lim_{t \to 0} \frac{f(t,0) - f(0,0)}{t} = \lim_{t \to 0} \frac{\sin(t^2) - t^2}{t^3} = 0 \\
+        \frac{\partial f}{\partial y}(0,0) &= \lim_{t \to 0} \frac{f(0,t) - f(0,0)}{t} = \lim_{t \to 0} \frac{t}{t} = 1
+    \end{align*}
+    Thus, $\nabla f(0,0) = (0,1)$ and $r(x,y) = f(x,y) - 0 - y = \frac{\sin(x^2) - x^2}{x^2 + y^2}$. Therefore, we have:
+    \[
+        \frac{|r(x,y)|}{\|(x,y)\|} = \frac{|\sin(x^2) - x^2|}{(x^2 + y^2)^{\frac{3}{2}}} \leq \frac{|\sin(x^2) - x^2|}{|x|^3} \to 0
+    \]
+    for $x \neq 0$, and $r(0,y) = 0$. We conclude that $f$ is differentiable at $(0,0)$.
+\end{exercise}
+
+\begin{exercise}[Mock Exam 2026, Question 8]
+    Let $\bar{g}: \R^2 \to \R^3$ and $f: \R^3 \to \R$ be the functions defined by $\bar{g}(u,v) = (uv, v - u, u - v)$ and $f(x,y,z) = xy^2z^3$. Then the composite function $h = f \circ \bar{g}: \R^2 \to \R$ satisfies:
+    \begin{citemize}
+        \item $\frac{\partial h}{\partial v}(2,3) = 28$
+        \item $\frac{\partial h}{\partial v}(2,3) = -29$
+        \item $\frac{\partial h}{\partial v}(2,3) = -32$
+        \item $\frac{\partial h}{\partial v}(2,3) = 33$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the third one. We have $\bar{g}(2,3) = (6,1,-1)$, and:
+    \[
+        \nabla f(x,y,z) = (y^2z^3, 2xyz^3, 3xy^2z^2) \Implies \nabla f(6,1,-1) = (-1,-12,18)
+    \]
+    By the Chain Rule, we have:
+    \[
+        \frac{\partial h}{\partial v}(2,3) = \left\langle \nabla f(6,1,-1), \frac{\partial \bar{g}}{\partial v}(2,3) \right\rangle = \langle (-1,-12,18), (2,1,-1) \rangle = -2 - 12 - 18 = -32
+    \]
+    where $\frac{\partial \bar{g}}{\partial v}(u,v) = (u, 1, -1)$.
+\end{exercise}
+
+\begin{exercise}[Mock Exam 2026, Questions 12 and 13]
+    Are the following propositions true or false?
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $f: \R^2 \to \R$ be a function and let $g: \R^2 \to \R$ be defined by $g(x,y) = f(y,x)$ for all $(x,y) \in \R^2$. If $f$ is differentiable at $(0,0)$, then $g$ is differentiable at $(0,0)$.
+        \item Let $f: \R^2 \to \R$ be a function of class $C^1$. If $\frac{\partial f}{\partial x}(0,0) = 1$ and $\frac{\partial f}{\partial y}(0,0) = -1$, then $-1 \leq Df((0,0), \bar{v}) \leq 1$ for all $\bar{v} \in \R^2$ such that $\|\bar{v}\| = 1$.
+    \end{enumerate}
+
+    \Answer
+    The first proposition is true. We have $g = f \circ \bar{h}$ with $\bar{h}(x,y) = (y,x)$. The function $\bar{h}$ is differentiable at $(0,0)$ and $\bar{h}(0,0) = (0,0)$. Therefore, $g$ is differentiable at $(0,0)$ as the composition of two differentiable functions. \\
+    The second proposition is false. The maximum of $Df((0,0), \bar{v})$ for $\|\bar{v}\| = 1$ is $\|\nabla f(0,0)\| = \|(1,-1)\| = \sqrt{2} > 1$. It is reached for $\bar{v} = \frac{1}{\sqrt{2}}(1,-1)$.
+\end{exercise}

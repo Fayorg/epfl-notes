@@ -62,3 +62,34 @@
         \lim_{(x,y) \to (0,0)} \frac{e^{2x^6 + y^4} - 1}{2x^6 + y^4} = \lim_{t \to 0} \frac{e^t - 1}{t} = 1
     \]
 \end{exercise}
+
+\begin{exercise}[Mock Exam 2026, Question 6]
+    Let $f: \R^2 \setminus \{(0,0)\} \to \R$ be the function defined by $f(x,y) = \frac{\ln(1 + y^2)}{\sqrt{x^2 + y^2}}$. Then:
+    \begin{citemize}
+        \item $\lim_{(x,y) \to (0,0)} f(x,y) = 0$
+        \item $\lim_{(x,y) \to (0,0)} f(x,y) = 1$
+        \item $\lim_{(x,y) \to (0,0)} f(x,y)$ does not exist.
+        \item $\lim_{(x,y) \to (0,0)} f(x,y) = -1$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the first one. Since $0 \leq \ln(1 + t) \leq t$ for all $t \geq 0$, we have:
+    \[
+        0 \leq f(x,y) \leq \frac{y^2}{\sqrt{x^2 + y^2}} = \underbrace{\frac{|y|}{\sqrt{x^2 + y^2}}}_{\leq 1} |y| \leq |y| \to 0
+    \]
+    By the Sandwich Theorem, we conclude that $\lim_{(x,y) \to (0,0)} f(x,y) = 0$.
+\end{exercise}
+
+\begin{exercise}[Mock Exam 2026, Question 11]
+    Let $f: \R^2 \to \R$ be a function. Suppose that $\lim_{t \to 0} f(t,g(t)) = 0$ for every function $g: \R \to \R$ such that $\lim_{t \to 0} g(t) = 0$. Is it true that $\lim_{(x,y) \to (0,0)} f(x,y) = 0$?
+
+    \Answer
+    This is false. The curves $(t, g(t))$ never contain a point $(0,y)$ with $y \neq 0$ when $t \neq 0$. For example, let:
+    \[
+        f(x,y) = \begin{cases}
+            1 & \text{if } x = 0 \\
+            0 & \text{if } x \neq 0
+        \end{cases}
+    \]
+    For $t \neq 0$, we have $f(t,g(t)) = 0$ for every function $g$, thus $\lim_{t \to 0} f(t,g(t)) = 0$. However, $f(0,t) = 1$ for all $t \in \R$. Therefore, $\lim_{(x,y) \to (0,0)} f(x,y)$ does not exist.
+\end{exercise}

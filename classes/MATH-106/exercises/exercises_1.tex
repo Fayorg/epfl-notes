@@ -199,3 +199,68 @@
     When $x \to \infty$, the two exponential terms tend to $0$, but the other part is periodic and not constant. Thus, no solution has a limit when $x \to \infty$. \\
     All the solutions are bounded on $(0, \infty)$. However, when $x \to -\infty$, the exponential terms are not bounded, unless $C_1 = C_2 = 0$. Therefore, the only solution that is bounded on $\R$ is $y(x) = -\frac{3}{20}\cos(2x) - \frac{1}{20}\sin(2x)$.
 \end{exercise}
+
+\begin{exercise}[Mock Exam 2026, Question 1]
+    The solution of the differential equation $y'(x) = -7x^2 (y(x))^4$ with the initial condition $y(0) = 1$ satisfies:
+    \begin{citemize}
+        \item $y(1) = \frac{1}{4}$
+        \item $y(1) = \frac{1}{8}$
+        \item $y(1) = \frac{1}{2}$
+        \item $y(1) = 1$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the third one. This is an equation with separable variables. For $y \neq 0$, we have:
+    \[
+        \int \frac{1}{y^4} \, dy = -\int 7x^2 \, dx \Implies -\frac{1}{3y^3} = -\frac{7}{3}x^3 + C_1 \Implies \frac{1}{y^3} = 7x^3 + C
+    \]
+    With $y(0) = 1$, we have $C = 1$. Thus, $y(x) = \frac{1}{\sqrt[3]{7x^3 + 1}}$ and $y(1) = \frac{1}{\sqrt[3]{8}} = \frac{1}{2}$.
+\end{exercise}
+
+\begin{exercise}[Mock Exam 2026, Question 2]
+    The solution of the differential equation $y'(x) + \sin(x)y(x) = \cos(x)e^{\cos x}$ with the initial condition $y(0) = e$ satisfies:
+    \begin{citemize}
+        \item $y\left(\frac{\pi}{2}\right) = 2$
+        \item $y\left(\frac{\pi}{2}\right) = 0$
+        \item $y\left(\frac{\pi}{2}\right) = 1 + e$
+        \item $y\left(\frac{\pi}{2}\right) = e$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the first one. This is a linear differential equation of order $1$ with $p(x) = \sin x$ and $f(x) = \cos(x)e^{\cos x}$. We have $P(x) = -\cos x$, and:
+    \[
+        C(x) = \int f(x)e^{P(x)} \, dx = \int \cos(x)e^{\cos x}e^{-\cos x} \, dx = \int \cos x \, dx = \sin x
+    \]
+    Therefore, the general solution is:
+    \[
+        y(x) = Ce^{-P(x)} + C(x)e^{-P(x)} = (C + \sin x)e^{\cos x}
+    \]
+    With $y(0) = Ce = e$, we have $C = 1$. Thus, $y\left(\frac{\pi}{2}\right) = (1 + 1)e^0 = 2$.
+\end{exercise}
+
+\begin{exercise}[Mock Exam 2026, Question 3]
+    Let $y(x)$ be the solution of the differential equation $y''(x) - y'(x) - 6y(x) = \sin x - 7\cos x$ on $\R$ with the initial conditions $y(0) = 2$ and $y'(0) = -2$. Then:
+    \begin{citemize}
+        \item $\lim_{x \to \infty} |y(x)| = \infty$
+        \item $y(x) > 0$ for all $x > 0$
+        \item $y(x) > 0$ for all $x < 0$
+        \item $\lim_{x \to \infty} y(x) = 0$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the third one. The characteristic equation is $\lambda^2 - \lambda - 6 = (\lambda - 3)(\lambda + 2) = 0$. Since $i$ is not a root, we look for a particular solution of the form $y(x) = A\sin x + B\cos x$. By replacing it in the equation, we have:
+    \[
+        (-7A + B)\sin x + (-A - 7B)\cos x = \sin x - 7\cos x
+    \]
+    Thus, $A = 0$ and $B = 1$. The general solution is $y(x) = C_1 e^{3x} + C_2 e^{-2x} + \cos x$. With the initial conditions, we have:
+    \[
+        \begin{cases}
+            y(0) = C_1 + C_2 + 1 = 2 \\
+            y'(0) = 3C_1 - 2C_2 = -2
+        \end{cases} \Implies \begin{cases}
+            C_1 = 0 \\
+            C_2 = 1
+        \end{cases}
+    \]
+    Therefore, $y(x) = e^{-2x} + \cos x$. For $x < 0$, we have $e^{-2x} > 1$ and $\cos x \geq -1$, thus $y(x) > 0$. The other propositions are false, since $y(x)$ behaves like $\cos x$ when $x \to \infty$. In particular, $y(\pi) = e^{-2\pi} - 1 < 0$.
+\end{exercise}
