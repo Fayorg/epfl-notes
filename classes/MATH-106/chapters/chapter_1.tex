@@ -789,3 +789,217 @@ There is no general formula to find the solutions of the equation when the coeff
     \]
     which leads to the same general solution.
 \end{eg}
+
+\subsection{The Wronskian and the General Solution}
+\begin{definition}[Wronskian]
+    Let $v_1, v_2: I \to \R$ be two differentiable functions on $I \subset \R$. The Wronskian of $v_1$ and $v_2$ is the function $W[v_1, v_2]: I \to \R$ defined by:
+    \[
+        W[v_1, v_2](x) = \det \begin{bmatrix}
+            v_1(x) & v_2(x) \\
+            v_1'(x) & v_2'(x)
+        \end{bmatrix} = v_1(x) v_2'(x) - v_2(x) v_1'(x)
+    \]
+\end{definition}
+
+\begin{eg}
+    Let's come back to the equation $y'' - 6y' + 9y = 0$, whose general solution on $\R$ is $y(x) = C_1 e^{3x} + C_2 x e^{3x}$. The Wronskian of the two solutions $e^{3x}$ and $xe^{3x}$ is:
+    \[
+        W[e^{3x}, xe^{3x}] = \det \begin{bmatrix}
+            e^{3x} & xe^{3x} \\
+            3e^{3x} & e^{3x} + 3xe^{3x}
+        \end{bmatrix} = e^{6x} + 3xe^{6x} - 3xe^{6x} = e^{6x} \neq 0 \quad \forall x \in \R
+    \]
+    Similarly, for the solutions $u_1(x) = e^{3x}$ and $u_2(x) = xe^{3x} - 2e^{3x}$ of the same equation, we have:
+    \begin{align*}
+        W[u_1, u_2] &= \det \begin{bmatrix}
+            e^{3x} & xe^{3x} - 2e^{3x} \\
+            3e^{3x} & e^{3x} + 3xe^{3x} - 6e^{3x}
+        \end{bmatrix} \\
+        &= e^{6x}(1 + 3x - 6) - 3e^{6x}(x - 2) = e^{6x} \neq 0 \quad \forall x \in \R
+    \end{align*}
+\end{eg}
+
+\begin{theorem}
+    Let $v_1, v_2: I \to \R$ be two solutions of the equation $y'' + p(x)y' + q(x)y = 0$. Then $v_1$ and $v_2$ are linearly independent if and only if $W[v_1, v_2](x) \neq 0$ for all $x \in I$.
+\end{theorem}
+\begin{proof}
+    Let's prove both directions by contraposition. \\
+    ($\Leftarrow$) Let's suppose that $v_1$ and $v_2$ are linearly dependent. Without loss of generality, there exists $c \in \R$ such that $v_2(x) = cv_1(x)$ for all $x \in I$. We have:
+    \[
+        W[v_1, v_2](x) = \det \begin{bmatrix}
+            v_1(x) & cv_1(x) \\
+            v_1'(x) & cv_1'(x)
+        \end{bmatrix} = cv_1(x)v_1'(x) - cv_1(x)v_1'(x) = 0 \quad \forall x \in I
+    \]
+    ($\Rightarrow$) Let's suppose that there exists $x_0 \in I$ such that $W[v_1, v_2](x_0) = 0$. Then the columns of the matrix of the Wronskian at $x_0$ are linearly dependent. Thus, there exists a non-zero vector $(a, b) \in \R^2$ such that:
+    \[
+        \begin{bmatrix}
+            v_1(x_0) & v_2(x_0) \\
+            v_1'(x_0) & v_2'(x_0)
+        \end{bmatrix} \begin{bmatrix}
+            a \\
+            b
+        \end{bmatrix} = \begin{bmatrix}
+            0 \\
+            0
+        \end{bmatrix} \Implies \begin{cases}
+            av_1(x_0) + bv_2(x_0) = 0 \\
+            av_1'(x_0) + bv_2'(x_0) = 0
+        \end{cases}
+    \]
+    Let $v(x) = av_1(x) + bv_2(x)$. By the principle of superposition, $v$ is a solution of the homogeneous equation. Moreover, we have $v(x_0) = 0$ and $v'(x_0) = 0$. By the existence and uniqueness of the solution, the only solution that satisfies these initial conditions is $y(x) = 0$ for all $x \in I$. Therefore:
+    \[
+        av_1(x) + bv_2(x) = 0 \quad \forall x \in I
+    \]
+    Since $(a, b) \neq (0, 0)$, we have $v_1(x) = -\frac{b}{a} v_2(x)$ if $a \neq 0$, or $v_2(x) = -\frac{a}{b} v_1(x)$ if $b \neq 0$, for all $x \in I$. Hence, $v_1$ and $v_2$ are linearly dependent.
+\end{proof}
+Remark that the proof also shows that the Wronskian of two solutions is either zero everywhere on $I$, or never zero on $I$.
+
+\begin{eg}
+    Consider the equation $y'' + py' + qy = 0$ whose characteristic polynomial has the complex roots $\alpha \pm i\beta$ with $\beta \neq 0$. Let's compute the Wronskian of the solutions $v_1(x) = e^{\alpha x} \cos (\beta x)$ and $v_2(x) = e^{\alpha x} \sin (\beta x)$. We have:
+    \begin{align*}
+        W[v_1, v_2](x) &= \det \begin{bmatrix}
+            e^{\alpha x} \cos (\beta x) & e^{\alpha x} \sin (\beta x) \\
+            e^{\alpha x} (\alpha \cos (\beta x) - \beta \sin (\beta x)) & e^{\alpha x} (\alpha \sin (\beta x) + \beta \cos (\beta x))
+        \end{bmatrix} \\
+        &= e^{2\alpha x} \left(\beta \cos^2 (\beta x) + \beta \sin^2 (\beta x)\right) \\
+        &= \beta e^{2\alpha x} \neq 0 \quad \forall x \in \R
+    \end{align*}
+    where the two terms in $\alpha \cos (\beta x) \sin (\beta x)$ cancel each other. Therefore, $v_1$ and $v_2$ are linearly independent.
+\end{eg}
+
+\begin{theorem}
+    Let $v_1, v_2: I \to \R$ be two linearly independent solutions of the equation $y'' + p(x)y' + q(x)y = 0$. Then the general solution of this equation is given by:
+    \[
+        v(x) = C_1 v_1(x) + C_2 v_2(x) \quad C_1, C_2 \in \R, \ x \in I
+    \]
+\end{theorem}
+\begin{proof}
+    By the principle of superposition, $C_1 v_1 + C_2 v_2$ is a solution for all $C_1, C_2 \in \R$. Let's prove that every solution has this form. Let $u$ be an arbitrary solution, $x_0 \in I$, and let $u(x_0) = a_0$ and $u'(x_0) = b_0$. Since $v_1$ and $v_2$ are linearly independent, we have $W[v_1, v_2](x_0) \neq 0$. Therefore, the following system has a unique solution $(c_1, c_2) \in \R^2$:
+    \[
+        \begin{bmatrix}
+            v_1(x_0) & v_2(x_0) \\
+            v_1'(x_0) & v_2'(x_0)
+        \end{bmatrix} \begin{bmatrix}
+            c_1 \\
+            c_2
+        \end{bmatrix} = \begin{bmatrix}
+            a_0 \\
+            b_0
+        \end{bmatrix}
+    \]
+    Consider the function $v(x) = c_1 v_1(x) + c_2 v_2(x)$. It is a solution of the equation and it satisfies the same initial conditions as $u$ at $x_0$. By the uniqueness of the solution, we have $u(x) = v(x)$ for all $x \in I$.
+\end{proof}
+
+\subsection{Variation of Parameters for Second Order Equations}
+Let's now consider the complete equation:
+\[
+    y'' + p(x) y' + q(x) y = f(x)
+\]
+where $p, q, f: I \to \R$ are continuous. By the principle of superposition, if $v_0$ is a particular solution of the complete equation and $u$ is a solution of the associated homogeneous equation, then $v_0 + u$ is a solution of the complete equation. Thus, if $v_1$ and $v_2$ are two linearly independent solutions of the homogeneous equation, the general solution of the complete equation is given by:
+\[
+    v(x) = v_0(x) + C_1 v_1(x) + C_2 v_2(x) \quad C_1, C_2 \in \R, \ x \in I
+\]
+It remains to find a particular solution $v_0$.
+
+\begin{theorem}[Variation of Parameters]
+    Let $v_1, v_2: I \to \R$ be two linearly independent solutions of the homogeneous equation $y'' + p(x)y' + q(x)y = 0$. Then a particular solution of the equation $y'' + p(x)y' + q(x)y = f(x)$ is given by $v_0(x) = C_1(x) v_1(x) + C_2(x) v_2(x)$, where:
+    \[
+        C_1(x) = - \int \frac{f(x) v_2(x)}{W[v_1, v_2](x)} \, dx \quad \text{and} \quad C_2(x) = \int \frac{f(x) v_1(x)}{W[v_1, v_2](x)} \, dx
+    \]
+\end{theorem}
+\begin{proof}
+    We are looking for a particular solution of the form $v_0(x) = C_1(x) v_1(x) + C_2(x) v_2(x)$ with $C_1$ and $C_2$ of class $C^1$. We have:
+    \[
+        v_0' = \underbrace{C_1' v_1 + C_2' v_2}_{\text{suppose } = 0} + C_1 v_1' + C_2 v_2'
+    \]
+    By supposing that the first part is zero, which gives a first condition on $C_1'$ and $C_2'$, we get:
+    \[
+        v_0'' = C_1' v_1' + C_2' v_2' + C_1 v_1'' + C_2 v_2''
+    \]
+    Substituting $v_0$ into the equation $v_0'' + p v_0' + q v_0 = f$, we have:
+    \[
+        C_1' v_1' + C_2' v_2' + C_1 \underbrace{(v_1'' + p v_1' + q v_1)}_{= 0} + C_2 \underbrace{(v_2'' + p v_2' + q v_2)}_{= 0} = f
+    \]
+    since $v_1$ and $v_2$ are solutions of the homogeneous equation. Therefore, we have the following system:
+    \[
+        \begin{cases}
+            C_1' v_1 + C_2' v_2 = 0 \\
+            C_1' v_1' + C_2' v_2' = f
+        \end{cases} \Iff \begin{bmatrix}
+            v_1 & v_2 \\
+            v_1' & v_2'
+        \end{bmatrix} \begin{bmatrix}
+            C_1' \\
+            C_2'
+        \end{bmatrix} = \begin{bmatrix}
+            0 \\
+            f
+        \end{bmatrix}
+    \]
+    The determinant of this matrix is $W[v_1, v_2](x) \neq 0$ for all $x \in I$. Hence, the system has a unique solution for all $x \in I$, which is:
+    \[
+        \begin{bmatrix}
+            C_1' \\
+            C_2'
+        \end{bmatrix} = \frac{1}{W[v_1, v_2]} \begin{bmatrix}
+            v_2' & -v_2 \\
+            -v_1' & v_1
+        \end{bmatrix} \begin{bmatrix}
+            0 \\
+            f
+        \end{bmatrix} = \frac{1}{W[v_1, v_2]} \begin{bmatrix}
+            -v_2 f \\
+            v_1 f
+        \end{bmatrix}
+    \]
+    We get the result by integrating both components.
+\end{proof}
+Remark that we only need one primitive for $C_1(x)$ and for $C_2(x)$, so we can take them without a constant.
+
+\begin{eg}
+    Let's find the general solution on $(e, \infty)$ of the equation:
+    \[
+        y'' - \frac{1}{x (\ln x - 1)} y' + \frac{1}{x^2 (\ln x - 1)} y = \ln x - 1
+    \]
+    First, we need a non-zero solution of the associated homogeneous equation. Let's try $v_1(x) = x$. We have $v_1' = 1$ and $v_1'' = 0$, thus:
+    \[
+        0 - \frac{1}{x (\ln x - 1)} + \frac{x}{x^2 (\ln x - 1)} = 0 \quad \forall x \in (e, \infty)
+    \]
+    which shows that $v_1$ is a solution. Next, we find a second solution $v_2(x) = c(x) v_1(x)$ that is linearly independent of $v_1$. By substituting $u = \ln x - 1$, we have:
+    \[
+        P(x) = - \int \frac{1}{x (\ln x - 1)} \, dx = - \int \frac{1}{u} \, du = - \ln |\ln x - 1| = - \ln (\ln x - 1)
+    \]
+    since $\ln x > 1$ on $(e, \infty)$. Thus, integrating by parts:
+    \begin{align*}
+        c(x) &= \int \frac{e^{-P(x)}}{v_1^2(x)} \, dx = \int \frac{\ln x - 1}{x^2} \, dx = - \frac{\ln x - 1}{x} + \int \frac{1}{x} \cdot \frac{1}{x} \, dx \\
+        &= - \frac{\ln x - 1}{x} - \frac{1}{x} = - \frac{\ln x}{x}
+    \end{align*}
+    Therefore, we have $v_2(x) = c(x) v_1(x) = - \ln x$. We can verify that this is indeed a solution of the homogeneous equation. Since $v_2' = - \frac{1}{x}$ and $v_2'' = \frac{1}{x^2}$, we have:
+    \[
+        \frac{1}{x^2} + \frac{1}{x^2 (\ln x - 1)} - \frac{\ln x}{x^2 (\ln x - 1)} = \frac{\ln x - 1 + 1 - \ln x}{x^2 (\ln x - 1)} = 0
+    \]
+    Now, we find a particular solution of the complete equation using the variation of parameters. The Wronskian is:
+    \[
+        W[v_1, v_2](x) = \det \begin{bmatrix}
+            x & - \ln x \\
+            1 & - \frac{1}{x}
+        \end{bmatrix} = \ln x - 1 \neq 0 \quad \forall x \in (e, \infty)
+    \]
+    Thus, we have:
+    \[
+        C_1(x) = - \int \frac{(\ln x - 1)(- \ln x)}{\ln x - 1} \, dx = \int \ln x \, dx = x \ln x - x
+    \]
+    \[
+        C_2(x) = \int \frac{(\ln x - 1) x}{\ln x - 1} \, dx = \int x \, dx = \frac{1}{2} x^2
+    \]
+    which gives the particular solution:
+    \[
+        v_0(x) = C_1(x) v_1(x) + C_2(x) v_2(x) = x^2 (\ln x - 1) - \frac{1}{2} x^2 \ln x = \frac{1}{2} x^2 \ln x - x^2
+    \]
+    Therefore, the general solution of the complete equation is given by:
+    \[
+        y(x) = C_1 x + C_2 \ln x + \frac{1}{2} x^2 \ln x - x^2
+    \]
+    where $C_1$ and $C_2$ are arbitrary constants, for all $x \in (e, \infty)$.
+\end{eg}
