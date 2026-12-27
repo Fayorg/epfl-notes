@@ -1,0 +1,258 @@
+\chapter{Taylor's Formula and Extrema}
+
+\section{Taylor's Formula}
+\begin{theorem}[Taylor's Formula]
+    Let $f: E \to \R$ with $E \subset \Rn$ open be a function of class $C^{p+1}$ in a neighborhood of $\bar{a} \in E$. Then there exists $\delta > 0$ such that for all $\bar{x} \in B(\bar{a}, \delta) \cap E$, there exists $0 < \theta < 1$ such that:
+    \[
+        f(\bar{x}) = F(0) + F'(0) + \frac{1}{2}F''(0) + \cdots + \frac{1}{p!}F^{(p)}(0) + \frac{1}{(p+1)!}F^{(p+1)}(\theta)
+    \]
+    where $F(t) = f(\bar{a} + t(\bar{x} - \bar{a}))$ is defined on an open interval containing $[0,1]$.
+\end{theorem}
+\begin{proof}
+    We reduce the problem to a function of one variable. The function $F$ describes the values of $f$ along the segment from $\bar{a}$ to $\bar{x}$, with $F(0) = f(\bar{a})$ and $F(1) = f(\bar{x})$. By Taylor's formula for functions of one variable, there exists $\theta$ between $0$ and $t$ such that:
+    \[
+        F(t) = F(0) + F'(0)t + \frac{1}{2}F''(0)t^2 + \cdots + \frac{1}{p!}F^{(p)}(0)t^p + \frac{1}{(p+1)!}F^{(p+1)}(\theta)t^{p+1}
+    \]
+    By taking $t = 1$, we find the formula of the theorem.
+\end{proof}
+Remark that the first derivative is a directional derivative:
+\[
+    F'(0) = \lim_{t \to 0} \frac{f(\bar{a} + t(\bar{x} - \bar{a})) - f(\bar{a})}{t} = Df(\bar{a}, \bar{x} - \bar{a}) = \langle \nabla f(\bar{a}), \bar{x} - \bar{a} \rangle
+\]
+
+\begin{definition}[Taylor Polynomial]
+    The Taylor polynomial of order $p$ of $f$ around $\bar{a}$ is:
+    \[
+        P_p f_{\bar{a}}(\bar{x}) = F(0) + F'(0) + \frac{1}{2}F''(0) + \cdots + \frac{1}{p!}F^{(p)}(0) \quad \text{with} \quad F(t) = f(\bar{a} + t(\bar{x} - \bar{a}))
+    \]
+\end{definition}
+If $f$ is of class $C^p$ in a neighborhood of $\bar{a}$, the difference between $f$ and its Taylor polynomial is small compared to $\|\bar{x} - \bar{a}\|^p$:
+\[
+    f(\bar{x}) = P_p f_{\bar{a}}(\bar{x}) + \|\bar{x} - \bar{a}\|^p \epsilon(\bar{x}) \quad \text{with} \quad \lim_{\bar{x} \to \bar{a}} \epsilon(\bar{x}) = 0
+\]
+
+\subsection{Functions of Two Variables}
+Let $\bar{a} = (a,b)$ and $\bar{x} = (x,y)$. The following theorem gives the derivatives of $F$ in terms of the partial derivatives of $f$.
+
+% TODO: proof completed from an outline for p >= 3, check - w9c1, slide 222
+\begin{theorem}
+    Let $f$ be a function of class $C^p$ in a neighborhood of $(a,b) \in \R^2$, and let $F(t) = f(a + t(x-a), b + t(y-b))$. Then:
+    \begin{align*}
+        F'(0) &= \frac{\partial f}{\partial x}(a,b)(x-a) + \frac{\partial f}{\partial y}(a,b)(y-b) \\
+        F''(0) &= \frac{\partial^2 f}{\partial x^2}(a,b)(x-a)^2 + 2\frac{\partial^2 f}{\partial x \partial y}(a,b)(x-a)(y-b) + \frac{\partial^2 f}{\partial y^2}(a,b)(y-b)^2 \\
+        F^{(p)}(0) &= \sum_{k=0}^p \binom{p}{k} \frac{\partial^p f}{\partial x^k \partial y^{p-k}}(a,b)(x-a)^k(y-b)^{p-k}
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    We have $F = f \circ \bar{g}$ with $g_1(t) = a + t(x-a)$ and $g_2(t) = b + t(y-b)$. Thus, $g_1'(t) = x - a$, $g_2'(t) = y - b$, and $g_1''(t) = g_2''(t) = 0$. By the Chain Rule, we have:
+    \[
+        F'(t) = J_f(\bar{g}(t)) \cdot J_{\bar{g}}(t) = \begin{bmatrix}
+            \frac{\partial f}{\partial x} & \frac{\partial f}{\partial y}
+        \end{bmatrix} \cdot \begin{bmatrix}
+            g_1'(t) \\
+            g_2'(t)
+        \end{bmatrix} = \frac{\partial f}{\partial x}(\bar{g}(t))(x-a) + \frac{\partial f}{\partial y}(\bar{g}(t))(y-b)
+    \]
+    At $t = 0$, we have $\bar{g}(0) = (a,b)$, which gives the first formula. For the second derivative, we apply the same result to the functions $\frac{\partial f}{\partial x}$ and $\frac{\partial f}{\partial y}$:
+    \begin{align*}
+        F''(t) &= \left( \frac{\partial^2 f}{\partial x^2}(x-a) + \frac{\partial^2 f}{\partial y \partial x}(y-b) \right)(x-a) + \left( \frac{\partial^2 f}{\partial x \partial y}(x-a) + \frac{\partial^2 f}{\partial y^2}(y-b) \right)(y-b) \\
+        &= \frac{\partial^2 f}{\partial x^2}(x-a)^2 + 2\frac{\partial^2 f}{\partial x \partial y}(x-a)(y-b) + \frac{\partial^2 f}{\partial y^2}(y-b)^2
+    \end{align*}
+    where the partial derivatives are taken at $\bar{g}(t)$, and where we used Schwarz's Theorem. More generally, computing the derivative of $F$ is the same as applying $(x-a)\frac{\partial}{\partial x} + (y-b)\frac{\partial}{\partial y}$ to $f$. Since the order of the partial derivatives does not matter by Schwarz's Theorem, applying it $p$ times gives the coefficients of the binomial formula.
+\end{proof}
+For example, the third derivative is:
+\[
+    F^{(3)}(0) = \frac{\partial^3 f}{\partial x^3}(x-a)^3 + 3\frac{\partial^3 f}{\partial x^2 \partial y}(x-a)^2(y-b) + 3\frac{\partial^3 f}{\partial x \partial y^2}(x-a)(y-b)^2 + \frac{\partial^3 f}{\partial y^3}(y-b)^3
+\]
+where the partial derivatives are taken at $(a,b)$. The Taylor polynomials of order $1$ and $2$ of $f$ around $(a,b)$ are:
+\begin{align*}
+    P_1 f_{(a,b)}(x,y) &= f(a,b) + \frac{\partial f}{\partial x}(a,b)(x-a) + \frac{\partial f}{\partial y}(a,b)(y-b) \\
+    P_2 f_{(a,b)}(x,y) &= P_1 f_{(a,b)}(x,y) + \frac{1}{2}\left( \frac{\partial^2 f}{\partial x^2}(x-a)^2 + 2\frac{\partial^2 f}{\partial x \partial y}(x-a)(y-b) + \frac{\partial^2 f}{\partial y^2}(y-b)^2 \right)
+\end{align*}
+where the second partial derivatives are also taken at $(a,b)$. Remark that $z = P_1 f_{(a,b)}(x,y)$ is the equation of the tangent plane to the graph of $f$ at $(a,b,f(a,b))$.
+
+\begin{eg}
+    Let $f(x,y) = y\cos x + x\sin y$. Let's find its Taylor polynomial of order $2$ around $(\pi, 0)$. We have $f(\pi,0) = 0$ and:
+    \begin{align*}
+        \frac{\partial f}{\partial x}(\pi,0) &= (-y\sin x + \sin y)\Big|_{(\pi,0)} = 0 & \frac{\partial f}{\partial y}(\pi,0) &= (\cos x + x\cos y)\Big|_{(\pi,0)} = \pi - 1 \\
+        \frac{\partial^2 f}{\partial x^2}(\pi,0) &= -y\cos x\Big|_{(\pi,0)} = 0 & \frac{\partial^2 f}{\partial y^2}(\pi,0) &= -x\sin y\Big|_{(\pi,0)} = 0 \\
+        \frac{\partial^2 f}{\partial x \partial y}(\pi,0) &= (-\sin x + \cos y)\Big|_{(\pi,0)} = 1
+    \end{align*}
+    Therefore, the Taylor polynomial is:
+    \[
+        P_2 f_{(\pi,0)}(x,y) = 0 + 0 \cdot (x - \pi) + (\pi - 1)y + \frac{1}{2} \cdot 2 \cdot 1 \cdot (x-\pi)y = (\pi - 1)y + (x - \pi)y
+    \]
+    We can also use the known expansions of functions of one variable. Let $s = x - \pi$, which is small when $x$ is close to $\pi$. We have:
+    \begin{align*}
+        f(x,y) &= y\cos(\pi + s) + (\pi + s)\sin y = -y\cos s + (\pi + s)\sin y \\
+        &= -y\left(1 - \frac{s^2}{2} + \cdots\right) + (\pi + s)\left(y - \frac{y^3}{6} + \cdots\right)
+    \end{align*}
+    By keeping only the terms of total degree at most $2$ in $s$ and $y$, we find the same polynomial:
+    \[
+        P_2 f_{(\pi,0)}(x,y) = -y + \pi y + sy = (\pi - 1)y + (x - \pi)y
+    \]
+\end{eg}
+
+\begin{eg}
+    Let $f(x,y) = \cos(e^{x+y} + x - y)$. Let's find its Taylor polynomial of order $2$ around $(0,0)$ with the known expansions. In what follows, the dots are terms of degree at least $3$. We have:
+    \[
+        e^{x+y} + x - y = 1 + (x+y) + \frac{1}{2}(x+y)^2 + \cdots + x - y = 1 + \underbrace{2x + \frac{1}{2}(x+y)^2 + \cdots}_{= u}
+    \]
+    When $(x,y)$ is close to $(0,0)$, $u$ is small. Thus, we have:
+    \begin{align*}
+        f(x,y) &= \cos(1 + u) = \cos 1 \cos u - \sin 1 \sin u = \cos 1 \left(1 - \frac{u^2}{2}\right) - u \sin 1 + \cdots \\
+        &= \cos 1 \left(1 - \frac{(2x)^2}{2}\right) - \sin 1 \left(2x + \frac{1}{2}(x+y)^2\right) + \cdots
+    \end{align*}
+    Therefore, by expanding $(x+y)^2$, we have:
+    \[
+        P_2 f_{(0,0)}(x,y) = \cos 1 - 2\sin 1 \cdot x - \left(2\cos 1 + \frac{1}{2}\sin 1\right)x^2 - \sin 1 \cdot xy - \frac{1}{2}\sin 1 \cdot y^2
+    \]
+\end{eg}
+Computing the partial derivatives always works, but it can be long. Using the known expansions is often faster. In both cases, the result is the same, since the Taylor polynomial is unique.
+
+\begin{eg}
+    Let $f(x,y) = e^{xy}$. Let's find its Taylor polynomial of order $2$ around $(-1,2)$. Let $x = -1 + t$ and $y = 2 + s$ with $t$ and $s$ small. We have:
+    \[
+        f(x,y) = e^{(-1+t)(2+s)} = e^{-2 - s + 2t + ts} = e^{-2} \cdot e^{-s + 2t + ts}
+    \]
+    Since $-s + 2t + ts$ is small, we can use the expansion of the exponential:
+    \begin{align*}
+        f(x,y) &= e^{-2}\left(1 + (-s + 2t + ts) + \frac{1}{2}(-s + 2t + ts)^2 + \cdots\right) \\
+        &= e^{-2}\left(1 - s + 2t + ts + \frac{1}{2}s^2 + 2t^2 - 2ts + \cdots\right)
+    \end{align*}
+    With $t = x + 1$ and $s = y - 2$, we find:
+    \[
+        P_2 f_{(-1,2)}(x,y) = e^{-2}\left(1 + 2(x+1) - (y-2) + 2(x+1)^2 - (x+1)(y-2) + \frac{1}{2}(y-2)^2\right)
+    \]
+\end{eg}
+
+\subsection{Functions of Three Variables}
+For a function $f$ of three variables around $(a,b,c)$, we use the Chain Rule in the same way. For example, we have $F'(0) = \langle \nabla f(a,b,c), (x-a, y-b, z-c) \rangle$. The Taylor polynomial of order $2$ is:
+\begin{align*}
+    &P_2 f_{(a,b,c)}(x,y,z) = f(a,b,c) + \langle \nabla f(a,b,c), (x-a, y-b, z-c) \rangle \\
+    &\quad + \frac{1}{2}\bigg( \frac{\partial^2 f}{\partial x^2}(x-a)^2 + \frac{\partial^2 f}{\partial y^2}(y-b)^2 + \frac{\partial^2 f}{\partial z^2}(z-c)^2 \\
+    &\quad + 2\frac{\partial^2 f}{\partial x \partial y}(x-a)(y-b) + 2\frac{\partial^2 f}{\partial y \partial z}(y-b)(z-c) + 2\frac{\partial^2 f}{\partial x \partial z}(x-a)(z-c) \bigg)
+\end{align*}
+where the second partial derivatives are taken at $(a,b,c)$.
+
+\begin{eg}
+    Let $f(x,y,z) = \frac{\cos(y + 2z)}{1 - x}$. Let's find its Taylor polynomial of order $2$ around $(0,0,0)$. The known expansions of order $2$ are:
+    \[
+        \frac{1}{1 - x} = 1 + x + x^2 + \cdots \quad \text{and} \quad \cos(y + 2z) = 1 - \frac{1}{2}(y + 2z)^2 + \cdots
+    \]
+    By multiplying them and keeping only the terms of degree at most $2$, we find:
+    \[
+        P_2 f_{(0,0,0)}(x,y,z) = 1 + x + x^2 - \frac{1}{2}(y + 2z)^2 = 1 + x + x^2 - \frac{1}{2}y^2 - 2yz - 2z^2
+    \]
+    We can verify some of the coefficients with the partial derivatives. We have:
+    \[
+        \frac{\partial f}{\partial x}(0,0,0) = \frac{\cos(y + 2z)}{(1 - x)^2}\bigg|_{(0,0,0)} = 1 \quad \text{and} \quad \frac{\partial f}{\partial y}(0,0,0) = \frac{-\sin(y + 2z)}{1 - x}\bigg|_{(0,0,0)} = 0
+    \]
+    These are the coefficients of $x$ and $y$ in the polynomial.
+\end{eg}
+
+\section{Laplacian and Harmonic Functions}
+\begin{definition}[Laplacian]
+    Let $f: E \to \R$ with $E \subset \Rn$ open be a function of class $C^2$. The Laplacian of $f$, denoted by $\Delta f$, is defined as:
+    \[
+        \Delta f = \frac{\partial^2 f}{\partial x_1^2} + \frac{\partial^2 f}{\partial x_2^2} + \cdots + \frac{\partial^2 f}{\partial x_n^2} = \sum_{i=1}^n \frac{\partial^2 f}{\partial x_i^2}
+    \]
+\end{definition}
+Remark that the Laplacian of $f$ is the sum of the diagonal entries of $\text{Hess}_f$.
+
+\begin{eg}
+    Let $f(x,y) = e^{x+y} + 2x^2 y$. We have:
+    \[
+        \frac{\partial f}{\partial x} = e^{x+y} + 4xy \quad \text{and} \quad \frac{\partial f}{\partial y} = e^{x+y} + 2x^2
+    \]
+    Thus, the second partial derivatives are:
+    \[
+        \frac{\partial^2 f}{\partial x^2} = e^{x+y} + 4y \quad \text{and} \quad \frac{\partial^2 f}{\partial y^2} = e^{x+y}
+    \]
+    Therefore, $\Delta f(x,y) = 2e^{x+y} + 4y$.
+\end{eg}
+
+\begin{definition}[Harmonic Function]
+    A function $f: E \to \R$ of class $C^2$ with $E \subset \R^2$ open is harmonic if $\Delta f = 0$ on $E$.
+\end{definition}
+
+\begin{eg}
+    Let $f(x,y) = x^2 - y^2$ and $g(x,y) = x^2 + y^2$ on $\R^2$. We have:
+    \[
+        \Delta f(x,y) = 2 - 2 = 0 \quad \text{and} \quad \Delta g(x,y) = 2 + 2 = 4 \neq 0
+    \]
+    Therefore, $f$ is harmonic, but $g$ is not. Graphically, $f$ is on the left and $g$ is on the right:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \begin{axis}[
+                axis lines=box,
+                axis on top,
+                z buffer=sort,
+                view={35}{30},
+                xlabel={$x$},
+                ylabel={$y$},
+                zlabel={$z$},
+                xmin=-2, xmax=2,
+                ymin=-2, ymax=2,
+                zmin=-4,  zmax=4,
+                xtick={-2,0,2},
+                ytick={-2,0,2},
+                ztick={-4,0,4},
+                enlargelimits=false,
+            ]
+                \addplot3[
+                    surf,
+                    domain=-2:2,
+                    y domain=-2:2,
+                    samples=25,
+                    samples y=25,
+                    shader=interp,
+                    colormap={onlyprimary}{
+                        color=(primary)
+                        color=(secondary)
+                    },
+                ]
+                ({x}, {y}, {x^2 - y^2});
+            \end{axis}
+        \end{tikzpicture}
+        \quad
+        \begin{tikzpicture}[scale=0.8]
+            \begin{axis}[
+                axis lines=box,
+                axis on top,
+                z buffer=sort,
+                view={35}{20},
+                xlabel={$x$},
+                ylabel={$y$},
+                zlabel={$z$},
+                xmin=-1, xmax=1,
+                ymin=-1, ymax=1,
+                zmin=0,  zmax=2,
+                xtick={-1,0,1},
+                ytick={-1,0,1},
+                ztick={0,1,2},
+                enlargelimits=false,
+            ]
+                \addplot3[
+                    surf,
+                    domain=-1:1,
+                    y domain=-1:1,
+                    samples=25,
+                    samples y=25,
+                    shader=interp,
+                    colormap={onlyprimary}{
+                        color=(primary)
+                        color=(secondary)
+                    },
+                ]
+                ({x}, {y}, {x^2 + y^2});
+            \end{axis}
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+In the previous example, $g$ reaches its minimum at $(0,0)$, which is not on the boundary of a disk centered at $(0,0)$. This is not possible for $f$:
+
+% TODO: proof not given - w9c1, slide 229
+\begin{theorem}
+    A harmonic function on a compact domain reaches its maximum and its minimum on the boundary of the domain.
+\end{theorem}

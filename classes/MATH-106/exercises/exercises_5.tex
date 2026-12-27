@@ -1,0 +1,47 @@
+\begin{exercise}[Week 9 Class]
+    Let $f(x,y) = \cos(e^{x+y} + x - y)$. Find its Taylor polynomial of order $2$ around $(0,0)$ with the partial derivatives.
+
+    % TODO: check answer, only the final result is given in the course
+    \Answer
+    Let $u(x,y) = e^{x+y} + x - y$, so that $f = \cos u$. We have $u(0,0) = 1$ and:
+    \[
+        \frac{\partial u}{\partial x}(0,0) = (e^{x+y} + 1)\Big|_{(0,0)} = 2 \quad \text{and} \quad \frac{\partial u}{\partial y}(0,0) = (e^{x+y} - 1)\Big|_{(0,0)} = 0
+    \]
+    Moreover, all the second partial derivatives of $u$ are $e^{x+y}$, thus their value at $(0,0)$ is $1$. For $f$, we have:
+    \[
+        \frac{\partial f}{\partial x}(0,0) = -\sin u \cdot \frac{\partial u}{\partial x}\bigg|_{(0,0)} = -2\sin 1 \quad \text{and} \quad \frac{\partial f}{\partial y}(0,0) = -\sin u \cdot \frac{\partial u}{\partial y}\bigg|_{(0,0)} = 0
+    \]
+    The second partial derivatives of $f$ at $(0,0)$ are:
+    \begin{align*}
+        \frac{\partial^2 f}{\partial x^2}(0,0) &= -\cos u \left(\frac{\partial u}{\partial x}\right)^2 - \sin u \frac{\partial^2 u}{\partial x^2}\bigg|_{(0,0)} = -4\cos 1 - \sin 1 \\
+        \frac{\partial^2 f}{\partial x \partial y}(0,0) &= -\cos u \frac{\partial u}{\partial x}\frac{\partial u}{\partial y} - \sin u \frac{\partial^2 u}{\partial x \partial y}\bigg|_{(0,0)} = -\sin 1 \\
+        \frac{\partial^2 f}{\partial y^2}(0,0) &= -\cos u \left(\frac{\partial u}{\partial y}\right)^2 - \sin u \frac{\partial^2 u}{\partial y^2}\bigg|_{(0,0)} = -\sin 1
+    \end{align*}
+    Therefore, we have:
+    \begin{align*}
+        P_2 f_{(0,0)}(x,y) &= \cos 1 - 2\sin 1 \cdot x + \frac{1}{2}\left( (-4\cos 1 - \sin 1)x^2 - 2\sin 1 \cdot xy - \sin 1 \cdot y^2 \right) \\
+        &= \cos 1 - 2\sin 1 \cdot x - \left(2\cos 1 + \frac{1}{2}\sin 1\right)x^2 - \sin 1 \cdot xy - \frac{1}{2}\sin 1 \cdot y^2
+    \end{align*}
+\end{exercise}
+
+\begin{exercise}[Lecture 17 Quiz]
+    Let $f(x,y) = \sin(\ln(x+y))$. The coefficient of $(x-2)^2(y+1)$ in the Taylor polynomial of order $3$ of $f$ around $(2,-1)$ is:
+    \begin{citemize}
+        \item $\frac{1}{2}$
+        \item $-\frac{1}{2}$
+        \item $1$
+        \item $\frac{1}{6}$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the first one. Let $u = (x-2) + (y+1)$, which is small when $(x,y)$ is close to $(2,-1)$. We have $x + y = 1 + u$. With the expansions of $\ln(1+u)$ and of the sine, we have:
+    \begin{align*}
+        f(x,y) &= \sin(\ln(1 + u)) = \sin\left(u - \frac{1}{2}u^2 + \frac{1}{3}u^3 + \cdots\right) \\
+        &= \left(u - \frac{1}{2}u^2 + \frac{1}{3}u^3\right) - \frac{1}{6}u^3 + \cdots = u - \frac{1}{2}u^2 + \frac{1}{6}u^3 + \cdots
+    \end{align*}
+    The term $(x-2)^2(y+1)$ only appears in $u^3$, with the coefficient $3$:
+    \[
+        u^3 = (x-2)^3 + 3(x-2)^2(y+1) + 3(x-2)(y+1)^2 + (y+1)^3
+    \]
+    Therefore, the coefficient is $\frac{1}{6} \cdot 3 = \frac{1}{2}$.
+\end{exercise}

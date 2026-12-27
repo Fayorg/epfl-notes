@@ -1285,3 +1285,19 @@ We can combine this with the previous theorem to find the derivative of an integ
     \end{align*}
     We can verify this result directly. We have $F(t) = \left[ -\cos(t + x) \right]_{t^2 + 1}^{t^3 - 1} = -\cos(t^3 + t - 1) + \cos(t^2 + t + 1)$. By computing the derivative of this expression, we find the same result.
 \end{eg}
+
+\begin{eg}
+    Let's compute the integral $\int_0^1 \frac{x-1}{\ln x} \, dx$. The antiderivative of $\frac{x-1}{\ln x}$ cannot be written with elementary functions, but we can add a parameter. For $\alpha \geq 0$, let:
+    \[
+        I(\alpha) = \int_0^1 \frac{x^{\alpha} - 1}{\ln x} \, dx
+    \]
+    We are looking for $I(1)$. Note that for $\alpha > 0$, the function in the integral can be extended by continuity on $[0,1]$, since $\lim_{x \to 0^+} \frac{x^{\alpha} - 1}{\ln x} = 0$ and $\lim_{x \to 1^-} \frac{x^{\alpha} - 1}{\ln x} = \alpha$. Its partial derivative with respect to $\alpha$ is $x^{\alpha}$, which is continuous. Thus, for $\alpha > 0$, we have:
+    \[
+        I'(\alpha) = \int_0^1 \frac{\partial}{\partial \alpha}\left(\frac{x^{\alpha} - 1}{\ln x}\right) \, dx = \int_0^1 \frac{x^{\alpha} \ln x}{\ln x} \, dx = \int_0^1 x^{\alpha} \, dx = \left[ \frac{x^{\alpha + 1}}{\alpha + 1} \right]_0^1 = \frac{1}{\alpha + 1}
+    \]
+    Therefore, $I(\alpha) = \ln(\alpha + 1) + C$. To find the constant, we use $I(0) = \int_0^1 0 \, dx = 0$. Since $1 - x^{\alpha} \leq -\alpha \ln x$ for $x \in (0,1)$, we have $0 \leq I(\alpha) \leq \alpha$, thus $I$ is continuous at $0$ and:
+    \[
+        0 = I(0) = \ln 1 + C \Implies C = 0
+    \]
+    Hence, $\int_0^1 \frac{x-1}{\ln x} \, dx = I(1) = \ln 2$.
+\end{eg}
