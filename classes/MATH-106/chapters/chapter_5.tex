@@ -476,3 +476,226 @@ If $\det \text{Hess}_f(\bar{a}) = 0$, we cannot conclude with this theorem. For 
     \end{citemize}
 \end{theorem}
 If $\Delta_3 = 0$, we cannot conclude with this theorem.
+
+\section{Extrema on a Compact Set}
+Recall that a continuous function on a compact set $D \subset \Rn$ reaches its minimum and its maximum on $D$. To find them, we proceed as follows:
+\begin{citemize}
+    \item We find the critical points of $f$ in the interior $\mathring{D}$.
+    \item We find the extrema of $f$ on the boundary $\partial D$.
+    \item We compare all the values of $f$ at these points.
+\end{citemize}
+
+\begin{eg}
+    Let's find the minimum and the maximum of $f(x,y) = -6x^2 + 2x^2 y - 3y^2 + 2y + 1$ on the square $E = \{(x,y) \in \R^2 : -2 \leq x, y \leq 2\}$. \\
+    Interior: Since $f$ is of class $C^{\infty}$, the critical points are the stationary points. We have:
+    \[
+        \begin{cases}
+            \frac{\partial f}{\partial x} = -12x + 4xy = -4x(3 - y) = 0 \\
+            \frac{\partial f}{\partial y} = 2x^2 - 6y + 2 = 0
+        \end{cases}
+    \]
+    From the first equation, $x = 0$ or $y = 3$. The case $y = 3$ is not possible, since we need $-2 < y < 2$. With $x = 0$, the second equation gives $y = \frac{1}{3}$. Thus, the only critical point in $\mathring{E}$ is $\left(0, \frac{1}{3}\right)$. The Hessian matrix of $f$ at this point is:
+    \[
+        \text{Hess}_f\left(0, \frac{1}{3}\right) = \begin{bmatrix}
+            -12 + 4y & 4x \\
+            4x & -6
+        \end{bmatrix}_{\left(0, \frac{1}{3}\right)} = \begin{bmatrix}
+            -\frac{32}{3} & 0 \\[0.1cm]
+            0 & -6
+        \end{bmatrix}
+    \]
+    Its two eigenvalues are negative, thus $f$ has a local maximum at $\left(0, \frac{1}{3}\right)$. \\
+    Boundary: Let's study $f$ on each side of the square.
+    \begin{citemize}
+        \item For $x = \pm 2$, let $g(y) = f(\pm 2, y) = -24 + 8y - 3y^2 + 2y + 1 = -3y^2 + 10y - 23$. We have $g'(y) = -6y + 10 = 0$ if and only if $y = \frac{5}{3}$. This gives the points $\left(\pm 2, \frac{5}{3}\right)$.
+        \item For $y = 2$, let $h_1(x) = f(x,2) = -2x^2 - 7$. We have $h_1'(x) = -4x = 0$ if and only if $x = 0$. This gives the point $(0,2)$.
+        \item For $y = -2$, let $h_2(x) = f(x,-2) = -10x^2 - 15$. We have $h_2'(x) = -20x = 0$ if and only if $x = 0$. This gives the point $(0,-2)$.
+        \item We must also consider the four corners $(\pm 2, 2)$ and $(\pm 2, -2)$.
+    \end{citemize}
+    Comparison: The values of $f$ at all these points are:
+    \begin{align*}
+        f\left(0, \frac{1}{3}\right) &= \frac{4}{3} & f\left(\pm 2, \frac{5}{3}\right) &= -\frac{44}{3} & f(0,2) &= -7 \\
+        f(0,-2) &= -15 & f(\pm 2, 2) &= -15 & f(\pm 2, -2) &= -55
+    \end{align*}
+    Therefore, the maximum of $f$ on $E$ is $\frac{4}{3}$, reached at $\left(0, \frac{1}{3}\right)$, and its minimum is $-55$, reached at $(2,-2)$ and $(-2,-2)$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \begin{axis}[
+                axis lines=box,
+                view={35}{35},
+                xlabel={$x$},
+                ylabel={$y$},
+                zlabel={$z$},
+                xmin=-2, xmax=2,
+                ymin=-2, ymax=2,
+                zmin=-75,  zmax=5,
+                xtick={-2,0,2},
+                ytick={-2,0,2},
+                ztick={-60,-30,0},
+                enlargelimits=false,
+                clip=false,
+            ]
+                \addplot3[
+                    surf,
+                    z buffer=sort,
+                    domain=-2:2,
+                    y domain=-2:2,
+                    samples=25,
+                    samples y=25,
+                    shader=interp,
+                    colormap={onlyprimary}{
+                        color=(primary)
+                        color=(secondary)
+                    },
+                ]
+                ({x}, {y}, {-6*x^2 + 2*x^2*y - 3*y^2 + 2*y + 1});
+                \addplot3[only marks, mark=*, mark size=1.5pt] coordinates {(0,0.333,1.333) (2,-2,-55) (-2,-2,-55)};
+                \node[above] at (axis cs:0,0.333,1.333) {max};
+                \node[below] at (axis cs:2,-2,-56) {min};
+                \node[below right] at (axis cs:-2,-2,-56) {min};
+            \end{axis}
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{eg}
+    Let's show that a function of class $C^{\infty}$ can have only one critical point, which is a local minimum, without having its global minimum at this point. Let $f(x,y) = x^2 + y^2(1-x)^3$ on the rectangle $D = \{(x,y) \in \R^2 : -4 \leq x \leq 4, -1 \leq y \leq 1\}$. We have:
+    \[
+        \frac{\partial f}{\partial x} = 2x - 3(1-x)^2 y^2 \quad \text{and} \quad \frac{\partial f}{\partial y} = 2y(1-x)^3
+    \]
+    If $\frac{\partial f}{\partial y} = 0$, then $x = 1$ or $y = 0$. For $x = 1$, we have $\frac{\partial f}{\partial x} = 2 \neq 0$. For $y = 0$, we have $\frac{\partial f}{\partial x} = 2x = 0$ if and only if $x = 0$. Thus, the only stationary point is $(0,0)$. The second partial derivatives are:
+    \[
+        \frac{\partial^2 f}{\partial x^2} = 2 + 6(1-x)y^2, \quad \frac{\partial^2 f}{\partial y^2} = 2(1-x)^3 \quad \text{and} \quad \frac{\partial^2 f}{\partial x \partial y} = -6(1-x)^2 y
+    \]
+    At $(0,0)$, we have:
+    \[
+        \text{Hess}_f(0,0) = \begin{bmatrix}
+            2 & 0 \\
+            0 & 2
+        \end{bmatrix}
+    \]
+    Therefore, $f$ has a local minimum at $(0,0)$, with $f(0,0) = 0$. However, $f(4, \pm 1) = 16 - 27 = -11 < 0$. The minimum of $f$ on $D$ is $-11$, and it is reached on the boundary of $D$.
+\end{eg}
+
+\section{Implicit Function Theorem}
+\begin{definition}[Implicit Function]
+    An implicit function is a function $f(\bar{x})$ that is defined by an equation.
+\end{definition}
+Given an equation $F(x,y) = 0$, we would like to know if it defines a function $y = f(x)$.
+
+\begin{eg}
+    Let $F(x,y) = x + 3y = 0$. We can write $y = -\frac{1}{3}x$ for all $x \in \R$, and also $x = -3y$ for all $y \in \R$. \\
+    Let $F(x,y) = x^2 + y^2 - 1 = 0$, and let $(a,b)$ be a point of this circle. We have:
+    \begin{citemize}
+        \item If $b > 0$, then $y = \sqrt{1 - x^2}$ in a neighborhood of $(a,b)$.
+        \item If $b < 0$, then $y = -\sqrt{1 - x^2}$ in a neighborhood of $(a,b)$.
+        \item If $b = 0$, then $a = \pm 1$. In every neighborhood of $(\pm 1, 0)$, there are two solutions $y$ for each $x$ with $|x| < 1$. Thus, the equation does not define a function $y = f(x)$ in a neighborhood of these points.
+    \end{citemize}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.3]
+            \draw[->] (-1.7, 0) -- (1.8, 0) node[right] {$x$};
+            \draw[->] (0, -1.4) -- (0, 1.5) node[above] {$y$};
+            \draw[thick, primary] (1,0) arc (0:180:1);
+            \draw[thick, secondary] (-1,0) arc (180:360:1);
+            \node[primary] at (1.5, 1) {$y = \sqrt{1 - x^2}$};
+            \node[secondary] at (1.6, -1) {$y = -\sqrt{1 - x^2}$};
+            \filldraw (1,0) circle (1.2pt) node[below right] {$(1,0)$};
+            \filldraw (-1,0) circle (1.2pt) node[below left] {$(-1,0)$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+The solutions of $F(x,y) = 0$ are the level curve of $F$ at level $0$, which is the intersection of the surface $z = F(x,y)$ with the plane $z = 0$. Similarly, the solutions of $F(x,y,z) = 0$ are a level surface. This curve is not always the graph of a function, and even when it is, we cannot always solve the equation explicitly.
+
+\begin{eg}
+    On a map, the contour lines are the sets of points with the same altitude. In other words, they are the level curves of the function $z = f(x,y)$ that gives the altitude at the point $(x,y)$. Graphically, with the mountain on top and its map below, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.1]
+            % Mountain
+            \draw[->] (-3, 0) -- (3.2, 0) node[right] {$x$};
+            \draw[->] (-3, 0) -- (-3, 2.4) node[above] {$z$};
+            \draw[thick, primary, domain=-3:3, samples=60] plot (\x, {2*exp(-\x*\x/2)});
+            \draw[secondary] (-1.665, 0.5) -- (1.665, 0.5) node[right] {$340$ m};
+            \draw[secondary] (-1.177, 1) -- (1.177, 1) node[right] {$360$ m};
+            \draw[secondary] (-0.758, 1.5) -- (0.758, 1.5) node[right] {$380$ m};
+            % Projection
+            \draw[dashed] (-1.665, 0.5) -- (-1.665, -1.5) (1.665, 0.5) -- (1.665, -1.5);
+            \draw[dashed] (-1.177, 1) -- (-1.177, -1.5) (1.177, 1) -- (1.177, -1.5);
+            \draw[dashed] (-0.758, 1.5) -- (-0.758, -1.5) (0.758, 1.5) -- (0.758, -1.5);
+            % Map
+            \draw[thick, secondary] (0, -1.5) ellipse (1.665 and 1);
+            \draw[thick, secondary] (0, -1.5) ellipse (1.177 and 0.7);
+            \draw[thick, secondary] (0, -1.5) ellipse (0.758 and 0.45);
+            \filldraw[primary] (0, -1.5) circle (1.5pt);
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+% TODO: only the formula for the partial derivatives is explained, proof of the existence of f not given - w10c2, slide 255
+\begin{theorem}[Implicit Function Theorem]
+    Let $F: E \to \R$ with $E \subset \Rn$ be a function of class $C^1$ in a neighborhood of $\bar{a} = (a_1, \ldots, a_n) \in E$ such that:
+    \[
+        F(\bar{a}) = 0 \quad \text{and} \quad \frac{\partial F}{\partial x_n}(\bar{a}) \neq 0
+    \]
+    Then there exist a neighborhood $B$ of $(a_1, \ldots, a_{n-1})$ in $\R^{n-1}$ and a function $f: B \to \R$ of class $C^1$ such that:
+    \begin{citemize}
+        \item $f(a_1, \ldots, a_{n-1}) = a_n$
+        \item $F(x_1, \ldots, x_{n-1}, f(x_1, \ldots, x_{n-1})) = 0$ for all $(x_1, \ldots, x_{n-1}) \in B$.
+        \item For all $(x_1, \ldots, x_{n-1}) \in B$ and all $p \in \{1, \ldots, n-1\}$, we have:
+        \[
+            \frac{\partial f}{\partial x_p}(x_1, \ldots, x_{n-1}) = -\frac{\frac{\partial F}{\partial x_p}(x_1, \ldots, x_{n-1}, f(x_1, \ldots, x_{n-1}))}{\frac{\partial F}{\partial x_n}(x_1, \ldots, x_{n-1}, f(x_1, \ldots, x_{n-1}))}
+        \]
+    \end{citemize}
+\end{theorem}
+For $n = 2$, if $F(a,b) = 0$ and $\frac{\partial F}{\partial y}(a,b) \neq 0$, then the equation $F(x,y) = 0$ defines a function $y = f(x)$ in a neighborhood of $(a,b)$, with $f(a) = b$ and:
+\[
+    f'(x) = -\frac{\frac{\partial F}{\partial x}(x, f(x))}{\frac{\partial F}{\partial y}(x, f(x))}
+\]
+Let's see where this formula comes from. Since $F(x, f(x)) = 0$ for all $x$ in a neighborhood of $a$, the derivative of $x \mapsto F(x, f(x))$ is $0$. By the Chain Rule, we have:
+\[
+    \begin{bmatrix}
+        \frac{\partial F}{\partial x} & \frac{\partial F}{\partial y}
+    \end{bmatrix} \cdot \begin{bmatrix}
+        1 \\
+        f'(x)
+    \end{bmatrix} = \frac{\partial F}{\partial x}(x, f(x)) + \frac{\partial F}{\partial y}(x, f(x)) \cdot f'(x) = 0
+\]
+Since $\frac{\partial F}{\partial y} \neq 0$ in a neighborhood of $(a,b)$, we can isolate $f'(x)$.
+
+\begin{eg}
+    Consider the level curve $F(x,y) = 0$ below. At $(a_1, b_1)$, the gradient of $F$ is not horizontal, thus $\frac{\partial F}{\partial y}(a_1,b_1) \neq 0$, and the curve is the graph of a function $y = f(x)$ in a neighborhood of this point. At $(a_2, b_2)$, the gradient is horizontal, thus $\frac{\partial F}{\partial y}(a_2, b_2) = 0$. The condition of the theorem is not satisfied, and the curve is not the graph of a function $y = f(x)$ in a neighborhood of this point. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            \draw[->] (-0.5, 0) -- (7, 0) node[right] {$x$};
+            \draw[->] (0, -0.5) -- (0, 3.6) node[above] {$y$};
+            \draw[thick, primary] (3.4, 1.7) ellipse (2 and 1.1);
+            \node[primary] at (5.7, 0.7) {$F(x,y) = 0$};
+            \draw[thick, ->, secondary] (2.4, 2.653) -- (2, 3.4) node[right=2pt] {$\nabla F(a_1,b_1)$};
+            \filldraw[secondary] (2.4, 2.653) circle (1.5pt) node[below=3pt] {$(a_1,b_1)$};
+            \draw[thick, ->, secondary] (5.4, 1.7) -- (6.3, 1.7) node[right] {$\nabla F(a_2,b_2)$};
+            \filldraw[secondary] (5.4, 1.7) circle (1.5pt) node[left=2pt] {$(a_2,b_2)$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{eg}
+    Let $F(x,y) = 1 - ye^x + xe^y$. Let's show that $F(x,y) = 0$ defines a function $y = f(x)$ in a neighborhood of $(0,1)$, and let's find $f'(0)$. We have $F(0,1) = 1 - 1 + 0 = 0$. Moreover:
+    \[
+        \frac{\partial F}{\partial y}(0,1) = (-e^x + xe^y)\Big|_{(0,1)} = -1 \neq 0
+    \]
+    Therefore, by the Implicit Function Theorem, there exists a function $f$ of class $C^1$ in a neighborhood of $0$ such that $f(0) = 1$ and $F(x, f(x)) = 0$. Its derivative at $0$ is:
+    \[
+        f'(0) = -\frac{\frac{\partial F}{\partial x}(0,1)}{\frac{\partial F}{\partial y}(0,1)} = -\frac{(-ye^x + e^y)\Big|_{(0,1)}}{-1} = -\frac{-1 + e}{-1} = e - 1
+    \]
+    The tangent to the curve at $(0,1)$ is $y = 1 + (e-1)x$. Note that we found this tangent without knowing an explicit formula for $f$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.5]
+            \draw[->] (-1.4, 0) -- (1.2, 0) node[right] {$x$};
+            \draw[->] (0, -0.3) -- (0, 2.4) node[above] {$y$};
+            \draw[thick, primary] plot[smooth] coordinates {(-1.289,-0.2) (-1.14,-0.1) (-1,0) (-0.867,0.1) (-0.741,0.2) (-0.621,0.3) (-0.509,0.4) (-0.404,0.5) (-0.306,0.6) (-0.217,0.7) (-0.135,0.8) (-0.063,0.9) (0,1) (0.053,1.1) (0.097,1.2) (0.132,1.3) (0.158,1.4) (0.176,1.5) (0.188,1.6) (0.195,1.7) (0.197,1.8) (0.196,1.9) (0.193,2) (0.188,2.1) (0.181,2.2)};
+            \node[primary] at (-1.1, 0.7) {$F(x,y) = 0$};
+            \draw[secondary] (-0.65, -0.117) -- (0.75, 2.289) node[right] {$y = 1 + (e-1)x$};
+            \filldraw[secondary] (0, 1) circle (1pt) node[right=2pt] {$(0,1)$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}

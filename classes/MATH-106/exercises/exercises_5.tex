@@ -66,3 +66,29 @@
     \]
     The term $\left(x - \frac{\pi}{2}\right)^2 y^2$ only appears in $s^4$, with the coefficient $\binom{4}{2} = 6$. Therefore, its coefficient in the Taylor polynomial is $6 \cdot \frac{5}{24} = \frac{5}{4}$.
 \end{exercise}
+
+\begin{exercise}[Lecture 20 Quiz]
+    The equation $F(x,y) = \sin(x+y)\cos(x-y) - \frac{1}{2} = 0$ defines in a neighborhood of $\left(\frac{\pi}{2}, \frac{\pi}{4}\right)$:
+    \begin{citemize}
+        \item a function $y = g(x)$ of class $C^1$, whose tangent at $x = \frac{\pi}{2}$ is $y = -x + \frac{3\pi}{4}$
+        \item a function $y = g(x)$ of class $C^1$, whose tangent at $x = \frac{\pi}{2}$ is $y = x - \frac{\pi}{4}$
+        \item a function $x = h(y)$ of class $C^1$, whose tangent at $y = \frac{\pi}{4}$ is $x = \frac{\pi}{2}$
+        \item a function $x = h(y)$ of class $C^1$, whose tangent at $y = \frac{\pi}{4}$ is $x = \frac{\pi}{4} + y$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the third one. Let's first verify that the point is on the curve:
+    \[
+        F\left(\frac{\pi}{2}, \frac{\pi}{4}\right) = \sin\left(\frac{3\pi}{4}\right)\cos\left(\frac{\pi}{4}\right) - \frac{1}{2} = \frac{\sqrt{2}}{2} \cdot \frac{\sqrt{2}}{2} - \frac{1}{2} = 0
+    \]
+    The partial derivatives of $F$ are:
+    \begin{align*}
+        \frac{\partial F}{\partial x} &= \cos(x+y)\cos(x-y) - \sin(x+y)\sin(x-y) = \cos((x+y) + (x-y)) = \cos(2x) \\
+        \frac{\partial F}{\partial y} &= \cos(x+y)\cos(x-y) + \sin(x+y)\sin(x-y) = \cos((x+y) - (x-y)) = \cos(2y)
+    \end{align*}
+    Thus, $\frac{\partial F}{\partial x}\left(\frac{\pi}{2}, \frac{\pi}{4}\right) = \cos \pi = -1 \neq 0$ and $\frac{\partial F}{\partial y}\left(\frac{\pi}{2}, \frac{\pi}{4}\right) = \cos\left(\frac{\pi}{2}\right) = 0$. By the Implicit Function Theorem, the equation defines a function $x = h(y)$ in a neighborhood of this point, with:
+    \[
+        h'\left(\frac{\pi}{4}\right) = -\frac{\frac{\partial F}{\partial y}\left(\frac{\pi}{2}, \frac{\pi}{4}\right)}{\frac{\partial F}{\partial x}\left(\frac{\pi}{2}, \frac{\pi}{4}\right)} = -\frac{0}{-1} = 0
+    \]
+    Therefore, the tangent is $x - \frac{\pi}{2} = 0 \cdot \left(y - \frac{\pi}{4}\right)$, which is $x = \frac{\pi}{2}$. Since the tangent to the curve is vertical at this point, there is no function $y = g(x)$ of class $C^1$.
+\end{exercise}
