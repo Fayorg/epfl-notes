@@ -6,7 +6,7 @@
 \end{definition}
 
 \begin{eg}
-    The statement ``There are infinitely many prime numbers'' is a true proposition. The statement ``$\cos(2x) = 2\cos x$ for all $x \in \R$'' is a false proposition, since for $x = 0$ we have $1 \neq 2$. However, ``Open the door'' is not a proposition, since it is neither true nor false.
+    The statement "There are infinitely many prime numbers" is a true proposition. The statement "$\cos(2x) = 2\cos x$ for all $x \in \R$" is a false proposition, since for $x = 0$ we have $1 \neq 2$. However, "Open the door" is not a proposition, since it is neither true nor false.
 \end{eg}
 
 \begin{definition}[Proof]
@@ -30,7 +30,7 @@ To prove $P \implies Q$ with a direct proof, we suppose that $P$ is true, and we
     \]
     By multiplying this inequality by $(\cos x)^{\cos x} > 0$, we find the result.
 \end{eg}
-A direct proof must start from the hypotheses and end with the conclusion. If we start from the conclusion $Q$ and find a true statement, we have not proven anything. For example, ``$\sqrt{2}$ is rational'' implies ``$2$ is rational'', which is true, but $\sqrt{2}$ is not rational.
+A direct proof must start from the hypotheses and end with the conclusion. If we start from the conclusion $Q$ and find a true statement, we have not proven anything. For example, "$\sqrt{2}$ is rational" implies "$2$ is rational", which is true, but $\sqrt{2}$ is not rational.
 
 \section{Proof by Contraposition}
 The propositions $P \implies Q$ and $\neg Q \implies \neg P$ are equivalent. Thus, to prove $P \implies Q$, we can suppose that $Q$ is false and show that $P$ is false.
@@ -81,14 +81,14 @@ To prove $P \iff Q$, we must prove both $P \implies Q$ and $Q \implies P$. We ca
 \end{eg}
 
 \begin{eg}
-    Let $a, b \in \N^*$. Consider the propositions $P$: ``there exists $c \in \N$ such that $ab + 1 = c^2$'', and $Q$: ``$a = b + 2$ or $a = b - 2$''. Are they equivalent?
+    Let $a, b \in \N^*$. Consider the propositions $P$: "there exists $c \in \N$ such that $ab + 1 = c^2$", and $Q$: "$a = b + 2$ or $a = b - 2$". Are they equivalent?
     \begin{citemize}
         \item $Q \implies P$ is true. If $a = b \pm 2$, then $ab + 1 = b^2 \pm 2b + 1 = (b \pm 1)^2$. Thus, $c = |b \pm 1|$ satisfies $P$.
         \item $P \implies Q$ is false. For $a = 3$ and $b = 8$, we have $ab + 1 = 25 = 5^2$, but $a \neq b \pm 2$.
     \end{citemize}
     Therefore, $P$ and $Q$ are not equivalent.
 \end{eg}
-Remark that one counterexample is enough to show that a proposition of the form ``for all'' is false. However, one example is never enough to show that it is true.
+Remark that one counterexample is enough to show that a proposition of the form "for all" is false. However, one example is never enough to show that it is true.
 
 \section{Proof by Contradiction}
 To prove a proposition $P$, we can suppose that $P$ is false and find a contradiction, which is a proposition that is always false. Therefore, $P$ must be true.
