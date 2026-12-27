@@ -31,3 +31,167 @@
     The correct answer is the first one. From $P(0,0)$, the first implication gives $P(0,2k)$ for all $k \in \N$. Then, the second implication gives $P(j,2k+j)$ for all $j, k \in \N$. For $m \geq n$, by choosing $j = 2n$ and $k = m - n \geq 0$, we have $P(2n,2m)$. \\
     With these hypotheses, we can only prove $P(j,2k+j)$. For example, we cannot prove $P(3,1)$ or $P(2,0)$, thus the second and the fourth ones are not always true. However, the hypotheses do not say that these propositions are false. They can be true, for example if $P(n,m)$ is true for all $n, m \in \N$, thus the third one is not always true.
 \end{exercise}
+
+\begin{exercise}[Week 3 Assignment, Exercise 8]
+    Prove the following propositions by contradiction.
+    \begin{enumerate}[label=(\alph*)]
+        \item $\sqrt{8}$ is irrational.
+        \item $\sqrt{37} + \sqrt{18}$ is irrational.
+        \item Let $(x_n)$ be a sequence of real numbers with $\lim_{n \to \infty} x_n = x$. If there exist $a < b$ and $n_0 \in \N$ such that $a < x_n < b$ for all $n \geq n_0$, then $a \leq x \leq b$.
+    \end{enumerate}
+
+    % TODO: check answer, no official solution
+    \Answer
+    Let's suppose in each case that the proposition is false.
+    \begin{enumerate}[label=(\alph*)]
+        \item Let's suppose that $\sqrt{8}$ is rational. Then $\sqrt{2} = \frac{\sqrt{8}}{2}$ is also rational. This is a contradiction, since we have seen that $\sqrt{2}$ is irrational.
+        \item Let's suppose that $r = \sqrt{37} + \sqrt{18}$ is rational. We have $r > 0$ and $(\sqrt{37} + \sqrt{18})(\sqrt{37} - \sqrt{18}) = 37 - 18 = 19$. Hence, $\sqrt{37} - \sqrt{18} = \frac{19}{r}$ is rational. By subtracting these two numbers, we find that:
+        \[
+            r - \frac{19}{r} = 2\sqrt{18} = 6\sqrt{2}
+        \]
+        is rational. Thus, $\sqrt{2}$ is rational, which is a contradiction.
+        \item Let's suppose that $x > b$, and let $\epsilon = x - b > 0$. Since $(x_n)$ converges to $x$, there exists $n \geq n_0$ such that $|x_n - x| < \epsilon$. Then $x_n > x - \epsilon = b$, which is a contradiction. In the same way, if $x < a$, then with $\epsilon = a - x > 0$ there exists $n \geq n_0$ such that $x_n < x + \epsilon = a$, which is also a contradiction. Therefore, $a \leq x \leq b$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Exercise 6]
+    Prove the following propositions with the Pigeonhole Principle.
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $S$ be a set of $100$ integers. There exists a subset $P \subset S$ of $12$ numbers such that $a - b$ is divisible by $9$ for all $a, b \in P$.
+        \item Among $8$ points on a circle of radius $1$, there are at least two points whose distance is smaller than $1$.
+        \item Among $5$ distinct positive integers, there are always two distinct numbers $n$ and $m$ such that $n^2 - m^2$ is divisible by $12$.
+    \end{enumerate}
+
+    % TODO: check answer, no official solution
+    \Answer
+    In each case, we need to choose the objects and the drawers.
+    \begin{enumerate}[label=(\alph*)]
+        \item The objects are the $100$ integers, and the drawers are the $9$ possible remainders of the division by $9$. At least one drawer contains at least $\left\lceil \frac{100}{9} \right\rceil = 12$ integers. The difference of two integers with the same remainder is divisible by $9$, thus we can choose $12$ integers in this drawer for $P$.
+        \item We divide the circle into $7$ arcs of angle $\frac{2\pi}{7}$, where each arc contains only one of its two endpoints. Since there are $8$ points, at least two of them are in the same arc. Their distance is at most the length of the arc between them, which is smaller than $\frac{2\pi}{7} \approx 0.898 < 1$.
+        \item Let's first find the remainder of $n^2$ when we divide it by $4$ and by $3$. If $n = 2k$, then $n^2 = 4k^2$, and if $n = 2k + 1$, then $n^2 = 4(k^2 + k) + 1$. Thus, the remainder of the division by $4$ is $0$ or $1$. If $n = 3k$, then $n^2 = 9k^2$, and if $n = 3k \pm 1$, then $n^2 = 3(3k^2 \pm 2k) + 1$. Thus, the remainder of the division by $3$ is $0$ or $1$. \\
+        The drawers are the $4$ possible pairs of remainders. Since there are $5$ numbers, at least two of them, $n$ and $m$, are in the same drawer. Then $n^2 - m^2$ is divisible by $4$ and by $3$. Therefore, it is divisible by $12$, since $4$ and $3$ have no common divisor greater than $1$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 7 Assignment, Exercise 9]
+    Prove the following propositions by induction.
+    \begin{enumerate}[label=(\alph*)]
+        \item For all $n \in \N^*$, we have $\sum_{k=1}^n k \cdot k! = (n+1)! - 1$.
+        \item For all $n \in \N^*$, the number $a_n = 25^n - 19^n$ is divisible by $6$.
+        \item In a country, there are only coins of $3$ and $5$ cents. For all $n \geq 8$, it is possible to pay $n$ cents with these coins.
+    \end{enumerate}
+
+    % TODO: check answer, no official solution
+    \Answer
+    In each case, we prove a base case and an induction step.
+    \begin{enumerate}[label=(\alph*)]
+        \item Base case: For $n = 1$, we have $1 \cdot 1! = 1 = 2! - 1$. \\
+        Induction step: Let's suppose that the equality is true for $n$. Then for $n + 1$, we have:
+        \[
+            \sum_{k=1}^{n+1} k \cdot k! = (n+1)! - 1 + (n+1)(n+1)! = (n+2)(n+1)! - 1 = (n+2)! - 1
+        \]
+        \item Base case: For $n = 1$, we have $a_1 = 25 - 19 = 6$, which is divisible by $6$. \\
+        Induction step: Let's suppose that $a_n$ is divisible by $6$. Then we have:
+        \[
+            a_{n+1} = 25 \cdot 25^n - 19 \cdot 19^n = 25(25^n - 19^n) + (25 - 19) \cdot 19^n = 25a_n + 6 \cdot 19^n
+        \]
+        Both terms are divisible by $6$, thus $a_{n+1}$ is divisible by $6$.
+        \item We use the generalized induction, with $P(n) \implies P(n+3)$. \\
+        Base cases: We have $8 = 3 + 5$, $9 = 3 + 3 + 3$ and $10 = 5 + 5$. \\
+        Induction step: If it is possible to pay $n$ cents, then it is possible to pay $n + 3$ cents by adding one coin of $3$ cents. Therefore, it is possible for all $n \geq 8$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 8 Assignment, Exercise 10]
+    Let $P(n)$ be a proposition such that $P(n) \implies P(n+3)$ for all $n \in \N$. For each of the following propositions, decide if it is always true, always false, or if it can be true or false.
+    \begin{enumerate}[label=(\alph*)]
+        \item $P(0)$ is false and $P(n)$ is true for all $n \geq 1$.
+        \item $P(n)$ is true for all $n < 80$ and false for all $n > 81$.
+        \item $P(9)$ implies $P(3(n+3))$ for all $n \in \N$.
+        \item $P(n)$ is false for all $n \leq 66$ and true for all $n \geq 69$.
+        \item $P(3n)$ is true and $P(3n+1)$ is false for all $n \in \N$.
+        \item There exist $n, m \in \N$ such that $P(3n)$ is true and $P(3m)$ is false.
+    \end{enumerate}
+
+    % TODO: check answer, no official solution
+    \Answer
+    The proposition (b) is always false. If $P(79)$ is true, then $P(82)$ is also true, but $82 > 81$. \\
+    The proposition (c) is always true. We have $3(n+3) = 9 + 3n$. If $P(9)$ is true, then by induction $P(9 + 3n)$ is true for all $n \in \N$. \\
+    The other propositions can be true or false. If $P(n)$ is true for all $n \in \N$, then the hypothesis is satisfied and these propositions are all false. Moreover, there is an example for which each of them is true:
+    \begin{citemize}
+        \item For (a), let $P(n)$ be the proposition $n \geq 1$.
+        \item For (d), let $P(n)$ be the proposition $n \geq 69$.
+        \item For (e), let $P(n)$ be the proposition "$n$ is divisible by $3$".
+        \item For (f), let $P(n)$ be the proposition $n \geq 3$. Then $P(3)$ is true and $P(0)$ is false.
+    \end{citemize}
+\end{exercise}
+
+\begin{exercise}[Week 10 Assignment, Exercise 7]
+    Let $(f_n)$ be the Fibonacci sequence with $f_0 = 0$, $f_1 = 1$ and $f_{n+2} = f_{n+1} + f_n$ for all $n \in \N$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Prove by the square method that $f_{m+n+1} = f_n f_m + f_{n+1}f_{m+1}$ for all $m, n \in \N$.
+        \item Show that $f_{(t+1)k} = f_{tk+1}f_k + f_{tk}f_{k-1}$ for all $t \in \N$ and $k \geq 1$. Conclude that $f_k$ divides $f_{tk}$ for all $t, k \geq 1$.
+    \end{enumerate}
+
+    % TODO: check answer, no official solution
+    \Answer
+    For the first question, we use an induction on $m$ for each $n$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $P(n,m)$ be the equality. \\
+        Base cases: We can prove $P(n,0)$ and $P(n,1)$ directly for all $n \in \N$. For $m = 0$, we have $f_n f_0 + f_{n+1}f_1 = f_{n+1}$. For $m = 1$, we have $f_n f_1 + f_{n+1}f_2 = f_n + f_{n+1} = f_{n+2}$. \\
+        Induction step: Let's prove that $\{P(n,m), P(n,m+1)\} \implies P(n,m+2)$. We have:
+        \begin{align*}
+            f_{(m+2)+n+1} &= f_{(m+1)+n+1} + f_{m+n+1} \\
+                          &= (f_n f_{m+1} + f_{n+1}f_{m+2}) + (f_n f_m + f_{n+1}f_{m+1}) \\
+                          &= f_n(f_{m+1} + f_m) + f_{n+1}(f_{m+2} + f_{m+1}) = f_n f_{m+2} + f_{n+1}f_{m+3}
+        \end{align*}
+        Therefore, by generalized induction on $m$ for each $n$, the equality is true for all $m, n \in \N$.
+        \item By choosing $n = tk$ and $m = k - 1$ in the first question, we have:
+        \[
+            f_{(t+1)k} = f_{(k-1)+tk+1} = f_{tk}f_{k-1} + f_{tk+1}f_k
+        \]
+        Let's now prove by induction on $t$ that $f_k$ divides $f_{tk}$. For $t = 1$, this is true. If $f_k$ divides $f_{tk}$, then $f_k$ divides both terms on the right, thus it divides $f_{(t+1)k}$. Therefore, $f_k$ divides $f_{tk}$ for all $t, k \geq 1$.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 12 Assignment, Exercise 9]
+    Choose a method and prove the following propositions.
+    \begin{enumerate}[label=(\alph*)]
+        \item For all $x \in \R$, we have $-6 \leq |x+5| - |x-1| \leq 6$.
+        \item It is not possible to put $44$ coins in $10$ pockets such that each pocket contains a different number of coins.
+        \item Let $n \in \N$ be such that the remainder of its division by $4$ is $2$ or $3$. Then $n$ is not the square of an integer.
+        \item Among $10$ points in the interior of an equilateral triangle of side $3$, there are at least two points whose distance is smaller than $1$.
+        \item Let $A$ be a set of $n \geq 1$ elements. The number of subsets of $A$ is $2^n$.
+        \item Let $A$ be a set of $n \geq 1$ elements. The number of subsets of $A$ with an even number of elements is $2^{n-1}$.
+    \end{enumerate}
+
+    % TODO: check answer, no official solution
+    \Answer
+    There can be several methods for the same proposition.
+    \begin{enumerate}[label=(\alph*)]
+        \item We use a direct proof. By the triangle inequality, we have:
+        \begin{align*}
+            |x+5| &= |(x-1) + 6| \leq |x-1| + 6 \\
+            |x-1| &= |(x+5) - 6| \leq |x+5| + 6
+        \end{align*}
+        The first inequality gives $|x+5| - |x-1| \leq 6$, and the second one gives $|x+5| - |x-1| \geq -6$.
+        \item We use a proof by contradiction. Let's suppose that it is possible, and let $0 \leq a_1 < a_2 < \cdots < a_{10}$ be the numbers of coins. Since they are distinct integers, we have $a_i \geq i - 1$. Thus, the total number of coins is at least $0 + 1 + \cdots + 9 = 45 > 44$, which is a contradiction.
+        \item We use the contraposition. Let $n = m^2$ with $m \in \Z$. If $m = 2k$, then $n = 4k^2$, and the remainder is $0$. If $m = 2k + 1$, then $n = 4(k^2 + k) + 1$, and the remainder is $1$. Therefore, the remainder is never $2$ or $3$.
+        \item We use the Pigeonhole Principle. We divide the triangle into $9$ equilateral triangles of side $1$. Graphically, we have:
+        \begin{center}
+            \begin{tikzpicture}[scale=1.1]
+                \draw[thick, primary] (0, 0) -- (3, 0) -- (1.5, 2.598) -- cycle;
+                \draw[primary] (0.5, 0.866) -- (2.5, 0.866) (1, 1.732) -- (2, 1.732);
+                \draw[primary] (1, 0) -- (2, 1.732) (2, 0) -- (2.5, 0.866);
+                \draw[primary] (1, 0) -- (0.5, 0.866) (2, 0) -- (1, 1.732);
+                \filldraw[secondary] (1.5, 0.866) circle (1.5pt);
+                \node[below] at (0.5, 0) {$1$};
+                \node[below] at (1.5, 0) {$1$};
+                \node[below] at (2.5, 0) {$1$};
+            \end{tikzpicture}
+        \end{center}
+        Since there are $10$ points for $9$ triangles, at least two of them are in the same small triangle (with its sides). The distance between two points of a triangle of side $1$ is at most $1$, and it is equal to $1$ only if both points are vertices of this triangle. However, only one of the vertices of the small triangles is in the interior of the large triangle. Therefore, the distance between these two points is smaller than $1$.
+        \item We use an induction. For $n = 1$, the subsets of $A$ are $\emptyset$ and $A$, thus there are $2 = 2^1$ of them. Let's suppose that the proposition is true for $n$, and let $A$ be a set of $n + 1$ elements. We choose $a \in A$. The subsets of $A$ that do not contain $a$ are the subsets of $A \setminus \{a\}$, thus there are $2^n$ of them. The subsets that contain $a$ are obtained by adding $a$ to these ones, thus there are also $2^n$ of them. In total, there are $2^n + 2^n = 2^{n+1}$ subsets.
+        \item We use a direct proof. We choose $a \in A$. For every subset $B \subset A \setminus \{a\}$, exactly one of the sets $B$ and $B \cup \{a\}$ has an even number of elements. Moreover, each subset of $A$ with an even number of elements is obtained exactly once in this way. Therefore, there are as many of them as subsets of $A \setminus \{a\}$, which is $2^{n-1}$ by the previous question (for $n = 1$, there is only the subset $\emptyset$).
+    \end{enumerate}
+\end{exercise}
