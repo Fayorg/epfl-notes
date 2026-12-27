@@ -54,3 +54,45 @@
     \end{center}
     The set $S$ is bounded. It is not open, since no open ball centered at $(0, e) \in S$ is contained in $S$. It is not closed, since no open ball centered at $(0, 0) \in \complement S$ is contained in $\complement S$.
 \end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Let $a \in \R$ and:
+    \[
+        E_a = \{(x,y,z) \in \R^3 : z \leq 8 - x^2 - y^2\} \cap \{(x,y,z) \in \R^3 : z < a, \, -2 < x < 2, \, -2 < y < 2\}
+    \]
+    Is $E_a$ open, closed, or neither open nor closed? Is it bounded?
+
+    % TODO: only the idea is given in the course for a > 0, check the details
+    \Answer
+    Let $F$ be the first set and $G_a$ the second one, so that $E_a = F \cap G_a$. The set $G_a$ is open. \\
+    Case 1: If $a \leq 0$, let $(x,y,z) \in G_a$. Since $x^2 < 4$ and $y^2 < 4$, we have $8 - x^2 - y^2 > 0 \geq a > z$. Thus, $G_a \subset F$ and $E_a = G_a$. Therefore, $E_a$ is open. \\
+    Case 2: If $a > 0$, then $E_a$ is neither open nor closed.
+    \begin{citemize}
+        \item When $t \to 2$ with $t < 2$, we have $8 - 2t^2 \to 0$. Thus, we can choose $t \in (0,2)$ such that $8 - 2t^2 < a$. The point $(t, t, 8 - 2t^2)$ is in $E_a$, but the points $(t, t, 8 - 2t^2 + \epsilon)$ with $\epsilon > 0$ are not in $F$. Hence, it is not an interior point, and $E_a$ is not open.
+        \item The points $\left(2 - \frac{1}{k}, 0, -1\right)$ are in $E_a$ for all $k \in \N^*$, but their limit $(2,0,-1)$ is not in $E_a$. Hence, $E_a$ is not closed.
+    \end{citemize}
+    In both cases, $E_a$ is not bounded, since $(0,0,-M) \in E_a$ for all $M > |a|$.
+\end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Consider the sequence:
+    \[
+        \bar{a}_n = \left( \frac{\sin\left(\frac{n\pi}{4}\right)n^2 + 1}{n^2 + 3}, \, n\left(e^{\frac{(-1)^n}{n}} - 1\right) \right) \quad \text{with} \quad n \geq 1
+    \]
+    Does this sequence converge? If not, find some convergent subsequences.
+
+    \Answer
+    For the first component, we have:
+    \[
+        \frac{\sin\left(\frac{n\pi}{4}\right)n^2 + 1}{n^2 + 3} = \frac{\sin\left(\frac{n\pi}{4}\right) + \frac{1}{n^2}}{1 + \frac{3}{n^2}}
+    \]
+    It has the same behavior as $\sin\left(\frac{n\pi}{4}\right)$ when $n \to \infty$, which has no limit. For the second component, since $\lim_{t \to 0} \frac{e^t - 1}{t} = 1$, we have:
+    \[
+        n\left(e^{\frac{(-1)^n}{n}} - 1\right) = (-1)^n \cdot \frac{e^{\frac{(-1)^n}{n}} - 1}{\frac{(-1)^n}{n}}
+    \]
+    It has the same behavior as $(-1)^n$, which has no limit either. Therefore, the sequence $(\bar{a}_n)$ does not converge. However, if $\sin\left(\frac{n\pi}{4}\right)$ and $(-1)^n$ are constant on a subsequence, this subsequence converges. For example, we have:
+    \begin{align*}
+        \lim_{k \to \infty} \bar{a}_{4k} &= (0,1) & \lim_{k \to \infty} \bar{a}_{8k+1} &= \left(\frac{\sqrt{2}}{2}, -1\right) \\
+        \lim_{k \to \infty} \bar{a}_{8k+5} &= \left(-\frac{\sqrt{2}}{2}, -1\right) & \lim_{k \to \infty} \bar{a}_{8k+6} &= (-1,1)
+    \end{align*}
+\end{exercise}

@@ -52,3 +52,13 @@
     \]
     By the Sandwich Theorem, we conclude that $\lim_{(x,y) \to (0,0)} g(x,y) = 0$.
 \end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Compute the limit $\lim_{(x,y) \to (0,0)} \frac{e^{2x^6 + y^4} - 1}{2x^6 + y^4}$.
+
+    \Answer
+    Let $t = 2x^6 + y^4$. When $(x,y) \to (0,0)$, we have $t \to 0$, and $t > 0$ for $(x,y) \neq (0,0)$. Therefore, we have:
+    \[
+        \lim_{(x,y) \to (0,0)} \frac{e^{2x^6 + y^4} - 1}{2x^6 + y^4} = \lim_{t \to 0} \frac{e^t - 1}{t} = 1
+    \]
+\end{exercise}

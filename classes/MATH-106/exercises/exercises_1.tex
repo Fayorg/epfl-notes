@@ -123,3 +123,79 @@
     \]
     This is a linear differential equation of second order with constant coefficients, whose right-hand side has the form $e^{cx} R_n(x)$ with $c = 1$ and $n = 0$. Therefore, we can use the method of undetermined coefficients.
 \end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Find the solutions of the differential equation $x \cdot y(x) \cdot y'(x) = 1 + x^2$.
+
+    \Answer
+    For $x \neq 0$, this is an equation with separable variables, $y \cdot y' = \frac{1 + x^2}{x}$. Thus, we have:
+    \[
+        \int y \, dy = \int \left(\frac{1}{x} + x\right) \, dx \Implies \frac{1}{2}y^2 = \ln|x| + \frac{1}{2}x^2 + C_1 \Implies y^2 = 2\ln|x| + x^2 + C
+    \]
+    with $C = 2C_1 \in \R$. Therefore, on $(0, \infty)$ or $(-\infty, 0)$, the solutions are:
+    \[
+        y(x) = \pm\sqrt{2\ln|x| + x^2 + C}
+    \]
+    on the open intervals where $2\ln|x| + x^2 + C > 0$.
+\end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Find the general solution of the differential equation $y'(x) + \frac{2y(x)}{x} = x^2$ on $(0, \infty)$.
+
+    \Answer
+    This is a linear differential equation of order $1$ with $p(x) = \frac{2}{x}$ and $f(x) = x^2$. We have $P(x) = \int \frac{2}{x} \, dx = 2\ln x = \ln(x^2)$, and:
+    \[
+        C(x) = \int f(x)e^{P(x)} \, dx = \int x^2 \cdot x^2 \, dx = \frac{1}{5}x^5
+    \]
+    Therefore, the general solution is:
+    \[
+        y(x) = Ce^{-P(x)} + C(x)e^{-P(x)} = \frac{C}{x^2} + \frac{1}{5}x^3 \quad \text{with} \quad C \in \R
+    \]
+    We can verify that $y' + \frac{2y}{x} = -\frac{2C}{x^3} + \frac{3}{5}x^2 + \frac{2C}{x^3} + \frac{2}{5}x^2 = x^2$.
+\end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Find the solutions of the differential equation $y'(x) = -\frac{3e^x}{1 - e^x}\tan(y(x))\cos^2(y(x))$.
+
+    % TODO: only the implicit solution is given in the course, check the explicit one
+    \Answer
+    We need $x \neq 0$ and $y \neq \frac{\pi}{2} + k\pi$ for $k \in \Z$. The constant functions $y(x) = k\pi$ are solutions, since $\tan(k\pi) = 0$. If $\tan y \neq 0$, we can separate the variables. Since $(\tan y)' = \frac{1}{\cos^2 y}$ and $(1 - e^x)' = -e^x$, we have:
+    \[
+        \int \frac{1}{\tan(y)\cos^2(y)} \, dy = \int \frac{-3e^x}{1 - e^x} \, dx \Implies \ln|\tan y| = 3\ln|1 - e^x| + C_1
+    \]
+    Hence, $\tan y = C(1 - e^x)^3$ with $C = \pm e^{C_1}$. With $C = 0$, we also find the constant solutions. Therefore, on $(0, \infty)$ or $(-\infty, 0)$, the solutions are:
+    \[
+        y(x) = \arctan\left(C(1 - e^x)^3\right) + k\pi \quad \text{with} \quad C \in \R, \, k \in \Z
+    \]
+\end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Find the general solution of the differential equation $y''(x) + 3y'(x) + 2y(x) = \sin(2x)$. Which solutions have a limit when $x \to \infty$? Which solutions are bounded on $\R$?
+
+    \Answer
+    The characteristic equation is $\lambda^2 + 3\lambda + 2 = (\lambda + 1)(\lambda + 2) = 0$. Thus, the general solution of the associated homogeneous equation is:
+    \[
+        y_{\text{hom}}(x) = C_1 e^{-x} + C_2 e^{-2x}
+    \]
+    Since $2i$ is not a root of the characteristic equation, we look for a particular solution of the form $y(x) = A\sin(2x) + B\cos(2x)$. We have:
+    \begin{align*}
+        y'(x) &= 2A\cos(2x) - 2B\sin(2x) \\
+        y''(x) &= -4A\sin(2x) - 4B\cos(2x)
+    \end{align*}
+    By replacing these in the equation, we have $(-2A - 6B)\sin(2x) + (6A - 2B)\cos(2x) = \sin(2x)$. Thus:
+    \[
+        \begin{cases}
+            -2A - 6B = 1 \\
+            6A - 2B = 0
+        \end{cases} \Implies \begin{cases}
+            A = -\frac{1}{20} \\
+            B = 3A = -\frac{3}{20}
+        \end{cases}
+    \]
+    Therefore, the general solution is:
+    \[
+        y(x) = C_1 e^{-x} + C_2 e^{-2x} - \frac{3}{20}\cos(2x) - \frac{1}{20}\sin(2x) \quad \text{with} \quad C_1, C_2 \in \R
+    \]
+    When $x \to \infty$, the two exponential terms tend to $0$, but the other part is periodic and not constant. Thus, no solution has a limit when $x \to \infty$. \\
+    All the solutions are bounded on $(0, \infty)$. However, when $x \to -\infty$, the exponential terms are not bounded, unless $C_1 = C_2 = 0$. Therefore, the only solution that is bounded on $\R$ is $y(x) = -\frac{3}{20}\cos(2x) - \frac{1}{20}\sin(2x)$.
+\end{exercise}

@@ -209,3 +209,61 @@
     \end{align*}
     Therefore, $F'(1) = 3\ln(1 + \sin 1) - 2\ln(1 + \sin 3)$.
 \end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Consider the function:
+    \[
+        f(x,y) = \begin{cases}
+            \frac{y\sin^4 x}{x^4 + y^4} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{if } (x,y) = (0,0)
+        \end{cases}
+    \]
+    Do the partial derivatives of $f$ exist at $(0,0)$? Is $f$ differentiable at $(0,0)$?
+
+    \Answer
+    The partial derivatives of $f$ at $(0,0)$ exist, since:
+    \begin{align*}
+        \frac{\partial f}{\partial x}(0,0) &= \lim_{t \to 0} \frac{f(t,0) - f(0,0)}{t} = \lim_{t \to 0} \frac{0 \cdot \sin^4 t}{(t^4 + 0) \cdot t} = 0 \\
+        \frac{\partial f}{\partial y}(0,0) &= \lim_{t \to 0} \frac{f(0,t) - f(0,0)}{t} = \lim_{t \to 0} \frac{t \cdot \sin^4 0}{(0 + t^4) \cdot t} = 0
+    \end{align*}
+    Thus, $\nabla f(0,0) = (0,0)$ and $r(x,y) = f(x,y) - f(0,0) - \langle \nabla f(0,0), (x,y) \rangle = f(x,y)$. The function $f$ is differentiable at $(0,0)$ if and only if the following limit is $0$:
+    \[
+        \lim_{(x,y) \to (0,0)} \frac{r(x,y)}{\|(x,y)\|} = \lim_{(x,y) \to (0,0)} \frac{y\sin^4 x}{(x^4 + y^4)\sqrt{x^2 + y^2}}
+    \]
+    With $(x,y) = (t,t)$ and $t > 0$, we have:
+    \[
+        \lim_{t \to 0^+} \frac{t\sin^4 t}{2t^4 \cdot \sqrt{2}t} = \frac{1}{2\sqrt{2}} \lim_{t \to 0^+} \left(\frac{\sin t}{t}\right)^4 = \frac{1}{2\sqrt{2}} \neq 0
+    \]
+    Therefore, $f$ is not differentiable at $(0,0)$.
+\end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Let $\bar{g}(x,y) = (x^2, xy, 2y)$ and let $f: \R^3 \to \R$ be a function of class $C^1$ with $\nabla f(1, \pi, 2\pi) = (0,0,1)$. Find $\frac{\partial (f \circ \bar{g})}{\partial y}(1, \pi)$.
+
+    \Answer
+    We have $\bar{g}(1,\pi) = (1, \pi, 2\pi)$, and the Jacobian matrix of $\bar{g}$ at this point is:
+    \[
+        J_{\bar{g}}(1,\pi) = \begin{bmatrix}
+            2x & 0 \\
+            y & x \\
+            0 & 2
+        \end{bmatrix}_{(1,\pi)} = \begin{bmatrix}
+            2 & 0 \\
+            \pi & 1 \\
+            0 & 2
+        \end{bmatrix}
+    \]
+    By the Chain Rule, we have:
+    \[
+        J_{f \circ \bar{g}}(1,\pi) = \nabla f(1,\pi,2\pi) \cdot J_{\bar{g}}(1,\pi) = \begin{bmatrix}
+            0 & 0 & 1
+        \end{bmatrix} \cdot \begin{bmatrix}
+            2 & 0 \\
+            \pi & 1 \\
+            0 & 2
+        \end{bmatrix} = \begin{bmatrix}
+            0 & 2
+        \end{bmatrix}
+    \]
+    Therefore, $\frac{\partial (f \circ \bar{g})}{\partial y}(1,\pi) = 2$.
+\end{exercise}

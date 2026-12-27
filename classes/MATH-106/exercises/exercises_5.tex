@@ -144,3 +144,81 @@
     \]
     The first matrix has a negative and a positive eigenvalue, thus $\left(\frac{1}{\sqrt{2}}, 0\right)$ is a saddle point. The determinant of the second one is $6 - 2 = 4 > 0$ and $-3 < 0$, thus $\left(\frac{1}{2}, \pm\frac{1}{\sqrt{2}}\right)$ are two local maxima.
 \end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Find the Taylor polynomial of order $2$ of $f(x,y,z) = \ln(1 + x^2 + z) \cdot e^{x+y}$ around $(0,0,0)$.
+
+    \Answer
+    Let $t = x^2 + z$ and $s = x + y$, which are small when $(x,y,z)$ is close to $(0,0,0)$. With the known expansions, we have:
+    \[
+        \ln(1+t) \cdot e^s = \left(t - \frac{1}{2}t^2 + \cdots\right)\left(1 + s + \frac{1}{2}s^2 + \cdots\right) = t - \frac{1}{2}t^2 + ts + \cdots
+    \]
+    By replacing $t$ and $s$ and by keeping only the terms of degree at most $2$, we have:
+    \[
+        P_2f_{(0,0,0)}(x,y,z) = x^2 + z - \frac{1}{2}z^2 + z(x+y) = z + x^2 - \frac{1}{2}z^2 + xz + yz
+    \]
+\end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Find the Taylor polynomial of order $2$ of $f(x,y) = \cos(2x + xy)$ around $(1,0)$.
+
+    \Answer
+    Let $s = x - 1$. Then $2x + xy = 2(1+s) + (1+s)y = 2 + u$ with $u = 2s + y + sy$, which is small when $(x,y)$ is close to $(1,0)$. Thus, we have:
+    \[
+        f(x,y) = \cos(2 + u) = \cos 2 \cos u - \sin 2 \sin u = \cos 2 \left(1 - \frac{1}{2}u^2 + \cdots\right) - \sin 2 \left(u + \cdots\right)
+    \]
+    The terms of degree at most $2$ in $s$ and $y$ of $u^2$ are $(2s+y)^2 = 4s^2 + 4sy + y^2$. Therefore, with $s = x - 1$, the Taylor polynomial is:
+    \begin{align*}
+        P_2f_{(1,0)}(x,y) &= \cos 2 - 2\sin 2 \cdot (x-1) - \sin 2 \cdot y \\
+                          &\quad - 2\cos 2 \cdot (x-1)^2 - (2\cos 2 + \sin 2)(x-1)y - \frac{1}{2}\cos 2 \cdot y^2
+    \end{align*}
+\end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Let $f: \R^2 \to \R$ be a function of class $C^1$ whose Taylor polynomial of order $1$ around $(1,0)$ is $P_1f_{(1,0)}(x,y) = 3 + 3x - 2y$. Find the equation of the tangent plane to the graph of $f$ at the point $(1,0,6)$.
+
+    \Answer
+    By writing the polynomial with $x - 1$ and $y$, we have $P_1f_{(1,0)}(x,y) = 6 + 3(x-1) - 2y$. Thus, we have:
+    \[
+        f(1,0) = 6, \quad \frac{\partial f}{\partial x}(1,0) = 3 \quad \text{and} \quad \frac{\partial f}{\partial y}(1,0) = -2
+    \]
+    The equation of the tangent plane is:
+    \[
+        z = f(1,0) + \frac{\partial f}{\partial x}(1,0)(x-1) + \frac{\partial f}{\partial y}(1,0)y = 6 + 3(x-1) - 2y = 3 + 3x - 2y
+    \]
+    In general, the tangent plane at $(a,b,f(a,b))$ is $z = P_1f_{(a,b)}(x,y)$.
+\end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Let $F(x,y,z) = x^2 + y^4 + z^5 - 11$. Find $z_0$ such that $F(3,-1,z_0) = 0$. Does the equation $F(x,y,z) = 0$ define a function $x = f(y,z)$ in a neighborhood of $(3,-1,z_0)$? If so, find $\nabla f(-1,z_0)$.
+
+    \Answer
+    We have $9 + 1 + z_0^5 - 11 = 0$, thus $z_0 = 1$. Since $\frac{\partial F}{\partial x}(3,-1,1) = 2x\Big|_{(3,-1,1)} = 6 \neq 0$, the Implicit Function Theorem gives a function $x = f(y,z)$ of class $C^1$ in a neighborhood of this point, with $f(-1,1) = 3$. Its partial derivatives are:
+    \begin{align*}
+        \frac{\partial f}{\partial y}(-1,1) &= -\frac{\frac{\partial F}{\partial y}(3,-1,1)}{\frac{\partial F}{\partial x}(3,-1,1)} = -\frac{4y^3}{2x}\Big|_{(3,-1,1)} = -\frac{-4}{6} = \frac{2}{3} \\
+        \frac{\partial f}{\partial z}(-1,1) &= -\frac{\frac{\partial F}{\partial z}(3,-1,1)}{\frac{\partial F}{\partial x}(3,-1,1)} = -\frac{5z^4}{2x}\Big|_{(3,-1,1)} = -\frac{5}{6}
+    \end{align*}
+    Therefore, $\nabla f(-1,1) = \left(\frac{2}{3}, -\frac{5}{6}\right)$.
+\end{exercise}
+
+\begin{exercise}[Week 14 Class]
+    Find the minimum and the maximum of $f(x,y) = 2x + y$ on $D = \{(x,y) \in \R^2 : x^2 + y^2 \leq 1, \, x \geq 0\}$.
+
+    \Answer
+    The set $D$ is compact and $f$ is continuous, thus $f$ reaches its minimum and its maximum on $D$. \\
+    Interior: We have $\nabla f(x,y) = (2,1) \neq \bar{0}$. Hence, there is no critical point in $\mathring{D}$. \\
+    Half-circle: Let $g(x,y) = x^2 + y^2 - 1 = 0$ with $x > 0$. Since $\nabla g(x,y) = (2x,2y) \neq \bar{0}$ on the circle, we can use Lagrange multipliers. There exists $\lambda \in \R$ such that:
+    \[
+        \begin{cases}
+            2 = 2\lambda x \\
+            1 = 2\lambda y \\
+            x^2 + y^2 = 1
+        \end{cases} \Implies \begin{cases}
+            x = 2y \\
+            4y^2 + y^2 = 1
+        \end{cases} \Implies y = \pm\frac{1}{\sqrt{5}}, \, x = \pm\frac{2}{\sqrt{5}}
+    \]
+    Since $x > 0$, the only candidate is $\left(\frac{2}{\sqrt{5}}, \frac{1}{\sqrt{5}}\right)$, where $f = \frac{5}{\sqrt{5}} = \sqrt{5}$. \\
+    Segment: For $x = 0$ and $-1 \leq y \leq 1$, we have $f(0,y) = y$. Its minimum is $-1$ at $(0,-1)$ and its maximum is $1$ at $(0,1)$. \\
+    Therefore, the maximum of $f$ on $D$ is $\sqrt{5}$, reached at $\left(\frac{2}{\sqrt{5}}, \frac{1}{\sqrt{5}}\right)$, and its minimum is $-1$, reached at $(0,-1)$.
+\end{exercise}
