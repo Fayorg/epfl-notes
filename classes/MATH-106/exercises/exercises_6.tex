@@ -368,3 +368,230 @@
         \end{tikzpicture}
     \end{center}
 \end{exercise}
+
+\begin{exercise}[Week 13 Assignment, Exercise 4]
+    Compute the following integrals and draw their domain of integration.
+    \begin{enumerate}[label=(\alph*)]
+        \item $\int_0^1 \left( \int_y^1 e^{x^2} \, dx \right) dy$
+        \item $\int_0^1 \left( \int_{\sqrt[3]{y}}^1 \sqrt{1 + x^4} \, dx \right) dy$
+    \end{enumerate}
+
+    \Answer
+    We do not know an antiderivative of $e^{x^2}$ or of $\sqrt{1 + x^4}$ with usual functions. Thus, we exchange the order of integration. Graphically, the domain of the first integral is on the left and the domain of the second one is on the right:
+    \begin{center}
+        \begin{tikzpicture}[scale=2.2]
+            \fill[primary, opacity=0.25] (0, 0) -- (1, 0) -- (1, 1) -- cycle;
+            \draw[->] (-0.2, 0) -- (1.4, 0) node[right] {$x$};
+            \draw[->] (0, -0.2) -- (0, 1.3) node[above] {$y$};
+            \draw[thick, primary] (0, 0) -- (1, 1) node[above right] {$y = x$};
+            \draw[thick, primary] (1, 0) -- (1, 1);
+            \node[below] at (1, 0) {$1$};
+            \begin{scope}[shift={(2.8, 0)}]
+                \fill[secondary, opacity=0.25] plot[domain=0:1, samples=30] (\x, {\x^3}) -- (1, 0) -- cycle;
+                \draw[->] (-0.2, 0) -- (1.4, 0) node[right] {$x$};
+                \draw[->] (0, -0.2) -- (0, 1.3) node[above] {$y$};
+                \draw[thick, secondary, domain=0:1, samples=30] plot (\x, {\x^3}) node[above right] {$y = x^3$};
+                \draw[thick, secondary] (1, 0) -- (1, 1);
+                \node[below] at (1, 0) {$1$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    For the first one, the domain is also described by $0 \leq x \leq 1$ and $0 \leq y \leq x$. By Fubini's Theorem, we have:
+    \[
+        \int_0^1 \left( \int_y^1 e^{x^2} \, dx \right) dy = \int_0^1 \left( \int_0^x e^{x^2} \, dy \right) dx = \int_0^1 xe^{x^2} \, dx = \left[ \frac{1}{2}e^{x^2} \right]_0^1 = \frac{e-1}{2}
+    \]
+    For the second one, the domain is also described by $0 \leq x \leq 1$ and $0 \leq y \leq x^3$. By Fubini's Theorem, we have:
+    \begin{align*}
+        \int_0^1 \left( \int_{\sqrt[3]{y}}^1 \sqrt{1 + x^4} \, dx \right) dy &= \int_0^1 \left( \int_0^{x^3} \sqrt{1 + x^4} \, dy \right) dx = \int_0^1 x^3\sqrt{1 + x^4} \, dx \\
+                                                                             &= \left[ \frac{1}{6}(1 + x^4)^{\frac{3}{2}} \right]_0^1 = \frac{2\sqrt{2} - 1}{6}
+    \end{align*}
+\end{exercise}
+
+\begin{exercise}[Week 13 Assignment, Exercise 7]
+    Find the area of the domain $D = \{(x,y) \in \R^2 : -\sqrt{3}x \leq y \leq \sqrt{3}x, \, (x-1)^2 + y^2 < 1\}$.
+
+    \Answer
+    The inequality $(x-1)^2 + y^2 < 1$ describes the disk of center $(1,0)$ and radius $1$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.6]
+            \fill[primary, opacity=0.25] (0, 0) -- (0.5, 0.866) arc (120:-120:1) -- cycle;
+            \draw[->] (-0.4, 0) -- (2.5, 0) node[right] {$x$};
+            \draw[->] (0, -1.3) -- (0, 1.4) node[above] {$y$};
+            \draw[thick, primary] (1, 0) circle (1);
+            \draw[thick, secondary] (0, 0) -- (0.75, 1.299) node[above] {$y = \sqrt{3}x$};
+            \draw[thick, secondary] (0, 0) -- (0.75, -1.299) node[below] {$y = -\sqrt{3}x$};
+            \node[primary] at (1.2, 0.25) {$D$};
+            \node[primary, right] at (1.75, 0.75) {$r = 2\cos \phi$};
+            \node[below left] at (2, 0) {$2$};
+        \end{tikzpicture}
+    \end{center}
+    Let's use the polar coordinates with $\phi \in (-\pi, \pi)$. The equation of the circle becomes:
+    \[
+        x^2 - 2x + 1 + y^2 = 1 \Iff x^2 + y^2 = 2x \Iff r^2 = 2r\cos \phi \Iff r = 2\cos \phi
+    \]
+    In $D$ we have $x > 0$, and the first condition is $-\sqrt{3} \leq \frac{y}{x} = \tan \phi \leq \sqrt{3}$, thus $-\frac{\pi}{3} \leq \phi \leq \frac{\pi}{3}$. Therefore, we have:
+    \begin{align*}
+        \text{Area}(D) &= \int_{-\frac{\pi}{3}}^{\frac{\pi}{3}} \left( \int_0^{2\cos \phi} r \, dr \right) d\phi = \int_{-\frac{\pi}{3}}^{\frac{\pi}{3}} 2\cos^2 \phi \, d\phi = \int_{-\frac{\pi}{3}}^{\frac{\pi}{3}} (1 + \cos(2\phi)) \, d\phi \\
+                       &= \left[ \phi + \frac{1}{2}\sin(2\phi) \right]_{-\frac{\pi}{3}}^{\frac{\pi}{3}} = \frac{2\pi}{3} + \frac{\sqrt{3}}{2}
+    \end{align*}
+\end{exercise}
+
+\begin{exercise}[Week 14 Assignment, Exercise 2]
+    Compute the following integrals.
+    \begin{enumerate}[label=(\alph*)]
+        \item $\iint_D x^3y^3 \, dx \, dy$, where $D$ is the domain in the first quadrant bounded by the curves $x^2 + y^2 = 5$, $x^2 + y^2 = 9$, $x^2 - y^2 = 1$ and $x^2 - y^2 = 4$.
+        \item $\iint_D x^2y^2 \, dx \, dy$, where $D = \{(x,y) \in \R^2 : 0 \leq x \leq y \leq 4x, \, 1 \leq xy \leq 2\}$.
+    \end{enumerate}
+
+    \Answer
+    Graphically, the first domain is on the left and the second one is on the right:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.35]
+            \fill[primary, opacity=0.3] plot[domain=1:4, samples=20, variable=\v] ({sqrt((5+\v)/2)}, {sqrt((5-\v)/2)}) -- plot[domain=5:9, samples=20, variable=\u] ({sqrt((\u+4)/2)}, {sqrt((\u-4)/2)}) -- plot[domain=4:1, samples=20, variable=\v] ({sqrt((9+\v)/2)}, {sqrt((9-\v)/2)}) -- plot[domain=9:5, samples=20, variable=\u] ({sqrt((\u+1)/2)}, {sqrt((\u-1)/2)}) -- cycle;
+            \draw[->] (-0.3, 0) -- (3.6, 0) node[right] {$x$};
+            \draw[->] (0, -0.3) -- (0, 3.5) node[above] {$y$};
+            \draw[primary] (2.236, 0) arc (0:90:2.236) (3, 0) arc (0:90:3);
+            \draw[secondary, domain=0:3, samples=40, variable=\t] plot ({sqrt(1+\t*\t)}, \t) node[above] {$x^2 - y^2 = 1$};
+            \draw[secondary, domain=0:2.3, samples=40, variable=\t] plot ({sqrt(4+\t*\t)}, \t) node[right] {$x^2 - y^2 = 4$};
+            \node at (2.1, 1.47) {$D$};
+            \node[left] at (0, 2.236) {$\sqrt{5}$};
+            \node[left] at (0, 3) {$3$};
+            \begin{scope}[shift={(5.6, 0)}]
+                \fill[primary, opacity=0.3] plot[domain=1:4, samples=20, variable=\v] ({sqrt(1/\v)}, {sqrt(\v)}) -- plot[domain=1:2, samples=20, variable=\u] ({sqrt(\u/4)}, {sqrt(4*\u)}) -- plot[domain=4:1, samples=20, variable=\v] ({sqrt(2/\v)}, {sqrt(2*\v)}) -- cycle;
+                \draw[->] (-0.3, 0) -- (3, 0) node[right] {$x$};
+                \draw[->] (0, -0.3) -- (0, 3.5) node[above] {$y$};
+                \draw[secondary] (0, 0) -- (2.3, 2.3) node[right] {$y = x$};
+                \draw[secondary] (0, 0) -- (0.83, 3.32) node[above] {$y = 4x$};
+                \draw[primary, domain=0.32:2.7, samples=50] plot (\x, {1/\x}) node[below left] {$xy = 1$};
+                \draw[primary, domain=0.62:2.7, samples=50] plot (\x, {2/\x}) node[right] {$xy = 2$};
+                \node at (0.93, 1.55) {$D$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    For the first one, let $\Psi^{-1}(x,y) = (u,v) = (x^2 + y^2, x^2 - y^2)$. Then $D$ is described by $5 < u < 9$ and $1 < v < 4$. By the Chain Rule, the Jacobian determinant of $\Psi$ is the inverse of the one of $\Psi^{-1}$:
+    \[
+        \det J_{\Psi^{-1}}(x,y) = \det \begin{bmatrix}
+            2x & 2y \\
+            2x & -2y
+        \end{bmatrix} = -8xy \Implies \left|\det J_{\Psi}(u,v)\right| = \frac{1}{8xy}
+    \]
+    Since $2x^2 = u + v$ and $2y^2 = u - v$, we have $x^2y^2 = \frac{1}{4}(u^2 - v^2)$. Thus:
+    \begin{align*}
+        \iint_D x^3y^3 \, dx \, dy &= \int_1^4 \left( \int_5^9 x^3y^3 \cdot \frac{1}{8xy} \, du \right) dv = \frac{1}{32} \int_1^4 \left( \int_5^9 (u^2 - v^2) \, du \right) dv \\
+                                   &= \frac{1}{32} \int_1^4 \left(\frac{9^3 - 5^3}{3} - 4v^2\right) dv = \frac{1}{32}\left(604 - \frac{4}{3} \cdot 63\right) = \frac{520}{32} = \frac{65}{4}
+    \end{align*}
+    For the second one, let $\Psi^{-1}(x,y) = (u,v) = \left(xy, \frac{y}{x}\right)$. Then $D$ is described by $1 \leq u \leq 2$ and $1 \leq v \leq 4$, and we have:
+    \[
+        \det J_{\Psi^{-1}}(x,y) = \det \begin{bmatrix}
+            y & x \\[0.1cm]
+            -\frac{y}{x^2} & \frac{1}{x}
+        \end{bmatrix} = \frac{2y}{x} = 2v \Implies \left|\det J_{\Psi}(u,v)\right| = \frac{1}{2v}
+    \]
+    Therefore, we have:
+    \[
+        \iint_D x^2y^2 \, dx \, dy = \int_1^4 \left( \int_1^2 u^2 \cdot \frac{1}{2v} \, du \right) dv = \int_1^2 u^2 \, du \cdot \int_1^4 \frac{1}{2v} \, dv = \frac{7}{3} \cdot \frac{\ln 4}{2} = \frac{7}{3}\ln 2
+    \]
+\end{exercise}
+
+\begin{exercise}[Week 14 Assignment, Exercise 3]
+    Let $f: \R^2 \to \R$ be a continuous function. Exchange the order of integration in the following integrals.
+    \begin{enumerate}[label=(\alph*)]
+        \item $\int_0^3 \left( \int_{1-\frac{1}{3}x}^1 f(x,y) \, dy \right) dx$
+        \item $\int_0^1 \left( \int_{\frac{1}{2}}^{\frac{1}{2}x+\frac{1}{2}} f(x,y) \, dy \right) dx + \int_1^2 \left( \int_{\frac{1}{2}}^{\frac{1}{x}} f(x,y) \, dy \right) dx$
+        \item $\int_{-1}^0 \left( \int_{-\frac{2}{e}y-\frac{1}{e}}^{e^y} f(x,y) \, dx \right) dy$
+    \end{enumerate}
+
+    \Answer
+    Graphically, the three domains of integration are:
+    \begin{center}
+        \begin{tikzpicture}[x=0.95cm, y=1.4cm]
+            \fill[primary, opacity=0.25] (0, 1) -- (3, 0) -- (3, 1) -- cycle;
+            \draw[->] (-0.2, 0) -- (3.4, 0) node[right] {$x$};
+            \draw[->] (0, -0.2) -- (0, 1.6) node[above] {$y$};
+            \draw[thick, primary] (0, 1) -- (3, 0) -- (3, 1) -- cycle;
+            \node[primary] at (0.93, 0.22) {$x = 3 - 3y$};
+            \node[left] at (0, 1) {$1$};
+            \node[below] at (3, 0) {$3$};
+        \end{tikzpicture}
+        \quad
+        \begin{tikzpicture}[scale=1.25]
+            \fill[primary, opacity=0.25] (0, 0.5) -- (1, 1) -- plot[domain=1:2, samples=30] (\x, {1/\x}) -- cycle;
+            \draw[->] (-0.2, 0) -- (2.4, 0) node[right] {$x$};
+            \draw[->] (0, -0.2) -- (0, 1.35) node[above] {$y$};
+            \draw[thick, primary] (0, 0.5) -- (1, 1) (0, 0.5) -- (2, 0.5);
+            \draw[thick, primary, domain=1:2, samples=30] plot (\x, {1/\x});
+            \draw[dashed] (1, 0) node[below] {$1$} -- (1, 1) (2, 0) node[below] {$2$} -- (2, 0.5);
+            \node[primary] at (0.75, 1.2) {$x = 2y - 1$};
+            \node[primary, right] at (1.3, 0.95) {$x = \frac{1}{y}$};
+            \node[left] at (0, 0.5) {$\frac{1}{2}$};
+        \end{tikzpicture}
+        \quad
+        \begin{tikzpicture}[scale=1.5]
+            \fill[primary, opacity=0.25] (-0.368, 0) -- (0.368, -1) -- plot[domain=-1:0, samples=30, variable=\t] ({exp(\t)}, \t) -- cycle;
+            \draw[->] (-0.6, 0) -- (1.35, 0) node[right] {$x$};
+            \draw[->] (0, -1.2) -- (0, 0.35) node[above] {$y$};
+            \draw[thick, primary] (-0.368, 0) -- (0.368, -1);
+            \draw[thick, primary, domain=-1:0, samples=30, variable=\t] plot ({exp(\t)}, \t);
+            \draw[dashed] (0.368, -1) -- (0.368, 0) node[above] {$\frac{1}{e}$};
+            \draw[dashed] (0.368, -1) -- (0, -1) node[left] {$-1$};
+            \node[above] at (-0.368, 0) {$-\frac{1}{e}$};
+            \node[above] at (1, 0) {$1$};
+            \node[primary, right] at (0.62, -0.5) {$x = e^y$};
+        \end{tikzpicture}
+    \end{center}
+    \begin{enumerate}[label=(\alph*)]
+        \item The domain is described by $0 < y < 1$ and $3 - 3y < x < 3$. Thus, the integral is:
+        \[
+            \int_0^1 \left( \int_{3-3y}^3 f(x,y) \, dx \right) dy
+        \]
+        \item The line $y = \frac{1}{2}x + \frac{1}{2}$ is $x = 2y - 1$, and the curve $y = \frac{1}{x}$ is $x = \frac{1}{y}$. The union of the two domains is described by $\frac{1}{2} < y < 1$ and $2y - 1 < x < \frac{1}{y}$. Thus, the integral is:
+        \[
+            \int_{\frac{1}{2}}^1 \left( \int_{2y-1}^{\frac{1}{y}} f(x,y) \, dx \right) dy
+        \]
+        \item The line $x = -\frac{2}{e}y - \frac{1}{e}$ is $y = -\frac{e}{2}x - \frac{1}{2}$, and the curve $x = e^y$ is $y = \ln x$. They intersect at $\left(\frac{1}{e}, -1\right)$. Therefore, the lower bound of $y$ is the line if $-\frac{1}{e} < x < \frac{1}{e}$, and the curve if $\frac{1}{e} < x < 1$. Thus, the integral is:
+        \[
+            \int_{-\frac{1}{e}}^{\frac{1}{e}} \left( \int_{-\frac{e}{2}x-\frac{1}{2}}^0 f(x,y) \, dy \right) dx + \int_{\frac{1}{e}}^1 \left( \int_{\ln x}^0 f(x,y) \, dy \right) dx
+        \]
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 14 Assignment, Exercise 4]
+    Compute $\iiint_D f(x,y,z) \, dx \, dy \, dz$ in the following cases.
+    \begin{enumerate}[label=(\alph*)]
+        \item $D = \{(x,y,z) \in \R^3 : 1 \leq x^2 + y^2 + z^2 \leq 4, \, x \geq 0, \, z \geq 0\}$ and $f(x,y,z) = zx$
+        \item $D = \left\{(x,y,z) \in \R^3 : 1 \leq x^2 + y^2 + z^2 \leq 9, \, \frac{1}{2} \leq \frac{z}{\sqrt{x^2 + y^2 + z^2}} \leq \frac{\sqrt{2}}{2}\right\}$ and $f(x,y,z) = \frac{z}{x^2 + y^2 + z^2}$
+        \item $D$ is the set of the points $(x,y,z) \in \R^3$ with $x, y, z \geq 0$, $x^2 + y^2 + z^2 \leq 4$ and $0 \leq \arccos\left(\frac{z}{\sqrt{x^2 + y^2 + z^2}}\right) \leq \arctan\left(\frac{y}{x}\right) \leq \frac{\pi}{2}$, and $f(x,y,z) = 1$
+    \end{enumerate}
+
+    \Answer
+    In each case, we use the spherical coordinates, where $r = \sqrt{x^2 + y^2 + z^2}$ and $\frac{z}{r} = \cos \theta$.
+    \begin{enumerate}[label=(\alph*)]
+        \item The conditions are $1 \leq r \leq 2$, $\cos \theta \geq 0$ and $\cos \phi \geq 0$. Thus, $0 \leq \theta \leq \frac{\pi}{2}$ and $-\frac{\pi}{2} \leq \phi \leq \frac{\pi}{2}$. Since $zx = r^2\sin \theta\cos \theta\cos \phi$, we have:
+        \begin{align*}
+            \iiint_D zx \, dx \, dy \, dz &= \int_1^2 r^4 \, dr \cdot \int_0^{\frac{\pi}{2}} \sin^2 \theta\cos \theta \, d\theta \cdot \int_{-\frac{\pi}{2}}^{\frac{\pi}{2}} \cos \phi \, d\phi \\
+                                          &= \left[ \frac{1}{5}r^5 \right]_1^2 \cdot \left[ \frac{1}{3}\sin^3 \theta \right]_0^{\frac{\pi}{2}} \cdot \left[ \sin \phi \right]_{-\frac{\pi}{2}}^{\frac{\pi}{2}} = \frac{31}{5} \cdot \frac{1}{3} \cdot 2 = \frac{62}{15}
+        \end{align*}
+        \item The conditions are $1 \leq r \leq 3$ and $\frac{1}{2} \leq \cos \theta \leq \frac{\sqrt{2}}{2}$. Thus, $\frac{\pi}{4} \leq \theta \leq \frac{\pi}{3}$ and $0 \leq \phi < 2\pi$. Since $f(x,y,z) = \frac{\cos \theta}{r}$, we have:
+        \begin{align*}
+            \iiint_D f(x,y,z) \, dx \, dy \, dz &= \int_1^3 r \, dr \cdot \int_{\frac{\pi}{4}}^{\frac{\pi}{3}} \sin \theta\cos \theta \, d\theta \cdot \int_0^{2\pi} 1 \, d\phi \\
+                                                &= 4 \cdot \left[ \frac{1}{2}\sin^2 \theta \right]_{\frac{\pi}{4}}^{\frac{\pi}{3}} \cdot 2\pi = 4 \cdot \left(\frac{3}{8} - \frac{1}{4}\right) \cdot 2\pi = \pi
+        \end{align*}
+        \item For $x, y, z \geq 0$, we have $0 \leq \theta \leq \frac{\pi}{2}$ and $0 \leq \phi \leq \frac{\pi}{2}$. Thus, $\arccos\left(\frac{z}{r}\right) = \theta$ and $\arctan\left(\frac{y}{x}\right) = \phi$. The last condition becomes $0 \leq \theta \leq \phi \leq \frac{\pi}{2}$. Therefore, we have:
+        \begin{align*}
+            \iiint_D 1 \, dx \, dy \, dz &= \int_0^2 r^2 \, dr \cdot \int_0^{\frac{\pi}{2}} \left( \int_0^{\phi} \sin \theta \, d\theta \right) d\phi = \frac{8}{3} \int_0^{\frac{\pi}{2}} (1 - \cos \phi) \, d\phi \\
+                                         &= \frac{8}{3}\left[ \phi - \sin \phi \right]_0^{\frac{\pi}{2}} = \frac{8}{3}\left(\frac{\pi}{2} - 1\right)
+        \end{align*}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 14 Assignment, Exercise 7]
+    Find the total mass of $D = \{(x,y,z) \in \R^3 : 0 \leq x \leq 1, \, x^2 \leq y \leq 1, \, y \leq z \leq 1\}$ with the density $\rho(x,y,z) = z^{\frac{7}{2}}e^{-y^{\frac{3}{2}}z^{\frac{3}{2}}}$.
+
+    \Answer
+    It is difficult to integrate $\rho$ with respect to $z$ first. Let's change the order of integration. For $x, y \geq 0$, the condition $x^2 \leq y$ is $x \leq \sqrt{y}$. Hence, $D$ is also described by $0 \leq z \leq 1$, $0 \leq y \leq z$ and $0 \leq x \leq \sqrt{y}$. By Fubini's Theorem, we have:
+    \begin{align*}
+        M &= \int_0^1 \left( \int_0^z \left( \int_0^{\sqrt{y}} z^{\frac{7}{2}}e^{-y^{\frac{3}{2}}z^{\frac{3}{2}}} \, dx \right) dy \right) dz = \int_0^1 z^{\frac{7}{2}} \left( \int_0^z \sqrt{y} \, e^{-y^{\frac{3}{2}}z^{\frac{3}{2}}} \, dy \right) dz \\
+          &= \int_0^1 z^{\frac{7}{2}} \left[ -\frac{2}{3z^{\frac{3}{2}}}e^{-y^{\frac{3}{2}}z^{\frac{3}{2}}} \right]_{y=0}^{y=z} dz = \frac{2}{3} \int_0^1 z^2\left(1 - e^{-z^3}\right) \, dz \\
+          &= \frac{2}{3}\left[ \frac{1}{3}z^3 + \frac{1}{3}e^{-z^3} \right]_0^1 = \frac{2}{9}\left(1 + \frac{1}{e} - 1\right) = \frac{2}{9e}
+    \end{align*}
+\end{exercise}
