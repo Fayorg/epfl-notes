@@ -1,0 +1,373 @@
+\chapter{Proof Methods}
+
+\section{Propositions and Proofs}
+\begin{definition}[Proposition]
+    A proposition is a statement that is either true or false.
+\end{definition}
+
+\begin{eg}
+    The statement ``There are infinitely many prime numbers'' is a true proposition. The statement ``$\cos(2x) = 2\cos x$ for all $x \in \R$'' is a false proposition, since for $x = 0$ we have $1 \neq 2$. However, ``Open the door'' is not a proposition, since it is neither true nor false.
+\end{eg}
+
+\begin{definition}[Proof]
+    A proof is a sequence of logical implications that shows that a proposition is true, starting from hypotheses, axioms and propositions that have already been proven.
+\end{definition}
+
+\section{Direct Proof}
+To prove $P \implies Q$ with a direct proof, we suppose that $P$ is true, and we find a sequence of implications that leads to $Q$:
+\[
+    P \Implies R_1 \Implies R_2 \Implies \cdots \Implies Q
+\]
+
+\begin{eg}
+    Let's prove that for all $x \in \left(-\frac{\pi}{2}, \frac{\pi}{2}\right)$, we have:
+    \[
+        (\cos x)^{\cos x}\left(\cos x \cdot \ln(\cos x) - \frac{\sin^2 x}{\cos x}\right) \leq 0
+    \]
+    For $x \in \left(-\frac{\pi}{2}, \frac{\pi}{2}\right)$, we have $0 < \cos x \leq 1$. Thus, $(\cos x)^{\cos x} > 0$ and $\ln(\cos x) \leq 0$. Hence:
+    \[
+        \cos x \cdot \ln(\cos x) \leq 0 \leq \frac{\sin^2 x}{\cos x} \Implies \cos x \cdot \ln(\cos x) - \frac{\sin^2 x}{\cos x} \leq 0
+    \]
+    By multiplying this inequality by $(\cos x)^{\cos x} > 0$, we find the result.
+\end{eg}
+A direct proof must start from the hypotheses and end with the conclusion. If we start from the conclusion $Q$ and find a true statement, we have not proven anything. For example, ``$\sqrt{2}$ is rational'' implies ``$2$ is rational'', which is true, but $\sqrt{2}$ is not rational.
+
+\section{Proof by Contraposition}
+The propositions $P \implies Q$ and $\neg Q \implies \neg P$ are equivalent. Thus, to prove $P \implies Q$, we can suppose that $Q$ is false and show that $P$ is false.
+
+\begin{eg}
+    Let $r > 0$. Let's prove that if $r$ is irrational, then $\frac{1}{\sqrt[3]{r}}$ is irrational. The contrapositive is: if $\frac{1}{\sqrt[3]{r}}$ is rational, then $r$ is rational. Let's suppose that $\frac{1}{\sqrt[3]{r}} = \frac{p}{q}$ with $p, q \in \N^*$. Then we have:
+    \[
+        \sqrt[3]{r} = \frac{q}{p} \Implies r = \frac{q^3}{p^3}
+    \]
+    Therefore, $r$ is rational, which proves the contrapositive and thus the initial proposition.
+\end{eg}
+
+\section{Proof by Cases}
+To prove $P \implies Q$, we can divide $P$ into several cases $P_1, \ldots, P_k$ that cover all the possibilities, and show that $P_i \implies Q$ for each $i \in \{1, \ldots, k\}$.
+
+\begin{eg}
+    Let's prove that $\big||x| - |y|\big| \leq |x - y|$ for all $x, y \in \R$.
+    \begin{citemize}
+        \item If $|x| \geq |y|$, then by the triangle inequality:
+        \[
+            |x| = |(x - y) + y| \leq |x - y| + |y| \Implies \big||x| - |y|\big| = |x| - |y| \leq |x - y|
+        \]
+        \item If $|x| < |y|$, we exchange the roles of $x$ and $y$ in the first case, and we find $\big||x| - |y|\big| = |y| - |x| \leq |y - x| = |x - y|$.
+    \end{citemize}
+    The two cases cover all the possibilities, thus the inequality is true for all $x, y \in \R$.
+\end{eg}
+
+\begin{eg}
+    Let's prove that $2n^2 + n + 1$ is never divisible by $3$ for $n \in \N$. We consider the remainder of the division of $n$ by $3$:
+    \begin{citemize}
+        \item If $n = 3k$, then $2n^2 + n + 1 = 18k^2 + 3k + 1 = 3(6k^2 + k) + 1$, and the remainder is $1$.
+        \item If $n = 3k + 1$, then $2n^2 + n + 1 = 18k^2 + 15k + 4 = 3(6k^2 + 5k + 1) + 1$, and the remainder is $1$.
+        \item If $n = 3k + 2$, then $2n^2 + n + 1 = 18k^2 + 27k + 11 = 3(6k^2 + 9k + 3) + 2$, and the remainder is $2$.
+    \end{citemize}
+    The remainder is never $0$. Therefore, $2n^2 + n + 1$ is not divisible by $3$ for all $n \in \N$.
+\end{eg}
+
+\section{Proof of an Equivalence}
+To prove $P \iff Q$, we must prove both $P \implies Q$ and $Q \implies P$. We can also use a sequence of equivalences $P \iff R_1 \iff \cdots \iff Q$, but then we must verify that each step is an equivalence.
+
+\begin{eg}
+    Let $n \in \N$. Let's prove that $n$ is even if and only if $n^2$ is even.
+    \begin{citemize}
+        \item If $n$ is even, then $n = 2k$ with $k \in \N$. Thus, $n^2 = 4k^2 = 2 \cdot 2k^2$ is even.
+        \item For the other implication, let's use the contraposition. If $n$ is odd, then $n = 2k + 1$ with $k \in \N$. Thus, $n^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$ is odd.
+    \end{citemize}
+    Therefore, both implications are true, and we have the equivalence.
+\end{eg}
+
+\begin{eg}
+    Let $a, b \in \N^*$. Consider the propositions $P$: ``there exists $c \in \N$ such that $ab + 1 = c^2$'', and $Q$: ``$a = b + 2$ or $a = b - 2$''. Are they equivalent?
+    \begin{citemize}
+        \item $Q \implies P$ is true. If $a = b \pm 2$, then $ab + 1 = b^2 \pm 2b + 1 = (b \pm 1)^2$. Thus, $c = |b \pm 1|$ satisfies $P$.
+        \item $P \implies Q$ is false. For $a = 3$ and $b = 8$, we have $ab + 1 = 25 = 5^2$, but $a \neq b \pm 2$.
+    \end{citemize}
+    Therefore, $P$ and $Q$ are not equivalent.
+\end{eg}
+Remark that one counterexample is enough to show that a proposition of the form ``for all'' is false. However, one example is never enough to show that it is true.
+
+\section{Proof by Contradiction}
+To prove a proposition $P$, we can suppose that $P$ is false and find a contradiction, which is a proposition that is always false. Therefore, $P$ must be true.
+
+\begin{eg}
+    Let's prove that there are infinitely many prime numbers. Let's suppose that there are finitely many of them, $p_1, \ldots, p_N$. Consider the number:
+    \[
+        K = p_1 \cdot p_2 \cdots p_N + 1
+    \]
+    Since $K > 1$, it is divisible by at least one prime number $p_i$. However, $p_i$ also divides $p_1 \cdots p_N$. Thus, $p_i$ divides $K - p_1 \cdots p_N = 1$, which is a contradiction. Therefore, there are infinitely many prime numbers.
+\end{eg}
+
+\begin{eg}
+    Let's prove that $\sqrt{2}$ is irrational. Let's suppose that $\sqrt{2} = \frac{p}{q}$ with $p, q \in \N^*$, and that this fraction is irreducible. Then $p^2 = 2q^2$, thus $p^2$ is even. We have seen that this implies that $p$ is even, so $p = 2k$ with $k \in \N^*$. Hence:
+    \[
+        4k^2 = 2q^2 \Implies q^2 = 2k^2
+    \]
+    Thus, $q^2$ is even, and so is $q$. This is a contradiction, since $p$ and $q$ are both divisible by $2$ and the fraction is irreducible. Therefore, $\sqrt{2}$ is irrational.
+\end{eg}
+
+\begin{eg}
+    Let's prove that there are no $x, y \in \Z$ such that $18x - 54y = 42$. Let's suppose that such integers exist. By dividing by $6$, we have $3x - 9y = 7$, thus $3(x - 3y) = 7$. This is a contradiction, since $7$ is not divisible by $3$.
+\end{eg}
+
+\section{Pigeonhole Principle}
+\begin{theorem}[Pigeonhole Principle]
+    If we put $n + 1$ objects in $n$ drawers, then at least one drawer contains at least $2$ objects. More generally, if we put $n$ objects in $k$ drawers, then at least one drawer contains at least $\left\lceil \frac{n}{k} \right\rceil$ objects.
+\end{theorem}
+\begin{proof}
+    Let's suppose that each of the $k$ drawers contains at most $\left\lceil \frac{n}{k} \right\rceil - 1$ objects. Since $\left\lceil \frac{n}{k} \right\rceil - 1 < \frac{n}{k}$, the total number of objects is strictly smaller than $k \cdot \frac{n}{k} = n$, which is a contradiction. The first statement is the case with $n + 1$ objects and $n$ drawers, since $\left\lceil \frac{n+1}{n} \right\rceil = 2$ for $n \geq 2$ (for $n = 1$, there are $2$ objects in the only drawer).
+\end{proof}
+
+\begin{eg}
+    Let $n \geq 2$. Let's prove that among $n$ integers, there are always two whose difference is divisible by $n - 1$. The objects are the $n$ integers, and the drawers are the $n - 1$ possible remainders of the division by $n - 1$. By the Pigeonhole Principle, at least two of these integers have the same remainder. Therefore, their difference is divisible by $n - 1$.
+\end{eg}
+
+\begin{eg}
+    Let's prove that among $n + 1$ distinct numbers chosen in $\{1, 2, \ldots, 2n\}$, there are always two whose sum is $2n + 1$. The drawers are the $n$ pairs:
+    \[
+        \{1, 2n\}, \, \{2, 2n-1\}, \, \ldots, \, \{n, n+1\}
+    \]
+    The sum of the two numbers of each pair is $2n + 1$. Since there are $n + 1$ numbers for $n$ pairs, at least two of the chosen numbers are in the same pair. These numbers are distinct, therefore their sum is $2n + 1$.
+\end{eg}
+
+\section{Proof by Induction}
+Induction is used to prove that a proposition $P(n)$ is true for all integers $n \geq n_0$. It is based on the following principle: if $S \subset \N$ is such that $0 \in S$, and such that $n \in S$ implies $n + 1 \in S$, then $S = \N$.
+
+\subsection{Simple Induction}
+\begin{theorem}[Principle of Induction]
+    Let $n_0 \in \N$ and let $P(n)$ be a proposition for each integer $n \geq n_0$. Suppose that:
+    \begin{citemize}
+        \item Base case: $P(n_0)$ is true.
+        \item Induction step: For all $n \geq n_0$, $P(n) \implies P(n+1)$.
+    \end{citemize}
+    Then $P(n)$ is true for all $n \geq n_0$.
+\end{theorem}
+
+\begin{eg}
+    Let's prove that for all $n \geq 1$, we have:
+    \[
+        1 + \frac{1}{2^2} + \frac{1}{3^2} + \cdots + \frac{1}{n^2} \leq 2 - \frac{1}{n}
+    \]
+    Base case: For $n = 1$, we have $1 \leq 2 - 1 = 1$, which is true. \\
+    Induction step: Let's suppose that the inequality is true for $n$. Then for $n + 1$, we have:
+    \begin{align*}
+        1 + \frac{1}{2^2} + \cdots + \frac{1}{n^2} + \frac{1}{(n+1)^2} &\leq 2 - \frac{1}{n} + \frac{1}{(n+1)^2} = 2 - \frac{(n+1)^2 - n}{n(n+1)^2} \\
+                                                                       &= 2 - \frac{n(n+1) + 1}{n(n+1)^2} = 2 - \frac{1}{n+1} - \frac{1}{n(n+1)^2} \\
+                                                                       &\leq 2 - \frac{1}{n+1}
+    \end{align*}
+    Therefore, by induction, the inequality is true for all $n \geq 1$.
+\end{eg}
+
+\subsection{Generalized Induction}
+Sometimes, $P(n)$ alone is not enough to prove the next proposition, and we need several consecutive ones. Let $k \in \N$. If $P(n_0), P(n_0+1), \ldots, P(n_0+k)$ are true, and if for all $n \geq n_0$:
+\[
+    \{P(n), P(n+1), \ldots, P(n+k)\} \Implies P(n+k+1)
+\]
+then $P(n)$ is true for all $n \geq n_0$. For $k = 0$, this is the simple induction. In the same way, if $P(n_0), \ldots, P(n_0+k)$ are true and if $P(n) \implies P(n+k+1)$ for all $n \geq n_0$, then $P(n)$ is true for all $n \geq n_0$.
+
+\begin{eg}
+    Let $(f_n)$ be the Fibonacci sequence, defined by $f_1 = f_2 = 1$ and $f_{n+2} = f_{n+1} + f_n$ for $n \geq 1$. Its first terms are $1, 1, 2, 3, 5, 8, \ldots$ Let's prove that for all $n \geq 3$, we have:
+    \[
+        3f_n = f_{n+2} + f_{n-2}
+    \]
+    Base cases: For $n = 3$, we have $3 \cdot 2 = 6 = 5 + 1 = f_5 + f_1$. For $n = 4$, we have $3 \cdot 3 = 9 = 8 + 1 = f_6 + f_2$. \\
+    Induction step: Let's suppose that the equality is true for $n$ and for $n + 1$. Then for $n + 2$, we have:
+    \begin{align*}
+        3f_{n+2} &= 3f_{n+1} + 3f_n = (f_{n+3} + f_{n-1}) + (f_{n+2} + f_{n-2}) \\
+                 &= (f_{n+3} + f_{n+2}) + (f_{n-1} + f_{n-2}) = f_{n+4} + f_n
+    \end{align*}
+    Therefore, by induction, the equality is true for all $n \geq 3$. We need two base cases, since the induction step uses both $P(n)$ and $P(n+1)$.
+\end{eg}
+
+\subsection{Strong Induction}
+In a strong induction, the induction step can use all the previous propositions. If $P(n_0)$ is true, and if for all $n \geq n_0$:
+\[
+    \{P(n_0), P(n_0+1), \ldots, P(n)\} \Implies P(n+1)
+\]
+then $P(n)$ is true for all $n \geq n_0$.
+
+\begin{eg}
+    Consider $n \geq 1$ cities, where each pair of cities is connected by exactly one one-way road. Let's prove that there always exists a path that visits every city exactly once. \\
+    Base case: For $n = 1$, there is only one city, and the path that contains only this city works. \\
+    Induction step: Let's suppose that the proposition is true for every number of cities between $1$ and $n$, and consider $n + 1$ cities. We choose a city $X$. The other $n$ cities are divided into two sets:
+    \begin{citemize}
+        \item $A$ is the set of the cities $V$ such that the road goes from $V$ to $X$.
+        \item $B$ is the set of the cities $V$ such that the road goes from $X$ to $V$.
+    \end{citemize}
+    Each of these sets contains at most $n$ cities. If they are not empty, by the induction hypothesis, there exist a path $C_A$ that visits every city of $A$ and a path $C_B$ that visits every city of $B$. The last city of $C_A$ is in $A$, thus there is a road from this city to $X$. The first city of $C_B$ is in $B$, thus there is a road from $X$ to this city. Therefore, $C_A \to X \to C_B$ is a path that visits every city exactly once. If $A$ or $B$ is empty, we simply remove $C_A$ or $C_B$ from this path. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            \draw[primary, dashed] (0, 0) ellipse (1.6 and 1.3);
+            \draw[secondary, dashed] (7, 0) ellipse (1.6 and 1.3);
+            \node[primary] at (0, 1.65) {$A$};
+            \node[secondary] at (7, 1.65) {$B$};
+            \draw[thick, primary, ->] (-1, 0.3) -- (-0.45, -0.55);
+            \draw[thick, primary, ->] (-0.35, -0.55) -- (0.15, 0.45);
+            \draw[thick, primary, ->] (0.27, 0.5) -- (1.02, 0.04);
+            \draw[thick, secondary, ->] (5.98, 0.04) -- (6.62, 0.52);
+            \draw[thick, secondary, ->] (6.75, 0.5) -- (7.15, -0.5);
+            \draw[thick, secondary, ->] (7.27, -0.55) -- (7.95, 0.12);
+            \filldraw[primary] (-1.05, 0.4) circle (2pt) (-0.4, -0.65) circle (2pt) (0.2, 0.55) circle (2pt) (1.1, 0) circle (2pt);
+            \filldraw[secondary] (5.9, 0) circle (2pt) (6.7, 0.6) circle (2pt) (7.2, -0.6) circle (2pt) (8, 0.2) circle (2pt);
+            \draw[thick, ->] (1.2, 0) -- (3.38, 0);
+            \draw[thick, ->] (3.62, 0) -- (5.8, 0);
+            \filldraw (3.5, 0) circle (2pt) node[above=3pt] {$X$};
+            \node[primary] at (-0.15, -1) {$C_A$};
+            \node[secondary] at (6.6, -0.95) {$C_B$};
+        \end{tikzpicture}
+    \end{center}
+    A simple induction would not be enough here, since we do not know the number of cities in $A$ and in $B$.
+\end{eg}
+
+\subsection{Induction on Two Variables}
+Let $P(n,m)$ be a proposition that depends on two integers $n, m \in \N$. There are several methods to prove that $P(n,m)$ is true for all $n, m \in \N$. In each of them, we first prove $P(0,0)$. Then, we prove for all $n, m \in \N$:
+\begin{citemize}
+    \item Square method: $P(n,0) \implies P(n+1,0)$ and $P(n,m) \implies P(n,m+1)$
+    \item Diagonal method: $P(n,0) \implies P(n+1,0)$ and $P(n+1,m) \implies P(n,m+1)$
+    \item Two directions: $P(n,m) \implies P(n+1,m)$ and $P(n,m) \implies P(n,m+1)$
+\end{citemize}
+
+\begin{eg}
+    Graphically, the square method is on the left, the diagonal method is in the middle, and the method with two directions is on the right:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \draw[->] (-0.4, 0) -- (3.7, 0) node[right] {$n$};
+            \draw[->] (0, -0.4) -- (0, 3.7) node[above] {$m$};
+            \foreach \x in {0, 1, 2, 3} {
+                \foreach \y in {0, 1, 2, 3} {
+                    \filldraw (\x, \y) circle (1.5pt);
+                }
+            }
+            \foreach \x in {0, 1, 2} {
+                \draw[thick, primary, ->] (\x + 0.12, 0) -- (\x + 0.88, 0);
+            }
+            \foreach \x in {0, 1, 2, 3} {
+                \foreach \y in {0, 1, 2} {
+                    \draw[thick, secondary, ->] (\x, \y + 0.12) -- (\x, \y + 0.88);
+                }
+            }
+        \end{tikzpicture}
+        \quad
+        \begin{tikzpicture}[scale=0.8]
+            \draw[->] (-0.4, 0) -- (3.7, 0) node[right] {$n$};
+            \draw[->] (0, -0.4) -- (0, 3.7) node[above] {$m$};
+            \foreach \x in {0, 1, 2, 3} {
+                \foreach \y in {0, 1, 2, 3} {
+                    \filldraw (\x, \y) circle (1.5pt);
+                }
+            }
+            \foreach \x in {0, 1, 2} {
+                \draw[thick, primary, ->] (\x + 0.12, 0) -- (\x + 0.88, 0);
+                \foreach \y in {0, 1, 2} {
+                    \draw[thick, secondary, ->] (\x + 0.91, \y + 0.09) -- (\x + 0.09, \y + 0.91);
+                }
+            }
+        \end{tikzpicture}
+        \quad
+        \begin{tikzpicture}[scale=0.8]
+            \draw[->] (-0.4, 0) -- (3.7, 0) node[right] {$n$};
+            \draw[->] (0, -0.4) -- (0, 3.7) node[above] {$m$};
+            \foreach \x in {0, 1, 2, 3} {
+                \foreach \y in {0, 1, 2, 3} {
+                    \filldraw (\x, \y) circle (1.5pt);
+                }
+            }
+            \foreach \x in {0, 1, 2} {
+                \foreach \y in {0, 1, 2, 3} {
+                    \draw[thick, primary, ->] (\x + 0.12, \y) -- (\x + 0.88, \y);
+                    \draw[thick, secondary, ->] (\y, \x + 0.12) -- (\y, \x + 0.88);
+                }
+            }
+        \end{tikzpicture}
+    \end{center}
+    In each case, every point $(n,m)$ can be reached from $(0,0)$ by following the arrows.
+\end{eg}
+
+\begin{eg}
+    Let $(f_n)$ be the Fibonacci sequence with $f_0 = 0$ and $f_1 = 1$. Let's prove that for all integers $n \geq m \geq 0$, we have:
+    \[
+        P(n,m): \quad f_n f_{m+1} - f_m f_{n+1} = (-1)^m f_{n-m}
+    \]
+    Base cases: We can prove $P(n,0)$ and $P(n,1)$ directly for all $n$. For $m = 0$, we have $f_n f_1 - f_0 f_{n+1} = f_n$. For $m = 1$ and $n \geq 1$, we have $f_n f_2 - f_1 f_{n+1} = f_n - f_{n+1} = -f_{n-1}$. \\
+    Induction step: Let $n \geq m + 2$. Let's prove that $\{P(n,m), P(n,m+1)\} \implies P(n,m+2)$. We have:
+    \begin{align*}
+        f_n f_{m+3} - f_{m+2}f_{n+1} &= f_n(f_{m+2} + f_{m+1}) - (f_{m+1} + f_m)f_{n+1} \\
+                                     &= (f_n f_{m+2} - f_{m+1}f_{n+1}) + (f_n f_{m+1} - f_m f_{n+1}) \\
+                                     &= (-1)^{m+1}f_{n-m-1} + (-1)^m f_{n-m} \\
+                                     &= (-1)^m(f_{n-m} - f_{n-m-1}) = (-1)^{m+2}f_{n-(m+2)}
+    \end{align*}
+    Therefore, by generalized induction on $m$ for each $n$, the equality is true for all $n \geq m \geq 0$.
+\end{eg}
+
+\section{Choosing a Method}
+There is no general rule to choose a method, but here are some indications:
+\begin{citemize}
+    \item If the hypotheses are easy to use, we first try a direct proof.
+    \item If the negation of the conclusion gives more information than the hypotheses, we use the contraposition or the contradiction.
+    \item If the proposition is about divisibility, parity, signs or absolute values, we often use a proof by cases.
+    \item If the proposition says that something does not exist or that a set is infinite, we often use the contradiction.
+    \item If we need to show that several objects have the same property, we can use the Pigeonhole Principle.
+    \item If the proposition depends on an integer $n$, we can use the induction.
+\end{citemize}
+
+\begin{eg}
+    Let's prove that $2n^2 + n + 1$ is never divisible by $5$ for $n \in \Z$. We use a proof by cases, with the remainder of the division of $n$ by $5$:
+    \begin{citemize}
+        \item If $n = 5k$, then $2n^2 + n + 1 = 5(10k^2 + k) + 1$, and the remainder is $1$.
+        \item If $n = 5k + 1$, then $2n^2 + n + 1 = 5(10k^2 + 5k) + 4$, and the remainder is $4$.
+        \item If $n = 5k + 2$, then $2n^2 + n + 1 = 5(10k^2 + 9k) + 11$, and the remainder is $1$.
+        \item If $n = 5k - 1$, then $2n^2 + n + 1 = 5(10k^2 - 3k) + 2$, and the remainder is $2$.
+        \item If $n = 5k - 2$, then $2n^2 + n + 1 = 5(10k^2 - 7k) + 7$, and the remainder is $2$.
+    \end{citemize}
+    The remainder is never $0$, therefore $2n^2 + n + 1$ is not divisible by $5$.
+\end{eg}
+
+\begin{eg}
+    A bag contains $12$ green balls, $15$ red balls and $16$ white balls. Let's find the minimum number $N$ of balls that we must draw to be sure to have at least $4$ balls of the same color. We use the Pigeonhole Principle with $3$ drawers, one for each color. We are sure to have at least $4$ balls of the same color if:
+    \[
+        \left\lceil \frac{N}{3} \right\rceil \geq 4 \Iff \frac{N}{3} > 3 \Iff N > 9
+    \]
+    With $9$ balls, we can have $3$ balls of each color. Therefore, the minimum is $N = 10$.
+\end{eg}
+
+\begin{eg}
+    Let's prove that there are infinitely many prime numbers $p$ such that $p + 2$ is not prime. We use a proof by contradiction. Let's suppose that there are finitely many of them. Since there are infinitely many prime numbers, there exists a prime number $q > 2$ that is greater than all of them. Then $q + 2$ is prime. Since $q + 2$ is also greater than all of them, $q + 4$ is prime, and so on. By induction, $q + 2k$ is prime for all $k \in \N$. However, for $k = \frac{q(q+1)}{2} \in \N$, we have:
+    \[
+        q + 2k = q + q(q+1) = q(q+2)
+    \]
+    This number is not prime, which is a contradiction.
+\end{eg}
+
+\begin{eg}
+    Let's prove that there are no $x, y \in \Z$ such that $42x - 70y = 124$. We use a proof by contradiction. If such integers exist, then by dividing by $2$ we have $21x - 35y = 7(3x - 5y) = 62$. This is a contradiction, since $62$ is not divisible by $7$.
+\end{eg}
+
+\begin{eg}
+    Let's prove that for all $n \geq 2$, we have:
+    \[
+        \prod_{k=2}^n \left(1 - \frac{1}{k^2}\right) = \frac{n+1}{2n}
+    \]
+    Since the proposition depends on $n$, we use an induction. For $n = 2$, we have $1 - \frac{1}{4} = \frac{3}{4}$, which is true. If the equality is true for $n$, then for $n + 1$ we have:
+    \[
+        \prod_{k=2}^{n+1} \left(1 - \frac{1}{k^2}\right) = \frac{n+1}{2n} \cdot \left(1 - \frac{1}{(n+1)^2}\right) = \frac{n+1}{2n} \cdot \frac{n(n+2)}{(n+1)^2} = \frac{n+2}{2(n+1)}
+    \]
+    Therefore, the equality is true for all $n \geq 2$.
+\end{eg}
+
+\begin{eg}
+    Let $f: \R^3 \to \R$ be a function of class $C^2$ with $\det \text{Hess}_f(\bar{0}) < 0$. Let's prove that $f$ does not have a local minimum at $\bar{0}$. We use a direct proof, with two cases. \\
+    Case 1: If $\nabla f(\bar{0}) \neq \bar{0}$, then $\bar{0}$ is not a stationary point. Thus, $f$ does not have a local extremum at $\bar{0}$. \\
+    Case 2: If $\nabla f(\bar{0}) = \bar{0}$, let $\lambda_1, \lambda_2, \lambda_3$ be the eigenvalues of $\text{Hess}_f(\bar{0})$. We have $\lambda_1 \lambda_2 \lambda_3 = \det \text{Hess}_f(\bar{0}) < 0$. Thus, either the three eigenvalues are negative and $f$ has a local maximum at $\bar{0}$, or one of them is negative and the other two are positive and $\bar{0}$ is a saddle point. \\
+    Therefore, $f$ does not have a local minimum at $\bar{0}$ in any case.
+\end{eg}
+
+\begin{eg}
+    Let $x, y \in \R$. Let's prove that if $y^3 + yx^2 - x^3 \leq xy^2$, then $y \leq x$. The hypothesis is not easy to use, but the negation of the conclusion is simple. Hence, we use the contraposition. Let's suppose that $y > x$. Then $x$ and $y$ are not both $0$, thus $x^2 + y^2 > 0$, and we have:
+    \[
+        y^3 + yx^2 - x^3 - xy^2 = y(x^2 + y^2) - x(x^2 + y^2) = (y - x)(x^2 + y^2) > 0
+    \]
+    Therefore, $y^3 + yx^2 - x^3 > xy^2$, which proves the contrapositive.
+\end{eg}

@@ -1,0 +1,33 @@
+\begin{exercise}[Lecture 3 Quiz]
+    Let $f: [0,2] \to \R$ be a differentiable function. Which of the following propositions is always true?
+    \begin{citemize}
+        \item If $f'(1) = 3$, then $\frac{f(2) - f(0)}{2} = 3$.
+        \item We have $f'(x) = \frac{f(2) - f(0)}{2}$ for all $x \in [0,2]$.
+        \item If $f'(1) = \frac{f(2) - f(0)}{2}$, then $f'(x) \neq \frac{f(2) - f(0)}{2}$ for all $x \neq 1$.
+        \item If $\frac{f(2) - f(0)}{2} > 0$, then there exists $x \in (0,2)$ such that $f'(x) > 0$.
+        \item If $f(2) = f(0)$, then $f'(1) = 0$.
+    \end{citemize}
+
+    \Answer
+    The correct answer is the fourth one. By the Mean Value Theorem, there exists $x \in (0,2)$ such that $f'(x) = \frac{f(2) - f(0)}{2}$. Thus, if this number is strictly positive, we have $f'(x) > 0$. \\
+    The other propositions are false, since we have a counterexample for each of them:
+    \begin{citemize}
+        \item For $f(x) = x^3$, we have $f'(1) = 3$ but $\frac{f(2) - f(0)}{2} = 4$. This also shows that the second one is false.
+        \item For $f(x) = x$, we have $f'(x) = 1 = \frac{f(2) - f(0)}{2}$ for all $x \in [0,2]$. Hence, the third one is false.
+        \item For $f(x) = x^3 - 4x$, we have $f(2) = f(0) = 0$ but $f'(1) = 3 - 4 = -1 \neq 0$. Hence, the fifth one is false.
+    \end{citemize}
+\end{exercise}
+
+\begin{exercise}[Lecture 22 Quiz]
+    Let $P(n,m)$ be a proposition for all $n, m \in \N$. Suppose that $P(0,0)$ is true, and that for all $n, m \in \N$ we have $P(0,m) \implies P(0,m+2)$ and $P(n,m) \implies P(n+1,m+1)$. Then:
+    \begin{citemize}
+        \item $P(2n,2m)$ is true for all $m \geq n \geq 0$.
+        \item $P(2n+1,2m+1)$ is true for all $m, n \geq 0$.
+        \item $P(n,m)$ is false for all $n > m \geq 0$.
+        \item $P(2n,2m)$ is true for all $n \geq m \geq 0$.
+    \end{citemize}
+
+    \Answer
+    The correct answer is the first one. From $P(0,0)$, the first implication gives $P(0,2k)$ for all $k \in \N$. Then, the second implication gives $P(j,2k+j)$ for all $j, k \in \N$. For $m \geq n$, by choosing $j = 2n$ and $k = m - n \geq 0$, we have $P(2n,2m)$. \\
+    With these hypotheses, we can only prove $P(j,2k+j)$. For example, we cannot prove $P(3,1)$ or $P(2,0)$, thus the second and the fourth ones are not always true. However, the hypotheses do not say that these propositions are false. They can be true, for example if $P(n,m)$ is true for all $n, m \in \N$, thus the third one is not always true.
+\end{exercise}
