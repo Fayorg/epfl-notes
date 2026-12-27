@@ -1003,3 +1003,146 @@ Remark that we only need one primitive for $C_1(x)$ and for $C_2(x)$, so we can 
     \]
     where $C_1$ and $C_2$ are arbitrary constants, for all $x \in (e, \infty)$.
 \end{eg}
+
+\subsection{Method of Undetermined Coefficients}
+When the coefficients are constant, the variation of parameters always works, but for some functions $f$ there is a faster method: we guess the form of the particular solution and we compute its coefficients.
+
+\begin{definition}[Method of Undetermined Coefficients]
+    Let $y'' + py' + qy = f(x)$ with $p, q \in \R$ and $f: I \to \R$ continuous. We are looking for a particular solution $y_{part}$ whose form depends on $f$. Let $R_n$, $P_k$ and $Q_m$ be polynomials of degree $n$, $k$ and $m$.
+    \begin{citemize}
+        \item If $f(x) = e^{cx} R_n(x)$ with $c \in \R$, then:
+        \[
+            y_{part}(x) = x^r e^{cx} T_n(x)
+        \]
+        where $r \in \{0, 1, 2\}$ is the multiplicity of $c$ as a root of the characteristic polynomial ($r = 0$ if $c$ is not a root) and $T_n$ is a polynomial of degree $n$ with undetermined coefficients.
+        \item If $f(x) = e^{ax} (\cos (bx) P_k(x) + \sin (bx) Q_m(x))$ with $a, b \in \R$ and $b \neq 0$, then:
+        \[
+            y_{part}(x) = x^r e^{ax} (T_N(x) \cos (bx) + S_N(x) \sin (bx))
+        \]
+        where $r = 1$ if $a + ib$ is a root of the characteristic polynomial and $r = 0$ otherwise, $N = \max (k, m)$, and $T_N$ and $S_N$ are two polynomials of degree $N$ with undetermined coefficients.
+    \end{citemize}
+    The coefficients are found by substituting $y_{part}$ into the equation.
+\end{definition}
+Remark that if $f$ does not have one of these forms, the method does not work and we need to use the variation of parameters. If $f(x) = f_1(x) + f_2(x)$ where $f_1$ and $f_2$ each have one of these forms, we can find a particular solution for each of them separately. By the principle of superposition, we then have $y_{part}(x) = y_{part_1}(x) + y_{part_2}(x)$.
+
+\begin{eg}
+    Let's find the general solution of the equation:
+    \[
+        y'' + 2y' + 10y = 40e^x \sin (3x)
+    \]
+    The characteristic polynomial of the associated homogeneous equation is $\lambda^2 + 2\lambda + 10$, which has the roots:
+    \[
+        \lambda = \frac{-2 \pm \sqrt{4 - 40}}{2} = -1 \pm 3i
+    \]
+    Thus, the general solution of the homogeneous equation is given by:
+    \[
+        y_{hom}(x) = C_1 e^{-x} \cos (3x) + C_2 e^{-x} \sin (3x)
+    \]
+    Here, $f(x) = 40e^x \sin (3x)$ has the second form with $a = 1$, $b = 3$ and a polynomial of degree $0$. Since $1 + 3i$ is not a root of the characteristic polynomial, we are looking for a particular solution of the form:
+    \[
+        y_{part}(x) = Ae^x \cos (3x) + Be^x \sin (3x)
+    \]
+    Let's compute its derivatives:
+    \begin{align*}
+        y_{part}'(x) &= (A + 3B) e^x \cos (3x) + (B - 3A) e^x \sin (3x) \\
+        y_{part}''(x) &= (6B - 8A) e^x \cos (3x) + (-8B - 6A) e^x \sin (3x)
+    \end{align*}
+    Substituting into the equation, we have:
+    \[
+        (4A + 12B) e^x \cos (3x) + (4B - 12A) e^x \sin (3x) = 40e^x \sin (3x)
+    \]
+    which implies that:
+    \[
+        \begin{cases}
+            4A + 12B = 0 \\
+            4B - 12A = 40
+        \end{cases} \Implies \begin{cases}
+            A = -3B \\
+            B + 9B = 10
+        \end{cases} \Implies \begin{cases}
+            A = -3 \\
+            B = 1
+        \end{cases}
+    \]
+    Thus, we have $y_{part}(x) = -3e^x \cos (3x) + e^x \sin (3x)$. We can verify that this is indeed a solution. Since $y_{part}'(x) = 10e^x \sin (3x)$ and $y_{part}''(x) = 10e^x \sin (3x) + 30e^x \cos (3x)$, we have:
+    \[
+        y_{part}'' + 2y_{part}' + 10y_{part} = (10 + 20 + 10) e^x \sin (3x) + (30 - 30) e^x \cos (3x) = 40e^x \sin (3x)
+    \]
+    Therefore, the general solution of the equation is given by:
+    \[
+        y(x) = C_1 e^{-x} \cos (3x) + C_2 e^{-x} \sin (3x) - 3e^x \cos (3x) + e^x \sin (3x)
+    \]
+    where $C_1$ and $C_2$ are arbitrary constants, for all $x \in \R$.
+\end{eg}
+
+\begin{eg}
+    Let's find the particular solution of the previous example again, this time using the variation of parameters with $v_1(x) = e^{-x} \cos (3x)$ and $v_2(x) = e^{-x} \sin (3x)$. As computed in a previous example with $\alpha = -1$ and $\beta = 3$, the Wronskian is:
+    \[
+        W[v_1, v_2](x) = \beta e^{2\alpha x} = 3e^{-2x}
+    \]
+    Thus, we have:
+    \[
+        C_1'(x) = - \frac{40e^x \sin (3x) \cdot e^{-x} \sin (3x)}{3e^{-2x}} = - \frac{40}{3} e^{2x} \sin^2 (3x) = \frac{20}{3} e^{2x} \cos (6x) - \frac{20}{3} e^{2x}
+    \]
+    \[
+        C_2'(x) = \frac{40e^x \sin (3x) \cdot e^{-x} \cos (3x)}{3e^{-2x}} = \frac{40}{3} e^{2x} \sin (3x) \cos (3x) = \frac{20}{3} e^{2x} \sin (6x)
+    \]
+    where we used $\sin^2 t = \frac{1}{2} - \frac{1}{2} \cos (2t)$ and $\sin (2t) = 2 \sin t \cos t$. Integrating by parts twice, we get:
+    \[
+        \int e^{2x} \sin (6x) \, dx = \frac{1}{20} e^{2x} \sin (6x) - \frac{3}{20} e^{2x} \cos (6x)
+    \]
+    \[
+        \int e^{2x} \cos (6x) \, dx = \frac{1}{20} e^{2x} \cos (6x) + \frac{3}{20} e^{2x} \sin (6x)
+    \]
+    Thus, we have:
+    \begin{align*}
+        C_1(x) &= \frac{1}{3} e^{2x} \cos (6x) + e^{2x} \sin (6x) - \frac{10}{3} e^{2x} \\
+        C_2(x) &= \frac{1}{3} e^{2x} \sin (6x) - e^{2x} \cos (6x)
+    \end{align*}
+    Finally, using $\cos (6x) \cos (3x) + \sin (6x) \sin (3x) = \cos (3x)$ and $\sin (6x) \cos (3x) - \cos (6x) \sin (3x) = \sin (3x)$, we get:
+    \begin{align*}
+        y_{part}(x) &= C_1(x) e^{-x} \cos (3x) + C_2(x) e^{-x} \sin (3x) \\
+        &= \frac{1}{3} e^x \cos (3x) + e^x \sin (3x) - \frac{10}{3} e^x \cos (3x) \\
+        &= -3e^x \cos (3x) + e^x \sin (3x)
+    \end{align*}
+    which is the same particular solution as before, but with much longer calculations.
+\end{eg}
+
+\begin{eg}
+    Let's find the general solution on $(0, \infty)$ of the equation:
+    \[
+        y'' - \frac{2}{x} y' + \frac{2}{x^2} y = 20x^4 + 1
+    \]
+    Here, the coefficients are not constant, so we have to use the variation of parameters. We easily verify that $v_1(x) = x$ is a solution of the homogeneous equation. Since $P(x) = - \int \frac{2}{x} \, dx = - \ln (x^2)$, a second solution is given by:
+    \[
+        v_2(x) = v_1(x) \int \frac{e^{-P(x)}}{v_1^2(x)} \, dx = x \int \frac{x^2}{x^2} \, dx = x^2
+    \]
+    The Wronskian is:
+    \[
+        W[v_1, v_2](x) = \det \begin{bmatrix}
+            x & x^2 \\
+            1 & 2x
+        \end{bmatrix} = 2x^2 - x^2 = x^2 \neq 0 \quad \forall x \in (0, \infty)
+    \]
+    Thus, we have:
+    \[
+        C_1(x) = - \int \frac{(20x^4 + 1) x^2}{x^2} \, dx = - \int (20x^4 + 1) \, dx = -4x^5 - x
+    \]
+    \[
+        C_2(x) = \int \frac{(20x^4 + 1) x}{x^2} \, dx = \int \left(20x^3 + \frac{1}{x}\right) \, dx = 5x^4 + \ln x
+    \]
+    which gives the particular solution:
+    \[
+        C_1(x) v_1(x) + C_2(x) v_2(x) = -4x^6 - x^2 + 5x^6 + x^2 \ln x = x^6 - x^2 + x^2 \ln x
+    \]
+    Since $-x^2$ is a solution of the homogeneous equation, we can remove it and take $v_0(x) = x^6 + x^2 \ln x$. We can verify that this is indeed a solution. Since $v_0'(x) = 6x^5 + 2x \ln x + x$ and $v_0''(x) = 30x^4 + 2 \ln x + 3$, we have:
+    \begin{align*}
+        v_0'' - \frac{2}{x} v_0' + \frac{2}{x^2} v_0 &= 30x^4 + 2 \ln x + 3 - 12x^4 - 4 \ln x - 2 + 2x^4 + 2 \ln x \\
+        &= 20x^4 + 1
+    \end{align*}
+    Therefore, the general solution of the equation is given by:
+    \[
+        y(x) = C_1 x + C_2 x^2 + x^6 + x^2 \ln x
+    \]
+    where $C_1$ and $C_2$ are arbitrary constants, for all $x \in (0, \infty)$.
+\end{eg}
