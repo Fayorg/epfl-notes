@@ -93,3 +93,102 @@
     \]
     For $t \neq 0$, we have $f(t,g(t)) = 0$ for every function $g$, thus $\lim_{t \to 0} f(t,g(t)) = 0$. However, $f(0,t) = 1$ for all $t \in \R$. Therefore, $\lim_{(x,y) \to (0,0)} f(x,y)$ does not exist.
 \end{exercise}
+
+\begin{exercise}[Week 5 Assignment, Exercise 10]
+    For each of the following functions, find two sequences $\{\bar{a}_n\}$ and $\{\bar{b}_n\}$ that converge to $(0,0)$ such that $\lim_{n \to \infty} f(\bar{a}_n) \neq \lim_{n \to \infty} f(\bar{b}_n)$. What can we conclude for $\lim_{(x,y) \to (0,0)} f(x,y)$?
+    \begin{enumerate}[label=(\alph*)]
+        \item $f(x,y) = \frac{xy^2 - yx^2}{(x^2 + y^2)^{3/2}}$
+        \item $f(x,y) = \frac{x - y}{x^2 + y^2}$
+        \item $f(x,y) = \frac{xy^5}{(x^4 + y^6)^{3/2}}$
+        \item $f(x,y) = \frac{x^4 - y^2}{x^4 + y^2}$
+    \end{enumerate}
+
+    \Answer
+    In each case, let $\bar{a}_n = \left(\frac{1}{n}, 0\right)$.
+    \begin{enumerate}[label=(\alph*)]
+        \item We have $f(\bar{a}_n) = 0$. With $\bar{b}_n = \left(\frac{1}{n}, \frac{2}{n}\right)$, we have:
+        \[
+            f(\bar{b}_n) = \frac{\frac{4}{n^3} - \frac{2}{n^3}}{\frac{1}{n^3}(1 + 4)^{3/2}} = \frac{2}{5\sqrt{5}} \neq 0
+        \]
+        \item We have $f(\bar{a}_n) = n \to \infty$. With $\bar{b}_n = \left(\frac{1}{n}, \frac{1}{n}\right)$, we have $f(\bar{b}_n) = 0$.
+        \item We have $f(\bar{a}_n) = 0$. With $\bar{b}_n = \left(\frac{1}{n}, \frac{1}{n}\right)$, we have:
+        \[
+            f(\bar{b}_n) = \frac{\frac{1}{n^6}}{\frac{1}{n^6}\left(1 + \frac{1}{n^2}\right)^{3/2}} = \frac{1}{\left(1 + \frac{1}{n^2}\right)^{3/2}} \to 1
+        \]
+        \item We have $f(\bar{a}_n) = 1$. With $\bar{b}_n = \left(0, \frac{1}{n}\right)$, we have $f(\bar{b}_n) = -1$.
+    \end{enumerate}
+    By the characterization of limits from sequences, we conclude that none of these limits exists.
+\end{exercise}
+
+\begin{exercise}[Week 6 Assignment, Exercise 2]
+    The following functions are defined on $\R^2 \setminus \{(0,0)\}$. For each of them, determine if the limit $\lim_{(x,y) \to (0,0)} f(x,y)$ exists, and compute it if it does.
+    \begin{enumerate}[label=(\alph*)]
+        \item $f(x,y) = \frac{\ln(1 + x) - x}{\sqrt{x^2 + y^2}}$
+        \item $f(x,y) = \frac{\ln(1 + x^4y^2)}{x^6 + y^6}$
+        \item $f(x,y) = \frac{1 - \cos(x^2y)}{x^4 + y^8}$
+        \item $f(x,y) = \frac{e^{xy^2} - 1}{x^2 + y^4}$
+        \item $f(x,y) = \frac{e^{xy} - 1}{x^2 + y^2}$
+    \end{enumerate}
+
+    \Answer
+    The limits exist for (a) and (c). For (a), we use the expansion $\ln(1 + x) - x = -\frac{x^2}{2} + x^2\epsilon(x)$ with $\lim_{x \to 0} \epsilon(x) = 0$. We have:
+    \[
+        |f(x,y)| = \frac{x^2}{\sqrt{x^2 + y^2}}\left|-\frac{1}{2} + \epsilon(x)\right| \leq \underbrace{|x|}_{\to 0} \underbrace{\left|-\frac{1}{2} + \epsilon(x)\right|}_{\to \frac{1}{2}}
+    \]
+    By the Sandwich Theorem, we have $\lim_{(x,y) \to (0,0)} f(x,y) = 0$. \\
+    For (c), we use $0 \leq 1 - \cos t \leq \frac{t^2}{2}$ for all $t \in \R$. For $x \neq 0$, we have:
+    \[
+        0 \leq f(x,y) \leq \frac{x^4y^2}{2(x^4 + y^8)} \leq \frac{x^4y^2}{2x^4} = \frac{y^2}{2} \to 0
+    \]
+    For $x = 0$ and $y \neq 0$, we have $f(0,y) = 0$. By the Sandwich Theorem, the limit is $0$. \\
+    For (b), (d) and (e), the limit does not exist. On the curve $\gamma_1(t) = (t,0)$, we have $f(\gamma_1(t)) = 0$ in each case. Let's find a second curve with a different limit:
+    \begin{citemize}
+        \item For (b), with $\gamma_2(t) = (t,t)$, we have $\lim_{t \to 0^+} f(t,t) = \lim_{t \to 0^+} \frac{\ln(1 + t^6)}{2t^6} = \frac{1}{2}$.
+        \item For (d), with $\gamma_2(t) = (t^2,t)$, we have $\lim_{t \to 0^+} f(t^2,t) = \lim_{t \to 0^+} \frac{e^{t^4} - 1}{2t^4} = \frac{1}{2}$.
+        \item For (e), with $\gamma_2(t) = (t,t)$, we have $\lim_{t \to 0^+} f(t,t) = \lim_{t \to 0^+} \frac{e^{t^2} - 1}{2t^2} = \frac{1}{2}$.
+    \end{citemize}
+\end{exercise}
+
+\begin{exercise}[Week 6 Assignment, Exercise 3]
+    For each of the following functions $f: \R^2 \setminus \{(0,0)\} \to \R$, find a value $f(0,0)$ such that $f$ becomes continuous at $(0,0)$, if it exists.
+    \begin{enumerate}[label=(\alph*)]
+        \item $f(x,y) = \frac{3x^3 - 2y^3}{x^2 + y^2}$
+        \item $f(x,y) = \frac{xy}{x^2 + (2|x| + |y|)^2}$
+        \item $f(x,y) = \frac{1 - \cos\left(\sqrt{x^2 + y^2}\right)}{x^2 + y^2}$
+        \item $f(x,y) = xy\frac{x^2 - y^2}{(x^2 + y^2)^2}$
+    \end{enumerate}
+
+    \Answer
+    The function becomes continuous at $(0,0)$ if and only if we choose $f(0,0) = \lim_{(x,y) \to (0,0)} f(x,y)$. Thus, we need to know if this limit exists.
+    \begin{enumerate}[label=(\alph*)]
+        \item In polar coordinates, we have:
+        \[
+            |f(r\cos\phi, r\sin\phi)| = r|3\cos^3\phi - 2\sin^3\phi| \leq 5r \to 0
+        \]
+        By the Sandwich Theorem in polar coordinates, the limit is $0$, thus $f(0,0) = 0$.
+        \item We have $f(t,0) = 0$ for all $t \neq 0$, but $f(t,t) = \frac{t^2}{t^2 + 9t^2} = \frac{1}{10}$. Thus, the limit does not exist, and there is no such value.
+        \item Let $r = \sqrt{x^2 + y^2}$. We have:
+        \[
+            \lim_{(x,y) \to (0,0)} f(x,y) = \lim_{r \to 0^+} \frac{1 - \cos r}{r^2} = \lim_{r \to 0^+} \left(\frac{\sin r}{r}\right)^2 \cdot \frac{1}{1 + \cos r} = \frac{1}{2}
+        \]
+        Therefore, $f(0,0) = \frac{1}{2}$.
+        \item We have $f(t,t) = 0$ for all $t \neq 0$, but $f(2t,t) = 2t^2 \cdot \frac{3t^2}{25t^4} = \frac{6}{25}$. Thus, the limit does not exist, and there is no such value.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 6 Assignment, Exercise 5]
+    Are the following propositions true or false?
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $f: D \to \R$ and let $(x_0,y_0) \in D$, where $D \subset \R^2$ is open. If $\lim_{(x,y) \to (x_0,y_0)} f(x,y)$ exists, then $f$ is continuous at $(x_0,y_0)$.
+        \item Let $f$ be a function defined on a neighborhood of $(x_0,y_0) \in \R^2$. If $\lim_{x \to x_0} f(x,y_0)$ exists, then $\lim_{(x,y) \to (x_0,y_0)} f(x,y)$ exists.
+        \item Let $f: \R^2 \to \R$ and let $g: \R_+ \to \R$ with $\lim_{r \to 0^+} g(r) = 0$. If there exists $\phi_0 \in [0, 2\pi)$ such that $|f(r\cos\phi_0, r\sin\phi_0)| \leq g(r)$ for all $r \in \R_+$, then $\lim_{(x,y) \to (0,0)} f(x,y) = 0$.
+    \end{enumerate}
+
+    \Answer
+    All these propositions are false:
+    \begin{enumerate}[label=(\alph*)]
+        \item The limit also needs to be equal to $f(x_0,y_0)$. For example, let $f(0,0) = 1$ and $f(x,y) = 0$ for $(x,y) \neq (0,0)$. The limit at $(0,0)$ exists and is $0$, but $f$ is not continuous at $(0,0)$.
+        \item We only know the behavior of $f$ on a line. For example, let $f(x,y) = \frac{xy}{x^2 + y^2}$ for $(x,y) \neq (0,0)$. Then $\lim_{x \to 0} f(x,0) = 0$, but $f(t,t) = \frac{1}{2}$ for all $t \neq 0$. Thus, $\lim_{(x,y) \to (0,0)} f(x,y)$ does not exist.
+        \item The inequality must be true for all $\phi$, not only for one value. For example, let $f(x,y) = 0$ if $y = 0$, and $f(x,y) = 1$ otherwise. With $\phi_0 = 0$ and $g(r) = 0$, we have $|f(r,0)| = 0 \leq g(r)$ for all $r \in \R_+$, but $\lim_{(x,y) \to (0,0)} f(x,y)$ does not exist.
+    \end{enumerate}
+\end{exercise}
