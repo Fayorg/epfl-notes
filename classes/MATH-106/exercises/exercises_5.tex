@@ -222,3 +222,251 @@
     Segment: For $x = 0$ and $-1 \leq y \leq 1$, we have $f(0,y) = y$. Its minimum is $-1$ at $(0,-1)$ and its maximum is $1$ at $(0,1)$. \\
     Therefore, the maximum of $f$ on $D$ is $\sqrt{5}$, reached at $\left(\frac{2}{\sqrt{5}}, \frac{1}{\sqrt{5}}\right)$, and its minimum is $-1$, reached at $(0,-1)$.
 \end{exercise}
+
+\begin{exercise}[Week 10 Assignment, Exercise 3]
+    Find the Taylor polynomial of order $2$ of the following functions around the given point.
+    \begin{enumerate}[label=(\alph*)]
+        \item $f(x,y) = \sin(3 + 3y + xy + y^2)$ around $(1,-1)$
+        \item $f(x,y) = e^{3 + 2x + x^2 + y}$ around $(-1,-2)$
+        \item $f(x,y) = \frac{1}{3 - x - 2y - xy}$ around $(2,0)$
+        \item $f(x,y) = \ln(x + x^2y)$ around $(1,0)$
+    \end{enumerate}
+
+    \Answer
+    We could compute all the partial derivatives, but it is faster to use the known expansions of functions of one variable. In each case, let $s = x - x_0$ and $t = y - y_0$, and let's write the function with an expression that is small when $s$ and $t$ are small.
+    \begin{enumerate}[label=(\alph*)]
+        \item With $x = 1 + s$ and $y = -1 + t$, we have $3 + 3y + xy + y^2 = -s + 2t + st + t^2$. Since $\sin u = u + \cdots$ has no term of degree $2$, we have:
+        \[
+            P_2f_{(1,-1)}(x,y) = -(x-1) + 2(y+1) + (x-1)(y+1) + (y+1)^2
+        \]
+        \item With $x = -1 + s$ and $y = -2 + t$, we have $3 + 2x + x^2 + y = s^2 + t$. Since $e^u = 1 + u + \frac{1}{2}u^2 + \cdots$, and by keeping only the terms of degree at most $2$, we have:
+        \[
+            P_2f_{(-1,-2)}(x,y) = 1 + (y+2) + (x+1)^2 + \frac{1}{2}(y+2)^2
+        \]
+        \item With $x = 2 + s$ and $y = t$, we have $3 - x - 2y - xy = 1 - u$ with $u = s + 4t + st$. Since $\frac{1}{1-u} = 1 + u + u^2 + \cdots$, and by keeping only the terms of degree at most $2$, we have:
+        \begin{align*}
+            P_2f_{(2,0)}(x,y) &= 1 + s + 4t + st + (s + 4t)^2 \\
+                              &= 1 + (x-2) + 4y + (x-2)^2 + 9(x-2)y + 16y^2
+        \end{align*}
+        \item With $x = 1 + s$ and $y = t$, we have $x + x^2y = 1 + u$ with $u = s + t + 2st + s^2t$. Since $\ln(1+u) = u - \frac{1}{2}u^2 + \cdots$, and by keeping only the terms of degree at most $2$, we have:
+        \begin{align*}
+            P_2f_{(1,0)}(x,y) &= s + t + 2st - \frac{1}{2}(s + t)^2 \\
+                              &= (x-1) + y - \frac{1}{2}(x-1)^2 + (x-1)y - \frac{1}{2}y^2
+        \end{align*}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Week 11 Assignment, Exercise 2]
+    Find the stationary points of the following functions $f: \R^2 \to \R$ and determine their nature.
+    \begin{enumerate}[label=(\alph*)]
+        \item $f(x,y) = 2 + 3y^2 + \cos x$
+        \item $f(x,y) = x^3 - y^3 + x^2 + 2xy + y^2$
+        \item $f(x,y) = -3x^2 + xy^2 - y^4$
+    \end{enumerate}
+
+    \Answer
+    For the first function, we have $\nabla f(x,y) = (-\sin x, 6y)$. Thus, the stationary points are $(k\pi, 0)$ with $k \in \Z$. The Hessian matrix is:
+    \[
+        \text{Hess}_f(k\pi, 0) = \begin{bmatrix}
+            -\cos(k\pi) & 0 \\
+            0 & 6
+        \end{bmatrix} = \begin{bmatrix}
+            (-1)^{k+1} & 0 \\
+            0 & 6
+        \end{bmatrix}
+    \]
+    If $k$ is even, the eigenvalues are $-1$ and $6$, thus $(k\pi, 0)$ is a saddle point. If $k$ is odd, the eigenvalues are $1$ and $6$, thus $f$ has a local minimum at $(k\pi, 0)$, and $f(k\pi, 0) = 1$. \\
+    For the second function, the stationary points satisfy:
+    \[
+        \begin{cases}
+            \frac{\partial f}{\partial x} = 3x^2 + 2x + 2y = 0 \\
+            \frac{\partial f}{\partial y} = -3y^2 + 2x + 2y = 0
+        \end{cases}
+    \]
+    By subtracting the two equations, we have $3(x^2 + y^2) = 0$. Therefore, the only stationary point is $(0,0)$. The Hessian matrix is:
+    \[
+        \text{Hess}_f(x,y) = \begin{bmatrix}
+            6x + 2 & 2 \\
+            2 & -6y + 2
+        \end{bmatrix} \Implies \det \text{Hess}_f(0,0) = \det \begin{bmatrix}
+            2 & 2 \\
+            2 & 2
+        \end{bmatrix} = 0
+    \]
+    Hence, we cannot conclude with the Hessian matrix. However, $f(0,0) = 0$ and $f(t,-t) = 2t^3$, which is positive for $t > 0$ and negative for $t < 0$. Therefore, $(0,0)$ is a saddle point. \\
+    For the third function, the stationary points satisfy:
+    \[
+        \begin{cases}
+            \frac{\partial f}{\partial x} = -6x + y^2 = 0 \\
+            \frac{\partial f}{\partial y} = 2y(x - 2y^2) = 0
+        \end{cases}
+    \]
+    If $y = 0$, then $x = 0$. If $x = 2y^2$, the first equation becomes $-11y^2 = 0$, thus $x = y = 0$. Therefore, the only stationary point is $(0,0)$, and we have:
+    \[
+        \text{Hess}_f(x,y) = \begin{bmatrix}
+            -6 & 2y \\
+            2y & 2x - 12y^2
+        \end{bmatrix} \Implies \det \text{Hess}_f(0,0) = \det \begin{bmatrix}
+            -6 & 0 \\
+            0 & 0
+        \end{bmatrix} = 0
+    \]
+    Again, we cannot conclude with the Hessian matrix. By completing the square, we have:
+    \[
+        f(x,y) = -3\left(x - \frac{y^2}{6}\right)^2 - \frac{11}{12}y^4 \leq 0 = f(0,0)
+    \]
+    for all $(x,y) \in \R^2$. Therefore, $f$ has a local maximum at $(0,0)$, which is also its maximum on $\R^2$.
+\end{exercise}
+
+\begin{exercise}[Week 11 Assignment, Exercise 4]
+    Find the minimum and the maximum of $f(x,y) = x^2 - xy + y^2 - x - y$ on the triangle $D = \{(x,y) \in \R^2 : x \geq 0, \, y \geq 0, \, x + y \leq 3\}$.
+
+    \Answer
+    The set $D$ is compact and $f$ is continuous, thus $f$ reaches its minimum and its maximum on $D$. \\
+    Interior: We look for the stationary points in $\mathring{D}$. We have:
+    \[
+        \begin{cases}
+            \frac{\partial f}{\partial x} = 2x - y - 1 = 0 \\
+            \frac{\partial f}{\partial y} = -x + 2y - 1 = 0
+        \end{cases} \Implies (x,y) = (1,1)
+    \]
+    This point is in $\mathring{D}$, and $f(1,1) = -1$. \\
+    Boundary: The boundary of $D$ is composed of three segments.
+    \begin{citemize}
+        \item If $y = 0$ and $0 \leq x \leq 3$, then $f(x,0) = x^2 - x$, whose derivative is zero at $x = \frac{1}{2}$. The candidates are $f\left(\frac{1}{2}, 0\right) = -\frac{1}{4}$, $f(0,0) = 0$ and $f(3,0) = 6$.
+        \item If $x = 0$ and $0 \leq y \leq 3$, then $f(0,y) = y^2 - y$. In the same way, the candidates are $f\left(0, \frac{1}{2}\right) = -\frac{1}{4}$, $f(0,0) = 0$ and $f(0,3) = 6$.
+        \item If $y = 3 - x$ and $0 \leq x \leq 3$, then $f(x,3-x) = 3x^2 - 9x + 6$, whose derivative is zero at $x = \frac{3}{2}$. The candidates are $f\left(\frac{3}{2}, \frac{3}{2}\right) = -\frac{3}{4}$, $f(3,0) = 6$ and $f(0,3) = 6$.
+    \end{citemize}
+    Therefore, the minimum of $f$ on $D$ is $-1$, reached at $(1,1)$, and its maximum is $6$, reached at $(3,0)$ and $(0,3)$.
+\end{exercise}
+
+\begin{exercise}[Week 11 Assignment, Exercise 8]
+    Verify that the equation $F(x,y) = 0$ defines a function $y = f(x)$ in a neighborhood of $x = 0$, and compute $f'(0)$.
+    \begin{enumerate}[label=(\alph*)]
+        \item $F(x,y) = 2x^3 - x^2y^4 + 2y^3 + 3x - 2$
+        \item $F(x,y) = xe^y + ye^x + 2$
+    \end{enumerate}
+
+    \Answer
+    In both cases, $F$ is of class $C^1$ on $\R^2$. \\
+    For the first equation, $F(0,y_0) = 2y_0^3 - 2 = 0$ gives $y_0 = 1$. We have:
+    \[
+        \frac{\partial F}{\partial x}(x,y) = 6x^2 - 2xy^4 + 3 \quad \text{and} \quad \frac{\partial F}{\partial y}(x,y) = -4x^2y^3 + 6y^2
+    \]
+    Since $\frac{\partial F}{\partial y}(0,1) = 6 \neq 0$, the Implicit Function Theorem gives a function $y = f(x)$ of class $C^1$ in a neighborhood of $0$, with $f(0) = 1$ and:
+    \[
+        f'(0) = -\frac{\frac{\partial F}{\partial x}(0,1)}{\frac{\partial F}{\partial y}(0,1)} = -\frac{3}{6} = -\frac{1}{2}
+    \]
+    For the second equation, $F(0,y_0) = y_0 + 2 = 0$ gives $y_0 = -2$. We have:
+    \[
+        \frac{\partial F}{\partial x}(x,y) = e^y + ye^x \quad \text{and} \quad \frac{\partial F}{\partial y}(x,y) = xe^y + e^x
+    \]
+    Since $\frac{\partial F}{\partial y}(0,-2) = 1 \neq 0$, the Implicit Function Theorem gives a function $y = f(x)$ of class $C^1$ in a neighborhood of $0$, with $f(0) = -2$ and:
+    \[
+        f'(0) = -\frac{\frac{\partial F}{\partial x}(0,-2)}{\frac{\partial F}{\partial y}(0,-2)} = -\frac{e^{-2} - 2}{1} = 2 - \frac{1}{e^2}
+    \]
+\end{exercise}
+
+\begin{exercise}[Week 12 Assignment, Exercise 3]
+    Find the minimum and the maximum of the following functions under the given constraints.
+    \begin{enumerate}[label=(\alph*)]
+        \item $f(x,y) = x^3 + y^3$ with $x^4 + y^4 = 32$
+        \item $f(x,y,z) = x + y + z$ with $x^2 + y^2 + z^2 = 1$ and $x - y = 1$
+    \end{enumerate}
+
+    \Answer
+    In both cases, the set defined by the constraints is compact and $f$ is continuous, thus $f$ reaches its minimum and its maximum on this set. \\
+    For the first one, let $g(x,y) = x^4 + y^4 - 32$. We have $\nabla g(x,y) = (4x^3, 4y^3)$, which is zero only at $(0,0)$, and $g(0,0) \neq 0$. By the Lagrange Multiplier Theorem, there exists $\lambda \in \R$ such that:
+    \[
+        \begin{cases}
+            3x^2 = 4\lambda x^3 \\
+            3y^2 = 4\lambda y^3 \\
+            x^4 + y^4 = 32
+        \end{cases} \Iff \begin{cases}
+            x^2(3 - 4\lambda x) = 0 \\
+            y^2(3 - 4\lambda y) = 0 \\
+            x^4 + y^4 = 32
+        \end{cases}
+    \]
+    Case 1: If $x = 0$, then $y = \pm\sqrt[4]{32} = \pm 2\sqrt[4]{2}$, and $f(x,y) = \pm 8 \cdot 2^{\frac{3}{4}}$. If $y = 0$, we find the same values. \\
+    Case 2: If $x \neq 0$ and $y \neq 0$, then $4\lambda x = 3 = 4\lambda y$, thus $x = y$. The constraint gives $2x^4 = 32$, thus $x = y = \pm 2$, and $f(x,y) = \pm 16$. \\
+    Since $2^{\frac{3}{4}} < 2$, the maximum is $16$, reached at $(2,2)$, and the minimum is $-16$, reached at $(-2,-2)$. \\
+    For the second one, let $g_1(x,y,z) = x^2 + y^2 + z^2 - 1$ and $g_2(x,y,z) = x - y - 1$. The gradients are $\nabla g_1(x,y,z) = (2x,2y,2z)$ and $\nabla g_2(x,y,z) = (1,-1,0)$. They are linearly dependent only if $z = 0$ and $y = -x$. In this case, $g_2(x,y,z) = 0$ gives $x = \frac{1}{2}$ and $y = -\frac{1}{2}$, but then $g_1(x,y,z) = -\frac{1}{2} \neq 0$. Thus, they are linearly independent for all the points that satisfy the constraints, and there exist $\lambda, \mu \in \R$ such that:
+    \[
+        \begin{cases}
+            1 = 2\lambda x + \mu \\
+            1 = 2\lambda y - \mu \\
+            1 = 2\lambda z
+        \end{cases}
+    \]
+    The third equation gives $\lambda \neq 0$ and $z = \frac{1}{2\lambda}$. By adding the first two equations, we have $2 = 2\lambda(x+y)$, thus $x + y = \frac{1}{\lambda} = 2z$. With $y = x - 1$, we have $z = x - \frac{1}{2}$, thus $x = z + \frac{1}{2}$ and $y = z - \frac{1}{2}$. By replacing these in the first constraint, we have:
+    \[
+        \left(z + \frac{1}{2}\right)^2 + \left(z - \frac{1}{2}\right)^2 + z^2 = 1 \Iff 3z^2 + \frac{1}{2} = 1 \Iff z = \pm\frac{1}{\sqrt{6}}
+    \]
+    Moreover, $f(x,y,z) = x + y + z = 3z$. Therefore, the maximum is $\frac{3}{\sqrt{6}} = \sqrt{\frac{3}{2}}$, reached at $\left(\frac{1}{2} + \frac{1}{\sqrt{6}}, -\frac{1}{2} + \frac{1}{\sqrt{6}}, \frac{1}{\sqrt{6}}\right)$, and the minimum is $-\sqrt{\frac{3}{2}}$, reached at $\left(\frac{1}{2} - \frac{1}{\sqrt{6}}, -\frac{1}{2} - \frac{1}{\sqrt{6}}, -\frac{1}{\sqrt{6}}\right)$.
+\end{exercise}
+
+\begin{exercise}[Week 12 Assignment, Exercise 5]
+    Find the minimum and the maximum of the following functions.
+    \begin{enumerate}[label=(\alph*)]
+        \item $f(x,y) = 2x^2 - xy + 2y^2 - 6x - 6y$ on the disk $x^2 + y^2 \leq 32$
+        \item $f(x,y,z) = x^2 + y^2 + z^2 - 2x + 2y - z - \frac{5}{4}$ on the ball $x^2 + y^2 + z^2 \leq 4$
+    \end{enumerate}
+
+    \Answer
+    In both cases, the domain is compact and $f$ is continuous, thus $f$ reaches its minimum and its maximum. \\
+    For the first one, the stationary points in the interior satisfy $4x - y - 6 = 0$ and $-x + 4y - 6 = 0$. The only solution is $(2,2)$, with $f(2,2) = -12$. On the circle, let $g(x,y) = x^2 + y^2 - 32$. Since $\nabla g(x,y) = (2x,2y) \neq \bar{0}$ on the circle, there exists $\lambda \in \R$ such that:
+    \[
+        \begin{cases}
+            4x - y - 6 = 2\lambda x \\
+            -x + 4y - 6 = 2\lambda y \\
+            x^2 + y^2 = 32
+        \end{cases}
+    \]
+    By subtracting the first two equations, we have $5(x-y) = 2\lambda(x-y)$, thus $(x-y)(5 - 2\lambda) = 0$. \\
+    Case 1: If $x = y$, then $2x^2 = 32$, thus the candidates are $f(4,4) = 0$ and $f(-4,-4) = 96$. \\
+    Case 2: If $2\lambda = 5$, the first equation becomes $y = -x - 6$. Then $x^2 + (x+6)^2 = 32$, thus $x^2 + 6x + 2 = 0$ and $x = -3 \pm \sqrt{7}$. The candidates are $\left(-3 \pm \sqrt{7}, -3 \mp \sqrt{7}\right)$. With $x + y = -6$, $xy = 2$ and $x^2 + y^2 = 32$, we have $f(x,y) = 2 \cdot 32 - 2 + 36 = 98$. \\
+    Therefore, the minimum is $-12$, reached at $(2,2)$, and the maximum is $98$, reached at $\left(-3 + \sqrt{7}, -3 - \sqrt{7}\right)$ and $\left(-3 - \sqrt{7}, -3 + \sqrt{7}\right)$. \\
+    For the second one, we have $\nabla f(x,y,z) = (2x - 2, 2y + 2, 2z - 1)$. The only stationary point is $\left(1, -1, \frac{1}{2}\right)$, which is in the interior since $1 + 1 + \frac{1}{4} = \frac{9}{4} < 4$, and $f\left(1, -1, \frac{1}{2}\right) = -\frac{7}{2}$. On the sphere, let $g(x,y,z) = x^2 + y^2 + z^2 - 4$. Since $\nabla g(x,y,z) \neq \bar{0}$ on the sphere, there exists $\lambda \in \R$ such that:
+    \[
+        \begin{cases}
+            2x - 2 = 2\lambda x \\
+            2y + 2 = 2\lambda y \\
+            2z - 1 = 2\lambda z \\
+            x^2 + y^2 + z^2 = 4
+        \end{cases} \Implies \begin{cases}
+            (1 - \lambda)x = 1 \\
+            (1 - \lambda)y = -1 \\
+            (1 - \lambda)z = \frac{1}{2} \\
+            x^2 + y^2 + z^2 = 4
+        \end{cases}
+    \]
+    Thus, $\lambda \neq 1$ and $(x,y,z) = \frac{1}{1-\lambda}\left(1, -1, \frac{1}{2}\right)$. The last equation gives $\frac{1}{(1-\lambda)^2} \cdot \frac{9}{4} = 4$, thus $\frac{1}{1-\lambda} = \pm\frac{4}{3}$. The candidates are:
+    \[
+        f\left(\frac{4}{3}, -\frac{4}{3}, \frac{2}{3}\right) = -\frac{13}{4} \quad \text{and} \quad f\left(-\frac{4}{3}, \frac{4}{3}, -\frac{2}{3}\right) = \frac{35}{4}
+    \]
+    Therefore, the minimum is $-\frac{7}{2}$, reached at $\left(1, -1, \frac{1}{2}\right)$, and the maximum is $\frac{35}{4}$, reached at $\left(-\frac{4}{3}, \frac{4}{3}, -\frac{2}{3}\right)$.
+\end{exercise}
+
+\begin{exercise}[Week 12 Assignment, Exercise 8]
+    Find the radius $r$ and the height $h$ that maximize the volume $V = \pi r^2h$ of a cylinder whose surface $S = 2\pi r^2 + 2\pi rh$ is given.
+
+    \Answer
+    Let $f(r,h) = \pi r^2h$ and $g(r,h) = 2\pi r^2 + 2\pi rh - S$ with $r, h > 0$. We have $\nabla g(r,h) = (4\pi r + 2\pi h, 2\pi r) \neq \bar{0}$. By the Lagrange Multiplier Theorem, there exists $\lambda \in \R$ such that:
+    \[
+        \begin{cases}
+            2\pi rh = \lambda(4\pi r + 2\pi h) \\
+            \pi r^2 = 2\lambda\pi r \\
+            2\pi r^2 + 2\pi rh = S
+        \end{cases}
+    \]
+    The second equation gives $\lambda = \frac{r}{2}$. Then, the first equation becomes $2rh = 2r^2 + rh$, thus $h = 2r$. With the constraint, we have $6\pi r^2 = S$, thus:
+    \[
+        r = \sqrt{\frac{S}{6\pi}} \quad \text{and} \quad h = 2r = 2\sqrt{\frac{S}{6\pi}}
+    \]
+    Let's verify that this is the maximum. The constraint gives $h = \frac{S}{2\pi r} - r$, thus the volume is a function of one variable:
+    \[
+        V(r) = \pi r^2\left(\frac{S}{2\pi r} - r\right) = \frac{S}{2}r - \pi r^3 \Implies V''(r) = -6\pi r < 0
+    \]
+    Since $V$ is concave for $r > 0$, its only stationary point is its maximum.
+\end{exercise}
