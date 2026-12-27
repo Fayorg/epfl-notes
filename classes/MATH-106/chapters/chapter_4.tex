@@ -1,9 +1,8 @@
 \chapter{Differential Calculus of Functions of Several Variables}
 
 \section{Partial Derivatives and the Gradient}
-
 \begin{definition}[Partial Derivative]
-    Let $f: E \to \R$ be a function where $E \subset \Rn$ is an open subset, and let $\bar{a} = (a_1, a_2, \ldots, a_n) \in E$. Define the function of a single variable:
+    Let $f: E \to \R$ be a function where $E \subset \Rn$ is an open subset, and let $\bar{a} = (a_1, a_2, \ldots, a_n) \in E$. Let's define the function of a single variable:
     \[
         g(s) = f(a_1, \ldots, \underbrace{s}_{k\text{-th}}, \ldots, a_n)
     \]
@@ -15,104 +14,240 @@
 \end{definition}
 
 \begin{eg}
-    Let $f(x,y) = \sin(xy)$ on $\R^2$. Treating $y_0$ as a parameter and differentiating with respect to $x$:
+    Let $f(x,y) = \sin(xy)$ on $\R^2$ and let $(x_0, y_0) \in \R^2$. For the partial derivative with respect to $x$, we consider $g(x) = f(x, y_0) = \sin(x y_0)$, where $y_0$ is a parameter. We have:
     \[
-        \frac{\partial f}{\partial x}(x_0, y_0) = y_0 \cos(x_0 y_0)
+        \frac{\partial f}{\partial x}(x_0, y_0) = g'(x_0) = y_0 \cos(x_0 y_0)
     \]
-    Similarly, treating $x_0$ as a parameter:
+    Similarly, treating $x_0$ as a parameter, we have:
     \[
         \frac{\partial f}{\partial y}(x_0, y_0) = x_0 \cos(x_0 y_0)
     \]
-    We can verify the first result from the definition:
+    We can verify the first result from the limit in the definition:
     \begin{align*}
         \frac{\partial f}{\partial x}(x_0, y_0) &= \lim_{t \to 0} \frac{\sin((x_0 + t)y_0) - \sin(x_0 y_0)}{t} \\
         &= \lim_{t \to 0} \frac{\sin(x_0 y_0)\cos(ty_0) + \cos(x_0 y_0)\sin(ty_0) - \sin(x_0 y_0)}{t} \\
-        &= \sin(x_0 y_0) \cdot \lim_{t \to 0} \frac{\cos(ty_0) - 1}{t} + \cos(x_0 y_0) \cdot \lim_{t \to 0} \frac{\sin(ty_0)}{t} \\
-        &= 0 + y_0 \cos(x_0 y_0) = y_0 \cos(x_0 y_0)
+        &= \sin(x_0 y_0) \cdot \lim_{t \to 0} \underbrace{\frac{\cos(ty_0) - 1}{t}}_{\to 0} + \cos(x_0 y_0) \cdot \lim_{t \to 0} \underbrace{\frac{\sin(ty_0)}{t}}_{\to y_0} \\
+        &= y_0 \cos(x_0 y_0)
     \end{align*}
 \end{eg}
-In practice, $\frac{\partial f}{\partial x}(x,y)$ at $(x_0, y_0)$ is simply the derivative of $f(x, y)$ with respect to $x$ at $x = x_0$, treating $y$ as a parameter.
+In practice, the partial derivative of $f(x,y)$ with respect to $x$ at $(x_0, y_0)$ is simply the derivative of the expression $f(x, y)$ with respect to $x$ at $x = x_0$, where $y = y_0$ is a parameter.
 
 \begin{definition}[Gradient]
-    If all partial derivatives of $f: E \to \R$ exist at $\bar{a} \in E$, the gradient of $f$ at $\bar{a}$ is defined as the vector:
+    If all the partial derivatives of $f: E \to \R$ exist at $\bar{a} \in E$, the gradient of $f$ at $\bar{a}$ is defined as the vector:
     \[
         \nabla f(\bar{a}) = \left(\frac{\partial f}{\partial x_1}(\bar{a}), \ldots, \frac{\partial f}{\partial x_n}(\bar{a})\right) \in \Rn
     \]
 \end{definition}
-The gradient $\nabla f: E \to \Rn$ points in the direction of greatest increase of $f$.
-
-\begin{eg}
-    For $f(x,y) = \sin(xy)$:
-    \[
-        \nabla f(x,y) = \bigl(y\cos(xy),\ x\cos(xy)\bigr) \quad \text{for all } (x,y) \in \R^2
-    \]
-\end{eg}
 
 \begin{definition}[Vector Field]
-    An application $F: \Rn \to \Rn$ is called a vector field. In particular, the gradient $\nabla f: E \to \Rn$ defines a vector field.
+    A function $\bar{F}: E \to \Rn$ with $E \subset \Rn$ is called a vector field. In particular, if the gradient of $f$ exists at every point of $E$, then $\nabla f: E \to \Rn$ is a vector field.
 \end{definition}
 
 \begin{eg}
-    Let $f(x,y) = x^2 + y^2$. Then:
+    Let $f(x,y) = \sin(xy)$. From the previous example, we have:
     \[
-        \frac{\partial f}{\partial x}(x,y) = 2x, \quad \frac{\partial f}{\partial y}(x,y) = 2y \quad \Implies \quad \nabla f(x,y) = (2x,\ 2y)
+        \nabla f(x,y) = \left(y\cos(xy), x\cos(xy)\right) \quad \forall (x,y) \in \R^2
     \]
+    Graphically, the surface $z = \sin(xy)$ and the vector field $\nabla f$ are:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \begin{axis}[
+                axis lines=box,
+                axis on top,
+                z buffer=sort,
+                view={35}{40},
+                xlabel={$x$},
+                ylabel={$y$},
+                zlabel={$z$},
+                xmin=-2, xmax=2,
+                ymin=-2, ymax=2,
+                zmin=-1,  zmax=1,
+                xtick={-2,0,2},
+                ytick={-2,0,2},
+                ztick={-1,0,1},
+                enlargelimits=false,
+            ]
+                \addplot3[
+                    surf,
+                    domain=-2:2,
+                    y domain=-2:2,
+                    samples=35,
+                    samples y=35,
+                    shader=interp,
+                    colormap={onlyprimary}{
+                        color=(primary)
+                        color=(secondary)
+                    },
+                ]
+                ({x}, {y}, {sin(deg(x*y))});
+            \end{axis}
+        \end{tikzpicture}
+        \quad
+        \begin{tikzpicture}[scale=0.8]
+            \begin{axis}[
+                axis equal image,
+                view={0}{90},
+                xlabel={$x$},
+                ylabel={$y$},
+                xmin=-2.3, xmax=2.3,
+                ymin=-2.3, ymax=2.3,
+                xtick={-2,0,2},
+                ytick={-2,0,2},
+            ]
+                \addplot3[
+                    primary,
+                    -stealth,
+                    domain=-2:2,
+                    y domain=-2:2,
+                    samples=13,
+                    samples y=13,
+                    quiver={
+                        u={y*cos(deg(x*y))},
+                        v={x*cos(deg(x*y))},
+                        scale arrows=0.16,
+                    },
+                ]
+                ({x}, {y}, {0});
+            \end{axis}
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+We will see in the next section that the gradient points in the direction of the greatest increase of $f$.
+
+\begin{eg}
+    Let $f(x,y) = x^2 + y^2$. For all $(x,y) \in \R^2$, we have:
+    \[
+        \frac{\partial f}{\partial x}(x,y) = 2x \quad \text{and} \quad \frac{\partial f}{\partial y}(x,y) = 2y \Implies \nabla f(x,y) = (2x, 2y)
+    \]
+    Graphically, the surface $z = x^2 + y^2$ and the vector field $\nabla f$ are:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \begin{axis}[
+                axis lines=box,
+                axis on top,
+                z buffer=sort,
+                view={35}{20},
+                xlabel={$x$},
+                ylabel={$y$},
+                zlabel={$z$},
+                xmin=-2, xmax=2,
+                ymin=-2, ymax=2,
+                zmin=0,  zmax=4,
+                xtick={-2,0,2},
+                ytick={-2,0,2},
+                ztick={0,2,4},
+                enlargelimits=false,
+            ]
+                \addplot3[
+                    surf,
+                    domain=0:360,
+                    y domain=0:2,
+                    samples=40,
+                    samples y=20,
+                    shader=interp,
+                    colormap={onlyprimary}{
+                        color=(primary)
+                        color=(secondary)
+                    },
+                ]
+                ({y*cos(x)}, {y*sin(x)}, {y^2});
+            \end{axis}
+        \end{tikzpicture}
+        \quad
+        \begin{tikzpicture}[scale=0.8]
+            \begin{axis}[
+                axis equal image,
+                view={0}{90},
+                xlabel={$x$},
+                ylabel={$y$},
+                xmin=-2.5, xmax=2.5,
+                ymin=-2.5, ymax=2.5,
+                xtick={-2,0,2},
+                ytick={-2,0,2},
+            ]
+                \addplot3[
+                    primary,
+                    -stealth,
+                    domain=-2:2,
+                    y domain=-2:2,
+                    samples=11,
+                    samples y=11,
+                    quiver={
+                        u={2*x},
+                        v={2*y},
+                        scale arrows=0.1,
+                    },
+                ]
+                ({x}, {y}, {0});
+            \end{axis}
+        \end{tikzpicture}
+    \end{center}
 \end{eg}
 
 \section{Directional Derivatives}
-
-Let $E \subset \Rn$ be open, $\bar{a} \in E$, and $\bar{v} \in \Rn \setminus \{\bar{0}\}$. The line through $\bar{a}$ in direction $\bar{v}$ is $l(t) = \bar{a} + t\bar{v}$.
+Let $E \subset \Rn$ be open, $\bar{a} \in E$, and $\bar{v} \in \Rn \setminus \{\bar{0}\}$. The line passing through $\bar{a}$ in the direction $\bar{v}$ is $\bar{l}(t) = \bar{a} + t\bar{v}$.
 
 \begin{definition}[Directional Derivative]
-    Let $f: E \to \R$. If the function $g(t) = f(\bar{a} + t\bar{v})$ is differentiable at $t = 0$, the directional derivative of $f$ at $\bar{a}$ in direction $\bar{v}$ is:
+    Let $f: E \to \R$ be a function. If the function $g(t) = f(\bar{a} + t\bar{v})$ is differentiable at $t = 0$, the directional derivative of $f$ at $\bar{a}$ in the direction $\bar{v}$ is defined as:
     \[
-        Df(\bar{a},\bar{v}) = \frac{\partial f}{\partial \bar{v}}(\bar{a}) = \lim_{t \to 0} \frac{f(\bar{a} + t\bar{v}) - f(\bar{a})}{t}
+        Df(\bar{a},\bar{v}) = \frac{\partial f}{\partial \bar{v}}(\bar{a}) = g'(0) = \lim_{t \to 0} \frac{f(\bar{a} + t\bar{v}) - f(\bar{a})}{t}
     \]
+    Geometrically, this can be represented as:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9]
+            \draw[thick, primary] plot[smooth cycle, tension=0.8] coordinates {(-2.6, -0.3) (-1.4, 1.2) (0.8, 1.1) (2.6, 1.3) (2.8, -0.6) (0.6, -1.3) (-1.6, -1.2)};
+            \node at (3.2, 1) {$E$};
+            \draw[dashed] (-1.9, -0.95) -- (2.1, 1.05);
+            \draw[thick, ->, secondary] (0, 0) -- (1.2, 0.6) node[below right] {$\bar{v}$};
+            \filldraw[secondary] (0, 0) circle (1.5pt) node[above left] {$\bar{a}$};
+        \end{tikzpicture}
+    \end{center}
 \end{definition}
 Remark the following properties of the directional derivative:
 \begin{citemize}
-    \item If $\bar{v} = \bar{e}_i$, then $Df(\bar{a}, \bar{e}_i) = \frac{\partial f}{\partial x_i}(\bar{a})$. The partial derivative is the special case of the directional derivative in the direction of a coordinate axis.
-    \item If all directional derivatives exist at $\bar{a}$ (for every $\bar{v} \neq \bar{0}$), then all partial derivatives exist at $\bar{a}$. The converse is false in general.
-    \item Linearity with respect to scalars: $Df(\bar{a}, \varepsilon\bar{v}) = \varepsilon\, Df(\bar{a}, \bar{v})$ for all $\varepsilon \neq 0$, since:
+    \item If $\bar{v} = \bar{e}_i$, then $Df(\bar{a}, \bar{e}_i) = \frac{\partial f}{\partial x_i}(\bar{a})$. The partial derivative is a special case of the directional derivative, in the direction of a variable.
+    \item If all the directional derivatives exist at $\bar{a}$ (for every $\bar{v} \neq \bar{0}$), then all the partial derivatives exist at $\bar{a}$. The converse is false in general.
+    \item For all $\lambda \neq 0$, we have $Df(\bar{a}, \lambda\bar{v}) = \lambda Df(\bar{a}, \bar{v})$. Indeed, with $s = \lambda t$:
     \[
-        Df(\bar{a}, \varepsilon\bar{v}) = \lim_{t \to 0} \frac{f(\bar{a} + t\varepsilon\bar{v}) - f(\bar{a})}{t} = \lim_{s \to 0} \frac{f(\bar{a} + s\bar{v}) - f(\bar{a})}{s/\varepsilon} = \varepsilon\, Df(\bar{a}, \bar{v})
+        Df(\bar{a}, \lambda\bar{v}) = \lim_{t \to 0} \frac{f(\bar{a} + t\lambda\bar{v}) - f(\bar{a})}{t} = \lim_{s \to 0} \lambda \frac{f(\bar{a} + s\bar{v}) - f(\bar{a})}{s} = \lambda Df(\bar{a}, \bar{v})
     \]
-    \item Therefore it suffices to consider unit vectors $\|\bar{v}\| = 1$.
+    \item Therefore, it is often enough to consider unit vectors, with $\|\bar{v}\| = 1$.
 \end{citemize}
 
 \begin{eg}
-    Compute $Df(\bar{a}, \bar{v})$ for $f(x,y) = \ln(x^2 + y)$ with $\bar{a} = (1, 0)$ and $\bar{v} = (1, \sqrt{3})$.
-    Note that $f$ is defined on $\{(x,y) : x^2 + y > 0\}$. By definition:
+    Let's compute $Df(\bar{a}, \bar{v})$ for $f(x,y) = \ln(x^2 + y)$ with $\bar{a} = (1, 0)$ and $\bar{v} = \left(\frac{1}{2}, \frac{\sqrt{3}}{2}\right)$. The function $f$ is defined on $E = \{(x,y) \in \R^2 : x^2 + y > 0\}$, and $\|\bar{v}\| = 1$. By definition, we have:
     \begin{align*}
-        Df(\bar{a}, \bar{v}) &= \lim_{t \to 0} \frac{f(1+t,\ t\sqrt{3}) - f(1, 0)}{t} = \lim_{t \to 0} \frac{\ln\bigl((1+t)^2 + t\sqrt{3}\bigr) - \ln(1)}{t} \\
-        &= \lim_{t \to 0} \frac{\ln\bigl(1 + (2 + \sqrt{3})t + t^2\bigr)}{t}
+        Df(\bar{a}, \bar{v}) &= \lim_{t \to 0} \frac{f\left(1 + \frac{t}{2}, \frac{\sqrt{3}}{2}t\right) - f(1, 0)}{t} \\
+        &= \lim_{t \to 0} \frac{\ln\left(\left(1 + \frac{t}{2}\right)^2 + \frac{\sqrt{3}}{2}t\right) - \ln 1}{t} \\
+        &= \lim_{t \to 0} \frac{\ln\left(1 + t\left(1 + \frac{\sqrt{3}}{2}\right) + \frac{t^2}{4}\right)}{t}
     \end{align*}
-    Using $\ln(1 + u) = u + O(u^2)$ as $u \to 0$:
+    Let's define $s(t) = t\left(1 + \frac{\sqrt{3}}{2}\right) + \frac{t^2}{4}$. We have $s(t) \to 0$ when $t \to 0$. Moreover, $\lim_{s \to 0} \frac{\ln(1+s)}{s} = 1$. Thus:
     \[
-        = \lim_{t \to 0} \frac{(2 + \sqrt{3})t + O(t^2)}{t} = 2 + \sqrt{3}
+        Df(\bar{a}, \bar{v}) = \lim_{t \to 0} \underbrace{\frac{\ln(1 + s(t))}{s(t)}}_{\to 1} \cdot \frac{t\left(1 + \frac{\sqrt{3}}{2}\right) + \frac{t^2}{4}}{t} = \lim_{t \to 0} \left(1 + \frac{\sqrt{3}}{2} + \frac{t}{4}\right) = 1 + \frac{\sqrt{3}}{2}
     \]
 \end{eg}
 
 \section{Differentiability and the Differential}
-
-\begin{definition}[Differentiable Function]
-    Let $f: E \to \R$, $E \subset \Rn$ open, $\bar{a} \in E$. We say $f$ is differentiable (or derivable) at $\bar{a}$ if there exists a linear transformation $L_{\bar{a}}: \Rn \to \R$ such that:
+\begin{definition}[Differentiable Function and Differential]
+    Let $f: E \to \R$ be a function where $E \subset \Rn$ is open, and let $\bar{a} \in E$. We say that $f$ is differentiable at $\bar{a}$ if there exist a linear transformation $L_{\bar{a}}: \Rn \to \R$ and a function $r: E \to \R$ such that for all $\bar{x} \in E$:
     \[
         f(\bar{x}) = f(\bar{a}) + L_{\bar{a}}(\bar{x} - \bar{a}) + r(\bar{x}) \quad \text{with} \quad \lim_{\bar{x} \to \bar{a}} \frac{r(\bar{x})}{\|\bar{x} - \bar{a}\|} = 0
     \]
-    $L_{\bar{a}}$ is called the differential of $f$ at $\bar{a}$, denoted $df(\bar{a})$.
+    $L_{\bar{a}}$ is called the differential of $f$ at $\bar{a}$, denoted by $df(\bar{a})$.
 \end{definition}
-A linear transformation $T: \Rn \to \R$ satisfies:
+Recall that a linear transformation $T: \Rn \to \R$ satisfies:
 \[
-    T(\alpha\bar{x}_1 + \beta\bar{x}_2) = \alpha T(\bar{x}_1) + \beta T(\bar{x}_2) \quad \forall\, \alpha, \beta \in \R,\ \bar{x}_1, \bar{x}_2 \in \Rn
+    T(\alpha\bar{x}_1 + \beta\bar{x}_2) = \alpha T(\bar{x}_1) + \beta T(\bar{x}_2) \quad \forall \alpha, \beta \in \R, \, \forall \bar{x}_1, \bar{x}_2 \in \Rn
 \]
-In particular, $T(\bar{0}) = 0$. Any linear transformation $L: \Rn \to \R$ can be written as a scalar product. Setting $\bar{l} = (L(\bar{e}_1), \ldots, L(\bar{e}_n)) \in \Rn$, for any $\bar{v} = (v_1, \ldots, v_n) \in \Rn$:
+In particular, $T(\bar{0}) = 0$. For example, $T(x,y) = x + 3y$ is a linear transformation, but $G(x,y) = x + 2y + 2$ is not, since $G(0,0) = 2 \neq 0$.
+
+Any linear transformation $L: \Rn \to \R$ can be written as a scalar product. Indeed, let $\bar{l} = (L(\bar{e}_1), \ldots, L(\bar{e}_n)) \in \Rn$. For any $\bar{v} = (v_1, \ldots, v_n) \in \Rn$, we have:
 \[
-    L(\bar{v}) = L(v_1\bar{e}_1 + \cdots + v_n\bar{e}_n) = v_1 L(\bar{e}_1) + \cdots + v_n L(\bar{e}_n) = \sum_{i=1}^n L(\bar{e}_i)\, v_i = \langle \bar{l},\, \bar{v} \rangle
+    L(\bar{v}) = L(v_1\bar{e}_1 + \cdots + v_n\bar{e}_n) = v_1 L(\bar{e}_1) + \cdots + v_n L(\bar{e}_n) = \langle \bar{l}, \bar{v} \rangle
 \]
-Thus the differential can always be written as a scalar product $L(\bar{v}) = \langle \bar{l}, \bar{v} \rangle$.
-% \textbf{Connection with Analysis I.} For $f: \R \to \R$, differentiability at $a$ means there exists a linear transformation $L_a: \R \to \R$ such that:
-% \[
-%     f(x) = f(a) + L_a(x - a) + r(x) \quad \text{with} \quad \lim_{x \to a} \frac{r(x)}{|x - a|} = 0
-% \]
-% Setting $L_a(x - a) = f'(a)(x - a)$ recovers the classical definition of differentiability from Analysis I.
+Thus, the differential can always be written as a scalar product $L_{\bar{a}}(\bar{v}) = \langle \bar{l}, \bar{v} \rangle$.
+
+For a function $f: \R \to \R$ of one variable, a linear transformation $L_a: \R \to \R$ is the multiplication by a number. By taking $L_a(x - a) = f'(a)(x - a)$, we find the usual definition of differentiability from Analysis I:
+\[
+    f(x) = f(a) + f'(a)(x - a) + r(x) \quad \text{with} \quad \lim_{x \to a} \frac{r(x)}{|x - a|} = 0
+\]

@@ -1,0 +1,24 @@
+\begin{exercise}[Lecture 11 Quiz]
+    Consider the function:
+    \[
+        f(x,y) = \begin{cases}
+            \frac{y \sin |x|}{\sqrt{3x^2 + y^2}} & \text{if } (x,y) \neq (0,0) \\
+            0 & \text{if } (x,y) = (0,0)
+        \end{cases}
+    \]
+    Then the directional derivative of $f$ at $(0,0)$ in the direction $\bar{v} = \left(-\frac{1}{2}, \frac{\sqrt{3}}{2}\right)$:
+    \begin{citemize}
+        \item is $\frac{1}{2}$
+        \item is $\frac{1}{2\sqrt{2}}$
+        \item does not exist
+        \item is $\frac{1}{\sqrt{2}}$
+        \item is $\frac{2}{\sqrt{3}}$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the second one. By definition, we have:
+    \begin{align*}
+        Df(\bar{0}, \bar{v}) &= \lim_{t \to 0} \frac{f\left(-\frac{t}{2}, \frac{\sqrt{3}}{2}t\right) - f(0,0)}{t} = \lim_{t \to 0} \frac{\frac{\sqrt{3}}{2}t \sin\left|\frac{t}{2}\right|}{t \sqrt{\frac{3t^2}{4} + \frac{3t^2}{4}}} \\
+        &= \lim_{t \to 0} \frac{\sqrt{3} \sin\left|\frac{t}{2}\right|}{\sqrt{6} |t|} = \lim_{t \to 0} \frac{\sqrt{3}}{2\sqrt{6}} \cdot \underbrace{\frac{\sin\left|\frac{t}{2}\right|}{\left|\frac{t}{2}\right|}}_{\to 1} = \frac{\sqrt{3}}{2\sqrt{6}} = \frac{1}{2\sqrt{2}}
+    \end{align*}
+\end{exercise}
