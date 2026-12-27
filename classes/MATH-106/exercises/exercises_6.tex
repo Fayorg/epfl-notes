@@ -285,3 +285,25 @@
           &= \int_{-R}^R 4(R^2 - y^2) \, dy = \left[ 4R^2 y - \frac{4}{3}y^3 \right]_{-R}^R = 8R^3 - \frac{8}{3}R^3 = \frac{16}{3}R^3
     \end{align*}
 \end{exercise}
+
+\begin{exercise}[Lecture 26 Quiz]
+    Let $E = \{(x,y,z) \in \R^3 : x^2 + y^2 + z^2 < 4, \, z < 0, \, y > 0\}$. The integral of $f(x,y,z) = \ln\left(1 + (x^2+y^2+z^2)^{\frac{3}{2}}\right)$ on $E$ is equal to:
+    \begin{citemize}
+        \item $\int_0^{\pi} 1 \, d\phi \cdot \int_0^{\frac{\pi}{2}} \sin \theta \, d\theta \cdot \int_0^4 \ln(1 + r^{\frac{3}{2}}) \cdot r^2 \, dr$
+        \item $\int_0^{2\pi} 1 \, d\phi \cdot \int_{\frac{\pi}{2}}^{\pi} 1 \, d\theta \cdot \int_0^2 \ln(1 + r^3) \cdot r \, dr$
+        \item $\int_0^{\pi} 1 \, d\phi \cdot \int_{\frac{\pi}{2}}^{\pi} \sin \theta \, d\theta \cdot \int_0^2 \ln(1 + r^3) \cdot r^2 \, dr$
+        \item $\int_0^{2\pi} 1 \, d\phi \cdot \int_0^{\frac{\pi}{2}} 1 \, d\theta \cdot \int_0^4 \ln(1 + r^{\frac{3}{2}}) \cdot r \, dr$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the third one. In spherical coordinates with $0 < \theta < \pi$ and $0 < \phi < 2\pi$, we have:
+    \begin{citemize}
+        \item $x^2 + y^2 + z^2 < 4$ gives $r^2 < 4$, thus $0 < r < 2$.
+        \item $z = r\cos \theta < 0$ gives $\cos \theta < 0$, thus $\frac{\pi}{2} < \theta < \pi$.
+        \item $y = r\sin \theta\sin \phi > 0$ gives $\sin \phi > 0$, since $\sin \theta > 0$. Thus, $0 < \phi < \pi$.
+    \end{citemize}
+    Moreover, $\ln\left(1 + (r^2)^{\frac{3}{2}}\right) = \ln(1 + r^3)$ and $\left|\det J_{\Psi}\right| = r^2 \sin \theta$. Therefore, we have:
+    \[
+        \int_0^{\pi} \left( \int_{\frac{\pi}{2}}^{\pi} \left( \int_0^2 \ln(1 + r^3) \cdot r^2 \sin \theta \, dr \right) d\theta \right) d\phi = \int_0^{\pi} 1 \, d\phi \cdot \int_{\frac{\pi}{2}}^{\pi} \sin \theta \, d\theta \cdot \int_0^2 \ln(1 + r^3) \cdot r^2 \, dr
+    \]
+\end{exercise}

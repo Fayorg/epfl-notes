@@ -858,3 +858,285 @@ We can ignore the origin, since a point has measure zero and does not change the
     \]
     In particular, for $\alpha = 2\pi$, the area of a disk of radius $R$ is $\frac{1}{2}R^2 \cdot 2\pi = \pi R^2$.
 \end{eg}
+
+\begin{eg}
+    Let $a > 0$. Let's compute the integral of $f(x,y) = \sqrt{a^2 - x^2 - y^2}$ on the domain $D$ inside one loop of the lemniscate of Bernoulli:
+    \[
+        (x^2 + y^2)^2 = a^2(x^2 - y^2) \quad \text{with} \quad x > 0
+    \]
+    In polar coordinates, this equation becomes:
+    \[
+        r^4 = a^2 r^2(\cos^2 \phi - \sin^2 \phi) = a^2 r^2 \cos(2\phi) \Iff r^2 = a^2 \cos(2\phi)
+    \]
+    We need $\cos(2\phi) > 0$ and $x > 0$, thus $-\frac{\pi}{4} < \phi < \frac{\pi}{4}$. Hence, the loop is $r = a\sqrt{\cos(2\phi)}$, and the domain $D$ is described by:
+    \[
+        E = \left\{(r,\phi) : -\frac{\pi}{4} < \phi < \frac{\pi}{4}, \, 0 < r < a\sqrt{\cos(2\phi)}\right\}
+    \]
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.1]
+            \fill[primary, opacity=0.2] plot[domain=-45:45, samples=80, variable=\t] ({\t/45}, {1.8*sqrt(abs(cos(2*\t)))}) -- cycle;
+            \draw[->] (-1.5, 0) -- (1.7, 0) node[right] {$\phi$};
+            \draw[->] (0, -0.4) -- (0, 2.3) node[above] {$r$};
+            \draw[thick, primary, domain=-45:45, samples=80, variable=\t] plot ({\t/45}, {1.8*sqrt(abs(cos(2*\t)))});
+            \node[below] at (-1, 0) {$-\frac{\pi}{4}$};
+            \node[below] at (1, 0) {$\frac{\pi}{4}$};
+            \node[above left] at (0, 1.75) {$a$};
+            \node[primary] at (0.4, 0.8) {$E$};
+            \draw[thick, ->] (2.2, 1) to[bend left] (3.3, 1);
+            \node at (2.75, 1.5) {$\Psi$};
+            \begin{scope}[shift={(6, 0.8)}]
+                \fill[secondary, opacity=0.2] plot[domain=-45:45, samples=80, variable=\t] ({2*sqrt(abs(cos(2*\t)))*cos(\t)}, {2*sqrt(abs(cos(2*\t)))*sin(\t)}) -- cycle;
+                \draw[->] (-2.4, 0) -- (2.7, 0) node[right] {$x$};
+                \draw[->] (0, -1.3) -- (0, 1.5) node[above] {$y$};
+                \draw[dashed] (-1.2, -1.2) -- (1.2, 1.2) node[right] {$\phi = \frac{\pi}{4}$};
+                \draw[dashed] (-1.2, 1.2) -- (1.2, -1.2) node[right] {$\phi = -\frac{\pi}{4}$};
+                \draw[thick, secondary, domain=-45:45, samples=80, variable=\t] plot ({2*sqrt(abs(cos(2*\t)))*cos(\t)}, {2*sqrt(abs(cos(2*\t)))*sin(\t)});
+                \draw[thick, primary, domain=-45:45, samples=80, variable=\t] plot ({-2*sqrt(abs(cos(2*\t)))*cos(\t)}, {2*sqrt(abs(cos(2*\t)))*sin(\t)});
+                \node[secondary] at (1.3, 0.25) {$D$};
+                \node[below right] at (2, 0) {$a$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    Thus, we have:
+    \[
+        I = \iint_D \sqrt{a^2 - x^2 - y^2} \, dx \, dy = \int_{-\frac{\pi}{4}}^{\frac{\pi}{4}} \left( \int_0^{a\sqrt{\cos(2\phi)}} \sqrt{a^2 - r^2} \cdot r \, dr \right) d\phi
+    \]
+    For the inner integral, since $1 - \cos(2\phi) = 2\sin^2 \phi$, we have:
+    \begin{align*}
+        \int_0^{a\sqrt{\cos(2\phi)}} \sqrt{a^2 - r^2} \cdot r \, dr &= \left[ -\frac{1}{3}(a^2 - r^2)^{\frac{3}{2}} \right]_{r=0}^{r=a\sqrt{\cos(2\phi)}} = -\frac{1}{3}\left(a^2 - a^2 \cos(2\phi)\right)^{\frac{3}{2}} + \frac{1}{3}a^3 \\
+                                                                     &= -\frac{1}{3}a^3(2\sin^2 \phi)^{\frac{3}{2}} + \frac{1}{3}a^3 = \frac{a^3}{3}\left(1 - 2\sqrt{2} \, |\sin \phi|^3\right)
+    \end{align*}
+    This function is even with respect to $\phi$. Thus:
+    \begin{align*}
+        I &= \frac{2a^3}{3} \int_0^{\frac{\pi}{4}} \left(1 - 2\sqrt{2}\sin^3 \phi\right) d\phi = \frac{2a^3}{3} \left(\frac{\pi}{4} - 2\sqrt{2} \int_0^{\frac{\pi}{4}} (1 - \cos^2 \phi)\sin \phi \, d\phi\right) \\
+          &= \frac{2a^3}{3} \left(\frac{\pi}{4} - 2\sqrt{2}\left[ -\cos \phi + \frac{1}{3}\cos^3 \phi \right]_0^{\frac{\pi}{4}}\right) = \frac{2a^3}{3} \left(\frac{\pi}{4} - 2\sqrt{2}\left(\frac{2}{3} - \frac{5\sqrt{2}}{12}\right)\right) \\
+          &= \frac{2a^3}{3} \left(\frac{\pi}{4} - \frac{4\sqrt{2}}{3} + \frac{5}{3}\right) = \frac{a^3}{3}\left(\frac{\pi}{2} - \frac{8\sqrt{2} - 10}{3}\right)
+    \end{align*}
+\end{eg}
+
+\begin{eg}
+    Let's find the area of the domain:
+    \[
+        D = \left\{(x,y) \in \R^2 : x \geq 0, \, y \geq 0, \, \arcsin\left(\frac{y}{\sqrt{x^2+y^2}}\right) \leq \sqrt{x^2+y^2} \leq 2\right\}
+    \]
+    In polar coordinates, $x \geq 0$ and $y \geq 0$ give $0 \leq \phi \leq \frac{\pi}{2}$. On this interval, we have $\arcsin\left(\frac{r\sin \phi}{r}\right) = \arcsin(\sin \phi) = \phi$. Thus, $D$ is described by $0 \leq \phi \leq \frac{\pi}{2}$ and $\phi \leq r \leq 2$. The curve $r = \phi$ is a spiral. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            \fill[primary, opacity=0.2] (0, 0) -- (1.5708, 1.5708) -- (1.5708, 2) -- (0, 2) -- cycle;
+            \draw[->] (-0.4, 0) -- (2.4, 0) node[right] {$\phi$};
+            \draw[->] (0, -0.4) -- (0, 2.6) node[above] {$r$};
+            \draw[thick, primary] (0, 0) -- (1.5708, 1.5708) (0, 2) -- (1.5708, 2);
+            \draw[dashed] (1.5708, 2) -- (1.5708, 0) node[below] {$\frac{\pi}{2}$};
+            \node[left] at (0, 2) {$2$};
+            \node[primary] at (0.6, 1.3) {$E$};
+            \draw[thick, ->] (3.1, 1.2) to[bend left] (4.3, 1.2);
+            \node at (3.7, 1.75) {$\Psi$};
+            \begin{scope}[shift={(5.6, 0.2)}]
+                \fill[secondary, opacity=0.2] plot[domain=0:1.5708, samples=40, variable=\t] ({\t*cos(deg(\t))}, {\t*sin(deg(\t))}) -- (0, 2) arc (90:0:2) -- cycle;
+                \draw[->] (-0.4, 0) -- (2.6, 0) node[right] {$x$};
+                \draw[->] (0, -0.4) -- (0, 2.5) node[above] {$y$};
+                \draw[thick, secondary] (2, 0) arc (0:90:2);
+                \draw[thick, primary, domain=0:1.5708, samples=40, variable=\t] plot ({\t*cos(deg(\t))}, {\t*sin(deg(\t))});
+                \node[primary] at (-0.6, 0.9) {$r = \phi$};
+                \node[secondary] at (1.35, 0.7) {$D$};
+                \node[below] at (2, 0) {$2$};
+                \node[left] at (0, 2) {$2$};
+                \node[left] at (0, 1.5) {$\frac{\pi}{2}$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+    Therefore, we have:
+    \begin{align*}
+        \text{Area}(D) &= \int_0^{\frac{\pi}{2}} \left( \int_{\phi}^2 r \, dr \right) d\phi = \int_0^{\frac{\pi}{2}} \left[ \frac{1}{2}r^2 \right]_{r=\phi}^{r=2} \, d\phi = \int_0^{\frac{\pi}{2}} \left(2 - \frac{1}{2}\phi^2\right) \, d\phi \\
+                       &= \left[ 2\phi - \frac{1}{6}\phi^3 \right]_0^{\frac{\pi}{2}} = \pi - \frac{\pi^3}{48}
+    \end{align*}
+\end{eg}
+We can also use polar coordinates centered at a point $(a,b)$. The Jacobian determinant is the same:
+\[
+    \Psi(r,\phi) = \begin{cases}
+        x = a + r\cos \phi \\
+        y = b + r\sin \phi
+    \end{cases} \Implies \left|\det J_{\Psi}(r,\phi)\right| = r
+\]
+
+\begin{eg}
+    Let's compute the integral of $f(x,y) = xy$ on the domain:
+    \[
+        D = \{(x,y) \in \R^2 : (x+1)^2 + (y-1)^2 < 1\} \cap \left(\{x < -1\} \cup \{y > 1\}\right)
+    \]
+    The first set is the disk of radius $1$ centered at $(-1,1)$. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.3]
+            \fill[secondary, opacity=0.2] (-1, 1) -- (0, 1) arc (0:270:1) -- cycle;
+            \draw[->] (-2.6, 0) -- (1, 0) node[right] {$x$};
+            \draw[->] (0, -0.4) -- (0, 2.4) node[above] {$y$};
+            \draw[primary] (-1, 1) circle (1);
+            \draw[dashed] (-2.4, 1) -- (0.8, 1);
+            \draw[dashed] (-1, 2.3) -- (-1, -0.2) node[below] {$-1$};
+            \draw[->] (-0.7, 1) arc (0:270:0.3);
+            \node at (-1.35, 1.35) {$\frac{3\pi}{2}$};
+            \filldraw[secondary] (-1, 1) circle (1pt);
+            \node[secondary] at (-0.55, 1.5) {$D$};
+            \node[above right] at (0, 1) {$1$};
+        \end{tikzpicture}
+    \end{center}
+    With the polar coordinates centered at $(-1,1)$, the domain $D$ is described by $0 < r < 1$ and $0 < \phi < \frac{3\pi}{2}$ (up to a segment, whose measure is zero). Thus, we have:
+    \begin{align*}
+        \iint_D xy \, dx \, dy &= \int_0^{\frac{3\pi}{2}} \left( \int_0^1 (-1 + r\cos \phi)(1 + r\sin \phi) \cdot r \, dr \right) d\phi \\
+                               &= \int_0^{\frac{3\pi}{2}} \left( \int_0^1 (-r + r^2 \cos \phi - r^2 \sin \phi + r^3 \sin \phi\cos \phi) \, dr \right) d\phi \\
+                               &= \int_0^{\frac{3\pi}{2}} \left(-\frac{1}{2} + \frac{1}{3}\cos \phi - \frac{1}{3}\sin \phi + \frac{1}{4}\sin \phi\cos \phi\right) \, d\phi \\
+                               &= \left[ -\frac{1}{2}\phi + \frac{1}{3}\sin \phi + \frac{1}{3}\cos \phi + \frac{1}{8}\sin^2 \phi \right]_0^{\frac{3\pi}{2}} \\
+                               &= -\frac{3\pi}{4} - \frac{1}{3} + 0 - \frac{1}{3} + \frac{1}{8} = -\frac{3\pi}{4} - \frac{13}{24}
+    \end{align*}
+    This result is negative, which is expected since $xy < 0$ for $x < 0$ and $y > 0$.
+\end{eg}
+
+\subsection{Spherical Coordinates}
+\begin{definition}[Spherical Coordinates]
+    The spherical coordinates are defined by the transformation $\Psi: (0, \infty) \times (0, \pi) \times [0, 2\pi) \to \R^3 \setminus \{(0,0,z) : z \in \R\}$, which is a bijection:
+    \[
+        \Psi(r,\theta,\phi) = \begin{cases}
+            x = r\sin \theta\cos \phi \\
+            y = r\sin \theta\sin \phi \\
+            z = r\cos \theta
+        \end{cases}
+    \]
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[x={(-0.8cm,-0.65cm)}, y={(2cm,0cm)}, z={(0cm,2cm)}]
+            \fill[primary, opacity=0.25] (0, 0, 0) -- plot[domain=0:50, samples=20, variable=\t] ({0.45*sin(\t)*cos(55)}, {0.45*sin(\t)*sin(55)}, {0.45*cos(\t)}) -- cycle;
+            \fill[secondary, opacity=0.25] (0, 0, 0) -- plot[domain=0:55, samples=20, variable=\t] ({0.6*cos(\t)}, {0.6*sin(\t)}, 0) -- cycle;
+            \draw[->] (0, 0, 0) -- (2, 0, 0) node[left] {$x$};
+            \draw[->] (0, 0, 0) -- (0, 1.7, 0) node[right] {$y$};
+            \draw[->] (0, 0, 0) -- (0, 0, 1.6) node[above] {$z$};
+            \draw[dashed, domain=0:90, samples=30, variable=\t] plot ({1.5*cos(\t)}, {1.5*sin(\t)}, 0);
+            \draw[dashed, domain=0:90, samples=30, variable=\t] plot ({1.5*sin(\t)*cos(55)}, {1.5*sin(\t)*sin(55)}, {1.5*cos(\t)});
+            \draw[thick] (0, 0, 0) -- ({1.5*sin(50)*cos(55)}, {1.5*sin(50)*sin(55)}, {1.5*cos(50)}) node[above right] {$P = (x,y,z)$};
+            \draw[dashed] ({1.5*sin(50)*cos(55)}, {1.5*sin(50)*sin(55)}, {1.5*cos(50)}) -- ({1.5*sin(50)*cos(55)}, {1.5*sin(50)*sin(55)}, 0);
+            \draw[secondary] (0, 0, 0) -- ({1.5*cos(55)}, {1.5*sin(55)}, 0);
+            \filldraw ({1.5*sin(50)*cos(55)}, {1.5*sin(50)*sin(55)}, {1.5*cos(50)}) circle (1.5pt);
+            \node[primary] at (0, 0.13, 0.6) {$\theta$};
+            \node[secondary] at (0.95, 0.38, 0) {$\phi$};
+            \node at (0.33, 0.62, 0.42) {$r$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+We have $r = \sqrt{x^2 + y^2 + z^2}$ and $\theta = \arccos\left(\frac{z}{r}\right)$. The angle $\theta$ is measured from the $z$-axis, and $\phi$ is the angle of the polar coordinates in the plane $z = 0$. Let's compute the Jacobian determinant of this transformation:
+\begin{align*}
+    \det J_{\Psi}(r,\theta,\phi) &= \det \begin{bmatrix}
+        \sin \theta\cos \phi & r\cos \theta\cos \phi & -r\sin \theta\sin \phi \\
+        \sin \theta\sin \phi & r\cos \theta\sin \phi & r\sin \theta\cos \phi \\
+        \cos \theta & -r\sin \theta & 0
+    \end{bmatrix} \\
+                                 &= r^2 \cos^2 \theta\sin \theta\cos^2 \phi + r^2 \sin^3 \theta\sin^2 \phi + r^2 \cos^2 \theta\sin \theta\sin^2 \phi + r^2 \sin^3 \theta\cos^2 \phi \\
+                                 &= r^2 \cos^2 \theta\sin \theta + r^2 \sin^3 \theta = r^2 \sin \theta
+\end{align*}
+Since $0 < \theta < \pi$, we have $r^2 \sin \theta > 0$. Therefore, for a domain $D$ that is described by $E = \Psi^{-1}(D)$ in spherical coordinates, we have:
+\[
+    \iiint_D f(x,y,z) \, dx \, dy \, dz = \iiint_E f(r\sin \theta\cos \phi, r\sin \theta\sin \phi, r\cos \theta) \cdot r^2 \sin \theta \, dr \, d\theta \, d\phi
+\]
+
+\begin{eg}
+    Let's find the volume of a ball $D$ of radius $a > 0$. In spherical coordinates, it is described by $0 < r < a$, $0 < \theta < \pi$ and $0 < \phi < 2\pi$. Thus, we have:
+    \begin{align*}
+        V &= \iiint_D 1 \, dx \, dy \, dz = \int_0^{2\pi} \left( \int_0^{\pi} \left( \int_0^a r^2 \sin \theta \, dr \right) d\theta \right) d\phi \\
+          &= \int_0^{2\pi} 1 \, d\phi \cdot \int_0^{\pi} \sin \theta \, d\theta \cdot \int_0^a r^2 \, dr = 2\pi \cdot \left[ -\cos \theta \right]_0^{\pi} \cdot \left[ \frac{1}{3}r^3 \right]_0^a = 2\pi \cdot 2 \cdot \frac{a^3}{3} = \frac{4\pi}{3}a^3
+    \end{align*}
+\end{eg}
+
+\begin{definition}[Total Mass]
+    The total mass of a solid $S \subset \R^3$ with density $\rho(x,y,z)$ is:
+    \[
+        M = \iiint_S \rho(x,y,z) \, dx \, dy \, dz
+    \]
+\end{definition}
+
+\begin{eg}
+    Let's find the mass of $S = \{(x,y,z) \in \R^3 : x > 0, \, y > 0, \, z > 0, \, x^2 + y^2 + z^2 < a^2\}$ with density $\rho(x,y,z) = x^2 + y^2$. In spherical coordinates, $S$ is described by $0 < r < a$, $0 < \theta < \frac{\pi}{2}$ and $0 < \phi < \frac{\pi}{2}$. Moreover, $x^2 + y^2 = r^2 \sin^2 \theta(\cos^2 \phi + \sin^2 \phi) = r^2 \sin^2 \theta$. Thus, we have:
+    \begin{align*}
+        M &= \iiint_S (x^2 + y^2) \, dx \, dy \, dz = \int_0^{\frac{\pi}{2}} \left( \int_0^{\frac{\pi}{2}} \left( \int_0^a r^2 \sin^2 \theta \cdot r^2 \sin \theta \, dr \right) d\theta \right) d\phi \\
+          &= \int_0^{\frac{\pi}{2}} 1 \, d\phi \cdot \int_0^{\frac{\pi}{2}} \sin^3 \theta \, d\theta \cdot \int_0^a r^4 \, dr = \frac{\pi}{2} \cdot \int_0^{\frac{\pi}{2}} (1 - \cos^2 \theta)\sin \theta \, d\theta \cdot \frac{a^5}{5} \\
+          &= \frac{\pi a^5}{10}\left[ -\cos \theta + \frac{1}{3}\cos^3 \theta \right]_0^{\frac{\pi}{2}} = \frac{\pi a^5}{10}\left(1 - \frac{1}{3}\right) = \frac{\pi a^5}{15}
+    \end{align*}
+\end{eg}
+
+\subsection{Cylindrical Coordinates}
+\begin{definition}[Cylindrical Coordinates]
+    The cylindrical coordinates are defined by the transformation $\Psi: (0, \infty) \times [0, 2\pi) \times \R \to \R^3 \setminus \{(0,0,z) : z \in \R\}$, which is a bijection:
+    \[
+        \Psi(r,\phi,z) = \begin{cases}
+            x = r\cos \phi \\
+            y = r\sin \phi \\
+            z = z
+        \end{cases}
+    \]
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[x={(-0.8cm,-0.65cm)}, y={(2cm,0cm)}, z={(0cm,1.6cm)}]
+            \fill[secondary, opacity=0.25] (0, 0, 0) -- plot[domain=0:55, samples=20, variable=\t] ({0.6*cos(\t)}, {0.6*sin(\t)}, 0) -- cycle;
+            \draw[->] (0, 0, 0) -- (2, 0, 0) node[left] {$x$};
+            \draw[->] (0, 0, 0) -- (0, 1.7, 0) node[right] {$y$};
+            \draw[->] (0, 0, 0) -- (0, 0, 1.6) node[above] {$z$};
+            \draw[dashed, domain=0:90, samples=30, variable=\t] plot ({1.3*cos(\t)}, {1.3*sin(\t)}, 0);
+            \draw[dashed, domain=0:90, samples=30, variable=\t] plot ({1.3*cos(\t)}, {1.3*sin(\t)}, 1.1);
+            \draw[dashed] (1.3, 0, 0) -- (1.3, 0, 1.1) (0, 1.3, 0) -- (0, 1.3, 1.1) (1.3, 0, 1.1) -- (0, 0, 1.1) -- (0, 1.3, 1.1);
+            \draw[thick, secondary] (0, 0, 0) -- ({1.3*cos(55)}, {1.3*sin(55)}, 0);
+            \draw[thick, primary, ->] ({1.3*cos(55)}, {1.3*sin(55)}, 0) -- ({1.3*cos(55)}, {1.3*sin(55)}, 1.05);
+            \filldraw ({1.3*cos(55)}, {1.3*sin(55)}, 1.1) circle (1.5pt) node[above left] {$P$};
+            \node[primary] at (0.75, 1.17, 0.5) {$z$};
+            \node[secondary] at (0.95, 0.38, 0) {$\phi$};
+            \node[secondary] at (0.45, 0.8, 0) {$r$};
+        \end{tikzpicture}
+    \end{center}
+\end{definition}
+In other words, we use the polar coordinates for $x$ and $y$, and we keep $z$. The Jacobian matrix of this transformation and its determinant are:
+\[
+    J_{\Psi}(r,\phi,z) = \begin{bmatrix}
+        \cos \phi & -r\sin \phi & 0 \\
+        \sin \phi & r\cos \phi & 0 \\
+        0 & 0 & 1
+    \end{bmatrix} \Implies \det J_{\Psi}(r,\phi,z) = r > 0
+\]
+Therefore, for a domain $D$ that is described by $E = \Psi^{-1}(D)$ in cylindrical coordinates, we have:
+\[
+    \iiint_D f(x,y,z) \, dx \, dy \, dz = \iiint_E f(r\cos \phi, r\sin \phi, z) \cdot r \, dr \, d\phi \, dz
+\]
+
+\begin{eg}
+    Let $a > 0$. Let's find the volume of the domain $D$ that contains $(0,0,a)$ and is bounded by the surfaces $x^2 + y^2 + z^2 = 2az$ and $x^2 + y^2 = z^2$. In cylindrical coordinates, these equations become:
+    \[
+        \begin{cases}
+            r^2 + z^2 - 2az = 0 \\
+            r^2 = z^2
+        \end{cases} \Iff \begin{cases}
+            r^2 + (z-a)^2 = a^2 \\
+            r = |z|
+        \end{cases}
+    \]
+    The first surface is the sphere of radius $a$ centered at $(0,0,a)$. The second one is a cone, and since $D$ contains $(0,0,a)$, we only consider the part $r = z$ with $z \geq 0$. By replacing $z = r$ in the equation of the sphere, we have:
+    \[
+        r^2 + (r-a)^2 = a^2 \Iff 2r^2 - 2ar = 0 \Iff r = 0 \quad \text{or} \quad r = a
+    \]
+    Thus, the two surfaces intersect at the origin and on the circle of radius $a$ in the plane $z = a$. In the half-plane $(r,z)$, we have graphically:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.3]
+            \fill[primary, opacity=0.25] (0, 0) -- (1, 1) -- (0, 1) -- cycle;
+            \fill[secondary, opacity=0.25] (0, 1) -- (1, 1) arc (0:90:1) -- cycle;
+            \draw[->] (-0.3, 0) -- (2.4, 0) node[right] {$r$};
+            \draw[->] (0, -0.3) -- (0, 2.5) node[above] {$z$};
+            \draw[thick, secondary] (0, 0) arc (-90:90:1);
+            \draw[thick, primary] (0, 0) -- (2, 2) node[right] {$r = z$};
+            \draw[dashed] (0, 1) node[left] {$a$} -- (1, 1) -- (1, 0) node[below] {$a$};
+            \node[left] at (0, 2) {$2a$};
+            \node[secondary] at (2.35, 0.6) {$r^2 + (z-a)^2 = a^2$};
+            \node[primary] at (0.35, 0.72) {$D_1$};
+            \node[secondary] at (0.4, 1.4) {$D_2$};
+        \end{tikzpicture}
+    \end{center}
+    Hence, $D$ is the union of a cone $D_1$ for $0 < z < a$ and of half of the ball, $D_2$, for $z > a$. The volume of $D_2$ is $\frac{1}{2} \cdot \frac{4\pi}{3}a^3 = \frac{2\pi}{3}a^3$. For the cone $D_1$, described by $0 < z < a$, $0 < \phi < 2\pi$ and $0 < r < z$, we have:
+    \[
+        V_1 = \int_0^{2\pi} \left( \int_0^a \left( \int_0^z r \, dr \right) dz \right) d\phi = 2\pi \int_0^a \frac{1}{2}z^2 \, dz = \pi \left[ \frac{1}{3}z^3 \right]_0^a = \frac{\pi}{3}a^3
+    \]
+    Therefore, the volume of $D$ is $V = \frac{2\pi}{3}a^3 + \frac{\pi}{3}a^3 = \pi a^3$.
+\end{eg}
