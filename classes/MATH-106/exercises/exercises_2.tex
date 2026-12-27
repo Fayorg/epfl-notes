@@ -1,3 +1,56 @@
-\begin{exercise}[Course 8, Quizz] % Video of the 9th March 2026 @ 01:19:56
+\begin{exercise}[Lecture 7 Quiz]
+    Let $A$ and $B$ be two non-empty open subsets of $\Rn$, different from $\Rn$, such that $A \setminus B = \{\bar{x} \in \Rn : \bar{x} \in A \text{ and } \bar{x} \notin B\}$ is non-empty. Then:
+    \begin{citemize}
+        \item $A \setminus B$ cannot be open.
+        \item $A \setminus B$ cannot be closed.
+        \item $A \setminus B$ can be open, closed, or neither open nor closed.
+        \item $A \setminus B$ is either open or closed.
+    \end{citemize}
 
+    \Answer
+    The correct answer is the third one. Let's find a counterexample for each of the other statements:
+    \begin{citemize}
+        \item Let $A = B(\bar{y}, 1)$ with $\bar{y} = (3, 0, \ldots, 0)$ and $B = B(\bar{0}, 1)$. The two balls are disjoint, thus $A \setminus B = A$ is open.
+        \item Let $A = B(\bar{0}, 1)$ and $B = \complement \{\bar{0}\}$, which is open. Then $A \setminus B = \{\bar{0}\}$ is closed.
+        \item Let $A = B(\bar{0}, 2)$ and $B = B(\bar{0}, 1)$. Then we have:
+        \[
+            A \setminus B = \{\bar{x} \in \Rn : 1 \leq \|\bar{x}\| < 2\}
+        \]
+        which is neither open nor closed.
+    \end{citemize}
+\end{exercise}
+
+\begin{exercise}[Lecture 8 Quiz] % Video of the 9th March 2026 @ 01:19:56
+    Let $S = \{(x, y) \in \R^2 : \ln (|y| + x^2) \leq 1\}$. Then $S$ is:
+    \begin{citemize}
+        \item Open and bounded.
+        \item Compact.
+        \item Closed and not bounded.
+        \item Neither open nor closed, and bounded.
+        \item Neither open nor closed, and not bounded.
+    \end{citemize}
+
+    \Answer
+    The correct answer is the fourth one. The logarithm is defined if and only if $|y| + x^2 > 0$, thus $(x, y) \neq (0, 0)$. Since the exponential function is increasing, we have:
+    \[
+        \ln (|y| + x^2) \leq 1 \Iff |y| + x^2 \leq e \Iff |y| \leq e - x^2
+    \]
+    Therefore, $S$ is the region between the parabolas $y = e - x^2$ and $y = x^2 - e$, without the origin. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.8]
+            \fill[primary!40, opacity=0.3] plot[domain=-1.6487:1.6487, samples=60] (\x, {2.718-\x*\x}) -- plot[domain=1.6487:-1.6487, samples=60] (\x, {\x*\x-2.718}) -- cycle;
+            % Axes
+            \draw[->] (-2.5, 0) -- (2.5, 0) node[right] {$x$};
+            \draw[->] (0, -3.3) -- (0, 3.3) node[above] {$y$};
+            % Boundary
+            \draw[thick, primary, domain=-1.6487:1.6487, samples=60] plot (\x, {2.718-\x*\x});
+            \draw[thick, primary, domain=-1.6487:1.6487, samples=60] plot (\x, {\x*\x-2.718});
+            \draw[thick, secondary] (0, 0) circle (2.5pt);
+            \node[above right] at (0, 2.718) {$e$};
+            \node[below right] at (0, -2.718) {$-e$};
+            \node[below right] at (1.6487, 0) {$\sqrt{e}$};
+            \node[below left] at (-1.6487, 0) {$-\sqrt{e}$};
+        \end{tikzpicture}
+    \end{center}
+    The set $S$ is bounded. It is not open, since no open ball centered at $(0, e) \in S$ is contained in $S$. It is not closed, since no open ball centered at $(0, 0) \in \complement S$ is contained in $\complement S$.
 \end{exercise}

@@ -1,5 +1,5 @@
 \chapter{$\mathbb{R}^n$ Space}
-Topology is a mathematical discipline that studies the properties of geometric objects that are preserved under continuous transformations (i.e. Studying the object without making "holes" or "destroying" the object). 
+Topology is a mathematical discipline that studies the properties of geometric objects that are preserved under continuous transformations (i.e. Studying the object without making "holes" or "destroying" the object).
 
 \section{$\mathbb{R}^n$ is a Normed Vector Space}
 \begin{definition}[$\mathbb{R}^n$ Space]
@@ -13,7 +13,7 @@ Topology is a mathematical discipline that studies the properties of geometric o
         \end{bmatrix}
     \]
 \end{definition}
-Let $\bar{x} = (x_1, x_2, \ldots, x_n)$, $\bar{y} = (y_1, y_2, \ldots, y_n)$ and $\lambda \in \Rn$. We give $\Rn$ two operations:
+Let $\bar{x} = (x_1, x_2, \ldots, x_n)$, $\bar{y} = (y_1, y_2, \ldots, y_n)$ and $\lambda \in \R$. We give $\Rn$ two operations:
 \begin{citemize}
     \item Addition: $\bar{x} + \bar{y} = (x_1 + y_1, x_2 + y_2, \ldots, x_n + y_n)$
     \item Scalar multiplication: $\lambda \bar{x} = (\lambda x_1, \lambda x_2, \ldots, \lambda x_n)$
@@ -31,7 +31,7 @@ There exists a basis of the vector space $\Rn$ called the standard basis, which 
 \]
 Any vector $\bar{x} \in \Rn$ can be expressed as a linear combination of the standard basis vectors:
 \[
-    \sum_{i=1}^n x_i \bar{e}_i = (x_1, x_2, \ldots, x_n)
+    \bar{x} = \sum_{i=1}^n x_i \bar{e}_i = (x_1, x_2, \ldots, x_n)
 \]
 
 \subsection{Scalar Product, Euclidean Norm and Cauchy-Schwarz}
@@ -89,7 +89,8 @@ Thus $\Rn$ is a normed vector space.
     \[
         \|\bar{x} + \bar{y}\| \leq \|\bar{x}\| + \|\bar{y}\|
     \]
-    and \[
+    and
+    \[
         |\|\bar{x}\| - \|\bar{y}\|| \leq \|\bar{x} - \bar{y}\|
     \]
 \end{theorem}
@@ -100,16 +101,17 @@ Thus $\Rn$ is a normed vector space.
     \]
     Using the Cauchy-Schwarz inequality, we get:
     \[
-        \|\bar{x} + \bar{y}\|^2 \leq (\|\bar{x}\| + \|\bar{y}\|)^2
+        \|\bar{x} + \bar{y}\|^2 \leq \|\bar{x}\|^2 + 2\|\bar{x}\| \|\bar{y}\| + \|\bar{y}\|^2 = (\|\bar{x}\| + \|\bar{y}\|)^2
     \]
     Hence:
     \[
         \|\bar{x} + \bar{y}\| \leq \|\bar{x}\| + \|\bar{y}\|
     \]
-    For the second inequality, we have:
+    For the second inequality, we use the first one:
     \[
-        |\|\bar{x}\| - \|\bar{y}\|| = |\|\bar{x}\| - \|\bar{y}\|| = |\|\bar{x}\| - \|\bar{y}\|| \leq \|\|\bar{x}\| - \|\bar{y}\|| + \|\bar{y}\| = \|\bar{x}\| \leq \|\bar{x} - \bar{y}\|
+        \|\bar{x}\| = \|(\bar{x} - \bar{y}) + \bar{y}\| \leq \|\bar{x} - \bar{y}\| + \|\bar{y}\| \Implies \|\bar{x}\| - \|\bar{y}\| \leq \|\bar{x} - \bar{y}\|
     \]
+    By exchanging $\bar{x}$ and $\bar{y}$, we also have $\|\bar{y}\| - \|\bar{x}\| \leq \|\bar{x} - \bar{y}\|$. Since both inequalities hold, we conclude that $|\|\bar{x}\| - \|\bar{y}\|| \leq \|\bar{x} - \bar{y}\|$.
 \end{proof}
 
 \subsection{Distance in $\mathbb{R}^n$}
@@ -126,7 +128,7 @@ The distance function $d$ satisfies the following properties for all $\bar{x}, \
     \item $d(\bar{x}, \bar{z}) \leq d(\bar{x}, \bar{y}) + d(\bar{y}, \bar{z})$ (triangle inequality)
 \end{citemize}
 
-\section{Open and Close Subsets of $\mathbb{R}^n$}
+\section{Open and Closed Subsets of $\mathbb{R}^n$}
 \begin{definition}[Open Ball]
     For all $\bar{x} \in \Rn$ and $\delta > 0$, the open ball centered at $\bar{x}$ with radius $\delta$ is defined as:
     \[
@@ -147,13 +149,13 @@ The distance function $d$ satisfies the following properties for all $\bar{x}, \
     \[
         B(\bar{x}, \delta) = \{\bar{y} \in \R : \|\bar{x} - \bar{y}\| < \delta\} = (\bar{x} - \delta, \bar{x} + \delta) 
     \]
-    Which is an open interval in $\R$. Hence, the open balls in $\R$ are the open intervals.
+    which is an open interval in $\R$. Hence, the open balls in $\R$ are the bounded open intervals.
 \end{eg}
 
-\begin{definition}[Interior Point]
-    Let $A \subseteq \Rn$ and $\bar{x} \in A$. We say that $\bar{x}$ is an interior point of $A$ if there exists $\delta > 0$ such that $B(\bar{x}, \delta) \subset A$.
+\begin{definition}[Interior Point and Interior]
+    Let $A \subseteq \Rn$ and $\bar{x} \in A$. We say that $\bar{x}$ is an interior point of $A$ if there exists $\delta > 0$ such that $B(\bar{x}, \delta) \subset A$. The set of all interior points of $A$ is called the interior of $A$ and is denoted by $\mathring{A}$.
 \end{definition}
-The set of all interior points of $A$ is called the interior of $A$ and is denoted by $\mathring{A}$. We clearly have that $\mathring{A} \subset A$ and a set A is open if and only if $A = \mathring{A}$.
+We clearly have that $\mathring{A} \subset A$ and that a set $A$ is open if and only if $A = \mathring{A}$.
 
 \begin{eg}
     Every open ball $B(\bar{x}, \delta) \subset \Rn$ is an open set. Let $\bar{y} \in B(\bar{x}, \delta)$. We have:
@@ -164,26 +166,38 @@ The set of all interior points of $A$ is called the interior of $A$ and is denot
     \[
         B(\bar{y}, \epsilon) \subset B(\bar{x}, \delta)
     \]
-    Which implies that $\bar{y}$ is an interior point of $B(\bar{x}, \delta)$. Since $\bar{y}$ was arbitrary, we conclude that $B(\bar{x}, \delta)$ is an open set.
+    which implies that $\bar{y}$ is an interior point of $B(\bar{x}, \delta)$. Since $\bar{y}$ was arbitrary, we conclude that $B(\bar{x}, \delta)$ is an open set. Graphically, in $\R^2$, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+            % Open ball
+            \draw[primary, dashed, thick] (0, 0) circle (2) node[above left=1.4cm] {$B(\bar{x}, \delta)$};
+            \draw[<->] (0, 0) -- (-2, 0) node[midway, below] {$\delta$};
+            % Smaller ball
+            \draw[secondary, dashed, thick] (1, 0.8) circle (0.36) node[above right=0.15cm] {$B(\bar{y}, \epsilon)$};
+            \draw[secondary] (0, 0) -- (1, 0.8) node[midway, below right] {$\|\bar{x} - \bar{y}\|$};
+            \filldraw (0, 0) circle (1.5pt) node[below] {$\bar{x}$};
+            \filldraw[secondary] (1, 0.8) circle (1.5pt);
+        \end{tikzpicture}
+    \end{center}
 \end{eg}
 
 \begin{eg}
     The set $E = \{\bar{x} \in \Rn : x_i > 0, \forall i = 1, \ldots, n\}$ is open. Let $\bar{y} \in E$. We have:
     \[
-        B(\bar{y}, \frac{1}{2} \min(y_i)) \subset E
+        B\left(\bar{y}, \frac{1}{2} \min(y_1, \ldots, y_n)\right) \subset E
     \]
-    Which implies that $\bar{y}$ is an interior point of $E$. Since $\bar{y}$ was arbitrary, we conclude that $E$ is an open set.
+    which implies that $\bar{y}$ is an interior point of $E$. Since $\bar{y}$ was arbitrary, we conclude that $E$ is an open set.
 \end{eg}
 The empty set $\emptyset$ and the whole space $\Rn$ are open sets.
 
 \begin{eg}
-    Let $n \geq 2$ and $E = \{\bar{x} \in \Rn : x_1 = 0, x_i > 0, i = 2, \ldots, n\}$. We have $\bar{y} = (0, y_2, y_3, \ldots, y_n) \in E$. For all $\delta > 0$, we have:
+    Let $n \geq 2$ and $E = \{\bar{x} \in \Rn : x_1 = 0, x_i > 0, i = 2, \ldots, n\}$. Let $\bar{y} = (0, y_2, y_3, \ldots, y_n) \in E$. For all $\delta > 0$, we have:
     \[
         \left(\frac{\delta}{2}, y_2, y_3, \ldots, y_n\right) \in B(\bar{y}, \delta) \quad \text{and} \quad \left(\frac{\delta}{2}, y_2, y_3, \ldots, y_n\right) \notin E
     \]
-    Which implies that $\bar{y}$ is not an interior point of $E$. Since $\bar{y}$ was arbitrary, we conclude that $E$ has no interior points and is not an open set.
+    which implies that $\bar{y}$ is not an interior point of $E$. Since $\bar{y}$ was arbitrary, we conclude that $E$ has no interior points and is not an open set.
 \end{eg}
-The following properties holds for open sets in $\Rn$:
+The following properties hold for open sets in $\Rn$:
 \begin{citemize}
     \item The union of any collection of open sets in $\Rn$ is an open set in $\Rn$.
     \[
@@ -198,20 +212,21 @@ The following properties holds for open sets in $\Rn$:
     \]
 \end{citemize}
 Remark that the intersection of an infinite number of open sets in $\Rn$ is not necessarily an open set in $\Rn$.
+
 \begin{eg}
     Let $E$ be the intersection of the open sets $E_n = B(\bar{0}, \frac{1}{n})$ for $n \geq 1$. We have:
     \[
         E = \bigcap_{n = 1}^{\infty} E_n = \{\bar{0}\} \subset \Rn
     \]
-    Which is not an open set in $\Rn$.
+    which is not an open set in $\Rn$.
 \end{eg}
 
 \begin{definition}[Closed Subset of $\mathbb{R}^n$]
-    A subset $A \subseteq \Rn$ is called closed if its complement $\complement A$ (or $A^c$) $\complement A = \Rn \setminus A$ is an open set in $\Rn$.
+    A subset $A \subseteq \Rn$ is called closed if its complement $\complement A = \Rn \setminus A$ (or $A^c$) is an open set in $\Rn$.
 \end{definition}
 
 \begin{eg}
-    The complementary of an open ball $\complement B(\bar{x}, \delta) = \{\bar{y} \in \Rn : \|\bar{x} - \bar{y} \| \geq \delta\}$ is a closed set in $\Rn$ since the complement of $\complement B(\bar{x}, \delta)$ is the open ball $B(\bar{x}, \delta)$.
+    The complement of an open ball $\complement B(\bar{x}, \delta) = \{\bar{y} \in \Rn : \|\bar{x} - \bar{y} \| \geq \delta\}$ is a closed set in $\Rn$ since the complement of $\complement B(\bar{x}, \delta)$ is the open ball $B(\bar{x}, \delta)$.
 \end{eg}
 
 \begin{eg}
@@ -233,17 +248,55 @@ Remark that the intersection of an infinite number of open sets in $\Rn$ is not 
     \[
         E = \{\bar{x} : x_1 = 0\} \cap \{\bar{x} : x_2 > 0\} \cap \ldots \cap \{\bar{x} : x_n > 0\}
     \]
-    Hence the complement of $E$ can be defined as:
+    Hence, the complement of $E$ is:
     \[
         \complement E = \{\bar{x} : x_1 \neq 0\} \cup \{\bar{x} : x_2 \leq 0\} \cup \ldots \cup \{\bar{x} : x_n \leq 0\}
     \]
-    We can take $\bar{y} = (0,0,y_3 > 0, \ldots, y_n > 0) \in \complement E$ and thus for all $\delta > 0$, we have:
+    We can take $\bar{y} = (0, 0, y_3, \ldots, y_n) \in \complement E$ with $y_3, \ldots, y_n > 0$. For all $\delta > 0$, we have:
     \[
-        (0, \frac{\delta}{2}, y_3, \ldots, y_n) \in B(\bar{y}, \delta) \quad \text{and} \quad (0, \frac{\delta}{2}, y_3, \ldots, y_n) \notin \complement E
+        \left(0, \frac{\delta}{2}, y_3, \ldots, y_n\right) \in B(\bar{y}, \delta) \quad \text{and} \quad \left(0, \frac{\delta}{2}, y_3, \ldots, y_n\right) \notin \complement E
     \]
-    Which implies that $\bar{y}$ is not an interior point of $\complement E$. Since $\bar{y}$ was arbitrary, we conclude that $\complement E$ is not an open set in $\Rn$ and thus $E$ is not a closed set in $\Rn$ ($E$ is not open and not close).
+    which implies that $\bar{y}$ is not an interior point of $\complement E$. Therefore, $\complement E$ is not an open set in $\Rn$ and thus $E$ is not a closed set in $\Rn$. Since we already know that $E$ is not open, $E$ is neither open nor closed.
 \end{eg}
-Remark that the only open and closed sets in $\Rn$ are the empty set $\emptyset$ and the whole space $\Rn$ since the complement of $\emptyset$ is $\Rn$ and the complement of $\Rn$ is $\emptyset$. We also have the following properties:
+
+\begin{eg}
+    The interval $E = (0, 1] \subset \R$ is neither open nor closed. For all $\delta > 0$, we have $B(1, \delta) = (1 - \delta, 1 + \delta) \not\subset E$, thus $E$ is not open. Moreover, we have:
+    \[
+        \complement E = (-\infty, 0] \cup (1, \infty)
+    \]
+    Here, $0 \in \complement E$ but $B(0, \delta) = (-\delta, \delta) \not\subset \complement E$ for all $\delta > 0$. Thus, $\complement E$ is not open and $E$ is not closed.
+\end{eg}
+
+\begin{eg}
+    Let $A = \{(x, y) \in \R^2 : \tan (x + y) \geq 1\}$. Is $A$ open or closed? On one period, $\tan t$ is defined on $\left(-\frac{\pi}{2}, \frac{\pi}{2}\right)$ and $\tan t \geq 1$ if and only if $t \in \left[\frac{\pi}{4}, \frac{\pi}{2}\right)$. Thus:
+    \[
+        (x, y) \in A \Iff \frac{\pi}{4} + k\pi \leq x + y < \frac{\pi}{2} + k\pi \quad \text{for a given } k \in \Z
+    \]
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.7]
+            \begin{scope}
+                \clip (-4, -4) rectangle (4, 5);
+                \foreach \k in {-2,...,2}{
+                    \fill[primary!40, opacity=0.3] (-6, {6+0.785+\k*3.1416}) -- (6, {-6+0.785+\k*3.1416}) -- (6, {-6+1.571+\k*3.1416}) -- (-6, {6+1.571+\k*3.1416}) -- cycle;
+                    \draw[thick, primary] (-6, {6+0.785+\k*3.1416}) -- (6, {-6+0.785+\k*3.1416});
+                    \draw[thick, secondary, dashed] (-6, {6+1.571+\k*3.1416}) -- (6, {-6+1.571+\k*3.1416});
+                }
+            \end{scope}
+            % Axes
+            \draw[->] (-4, 0) -- (4.3, 0) node[right] {$x$};
+            \draw[->] (0, -4) -- (0, 5.3) node[above] {$y$};
+            \filldraw[primary] (0, 0.785) circle (2pt) node[left] {$\frac{\pi}{4}$};
+            \draw[thick, secondary] (0, 1.571) circle (2pt) node[right] {$\frac{\pi}{2}$};
+        \end{tikzpicture}
+    \end{center}
+    Let's show that $A$ is neither open nor closed:
+    \begin{citemize}
+        \item We have $\bar{p} = \left(0, \frac{\pi}{4}\right) \in A$, but for all small $\delta > 0$, $B(\bar{p}, \delta)$ contains $\left(0, \frac{\pi}{4} - \frac{\delta}{2}\right) \notin A$. Thus, $A$ is not open.
+        \item We have $\bar{q} = \left(0, \frac{\pi}{2}\right) \in \complement A$, but for all small $\delta > 0$, $B(\bar{q}, \delta)$ contains $\left(0, \frac{\pi}{2} - \frac{\delta}{2}\right) \in A$. Thus, $\complement A$ is not open and $A$ is not closed.
+    \end{citemize}
+\end{eg}
+Remark that $\emptyset$ and $\Rn$ are both open and closed, since the complement of $\emptyset$ is $\Rn$ and the complement of $\Rn$ is $\emptyset$. They are the only subsets of $\Rn$ with this property. We also have the following properties:
 \begin{citemize}
     \item The intersection of any collection of closed sets in $\Rn$ is a closed set in $\Rn$ ($\bigcap_{i \in I} E_i$).
     \[
@@ -255,16 +308,15 @@ Remark that the only open and closed sets in $\Rn$ are the empty set $\emptyset$
     \]
 \end{citemize}
 
-\section{The closure and the boundary of a subset of $\mathbb{R}^n$}
+\section{Closure and Boundary of a Subset of $\mathbb{R}^n$}
 \begin{definition}[Closure]
     Let $E$ be a non-empty subset of $\Rn$, the closure of $E$ is defined as the intersection of all closed sets in $\Rn$ that contain $E$, denoted by $\overline{E}$.
 \end{definition}
 Remark that $E \subset \Rn$ is closed if and only if $E = \overline{E}$.
 
 \begin{definition}[Boundary]
-    Let $E$ be a non-empty and proper subset of $\Rn$. Given a point $\bar{x} \in \Rn$, we say that $\bar{x}$ is a boundary point of $E$ if for all open ball $B(\bar{x}, \delta)$ centered at $\bar{x}$ contains at least one point of $E$ and at least one point of $\complement E$.
+    Let $E$ be a non-empty and proper subset of $\Rn$. Given a point $\bar{x} \in \Rn$, we say that $\bar{x}$ is a boundary point of $E$ if every open ball $B(\bar{x}, \delta)$ centered at $\bar{x}$ contains at least one point of $E$ and at least one point of $\complement E$. The set of all boundary points of $E$ is called the boundary of $E$ and is denoted by $\partial E$.
 \end{definition}
-Remark that the set of all boundary points of $E$ is called the boundary of $E$ and is denoted by $\partial E$.
 
 \begin{eg}
     Let $E = \{\bar{x} \in \Rn : x_i > 0, \ i = 1, \ldots, n\}$ an open set in $\Rn$. We have:
@@ -273,22 +325,22 @@ Remark that the set of all boundary points of $E$ is called the boundary of $E$ 
     \]
     and
     \[
-        \partial E = \{\bar{x} \in \Rn : \exists i : x_i = 0 \text{ and } \forall j \neq i \implies x_j \geq 0\}
+        \partial E = \{\bar{x} \in \Rn : \exists i : x_i = 0 \text{ and } x_j \geq 0 \ \forall j \neq i\}
     \]
 \end{eg}
 Let $E \subset \Rn$ be a non-empty subset of $\Rn$. We have the following properties:
 \begin{citemize}
     \item $\partial E \cap \mathring{E} = \emptyset$ (where $\mathring{E}$ is the interior of $E$)
-    \item $\mathring{E} \cup \partial E = \bar{E}$ (since $\mathring{E} \cup \partial E$ is closed and contains $E$, it's the smallest closed set that contains $E$)
-    \item $\partial E = \bar{E} - \mathring{E} = \bar{E} \cap \complement \mathring{E}$ and thus $\partial E$ is closed.
+    \item $\mathring{E} \cup \partial E = \overline{E}$ (since $\mathring{E} \cup \partial E$ is the smallest closed set that contains $E$)
+    \item $\partial E = \overline{E} \setminus \mathring{E} = \overline{E} \cap \complement \mathring{E}$, and thus $\partial E$ is closed
     \item $\partial \emptyset = \emptyset$ and $\partial \Rn = \emptyset$
 \end{citemize}
 
-\section{Sequence of Elements of $\mathbb{R}^n$ and Topology of $\mathbb{R}^n$}
+\section{Sequences of Elements of $\mathbb{R}^n$ and Topology of $\mathbb{R}^n$}
 \begin{definition}[Sequence of Elements of $\mathbb{R}^n$]
     A sequence of elements of $\Rn$ is a function $f : \N \to \Rn$ such that:
-    \[  
-        f: k \to \bar{x}_k = (x_{k,1}, x_{k,2}, \ldots, x_{k,n} ) \in \Rn
+    \[
+        f: k \mapsto \bar{x}_k = (x_{1,k}, x_{2,k}, \ldots, x_{n,k}) \in \Rn
     \]
     We denote the sequence by $\{\bar{x}_k\}_{k = 0}^{\infty}$.
 \end{definition}
@@ -311,25 +363,29 @@ We have:
 \end{citemize}
 
 \begin{definition}[Bounded Sequence of Elements of $\mathbb{R}^n$]
-    A sequence $\{\bar{x}_k\}_{k = 0}^{\infty}$ of elements of $\Rn$ is called bounded if it's contained in a closed ball $B(\bar{0}, M)$ for a given $M > 0$, i.e. if there exists $M > 0$ such that for all $k \in \N$, we have $\|\bar{x}_k\| \leq M$.
+    A sequence $\{\bar{x}_k\}_{k = 0}^{\infty}$ of elements of $\Rn$ is called bounded if it is contained in a closed ball $\overline{B(\bar{0}, M)}$ for a given $M > 0$, i.e. if there exists $M > 0$ such that for all $k \in \N$, we have $\|\bar{x}_k\| \leq M$.
 \end{definition}
 We have the following properties of convergence in $\Rn$:
 \begin{citemize}
     \item The limit of a sequence in $\Rn$ is unique.
     \item Every convergent sequence in $\Rn$ is bounded.
 \end{citemize}
+Indeed, if $\bar{x}_k \to \bar{x}$ and $\epsilon > 0$, there exists $k_0 \in \N$ such that $\bar{x}_k \in \overline{B(\bar{x}, \epsilon)}$ for all $k \geq k_0$. Thus, we can take:
+\[
+    M = \max \left\{\|\bar{x}\| + \epsilon, \|\bar{x}_0\|, \ldots, \|\bar{x}_{k_0 - 1}\|\right\}
+\]
 
+% TODO: proof not given - w4c2
 \begin{theorem}[Bolzano-Weierstrass Theorem]
     Every bounded sequence in $\Rn$ has a convergent subsequence.
 \end{theorem}
 
 \begin{theorem}
-    Let $E \subset \Rn$ be a non-empty subset. $E$ is closed if and only if for every sequence $\{\bar{x}_k\} \subset E$ that converges to $\bar{x} \in \Rn$ has its limit $\bar{x}$ in $E$.
+    Let $E \subset \Rn$ be a non-empty subset. $E$ is closed if and only if every sequence $\{\bar{x}_k\} \subset E$ that converges to $\bar{x} \in \Rn$ has its limit $\bar{x}$ in $E$.
 \end{theorem}
 \begin{proof}
-    % Let's prove both directions of the equivalence:  \\
-    ($\Rightarrow$) By contradiction, let $E$ be closed and let $\bar{x} = \lim_{k \to \infty} \bar{x}_k$ with $\bar{x}_k \in E$. Suppose that $\bar{x} \notin E$. We have that $\bar{x} \in \complement E$ which is open. Hence there exits $\delta > 0$ such that $B(\bar{x}, \delta) \subset \complement E$. This implies that $\{\bar{x}_k\} \cap B(\bar{x}, \delta) = \emptyset$, which contradicts the fact that $\bar{x}_k$ converges to $\bar{x}$. For example, we can take $k_0 \in \N$ such that for all $k \geq k_0$ we have $\bar{x}_k \in \overline{B(\bar{x}, \delta / 2)} \subset B(\bar{x}, \delta)$. \\
-    ($\Leftarrow$) By contraposition, let $E$ be not closed (then $\complement E$ is not open). There exists $\bar{y} \in \complement E$ such that for all $k \in \N^*$, $B(\bar{y}, 1/k) \cap E \neq \emptyset$. Let $y_k \in B(\bar{y}, 1/k) \cap E$, we can construct a sequence $\{\bar{y}_k\} \subset E$ such that $\bar{y}_k \in B(\bar{y}, 1/k)$. Then $\lim_{k \to \infty} \bar{y}_k = \bar{y}$. Since $\bar{y} \notin E$, we conclude that there exists a sequence $\{\bar{y}_k\} \subset E$ that converges to $\bar{y} \notin E$.
+    ($\Rightarrow$) By contradiction, let $E$ be closed and let $\bar{x} = \lim_{k \to \infty} \bar{x}_k$ with $\bar{x}_k \in E$. Suppose that $\bar{x} \notin E$. We have that $\bar{x} \in \complement E$ which is open. Hence, there exists $\delta > 0$ such that $B(\bar{x}, \delta) \subset \complement E$. This implies that $\{\bar{x}_k\} \cap B(\bar{x}, \delta) = \emptyset$, which contradicts the fact that $\bar{x}_k$ converges to $\bar{x}$. For example, we can take $k_0 \in \N$ such that for all $k \geq k_0$ we have $\bar{x}_k \in \overline{B(\bar{x}, \delta / 2)} \subset B(\bar{x}, \delta)$. \\
+    ($\Leftarrow$) By contraposition, let $E$ be not closed (then $\complement E$ is not open). There exists $\bar{y} \in \complement E$ such that for all $k \in \N^*$, $B(\bar{y}, 1/k) \cap E \neq \emptyset$. Let $\bar{y}_k \in B(\bar{y}, 1/k) \cap E$ for all $k \in \N^*$. This gives a sequence $\{\bar{y}_k\} \subset E$ with $\lim_{k \to \infty} \bar{y}_k = \bar{y}$. Since $\bar{y} \notin E$, we conclude that there exists a sequence $\{\bar{y}_k\} \subset E$ that converges to $\bar{y} \notin E$.
 \end{proof}
 Remark that we can build the closure of a set $E$ by taking the limits of all convergent sequences in $E$.
 
@@ -338,7 +394,7 @@ Remark that we can build the closure of a set $E$ by taking the limits of all co
 \end{definition}
 
 \begin{eg}
-    A closed ball $\overline{B(\bar{x}, \delta)}$ is compact since it's closed and bounded. Since we have:
+    A closed ball $\overline{B(\bar{x}, \delta)}$ is compact since it is closed and bounded. Indeed, we have:
     \[
         \overline{B(\bar{x}, \delta)} \subset \overline{B(\bar{0}, \| \bar{x} \| + \delta)} 
     \]
@@ -349,46 +405,47 @@ Remark that we can build the closure of a set $E$ by taking the limits of all co
     \[
         \{\bar{a}_k = (0, k, 0, \ldots)\}_{k \in \N} \subset E
     \]
-    but the normes of the elements of this sequence are not bounded since $\|\bar{a}_k\| = k$ for all $k \in \N$.
+    but the norms of the elements of this sequence are not bounded since $\|\bar{a}_k\| = k$ for all $k \in \N$.
 \end{eg}
 
 \begin{eg}
-    An open ball $B(\bar{x}, \delta)$ is not compact since it's not closed, but it is bounded since:
+    An open ball $B(\bar{x}, \delta)$ is not compact since it is not closed, but it is bounded since:
     \[
         B(\bar{x}, \delta) \subset \overline{B(\bar{0}, \| \bar{x} \| + \delta)}
     \]
 \end{eg}
 
 \subsection{Heine-Borel Theorem}
+% TODO: proof not given - w4c2
 \begin{theorem}[Heine-Borel Theorem]
     A non-empty subset $E \subset \Rn$ is compact if and only if every collection of open sets in $\Rn$ that covers $E$:
     \[
-        E \subset \bigcup_{i \in I} E_i \text{ with } E_i \text{ open in } \Rn
+        E \subset \bigcup_{i \in I} E_i \quad \text{with } E_i \text{ open in } \Rn
     \]
     where $I$ can be an infinite (countable or uncountable) index set, has a finite sub-collection that also covers $E$:
     \[
-        E \subset \bigcup_{i = 1}^n E_{j_i} \text{ with } j_i \in I \text{ for all } i = 1, \ldots, n
+        E \subset \bigcup_{i = 1}^m E_{j_i} \quad \text{with } j_i \in I \text{ for all } i = 1, \ldots, m
     \]
 \end{theorem}
 
 \begin{eg}
-    A line $E \subset \R^2$ is not compact since it's not bounded. We can take the following collection of open sets that covers $E$:
+    The line $E = \{(x, y) \in \R^2 : y = 0\}$ is closed but not bounded, thus it is not compact. We can take the following collection of open sets that covers $E$:
     \[
-        E \subset \bigcup_{n \in \Z} B\left(n, \frac{2}{3}\right)
+        E \subset \bigcup_{n \in \Z} B\left((n, 0), \frac{2}{3}\right)
     \]
-    but it is impossible to find a finite sub-collection of this collection that covers $E$ thus $E$ is not compact.
+    but it is impossible to find a finite sub-collection of this collection that covers $E$, which confirms that $E$ is not compact.
 \end{eg}
 
 \begin{eg}
-    The open interval $E = (0,1) \subset \R$ is not compact since it's not closed. We can take the following collection of open sets that covers $E$:
+    The open interval $E = (0,1) \subset \R$ is bounded but not closed, thus it is not compact. We can take the following collection of open sets that covers $E$:
     \[
-        E \subset \bigcup_{n \in \N} \left(0, \frac{n}{n + 1}\right)
+        E \subset \bigcup_{n \in \N^*} \left(0, \frac{n}{n + 1}\right)
     \]
-    but here again, it is impossible to find a finite sub-collection of this collection that covers $E$ thus $E$ is not compact.
+    but here again, it is impossible to find a finite sub-collection of this collection that covers $E$.
 \end{eg}
 
 \begin{eg}
-    Let $S = \{(x,y) \in \R^2 : \sqrt{y \cdot \ln x} < 1\}$. Is $S$ closed or opened? Bounded or unbounded? We have:
+    Let $S = \{(x,y) \in \R^2 : \sqrt{y \cdot \ln x} < 1\}$. Is $S$ open or closed? Is it bounded? We have:
     \begin{citemize}
         \item We have $\ln x$ in the formula, thus $x > 0$.
         \item Let $y = 0$, we have $\{y = 0, x > 0\} \subset S$ and $\{x = 1, y \in \R\} \subset S$.
@@ -418,42 +475,28 @@ Remark that we can build the closure of a set $E$ by taking the limits of all co
         \]
     \end{citemize}
     Graphically, we have:
-    % TODO: make graph here
     \begin{center}
-        \begin{tikzpicture}
-            % \begin{axis}[
-            %     axis lines = middle,
-            %     xlabel = $x$,
-            %     ylabel = $y$,
-            %     xtick={0,1},
-            %     ytick={0},
-            %     ymin=-2, ymax=2,
-            %     xmin=-1, xmax=3,
-            %     legend pos=outer north east
-            % ]
-            % \addplot [
-            %     domain=0.01:3, 
-            %     samples=100, 
-            %     color=blue,
-            % ]
-            % {1/ln(x)};
-            % \addlegendentry{$y = \frac{1}{\ln x}$}
-            
-            % \addplot [
-            %     domain=0.01:3, 
-            %     samples=100, 
-            %     color=red,
-            % ]
-            % {-1/ln(x)};
-            % \addlegendentry{$y = -\frac{1}{\ln x}$}
-            
-            % \end{axis}
+        \begin{tikzpicture}[scale=1.2]
+            % Set S
+            \fill[primary!40, opacity=0.3] (1, 0) -- (1, 2.5) -- (1.492, 2.5) -- plot[domain=1.492:4, samples=80] (\x, {1/ln(\x)}) -- (4, 0) -- cycle;
+            \fill[primary!40, opacity=0.3] (1, 0) -- (1, -2.5) -- (0.67, -2.5) -- plot[domain=0.67:0.01, samples=80] (\x, {1/ln(\x)}) -- (0, 0) -- cycle;
+            % Axes
+            \draw[->] (-0.8, 0) -- (4.5, 0) node[right] {$x$};
+            \draw[->] (0, -2.7) -- (0, 2.8) node[above] {$y$};
+            % Curve that is not in S
+            \draw[thick, secondary, dashed, domain=1.492:4, samples=80] plot (\x, {1/ln(\x)}) node[above] {$y = \frac{1}{\ln x}$};
+            \draw[thick, secondary, dashed, domain=0.01:0.67, samples=80] plot (\x, {1/ln(\x)});
+            % Lines contained in S
+            \draw[thick, primary] (0, 0) -- (4, 0);
+            \draw[thick, primary] (1, -2.5) -- (1, 2.5);
+            \draw[thick, primary] (0, 0) circle (1.5pt);
+            \node[below right] at (1, 0) {$1$};
         \end{tikzpicture}
     \end{center}
     We can see that:
     \begin{citemize}
         \item $S$ is not open since any point on the line $x = 1$ will not have an open ball centered at it that is contained in $S$.
-        \item $\complement S$ is not open since any point on the curve $y = \frac{1}{\ln x}$ will not have an open ball centered at it that is contained in $\complement S$ thus $S$ is not closed.
+        \item $\complement S$ is not open since any point on the curve $y = \frac{1}{\ln x}$ belongs to $\complement S$ but will not have an open ball centered at it that is contained in $\complement S$, thus $S$ is not closed.
         \item $S$ is clearly unbounded since, for example, for $x = 1$ we have $y \in \R$ and thus $S$ contains the line $\{x = 1, y \in \R\}$ which is unbounded.
     \end{citemize}
 \end{eg}
