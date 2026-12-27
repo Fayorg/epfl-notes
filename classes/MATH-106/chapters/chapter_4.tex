@@ -1098,3 +1098,190 @@ Remark the size of the matrices: $J_{\bar{f} \circ \bar{g}}(\bar{a})$ is $q \tim
     \]
     Remark that $\det J_{\bar{g} \circ f}(u,v) = 0$ for all $(u,v) \in (0, \infty)^2$. Indeed, this matrix is the product of a column and a row, thus its rank is at most $1$.
 \end{eg}
+
+\subsection{Change of Variables}
+Let $\bar{h}$ be a change of variables from $\Rn$ to $\Rn$, and let $\bar{g}$ be its inverse function. For example, the inverse of $\bar{h}(x,y) = (x + y, x - y) = (u,v)$ is $\bar{g}(u,v) = \left(\frac{u+v}{2}, \frac{u-v}{2}\right) = (x,y)$. We have $(\bar{g} \circ \bar{h})(\bar{x}) = \bar{x}$, thus $J_{\bar{g} \circ \bar{h}}(\bar{x}) = I_n$, where $I_n$ is the $n \times n$ identity matrix.
+
+\begin{theorem}
+    Let $\bar{h}$ be a change of variables in $\Rn$ and $\bar{g}$ its inverse function. If $\bar{h}$ is differentiable at $\bar{a}$ and $\bar{g}$ is differentiable at $\bar{h}(\bar{a})$, then:
+    \[
+        J_{\bar{g}}(\bar{h}(\bar{a})) = (J_{\bar{h}}(\bar{a}))^{-1} \quad \text{and} \quad \det J_{\bar{g}}(\bar{h}(\bar{a})) \cdot \det J_{\bar{h}}(\bar{a}) = 1
+    \]
+\end{theorem}
+\begin{proof}
+    By the Chain Rule, we have:
+    \[
+        J_{\bar{g}}(\bar{h}(\bar{a})) \cdot J_{\bar{h}}(\bar{a}) = J_{\bar{g} \circ \bar{h}}(\bar{a}) = I_n
+    \]
+    Thus, the two matrices are inverses of each other. Since $\det I_n = 1$, the product of their determinants is $1$.
+\end{proof}
+
+% TODO: proof not given - w8c2, slide 205
+\begin{theorem}[Inverse Function Theorem]
+    Let $\bar{g}: E \to \Rn$ be a function of class $C^1$ with $E \subset \Rn$ open. Then $\bar{g}$ has an inverse function of class $C^1$ in a neighborhood of $\bar{a} \in E$ if and only if $\det J_{\bar{g}}(\bar{a}) \neq 0$.
+\end{theorem}
+
+\begin{eg}
+    Let's consider the polar coordinates. Let $\bar{g}: (0, \infty) \times \left(-\frac{\pi}{2}, \frac{\pi}{2}\right) \to \{(x,y) \in \R^2 : x > 0\}$ and its inverse function $\bar{h}$ be defined by:
+    \[
+        \bar{g}(r,\phi) = \begin{bmatrix}
+            r \cos \phi \\
+            r \sin \phi
+        \end{bmatrix} = \begin{bmatrix}
+            x \\
+            y
+        \end{bmatrix} \quad \text{and} \quad \bar{h}(x,y) = \begin{bmatrix}
+            \sqrt{x^2 + y^2} \\[0.1cm]
+            \arctan\left(\frac{y}{x}\right)
+        \end{bmatrix} = \begin{bmatrix}
+            r \\
+            \phi
+        \end{bmatrix}
+    \]
+    The Jacobian matrix of $\bar{g}$ and its determinant are:
+    \[
+        J_{\bar{g}}(r,\phi) = \begin{bmatrix}
+            \cos \phi & -r \sin \phi \\
+            \sin \phi & r \cos \phi
+        \end{bmatrix} \Implies \det J_{\bar{g}}(r,\phi) = r(\cos^2 \phi + \sin^2 \phi) = r > 0
+    \]
+    By the first theorem, the Jacobian matrix of $\bar{h}$ is:
+    \[
+        J_{\bar{h}} = (J_{\bar{g}})^{-1} = \frac{1}{r} \begin{bmatrix}
+            r \cos \phi & r \sin \phi \\
+            -\sin \phi & \cos \phi
+        \end{bmatrix} = \begin{bmatrix}
+            \cos \phi & \sin \phi \\[0.1cm]
+            -\frac{\sin \phi}{r} & \frac{\cos \phi}{r}
+        \end{bmatrix}
+    \]
+    Since $\cos \phi = \frac{x}{\sqrt{x^2 + y^2}}$ and $\sin \phi = \frac{y}{\sqrt{x^2 + y^2}}$, we can write it with $x$ and $y$:
+    \[
+        J_{\bar{h}}(x,y) = \begin{bmatrix}
+            \frac{x}{\sqrt{x^2 + y^2}} & \frac{y}{\sqrt{x^2 + y^2}} \\[0.2cm]
+            \frac{-y}{x^2 + y^2} & \frac{x}{x^2 + y^2}
+        \end{bmatrix}
+    \]
+    We can verify the second row directly. We have:
+    \[
+        \frac{\partial}{\partial x} \arctan\left(\frac{y}{x}\right) = \frac{-\frac{y}{x^2}}{1 + \frac{y^2}{x^2}} = \frac{-y}{x^2 + y^2} \quad \text{and} \quad \frac{\partial}{\partial y} \arctan\left(\frac{y}{x}\right) = \frac{\frac{1}{x}}{1 + \frac{y^2}{x^2}} = \frac{x}{x^2 + y^2}
+    \]
+\end{eg}
+
+\subsection{Derivatives in Polar Coordinates}
+\begin{theorem}
+    Let $f: \R^2 \to \R$ be a function of class $C^1$ and let $\tilde{f} = f \circ \bar{g}$ be the function $f$ in polar coordinates, with $\bar{g}(r,\phi) = (r \cos \phi, r \sin \phi)$. For $r > 0$, the gradient of $f$ is:
+    \[
+        \nabla f(x,y) = \left( \cos \phi \frac{\partial \tilde{f}}{\partial r} - \frac{\sin \phi}{r} \frac{\partial \tilde{f}}{\partial \phi}, \, \sin \phi \frac{\partial \tilde{f}}{\partial r} + \frac{\cos \phi}{r} \frac{\partial \tilde{f}}{\partial \phi} \right)
+    \]
+\end{theorem}
+\begin{proof}
+    By the Chain Rule, we have $J_{\tilde{f}} = J_f \cdot J_{\bar{g}}$. Since $J_{\bar{g}}$ is invertible for $r > 0$, we have:
+    \[
+        \nabla f = J_{\tilde{f}} \cdot (J_{\bar{g}})^{-1} = \begin{bmatrix}
+            \frac{\partial \tilde{f}}{\partial r} & \frac{\partial \tilde{f}}{\partial \phi}
+        \end{bmatrix} \cdot \begin{bmatrix}
+            \cos \phi & \sin \phi \\[0.1cm]
+            -\frac{\sin \phi}{r} & \frac{\cos \phi}{r}
+        \end{bmatrix}
+    \]
+    By computing this product, we find the two components of the theorem.
+\end{proof}
+
+\begin{eg}
+    Let $f: \R^2 \to \R$ be a function of class $C^2$. Let's write $\frac{\partial^2 f}{\partial x^2}$ in polar coordinates. By the previous theorem, computing the derivative with respect to $x$ is the same as applying $\cos \phi \frac{\partial}{\partial r} - \frac{\sin \phi}{r} \frac{\partial}{\partial \phi}$. Thus:
+    \[
+        \frac{\partial^2 f}{\partial x^2} = \frac{\partial}{\partial x}\left(\frac{\partial f}{\partial x}\right) = \left( \cos \phi \frac{\partial}{\partial r} - \frac{\sin \phi}{r} \frac{\partial}{\partial \phi} \right) \left( \cos \phi \frac{\partial \tilde{f}}{\partial r} - \frac{\sin \phi}{r} \frac{\partial \tilde{f}}{\partial \phi} \right)
+    \]
+    Let's compute the two parts separately. For the derivative with respect to $r$, we have:
+    \[
+        \cos \phi \frac{\partial}{\partial r}\left( \cos \phi \frac{\partial \tilde{f}}{\partial r} - \frac{\sin \phi}{r} \frac{\partial \tilde{f}}{\partial \phi} \right) = \cos^2 \phi \frac{\partial^2 \tilde{f}}{\partial r^2} + \frac{\cos \phi \sin \phi}{r^2} \frac{\partial \tilde{f}}{\partial \phi} - \frac{\cos \phi \sin \phi}{r} \frac{\partial^2 \tilde{f}}{\partial r \partial \phi}
+    \]
+    For the derivative with respect to $\phi$, we have:
+    \begin{align*}
+        &-\frac{\sin \phi}{r} \frac{\partial}{\partial \phi}\left( \cos \phi \frac{\partial \tilde{f}}{\partial r} - \frac{\sin \phi}{r} \frac{\partial \tilde{f}}{\partial \phi} \right) \\
+        &= \frac{\sin^2 \phi}{r} \frac{\partial \tilde{f}}{\partial r} - \frac{\sin \phi \cos \phi}{r} \frac{\partial^2 \tilde{f}}{\partial \phi \partial r} + \frac{\sin \phi \cos \phi}{r^2} \frac{\partial \tilde{f}}{\partial \phi} + \frac{\sin^2 \phi}{r^2} \frac{\partial^2 \tilde{f}}{\partial \phi^2}
+    \end{align*}
+    By Schwarz's Theorem, $\frac{\partial^2 \tilde{f}}{\partial r \partial \phi} = \frac{\partial^2 \tilde{f}}{\partial \phi \partial r}$. Therefore, we have:
+    \[
+        \frac{\partial^2 f}{\partial x^2} = \cos^2 \phi \frac{\partial^2 \tilde{f}}{\partial r^2} + \frac{2 \sin \phi \cos \phi}{r^2} \frac{\partial \tilde{f}}{\partial \phi} - \frac{2 \sin \phi \cos \phi}{r} \frac{\partial^2 \tilde{f}}{\partial r \partial \phi} + \frac{\sin^2 \phi}{r} \frac{\partial \tilde{f}}{\partial r} + \frac{\sin^2 \phi}{r^2} \frac{\partial^2 \tilde{f}}{\partial \phi^2}
+    \]
+\end{eg}
+
+\section{Derivative of an Integral Depending on a Parameter}
+% TODO: source only asks for the partial derivative to be continuous, continuity of f added - w8c2, slide 209
+\begin{theorem}
+    Let $I \subset \R$ be an open interval and let $f: [a,b] \times I \to \R$ be a continuous function such that $\frac{\partial f}{\partial y}$ is continuous on $[a,b] \times I$. Then $g(y) = \int_a^b f(x,y) \, dx$ is of class $C^1$ on $I$ and:
+    \[
+        g'(y) = \int_a^b \frac{\partial f}{\partial y}(x,y) \, dx
+    \]
+\end{theorem}
+\begin{proof}
+    Let $y_0 \in I$ and $y \neq y_0$. For all $x \in [a,b]$, by the Mean Value Theorem with respect to the second variable, there exists $\tilde{y}$ between $y$ and $y_0$ such that $f(x,y) - f(x,y_0) = \frac{\partial f}{\partial y}(x,\tilde{y})(y - y_0)$. Thus:
+    \[
+        \frac{g(y) - g(y_0)}{y - y_0} = \frac{1}{y - y_0} \int_a^b \left( f(x,y) - f(x,y_0) \right) \, dx = \int_a^b \frac{\partial f}{\partial y}(x,\tilde{y}) \, dx
+    \]
+    When $y \to y_0$, we also have $\tilde{y} \to y_0$. Since $\frac{\partial f}{\partial y}$ is continuous, we have:
+    \[
+        g'(y_0) = \lim_{y \to y_0} \int_a^b \frac{\partial f}{\partial y}(x,\tilde{y}) \, dx = \int_a^b \frac{\partial f}{\partial y}(x,y_0) \, dx
+    \]
+    This expression is continuous with respect to $y_0$ for the same reason. Hence, $g$ is of class $C^1$ on $I$.
+\end{proof}
+
+\begin{eg}
+    Let $g(y) = \int_0^1 e^{xy^2} \, dx$. Let's compute $g'(y)$. The function $f(x,y) = e^{xy^2}$ and its partial derivative $\frac{\partial f}{\partial y}(x,y) = 2xye^{xy^2}$ are continuous on $[0,1] \times \R$. By the previous theorem, for $y \neq 0$, we have with an integration by parts:
+    \begin{align*}
+        g'(y) &= \int_0^1 2xye^{xy^2} \, dx = \frac{2}{y} \int_0^1 x \cdot y^2 e^{xy^2} \, dx = \frac{2}{y} \left[ xe^{xy^2} \right]_0^1 - \frac{2}{y} \int_0^1 e^{xy^2} \, dx \\
+        &= \frac{2}{y}e^{y^2} - \frac{2}{y} \left[ \frac{1}{y^2}e^{xy^2} \right]_0^1 = \frac{2}{y}e^{y^2} - \frac{2}{y^3}(e^{y^2} - 1)
+    \end{align*}
+    We can also find this result directly. For $y \neq 0$, we have:
+    \[
+        g(y) = \left[ \frac{1}{y^2}e^{xy^2} \right]_0^1 = \frac{1}{y^2}(e^{y^2} - 1) \Implies g'(y) = -\frac{2}{y^3}(e^{y^2} - 1) + \frac{2}{y}e^{y^2}
+    \]
+    For $y = 0$, the theorem gives $g'(0) = \int_0^1 0 \, dx = 0$. Let's verify that $g'$ is continuous at $0$. Using the expansion $e^{y^2} = 1 + y^2 + \frac{1}{2}y^4 + y^4 \epsilon(y)$ with $\lim_{y \to 0} \epsilon(y) = 0$, we have:
+    \begin{align*}
+        \lim_{y \to 0} g'(y) &= \lim_{y \to 0} \frac{2y^2 e^{y^2} - 2(e^{y^2} - 1)}{y^3} = \lim_{y \to 0} \frac{2y^2 + 2y^4 - 2y^2 - y^4 + y^4 \epsilon(y)}{y^3} \\
+        &= \lim_{y \to 0} \left( y + y \epsilon(y) \right) = 0 = g'(0)
+    \end{align*}
+\end{eg}
+Recall that by the Fundamental Theorem of Calculus, if $f: \R \to \R$ is continuous, then:
+\[
+    \frac{d}{dt}\left(\int_a^t f(y) \, dy\right) = f(t) \quad \text{and} \quad \frac{d}{dt}\left(\int_t^b f(y) \, dy\right) = -f(t)
+\]
+We can combine this with the previous theorem to find the derivative of an integral whose bounds are also variable.
+
+\begin{theorem}
+    Let $I, J \subset \R$ be open intervals, let $g, h: I \to J$ be functions of class $C^1$, and let $f: J \times I \to \R$ be a continuous function such that $\frac{\partial f}{\partial t}(x,t)$ is continuous on $J \times I$. Then $F(t) = \int_{h(t)}^{g(t)} f(x,t) \, dx$ is of class $C^1$ on $I$ and:
+    \[
+        F'(t) = f(g(t),t) \cdot g'(t) - f(h(t),t) \cdot h'(t) + \int_{h(t)}^{g(t)} \frac{\partial f}{\partial t}(x,t) \, dx
+    \]
+\end{theorem}
+\begin{proof}
+    Let $S(u,v,t) = \int_v^u f(x,t) \, dx$. We have $F(t) = S(g(t), h(t), t)$, so $F$ is the composition of $S$ with $t \mapsto (g(t), h(t), t)$. By the Fundamental Theorem of Calculus and the previous theorem, the partial derivatives of $S$ are:
+    \[
+        \frac{\partial S}{\partial u} = f(u,t), \quad \frac{\partial S}{\partial v} = -f(v,t) \quad \text{and} \quad \frac{\partial S}{\partial t} = \int_v^u \frac{\partial f}{\partial t}(x,t) \, dx
+    \]
+    By the Chain Rule, we have:
+    \[
+        F'(t) = \nabla S(g(t), h(t), t) \cdot \begin{bmatrix}
+            g'(t) \\
+            h'(t) \\
+            1
+        \end{bmatrix} = \frac{\partial S}{\partial u} g'(t) + \frac{\partial S}{\partial v} h'(t) + \frac{\partial S}{\partial t}
+    \]
+    By replacing the partial derivatives of $S$ at the point $(g(t), h(t), t)$, we find the formula of the theorem.
+\end{proof}
+
+\begin{eg}
+    Let's compute the derivative of:
+    \[
+        F(t) = \int_{t^2 + 1}^{t^3 - 1} \sin(t + x) \, dx
+    \]
+    With $g(t) = t^3 - 1$, $h(t) = t^2 + 1$ and $f(x,t) = \sin(t + x)$, the previous theorem gives:
+    \begin{align*}
+        F'(t) &= \sin(t + t^3 - 1) \cdot 3t^2 - \sin(t + t^2 + 1) \cdot 2t + \int_{t^2 + 1}^{t^3 - 1} \cos(t + x) \, dx \\
+        &= 3t^2 \sin(t^3 + t - 1) - 2t \sin(t^2 + t + 1) + \left[ \sin(t + x) \right]_{t^2 + 1}^{t^3 - 1} \\
+        &= (3t^2 + 1) \sin(t^3 + t - 1) - (2t + 1) \sin(t^2 + t + 1)
+    \end{align*}
+    We can verify this result directly. We have $F(t) = \left[ -\cos(t + x) \right]_{t^2 + 1}^{t^3 - 1} = -\cos(t^3 + t - 1) + \cos(t^2 + t + 1)$. By computing the derivative of this expression, we find the same result.
+\end{eg}
