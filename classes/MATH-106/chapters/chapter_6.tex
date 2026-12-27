@@ -129,6 +129,7 @@
     Since $\underline{S}_{\sigma}(f) \leq \underline{S}(f) \leq \overline{S}(f) \leq \overline{S}_{\sigma}(f)$, we have $0 \leq \overline{S}(f) - \underline{S}(f) \leq \epsilon |P|$ for all $\epsilon > 0$. Therefore, $\underline{S}(f) = \overline{S}(f)$, and $f$ is integrable on $P$.
 \end{proof}
 
+% TODO: proof not given - w12c1, slide 296
 \begin{theorem}
     Let $P \subset \Rn$ be a closed box. The integral has the following properties:
     \begin{citemize}
@@ -326,6 +327,7 @@ Remark that this definition does not depend on the choice of the closed box $P$ 
 If $f$ is bounded on $E$ and continuous on $\overline{E}$, and if the boundary $\partial E$ is regular, then $f$ is integrable on $E$. The curves that we use in practice are regular, but there exist curves in the plane whose measure is not zero.
 
 \section{Fubini's Theorem on a Regular Domain}
+% TODO: proof not given - w13c1, slides 311-312
 \begin{theorem}[Fubini's Theorem on a Regular Domain]
     Let $D \subset \R^2$ and let $f: \overline{D} \to \R$ be a continuous function.
     \begin{citemize}
@@ -380,7 +382,7 @@ Contrary to the case of a closed box, we cannot simply exchange the two integral
             \draw[->] (-0.5, 0) -- (2, 0) node[right] {$x$};
             \draw[->] (0, -0.5) -- (0, 2.6) node[above] {$y$};
             \draw[thick, primary] (-0.2, 2.4) -- (1.2, -0.4);
-            \node[primary, right] at (0.55, 1.2) {$y = 2 - 2x \Iff x = 1 - \frac{1}{2}y$};
+            \node[primary, right] at (0.55, 1.2) {$y = 2 - 2x \iff x = 1 - \frac{1}{2}y$};
             \node[secondary] at (0.33, 0.6) {$D$};
             \node[below left] at (1, 0) {$1$};
             \node[left] at (0, 1.9) {$2$};
@@ -436,7 +438,7 @@ Contrary to the case of a closed box, we cannot simply exchange the two integral
             \draw[->] (-0.4, 0) -- (2.4, 0) node[right] {$x$};
             \draw[->] (0, -0.3) -- (0, 1.5) node[above] {$y$};
             \draw[thick, primary, domain=0:1.5708, samples=30] plot (\x, {cos(deg(\x))});
-            \node[primary] at (2.75, 0.75) {$y = \cos x \Iff x = \arccos y$};
+            \node[primary] at (2.75, 0.75) {$y = \cos x \iff x = \arccos y$};
             \node[secondary] at (0.6, 0.4) {$D$};
             \node[left] at (0, 1) {$1$};
             \node[below] at (1.5708, 0) {$\frac{\pi}{2}$};
@@ -534,6 +536,7 @@ If $D$ is neither of type $1$ nor of type $2$, we divide it into a finite union 
 Indeed, the solid $E = D \times [0,1]$ of height $1$ has the volume $\text{Area}(D) \cdot 1$, and this volume is the integral of the constant function $f(x,y) = 1$ on $D$.
 
 \subsection{Triple Integrals}
+% TODO: proof not given - w13c2, slide 328
 \begin{theorem}[Fubini's Theorem for Triple Integrals]
     Let $D = \{(x,y) \in \R^2 : a < x < b, \, \phi_1(x) < y < \phi_2(x)\}$ be a domain of type $1$, and let $G, H: \overline{D} \to \R$ be continuous functions with $G(x,y) < H(x,y)$ on $D$. Consider the domain:
     \[
