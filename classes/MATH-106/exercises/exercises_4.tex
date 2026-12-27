@@ -136,3 +136,53 @@
     \]
     Hence, $f$ is differentiable at $(0,0)$ for all $p > 2q$.
 \end{exercise}
+
+\begin{exercise}[Lecture 15 Quiz]
+    Let $\bar{g}: (0, \infty)^2 \to (0, \infty)^2$ be defined by $\bar{g}(u,v) = \begin{bmatrix} uv \\ \frac{u}{v} \end{bmatrix} = \begin{bmatrix} x \\ y \end{bmatrix}$, and let $f: (0, \infty)^2 \to \R$ be a function of class $C^1$ such that for all $(u,v) \in (0, \infty)^2$:
+    \[
+        J_{f \circ \bar{g}}(u,v) = \begin{bmatrix}
+            \frac{3u^2}{v} & -\frac{u^3}{v^2}
+        \end{bmatrix}
+    \]
+    Then the value of $\frac{\partial f}{\partial x}(4,1)$ is:
+    \begin{citemize}
+        \item $4$
+        \item $1$
+        \item $-\frac{1}{2}$
+        \item $\frac{1}{2}$
+        \item $-2$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the second one. Let's first find $(u,v)$ such that $\bar{g}(u,v) = (4,1)$. We have $uv = 4$ and $\frac{u}{v} = 1$, thus $u = v = 2$. Since $J_{f \circ \bar{g}}(u,v) = J_f(\bar{g}(u,v)) \cdot J_{\bar{g}}(u,v)$, we have:
+    \[
+        \nabla f(4,1) = J_f(\bar{g}(2,2)) = J_{f \circ \bar{g}}(2,2) \cdot (J_{\bar{g}}(2,2))^{-1}
+    \]
+    The Jacobian matrix of $\bar{g}$ and its inverse at $(2,2)$ are:
+    \[
+        J_{\bar{g}}(2,2) = \begin{bmatrix}
+            v & u \\[0.1cm]
+            \frac{1}{v} & -\frac{u}{v^2}
+        \end{bmatrix}_{(2,2)} = \begin{bmatrix}
+            2 & 2 \\[0.1cm]
+            \frac{1}{2} & -\frac{1}{2}
+        \end{bmatrix} \Implies (J_{\bar{g}}(2,2))^{-1} = -\frac{1}{2} \begin{bmatrix}
+            -\frac{1}{2} & -2 \\[0.1cm]
+            -\frac{1}{2} & 2
+        \end{bmatrix} = \begin{bmatrix}
+            \frac{1}{4} & 1 \\[0.1cm]
+            \frac{1}{4} & -1
+        \end{bmatrix}
+    \]
+    Therefore, we have:
+    \[
+        \nabla f(4,1) = \begin{bmatrix}
+            6 & -2
+        \end{bmatrix} \cdot \begin{bmatrix}
+            \frac{1}{4} & 1 \\[0.1cm]
+            \frac{1}{4} & -1
+        \end{bmatrix} = \begin{bmatrix}
+            1 & 8
+        \end{bmatrix} \Implies \frac{\partial f}{\partial x}(4,1) = 1
+    \]
+\end{exercise}

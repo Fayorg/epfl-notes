@@ -822,3 +822,279 @@ If $f$ is of class $C^2$ in a neighborhood of $\bar{a}$, then this matrix is sym
     \]
     This matrix is symmetric.
 \end{eg}
+
+\section{Functions with Values in $\mathbb{R}^m$ and the Jacobian Matrix}
+\begin{definition}[Function with Values in $\mathbb{R}^m$]
+    A function $\bar{f}: E \to \R^m$ with $E \subset \Rn$ has $m$ components:
+    \[
+        \bar{f}(\bar{x}) = \begin{bmatrix}
+            f_1(\bar{x}) \\
+            f_2(\bar{x}) \\
+            \vdots \\
+            f_m(\bar{x})
+        \end{bmatrix} \in \R^m
+    \]
+    where each component $f_i: E \to \R$ is a real function of $n$ real variables.
+\end{definition}
+
+\begin{eg}
+    Let $f: \R^2 \to \R$ be defined by $f(x,y) = \sin(xy)$. If we write the gradient of $f$ as a row, then its transpose is a function with two components:
+    \[
+        (\nabla f)^T: \R^2 \to \R^2, \quad (\nabla f(x,y))^T = \begin{bmatrix}
+            y\cos(xy) \\
+            x\cos(xy)
+        \end{bmatrix}
+    \]
+    This is the vector field represented in a previous example.
+\end{eg}
+The notions defined for the functions with values in $\R$ are extended component by component.
+
+\begin{definition}[Limit of a Function with Values in $\mathbb{R}^m$]
+    Let $\bar{f}: E \to \R^m$ with $E \subset \Rn$. We say that $\bar{f}$ has the limit $\bar{l} \in \R^m$ at $\bar{a}$ if for all $\epsilon > 0$, there exists $\delta > 0$ such that for all $\bar{x} \in E$:
+    \[
+        0 < \|\bar{x} - \bar{a}\| \leq \delta \Implies \|\bar{f}(\bar{x}) - \bar{l}\| \leq \epsilon
+    \]
+\end{definition}
+Since $\|\bar{f}(\bar{x}) - \bar{l}\|^2 = \sum_{i=1}^m (f_i(\bar{x}) - l_i)^2$, the norm $\|\bar{f}(\bar{x}) - \bar{l}\|$ is small if and only if all the $|f_i(\bar{x}) - l_i|$ are small. Therefore, the limit is computed component by component:
+\[
+    \lim_{\bar{x} \to \bar{a}} \bar{f}(\bar{x}) = \begin{bmatrix}
+        \lim_{\bar{x} \to \bar{a}} f_1(\bar{x}) \\
+        \vdots \\
+        \lim_{\bar{x} \to \bar{a}} f_m(\bar{x})
+    \end{bmatrix}
+\]
+
+\begin{definition}[Partial and Directional Derivatives of a Function with Values in $\mathbb{R}^m$]
+    Let $\bar{f}: E \to \R^m$ with $E \subset \Rn$ open, $\bar{a} \in E$ and $\bar{v} \in \Rn$, $\bar{v} \neq \bar{0}$. The $k$-th partial derivative of $\bar{f}$ at $\bar{a}$ and its directional derivative in the direction $\bar{v}$ are:
+    \[
+        \frac{\partial \bar{f}}{\partial x_k}(\bar{a}) = \begin{bmatrix}
+            \frac{\partial f_1}{\partial x_k}(\bar{a}) \\
+            \vdots \\
+            \frac{\partial f_m}{\partial x_k}(\bar{a})
+        \end{bmatrix} \quad \text{and} \quad D\bar{f}(\bar{a}, \bar{v}) = \begin{bmatrix}
+            Df_1(\bar{a}, \bar{v}) \\
+            \vdots \\
+            Df_m(\bar{a}, \bar{v})
+        \end{bmatrix}
+    \]
+    if these derivatives exist for all the components of $\bar{f}$.
+\end{definition}
+
+\begin{definition}[Differentiable Function with Values in $\mathbb{R}^m$]
+    Let $\bar{f}: E \to \R^m$ with $E \subset \Rn$ open. We say that $\bar{f}$ is differentiable at $\bar{a} \in E$ if there exist a linear transformation $L_{\bar{a}}: \Rn \to \R^m$ and a function $\bar{r}: E \to \R^m$ such that for all $\bar{x} \in E$:
+    \[
+        \bar{f}(\bar{x}) = \bar{f}(\bar{a}) + L_{\bar{a}}(\bar{x} - \bar{a}) + \bar{r}(\bar{x}) \quad \text{with} \quad \lim_{\bar{x} \to \bar{a}} \frac{\bar{r}(\bar{x})}{\|\bar{x} - \bar{a}\|} = \bar{0}
+    \]
+    $L_{\bar{a}}$ is called the differential of $\bar{f}$ at $\bar{a}$.
+\end{definition}
+
+\begin{theorem}
+    Let $\bar{f} = (f_1, \ldots, f_m): E \to \R^m$ with $E \subset \Rn$ open. Then $\bar{f}$ is differentiable at $\bar{a} \in E$ if and only if each component $f_i$ is differentiable at $\bar{a}$. In this case, we have:
+    \[
+        L_{\bar{a}}(\bar{v}) = \begin{bmatrix}
+            L_{1,\bar{a}}(\bar{v}) \\
+            \vdots \\
+            L_{m,\bar{a}}(\bar{v})
+        \end{bmatrix} \quad \text{where} \quad L_{i,\bar{a}}(\bar{v}) = \langle \nabla f_i(\bar{a}), \bar{v} \rangle
+    \]
+\end{theorem}
+\begin{proof}
+    A function $L: \Rn \to \R^m$ is linear if and only if all its components are linear. Moreover, the limit of $\frac{\bar{r}(\bar{x})}{\|\bar{x} - \bar{a}\|}$ is computed component by component. Thus, the definition holds for $\bar{f}$ if and only if it holds for each $f_i$. The formula for $L_{i,\bar{a}}$ is the one of the functions with values in $\R$.
+\end{proof}
+
+\begin{definition}[Jacobian Matrix]
+    Let $\bar{f}: E \to \R^m$ with $E \subset \Rn$ open. If all the partial derivatives of $\bar{f}$ exist at $\bar{a} \in E$, the Jacobian matrix of $\bar{f}$ at $\bar{a}$, denoted by $J_{\bar{f}}(\bar{a})$ or $D_{\bar{f}}(\bar{a})$, is the $m \times n$ matrix:
+    \[
+        J_{\bar{f}}(\bar{a}) = \begin{bmatrix}
+            \frac{\partial f_1}{\partial x_1}(\bar{a}) & \frac{\partial f_1}{\partial x_2}(\bar{a}) & \ldots & \frac{\partial f_1}{\partial x_n}(\bar{a}) \\[0.2cm]
+            \frac{\partial f_2}{\partial x_1}(\bar{a}) & \frac{\partial f_2}{\partial x_2}(\bar{a}) & \ldots & \frac{\partial f_2}{\partial x_n}(\bar{a}) \\
+            \vdots & \vdots & \ddots & \vdots \\
+            \frac{\partial f_m}{\partial x_1}(\bar{a}) & \frac{\partial f_m}{\partial x_2}(\bar{a}) & \ldots & \frac{\partial f_m}{\partial x_n}(\bar{a})
+        \end{bmatrix} = \begin{bmatrix}
+            \nabla f_1(\bar{a}) \\[0.2cm]
+            \nabla f_2(\bar{a}) \\
+            \vdots \\
+            \nabla f_m(\bar{a})
+        \end{bmatrix}
+    \]
+\end{definition}
+The $i$-th row of the Jacobian matrix is the gradient of $f_i$, and its $k$-th column is $\frac{\partial \bar{f}}{\partial x_k}(\bar{a})$. If $\bar{f}$ is differentiable at $\bar{a}$, then we have the following properties:
+\begin{citemize}
+    \item $J_{\bar{f}}(\bar{a})$ is the matrix of the differential $L_{\bar{a}}$ in the standard bases. Indeed, the entry in the row $i$ and the column $k$ is $\frac{\partial f_i}{\partial x_k}(\bar{a}) = L_{i,\bar{a}}(\bar{e}_k)$.
+    \item The directional derivative is given by the matrix product $D\bar{f}(\bar{a}, \bar{v}) = J_{\bar{f}}(\bar{a}) \cdot \bar{v}$. Indeed, the $i$-th component of this product is $\langle \nabla f_i(\bar{a}), \bar{v} \rangle = Df_i(\bar{a}, \bar{v})$.
+\end{citemize}
+Moreover, we have the following special cases:
+\begin{citemize}
+    \item If $f: \Rn \to \R$, then $J_f = \nabla f$ is a row matrix.
+    \item If $\bar{f}: \R \to \R^m$, then $J_{\bar{f}}$ is the column matrix with the entries $f_1'(x), \ldots, f_m'(x)$.
+    \item If $f: \R \to \R$, then $J_f = \begin{bmatrix} f'(x) \end{bmatrix}$ is a $1 \times 1$ matrix.
+\end{citemize}
+
+\begin{definition}[Jacobian Determinant]
+    Let $\bar{f}: E \to \Rn$ with $E \subset \Rn$ open. If all the partial derivatives of $\bar{f}$ exist at $\bar{a} \in E$, the Jacobian determinant of $\bar{f}$ at $\bar{a}$ is defined as:
+    \[
+        |J_{\bar{f}}(\bar{a})| = \det J_{\bar{f}}(\bar{a}) = \frac{D(f_1, \ldots, f_n)}{D(x_1, \ldots, x_n)}(\bar{a})
+    \]
+\end{definition}
+
+\begin{eg}
+    Let $f(x,y) = e^{x^2 y}$ and let $\bar{g}(x,y) = (\nabla f(x,y))^T$. We have:
+    \[
+        \bar{g}(x,y) = \begin{bmatrix}
+            2xye^{x^2 y} \\
+            x^2 e^{x^2 y}
+        \end{bmatrix}
+    \]
+    This function is differentiable on $\R^2$, and its Jacobian matrix is:
+    \[
+        J_{\bar{g}}(x,y) = \begin{bmatrix}
+            \frac{\partial g_1}{\partial x} & \frac{\partial g_1}{\partial y} \\[0.2cm]
+            \frac{\partial g_2}{\partial x} & \frac{\partial g_2}{\partial y}
+        \end{bmatrix} = \begin{bmatrix}
+            (2y + 4x^2 y^2)e^{x^2 y} & (2x + 2x^3 y)e^{x^2 y} \\
+            (2x + 2x^3 y)e^{x^2 y} & x^4 e^{x^2 y}
+        \end{bmatrix}
+    \]
+    Since $g_1 = \frac{\partial f}{\partial x}$ and $g_2 = \frac{\partial f}{\partial y}$, this is the Hessian matrix of $f$. The Jacobian determinant of $\bar{g}$ is:
+    \begin{align*}
+        |J_{\bar{g}}(x,y)| &= (2x^4 y + 4x^6 y^2)e^{2x^2 y} - (2x + 2x^3 y)^2 e^{2x^2 y} \\
+        &= (2x^4 y + 4x^6 y^2 - 4x^2 - 8x^4 y - 4x^6 y^2)e^{2x^2 y} = -(6x^4 y + 4x^2)e^{2x^2 y}
+    \end{align*}
+\end{eg}
+More generally, for every function $f: E \to \R$ of class $C^2$, we have $J_{(\nabla f)^T}(\bar{x}) = \text{Hess}_f(\bar{x})$.
+
+\section{Derivative of a Composite Function}
+% TODO: proof completed from an outline, check - w8c1, slide 197
+\begin{theorem}[Chain Rule]
+    Let $\bar{g}: A \to \R^p$ and $\bar{f}: B \to \R^q$ with $A \subset \Rn$, $B \subset \R^p$ open and $\bar{g}(A) \subset B$. If $\bar{g}$ is differentiable at $\bar{a}$ and $\bar{f}$ is differentiable at $\bar{b} = \bar{g}(\bar{a})$, then $\bar{f} \circ \bar{g}$ is differentiable at $\bar{a}$ and:
+    \begin{citemize}
+        \item The differential of $\bar{f} \circ \bar{g}$ at $\bar{a}$ is the composition $L_{\bar{b}} \circ L_{\bar{a}}$ of the differentials of $\bar{f}$ at $\bar{b}$ and of $\bar{g}$ at $\bar{a}$.
+        \item $J_{\bar{f} \circ \bar{g}}(\bar{a}) = J_{\bar{f}}(\bar{g}(\bar{a})) \cdot J_{\bar{g}}(\bar{a})$
+        \item If $n = p = q$, then $|J_{\bar{f} \circ \bar{g}}(\bar{a})| = |J_{\bar{f}}(\bar{g}(\bar{a}))| \cdot |J_{\bar{g}}(\bar{a})|$.
+    \end{citemize}
+\end{theorem}
+\begin{proof}
+    Let $\bar{r}_g$ and $\bar{r}_f$ be the functions of the definition of differentiability for $\bar{g}$ at $\bar{a}$ and for $\bar{f}$ at $\bar{b}$. Since $\bar{g}(\bar{x}) - \bar{b} = L_{\bar{a}}(\bar{x} - \bar{a}) + \bar{r}_g(\bar{x})$ and $L_{\bar{b}}$ is linear, we have:
+    \begin{align*}
+        \bar{f}(\bar{g}(\bar{x})) &= \bar{f}(\bar{b}) + L_{\bar{b}}(\bar{g}(\bar{x}) - \bar{b}) + \bar{r}_f(\bar{g}(\bar{x})) \\
+        &= \bar{f}(\bar{g}(\bar{a})) + (L_{\bar{b}} \circ L_{\bar{a}})(\bar{x} - \bar{a}) + \underbrace{L_{\bar{b}}(\bar{r}_g(\bar{x})) + \bar{r}_f(\bar{g}(\bar{x}))}_{= \bar{r}(\bar{x})}
+    \end{align*}
+    It remains to show that $\lim_{\bar{x} \to \bar{a}} \frac{\bar{r}(\bar{x})}{\|\bar{x} - \bar{a}\|} = \bar{0}$. For the first term, since $L_{\bar{b}}$ is linear and continuous, we have:
+    \[
+        \frac{L_{\bar{b}}(\bar{r}_g(\bar{x}))}{\|\bar{x} - \bar{a}\|} = L_{\bar{b}}\left(\frac{\bar{r}_g(\bar{x})}{\|\bar{x} - \bar{a}\|}\right) \to L_{\bar{b}}(\bar{0}) = \bar{0}
+    \]
+    For the second term, if $\bar{g}(\bar{x}) = \bar{b}$, then $\bar{r}_f(\bar{g}(\bar{x})) = \bar{0}$. Otherwise, we have:
+    \[
+        \frac{\|\bar{r}_f(\bar{g}(\bar{x}))\|}{\|\bar{x} - \bar{a}\|} = \underbrace{\frac{\|\bar{r}_f(\bar{g}(\bar{x}))\|}{\|\bar{g}(\bar{x}) - \bar{b}\|}}_{\to 0} \cdot \underbrace{\frac{\|L_{\bar{a}}(\bar{x} - \bar{a}) + \bar{r}_g(\bar{x})\|}{\|\bar{x} - \bar{a}\|}}_{\text{bounded}} \to 0
+    \]
+    since $\bar{g}$ is continuous at $\bar{a}$, thus $\bar{g}(\bar{x}) \to \bar{b}$ when $\bar{x} \to \bar{a}$. Therefore, $\bar{f} \circ \bar{g}$ is differentiable at $\bar{a}$ with the differential $L_{\bar{b}} \circ L_{\bar{a}}$. \\
+    The matrix of a composition of linear transformations is the product of their matrices, which gives the second property. The third one follows, since the determinant of a product of square matrices is the product of their determinants.
+\end{proof}
+Remark the size of the matrices: $J_{\bar{f} \circ \bar{g}}(\bar{a})$ is $q \times n$, $J_{\bar{f}}(\bar{g}(\bar{a}))$ is $q \times p$ and $J_{\bar{g}}(\bar{a})$ is $p \times n$. Moreover, if $n = p$ and $J_{\bar{g}}(\bar{a})$ is invertible, then:
+\[
+    J_{\bar{f}}(\bar{g}(\bar{a})) = J_{\bar{f} \circ \bar{g}}(\bar{a}) \cdot (J_{\bar{g}}(\bar{a}))^{-1}
+\]
+
+\begin{eg}
+    Let's start with $n = p = q = 1$. Let $f(y) = \cos y$ and $g(x) = x^2 + x$. For $a \in \R$, we have:
+    \[
+        J_g(a) = \begin{bmatrix} 2a + 1 \end{bmatrix} \quad \text{and} \quad J_f(g(a)) = \begin{bmatrix} -\sin(a^2 + a) \end{bmatrix}
+    \]
+    Thus, by the Chain Rule:
+    \[
+        J_{f \circ g}(a) = J_f(g(a)) \cdot J_g(a) = \begin{bmatrix} -(2a + 1)\sin(a^2 + a) \end{bmatrix}
+    \]
+    This is the usual formula $(f \circ g)'(a) = f'(g(a)) \cdot g'(a)$ applied to $(f \circ g)(x) = \cos(x^2 + x)$.
+\end{eg}
+
+\begin{eg}
+    Let $f: \R^2 \to \R$ and $\bar{g}: \R^2 \to \R^2$ be defined by:
+    \[
+        f(x,y) = x^2 y \quad \text{and} \quad \bar{g}(u,v) = \begin{bmatrix}
+            \sin u \\
+            u \sin v
+        \end{bmatrix}
+    \]
+    Let's compute $J_{f \circ \bar{g}}(u,v)$. We have $J_f(x,y) = \nabla f(x,y) = \begin{bmatrix} 2xy & x^2 \end{bmatrix}$. With $x = \sin u$ and $y = u \sin v$, we find:
+    \[
+        J_f(\bar{g}(u,v)) = \begin{bmatrix}
+            2u \sin u \sin v & \sin^2 u
+        \end{bmatrix} \quad \text{and} \quad J_{\bar{g}}(u,v) = \begin{bmatrix}
+            \cos u & 0 \\
+            \sin v & u \cos v
+        \end{bmatrix}
+    \]
+    By the Chain Rule, we have:
+    \begin{align*}
+        J_{f \circ \bar{g}}(u,v) &= \begin{bmatrix}
+            2u \sin u \sin v & \sin^2 u
+        \end{bmatrix} \cdot \begin{bmatrix}
+            \cos u & 0 \\
+            \sin v & u \cos v
+        \end{bmatrix} \\
+        &= \begin{bmatrix}
+            2u \sin u \cos u \sin v + \sin^2 u \sin v & u \sin^2 u \cos v
+        \end{bmatrix}
+    \end{align*}
+    We can verify this result directly. We have $(f \circ \bar{g})(u,v) = u \sin^2 u \sin v$, thus:
+    \[
+        \nabla(f \circ \bar{g})(u,v) = \begin{bmatrix}
+            \sin^2 u \sin v + 2u \sin u \cos u \sin v & u \sin^2 u \cos v
+        \end{bmatrix}
+    \]
+\end{eg}
+
+\begin{eg}
+    Let $\bar{g}: (0, \infty) \to (0, \infty)^2$ and $f: (0, \infty)^2 \to (0, \infty)$ be defined by:
+    \[
+        \bar{g}(x) = \begin{bmatrix}
+            x^3 \\[0.1cm]
+            \frac{1}{x}
+        \end{bmatrix} \quad \text{and} \quad f(u,v) = uv^2
+    \]
+    Let's first compute $J_{f \circ \bar{g}}(x)$. We have:
+    \[
+        J_{\bar{g}}(x) = \begin{bmatrix}
+            3x^2 \\[0.1cm]
+            -\frac{1}{x^2}
+        \end{bmatrix} \quad \text{and} \quad J_f(u,v) = \begin{bmatrix}
+            v^2 & 2uv
+        \end{bmatrix} \Implies J_f(\bar{g}(x)) = \begin{bmatrix}
+            \frac{1}{x^2} & 2x^2
+        \end{bmatrix}
+    \]
+    By the Chain Rule, we have:
+    \[
+        J_{f \circ \bar{g}}(x) = \begin{bmatrix}
+            \frac{1}{x^2} & 2x^2
+        \end{bmatrix} \cdot \begin{bmatrix}
+            3x^2 \\[0.1cm]
+            -\frac{1}{x^2}
+        \end{bmatrix} = \begin{bmatrix} 3 - 2 \end{bmatrix} = \begin{bmatrix} 1 \end{bmatrix}
+    \]
+    Indeed, $(f \circ \bar{g})(x) = x^3 \cdot \frac{1}{x^2} = x$, and its derivative is $1$. \\
+    Let's now compute the Jacobian matrix of the other composition $\bar{g} \circ f: (0, \infty)^2 \to (0, \infty)^2$. With $x = uv^2$, we have:
+    \begin{align*}
+        J_{\bar{g} \circ f}(u,v) &= J_{\bar{g}}(f(u,v)) \cdot J_f(u,v) = \begin{bmatrix}
+            3u^2 v^4 \\[0.1cm]
+            -\frac{1}{u^2 v^4}
+        \end{bmatrix} \cdot \begin{bmatrix}
+            v^2 & 2uv
+        \end{bmatrix} \\
+        &= \begin{bmatrix}
+            3u^2 v^6 & 6u^3 v^5 \\[0.1cm]
+            -\frac{1}{u^2 v^2} & -\frac{2}{uv^3}
+        \end{bmatrix}
+    \end{align*}
+    Again, we can verify this result directly:
+    \[
+        (\bar{g} \circ f)(u,v) = \begin{bmatrix}
+            u^3 v^6 \\[0.1cm]
+            \frac{1}{uv^2}
+        \end{bmatrix} \Implies J_{\bar{g} \circ f}(u,v) = \begin{bmatrix}
+            3u^2 v^6 & 6u^3 v^5 \\[0.1cm]
+            -\frac{1}{u^2 v^2} & -\frac{2}{uv^3}
+        \end{bmatrix}
+    \]
+    Remark that $\det J_{\bar{g} \circ f}(u,v) = 0$ for all $(u,v) \in (0, \infty)^2$. Indeed, this matrix is the product of a column and a row, thus its rank is at most $1$.
+\end{eg}
