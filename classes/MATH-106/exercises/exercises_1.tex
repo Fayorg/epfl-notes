@@ -175,7 +175,7 @@
     \Answer
     The characteristic equation is $\lambda^2 + 3\lambda + 2 = (\lambda + 1)(\lambda + 2) = 0$. Thus, the general solution of the associated homogeneous equation is:
     \[
-        y_{\text{hom}}(x) = C_1 e^{-x} + C_2 e^{-2x}
+        y_{hom}(x) = C_1 e^{-x} + C_2 e^{-2x}
     \]
     Since $2i$ is not a root of the characteristic equation, we look for a particular solution of the form $y(x) = A\sin(2x) + B\cos(2x)$. We have:
     \begin{align*}
@@ -263,4 +263,282 @@
         \end{cases}
     \]
     Therefore, $y(x) = e^{-2x} + \cos x$. For $x < 0$, we have $e^{-2x} > 1$ and $\cos x \geq -1$, thus $y(x) > 0$. The other propositions are false, since $y(x)$ behaves like $\cos x$ when $x \to \infty$. In particular, $y(\pi) = e^{-2\pi} - 1 < 0$.
+\end{exercise}
+
+\begin{exercise}[Week 1 Assignment, Exercise 4]
+    For each of the following differential equations, find the general solution, and the maximal solutions that satisfy the initial condition, if they exist.
+    \begin{enumerate}[label=(\alph*)]
+        \item $\frac{y'}{y^2} = \sin x$ with $y(0) = \frac{1}{2}$
+        \item $yy' = 1$ with $y(0) = 0$
+        \item $yy' = x$ with $y(0) = 0$
+    \end{enumerate}
+
+    \Answer
+    For the first equation, we have:
+    \[
+        \int \frac{1}{y^2} \, dy = \int \sin x \, dx \Implies -\frac{1}{y} = -\cos x - C \Implies y(x) = \frac{1}{\cos x + C}
+    \]
+    with $C \in \R$, on the open intervals where $\cos x \neq -C$. With $y(0) = \frac{1}{1 + C} = \frac{1}{2}$, we have $C = 1$. Therefore, the maximal solution is $y(x) = \frac{1}{\cos x + 1}$ on $(-\pi, \pi)$. \\
+    For the second equation, we have:
+    \[
+        \int y \, dy = \int 1 \, dx \Implies \frac{1}{2}y^2 = x + C \Implies y(x) = \pm \sqrt{2(x + C)}
+    \]
+    with $C \in \R$ and $x > -C$. There is no solution with $y(0) = 0$, since for $x = 0$ the equation would give $0 = y(0)y'(0) = 1$, which is a contradiction. \\
+    For the third equation, we have:
+    \[
+        \int y \, dy = \int x \, dx \Implies \frac{1}{2}y^2 = \frac{1}{2}x^2 + C_1 \Implies y(x) = \pm \sqrt{x^2 + C}
+    \]
+    with $C = 2C_1 \in \R$, on the open intervals where $x^2 + C > 0$. With $y(0) = 0$, we have $C = 0$, thus $|y(x)| = |x|$. The functions $|x|$ and $-|x|$ are not differentiable at $0$. Therefore, there are two maximal solutions, $y(x) = x$ and $y(x) = -x$ on $\R$. \\
+    For the last two equations, the existence and uniqueness theorem does not apply, since $f(y) = y$ is zero at $y = 0$.
+\end{exercise}
+
+\begin{exercise}[Week 2 Assignment, Exercise 3]
+    Solve the following differential equations with the given initial conditions.
+    \begin{enumerate}[label=(\alph*)]
+        \item $y' - y\sin x = 4\sin(x)e^{\cos x}$ with $y\left(\frac{\pi}{2}\right) = 1$
+        \item $xy' - y - 4x\ln x = 0$ with $y(1) = 1$
+        \item $y' - 3y = 10\cos x + 2e^{3x}$ with $y(0) = 0$
+    \end{enumerate}
+
+    \Answer
+    These are linear differential equations of order $1$. For the first one, we have $p(x) = -\sin x$, thus $P(x) = \cos x$ and:
+    \[
+        C(x) = \int 4\sin(x)e^{\cos x}e^{\cos x} \, dx = 4\int \sin(x)e^{2\cos x} \, dx = -2e^{2\cos x}
+    \]
+    The general solution is $y(x) = Ce^{-\cos x} - 2e^{2\cos x}e^{-\cos x} = Ce^{-\cos x} - 2e^{\cos x}$. With $y\left(\frac{\pi}{2}\right) = C - 2 = 1$, we have $C = 3$. Therefore, $y(x) = 3e^{-\cos x} - 2e^{\cos x}$ for all $x \in \R$. \\
+    For the second one, we need $x > 0$, and we can rewrite the equation as $y' - \frac{1}{x}y = 4\ln x$. We have $P(x) = -\ln x$ and:
+    \[
+        C(x) = \int 4\ln(x)e^{-\ln x} \, dx = 4\int \frac{\ln x}{x} \, dx = 2\ln^2 x
+    \]
+    The general solution is $y(x) = Ce^{\ln x} + 2\ln^2(x)e^{\ln x} = Cx + 2x\ln^2 x$. With $y(1) = C = 1$, we have $y(x) = x + 2x\ln^2 x$ for all $x \in (0, \infty)$. \\
+    For the third one, we have $P(x) = -3x$. Integrating by parts twice, we find $\int e^{-3x}\cos x \, dx = \frac{1}{10}e^{-3x}(\sin x - 3\cos x)$. Thus:
+    \[
+        C(x) = \int (10\cos x + 2e^{3x})e^{-3x} \, dx = 10\int e^{-3x}\cos x \, dx + \int 2 \, dx = e^{-3x}(\sin x - 3\cos x) + 2x
+    \]
+    The general solution is $y(x) = Ce^{3x} + \sin x - 3\cos x + 2xe^{3x}$. With $y(0) = C - 3 = 0$, we have $C = 3$. Therefore, $y(x) = 3e^{3x} + \sin x - 3\cos x + 2xe^{3x}$ for all $x \in \R$.
+\end{exercise}
+
+\begin{exercise}[Week 2 Assignment, Exercise 4]
+    Find the general solution of the differential equation $x(x-1)y' - y(y-1) = 0$. Draw the maximal solutions with the initial conditions $y(-1) = -1$, $y(-1) = 1$, $y(2) = 4$ and $y(2) = -4$.
+
+    \Answer
+    The constant functions $y(x) = 0$ and $y(x) = 1$ are solutions on $\R$. For $x, y \notin \{0,1\}$, we can separate the variables and use partial fractions:
+    \begin{align*}
+        \frac{dy}{y(y-1)} = \frac{dx}{x(x-1)} &\Implies \int \left(\frac{1}{y-1} - \frac{1}{y}\right) dy = \int \left(\frac{1}{x-1} - \frac{1}{x}\right) dx \\
+                                              &\Implies \ln\left|\frac{y-1}{y}\right| = \ln\left|\frac{x-1}{x}\right| + C_1 \\
+                                              &\Implies \frac{y-1}{y} = C \cdot \frac{x-1}{x}
+    \end{align*}
+    with $C = \pm e^{C_1} \neq 0$. By solving for $y$, we have:
+    \[
+        x(y-1) = Cy(x-1) \Implies y(x - Cx + C) = x \Implies y(x) = \frac{x}{(1-C)x + C}
+    \]
+    With $C = 0$, we find the solution $y(x) = 1$ again, and with $C = 1$ we have $y(x) = x$ on $\R$. For $C \notin \{0,1\}$, the denominator is zero at $x = \frac{C}{C-1}$, thus the solutions are defined on $\left(-\infty, \frac{C}{C-1}\right)$ or on $\left(\frac{C}{C-1}, \infty\right)$. By replacing the initial conditions in $\frac{y-1}{y} = C \cdot \frac{x-1}{x}$, we have:
+    \begin{citemize}
+        \item $y(-1) = -1$: $C = 1$, thus $y(x) = x$ on $\R$.
+        \item $y(-1) = 1$: $C = 0$, thus $y(x) = 1$ on $\R$.
+        \item $y(2) = 4$: $C = \frac{3}{2}$, thus $y(x) = \frac{2x}{3 - x}$ on $(-\infty, 3)$.
+        \item $y(2) = -4$: $C = \frac{5}{2}$, thus $y(x) = \frac{2x}{5 - 3x}$ on $\left(\frac{5}{3}, \infty\right)$.
+    \end{citemize}
+    Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}[scale=0.7]
+            % Axes
+            \draw[->] (-4.3, 0) -- (5.5, 0) node[right] {$x$};
+            \draw[->] (0, -4.8) -- (0, 5.5) node[above] {$y$};
+            % Asymptotes
+            \draw[dashed] (3, -4.6) -- (3, 5) node[above] {$x = 3$};
+            \draw[dashed] (1.667, -4.6) -- (1.667, 5) node[above left=0pt and -10pt] {$x = \frac{5}{3}$};
+            % Solutions
+            \draw[thick, primary] (-4.2, 1) -- (5.2, 1) node[right] {$y = 1$};
+            \draw[thick, primary] (-4.2, -4.2) -- (4.9, 4.9) node[right] {$y = x$};
+            \draw[thick, secondary, domain=-4.2:2.14, samples=80] plot (\x, {2*\x/(3-\x)});
+            \draw[thick, secondary, domain=1.95:5.2, samples=80] plot (\x, {2*\x/(5-3*\x)});
+            \node[secondary, below] at (-3.4, -1.15) {$y = \frac{2x}{3-x}$};
+            \node[secondary, below] at (4.3, -1.2) {$y = \frac{2x}{5-3x}$};
+            % Initial conditions
+            \filldraw (-1, -1) circle (2pt) (-1, 1) circle (2pt) (2, 4) circle (2pt) (2, -4) circle (2pt);
+        \end{tikzpicture}
+    \end{center}
+\end{exercise}
+
+\begin{exercise}[Week 3 Assignment, Exercise 3]
+    Solve the following differential equations.
+    \begin{enumerate}[label=(\alph*)]
+        \item $y'' + 4y = 3e^{2x}$
+        \item $y'' + 4y = 5\cos(2x)$
+        \item $y'' + y = \frac{1}{\sin x}$
+    \end{enumerate}
+
+    \Answer
+    For the first two equations, the characteristic equation $\lambda^2 + 4 = 0$ has the complex roots $\pm 2i$, thus $y_{hom}(x) = C_1\cos(2x) + C_2\sin(2x)$. We use the method of undetermined coefficients. \\
+    For the first one, $2$ is not a root of the characteristic equation. With $y_{part}(x) = Ae^{2x}$, we have $(4A + 4A)e^{2x} = 3e^{2x}$, thus $A = \frac{3}{8}$. Therefore, the general solution on $\R$ is:
+    \[
+        y(x) = C_1\cos(2x) + C_2\sin(2x) + \frac{3}{8}e^{2x} \quad \text{with} \quad C_1, C_2 \in \R
+    \]
+    For the second one, $2i$ is a root of the characteristic equation. Thus, we look for a solution of the form $y_{part}(x) = x(A\cos(2x) + B\sin(2x))$. We have:
+    \[
+        y_{part}'' + 4y_{part} = 4B\cos(2x) - 4A\sin(2x) = 5\cos(2x) \Implies A = 0 \quad \text{and} \quad B = \frac{5}{4}
+    \]
+    Therefore, the general solution on $\R$ is:
+    \[
+        y(x) = C_1\cos(2x) + C_2\sin(2x) + \frac{5}{4}x\sin(2x) \quad \text{with} \quad C_1, C_2 \in \R
+    \]
+    For the third one, the roots are $\pm i$, thus $v_1(x) = \cos x$ and $v_2(x) = \sin x$ with $W[v_1, v_2](x) = \cos^2 x + \sin^2 x = 1$. The right-hand side does not have a form that allows the method of undetermined coefficients. Let's use the variation of parameters on $(0, \pi)$, where $\frac{1}{\sin x}$ is continuous:
+    \[
+        C_1(x) = -\int \frac{1}{\sin x} \cdot \sin x \, dx = -x \quad \text{and} \quad C_2(x) = \int \frac{1}{\sin x} \cdot \cos x \, dx = \ln(\sin x)
+    \]
+    Therefore, the general solution on $(0, \pi)$ is:
+    \[
+        y(x) = C_1\cos x + C_2\sin x - x\cos x + \sin(x)\ln(\sin x) \quad \text{with} \quad C_1, C_2 \in \R
+    \]
+\end{exercise}
+
+\begin{exercise}[Week 3 Assignment, Exercise 6]
+    Which of the following differential equations are separable, linear of order $1$, or linear of order $2$? For the others, find a change of variables that gives one of these types.
+    \begin{enumerate}[label=(\alph*)]
+        \item $y' = y\tan x + \cos x$
+        \item $y' + \frac{y}{x} = -xy^2$
+        \item $y'\tan x = 2y$
+        \item $y'' + e^xy' - 3x = xy$
+        \item $\cos(x)y' = 5\sin x$
+        \item $y' = (x+y)^2$
+        \item $xy' - y = y^3$
+        \item $xy' + y - e^x = 0$
+        \item $y'' + \frac{2}{x}y' = -y$
+        \item $y' = e^{\frac{2y}{x}} + \frac{y}{x}$
+    \end{enumerate}
+
+    \Answer
+    The equations (c), (e) and (g) are separable. For (g), we have $xy' = y + y^3$. The equations (c) and (e) are also linear of order $1$, but it is easier to separate the variables. \\
+    The equations (a) and (h) are linear of order $1$ and not separable, and the equations (d) and (i) are linear of order $2$. \\
+    The equations (b), (f) and (j) do not have one of these types, but we can use a change of variables:
+    \begin{citemize}
+        \item For (b), let $z = \frac{1}{y}$. Then $z' = -\frac{y'}{y^2} = \frac{1}{y^2}\left(\frac{y}{x} + xy^2\right) = \frac{z}{x} + x$, which is linear of order $1$.
+        \item For (f), let $z = x + y$. Then $z' = 1 + y' = 1 + z^2$, which is separable.
+        \item For (j), let $z = \frac{y}{x}$. Then $y = xz$ and $y' = z + xz'$. Thus, the equation becomes $xz' = e^{2z}$, which is separable.
+    \end{citemize}
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Exercise 1]
+    For each of the following equations, give two linearly independent solutions of the associated homogeneous equation, and the form of a particular solution for the method of undetermined coefficients.
+    \begin{enumerate}[label=(\alph*)]
+        \item $y'' - 5y' + 6y = (3x^2 + 1)\cos x$
+        \item $y'' - 5y' + 6y = e^{3x}$
+        \item $y'' - 3y' + 2y = xe^{3x} + 2x^2$
+        \item $y'' - 3y' + 2y = e^{2x}(\sin x + 1)$
+        \item $y'' - 4y' + 4y = e^x\cos x - e^x\sin x$
+        \item $y'' + 4y' + 4y = 3xe^{-2x} - e^{2x}$
+    \end{enumerate}
+    For the equation (d), find the solution such that $y(0) = -\frac{1}{2}$ and $y'(0) = \frac{1}{2}$.
+
+    \Answer
+    If the right-hand side has several terms, we use the Principle of Superposition.
+    \begin{enumerate}[label=(\alph*)]
+        \item We have $\lambda^2 - 5\lambda + 6 = (\lambda - 2)(\lambda - 3)$, thus $v_1(x) = e^{2x}$ and $v_2(x) = e^{3x}$. Since $\pm i$ are not roots:
+        \[
+            y_{part}(x) = (Ax^2 + Bx + C)\cos x + (Dx^2 + Ex + F)\sin x
+        \]
+        \item We have the same $v_1$ and $v_2$. Since $3$ is a root of multiplicity $1$, we have $y_{part}(x) = Axe^{3x}$.
+        \item We have $\lambda^2 - 3\lambda + 2 = (\lambda - 1)(\lambda - 2)$, thus $v_1(x) = e^x$ and $v_2(x) = e^{2x}$. Since $3$ and $0$ are not roots:
+        \[
+            y_{part}(x) = (Ax + B)e^{3x} + Cx^2 + Dx + E
+        \]
+        \item We have the same $v_1$ and $v_2$ as in (c). Since $2 \pm i$ are not roots but $2$ is a root of multiplicity $1$:
+        \[
+            y_{part}(x) = e^{2x}(A\sin x + B\cos x) + Cxe^{2x}
+        \]
+        \item We have $\lambda^2 - 4\lambda + 4 = (\lambda - 2)^2$, thus $v_1(x) = e^{2x}$ and $v_2(x) = xe^{2x}$. Since $1 \pm i$ are not roots, we have $y_{part}(x) = e^x(A\cos x + B\sin x)$.
+        \item We have $\lambda^2 + 4\lambda + 4 = (\lambda + 2)^2$, thus $v_1(x) = e^{-2x}$ and $v_2(x) = xe^{-2x}$. Since $-2$ is a root of multiplicity $2$ and $2$ is not a root:
+        \[
+            y_{part}(x) = x^2(Ax + B)e^{-2x} + Ce^{2x}
+        \]
+    \end{enumerate}
+    For the equation (d), the derivatives of $y_{part}$ are:
+    \begin{align*}
+        y_{part}'(x) &= e^{2x}\left((2A - B)\sin x + (A + 2B)\cos x\right) + Ce^{2x} + 2Cxe^{2x} \\
+        y_{part}''(x) &= e^{2x}\left((3A - 4B)\sin x + (4A + 3B)\cos x\right) + 4Ce^{2x} + 4Cxe^{2x}
+    \end{align*}
+    By replacing these in the equation, we have:
+    \[
+        e^{2x}\left((-A - B)\sin x + (A - B)\cos x\right) + Ce^{2x} = e^{2x}\sin x + e^{2x}
+    \]
+    Thus, $A = B = -\frac{1}{2}$ and $C = 1$. The general solution is:
+    \[
+        y(x) = C_1e^x + C_2e^{2x} - \frac{1}{2}e^{2x}(\sin x + \cos x) + xe^{2x}
+    \]
+    With the initial conditions, we have:
+    \[
+        \begin{cases}
+            y(0) = C_1 + C_2 - \frac{1}{2} = -\frac{1}{2} \\
+            y'(0) = C_1 + 2C_2 - \frac{3}{2} + 1 = \frac{1}{2}
+        \end{cases} \Implies \begin{cases}
+            C_1 = -1 \\
+            C_2 = 1
+        \end{cases}
+    \]
+    Therefore, the solution is $y(x) = -e^x + e^{2x} - \frac{1}{2}e^{2x}(\sin x + \cos x) + xe^{2x}$ for all $x \in \R$.
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Exercise 3]
+    Find the general solution of the differential equation $x^2y'' + 3xy' + y = 2 + x^2$ on $(0, \infty)$ with two methods:
+    \begin{enumerate}[label=(\alph*)]
+        \item With the change of variable $x = e^t$, which gives an equation with constant coefficients.
+        \item By using that $v_1(x) = \frac{1}{x}$ is a solution of the associated homogeneous equation.
+    \end{enumerate}
+
+    \Answer
+    For the first method, let $z(t) = y(e^t)$. Then:
+    \[
+        z'(t) = e^ty'(e^t) \quad \text{and} \quad z''(t) = e^ty'(e^t) + e^{2t}y''(e^t)
+    \]
+    Thus, with $x = e^t$, we have $xy' = z'$ and $x^2y'' = z'' - z'$. The equation becomes:
+    \[
+        z'' - z' + 3z' + z = 2 + e^{2t} \Iff z'' + 2z' + z = 2 + e^{2t}
+    \]
+    The characteristic equation $(\lambda + 1)^2 = 0$ has the double root $-1$. Hence, $z_{hom}(t) = C_1e^{-t} + C_2te^{-t}$. Since $0$ and $2$ are not roots, we look for a particular solution of the form $z_{part}(t) = Ae^{2t} + B$. We have:
+    \[
+        (4A + 4A + A)e^{2t} + B = e^{2t} + 2 \Implies A = \frac{1}{9} \quad \text{and} \quad B = 2
+    \]
+    Thus, $z(t) = C_1e^{-t} + C_2te^{-t} + \frac{1}{9}e^{2t} + 2$. With $t = \ln x$, the general solution is:
+    \[
+        y(x) = \frac{C_1 + C_2\ln x}{x} + \frac{1}{9}x^2 + 2 \quad \text{with} \quad C_1, C_2 \in \R
+    \]
+    For the second method, we divide the equation by $x^2$, thus $p(x) = \frac{3}{x}$ and $P(x) = 3\ln x$. A second solution of the homogeneous equation is given by:
+    \[
+        v_2(x) = v_1(x)\int \frac{e^{-P(x)}}{v_1^2(x)} \, dx = \frac{1}{x}\int \frac{x^2}{x^3} \, dx = \frac{\ln x}{x}
+    \]
+    The Wronskian is:
+    \[
+        W[v_1, v_2](x) = \det \begin{bmatrix}
+            \frac{1}{x} & \frac{\ln x}{x} \\[0.1cm]
+            -\frac{1}{x^2} & \frac{1 - \ln x}{x^2}
+        \end{bmatrix} = \frac{1 - \ln x}{x^3} + \frac{\ln x}{x^3} = \frac{1}{x^3}
+    \]
+    We use the variation of parameters with $f(x) = \frac{2 + x^2}{x^2}$:
+    \begin{align*}
+        C_1(x) &= -\int \frac{f(x)v_2(x)}{W[v_1, v_2](x)} \, dx = -\int (2 + x^2)\ln x \, dx = -\left(2x + \frac{x^3}{3}\right)\ln x + 2x + \frac{x^3}{9} \\
+        C_2(x) &= \int \frac{f(x)v_1(x)}{W[v_1, v_2](x)} \, dx = \int (2 + x^2) \, dx = 2x + \frac{x^3}{3}
+    \end{align*}
+    Therefore, we have:
+    \[
+        y_{part}(x) = C_1(x) \cdot \frac{1}{x} + C_2(x) \cdot \frac{\ln x}{x} = 2 + \frac{1}{9}x^2
+    \]
+    We find the same general solution as with the first method.
+\end{exercise}
+
+\begin{exercise}[Week 4 Assignment, Exercise 4]
+    Are the following propositions true or false?
+    \begin{enumerate}[label=(\alph*)]
+        \item The Cauchy problem $y' = \cos^2(y)$ with $y(0) = \frac{\pi}{2}$ has no solution.
+        \item Let $a \in \R$, let $f \in C^0(\R)$ and let $y_1, y_2 \in C^1(\R)$ be two solutions of $y' + ay = f(x)$. Then for all $\theta \in \R$, the function $y(x) = \theta y_1(x) + (1 - \theta)y_2(x)$ is also a solution.
+        \item Let $a \in \R^*$ and $b, c \in \R$. If $y_1$ and $y_2$ are two different solutions of $ay'' + by' + cy = 0$, then their Wronskian is never zero.
+    \end{enumerate}
+
+    \Answer
+    The first proposition is false. The constant function $y(x) = \frac{\pi}{2}$ is a solution, since $y'(x) = 0 = \cos^2\left(\frac{\pi}{2}\right)$. \\
+    The second proposition is true, since we have:
+    \[
+        y' + ay = \theta(y_1' + ay_1) + (1 - \theta)(y_2' + ay_2) = \theta f + (1 - \theta)f = f
+    \]
+    The third proposition is false. The Wronskian is never zero if and only if the solutions are linearly independent, but two different solutions can be linearly dependent. For example, if $y_1$ is a solution that is not zero and $y_2 = 2y_1$, then $W[y_1, y_2] = y_1 \cdot 2y_1' - 2y_1 \cdot y_1' = 0$.
 \end{exercise}
