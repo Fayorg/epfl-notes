@@ -45,3 +45,24 @@
     \]
     Therefore, the coefficient is $\frac{1}{6} \cdot 3 = \frac{1}{2}$.
 \end{exercise}
+
+\begin{exercise}[Lecture 18 Quiz]
+    Let $f(x,y) = \frac{1}{\sin(x+y)}$. The coefficient of $\left(x - \frac{\pi}{2}\right)^2 y^2$ in the Taylor polynomial of order $4$ of $f$ around $\left(\frac{\pi}{2}, 0\right)$ is:
+    \begin{citemize}
+        \item $\frac{1}{24}$
+        \item $\frac{5}{4}$
+        \item $\frac{5}{24}$
+        \item $\frac{5}{6}$
+    \end{citemize}
+
+    \Answer
+    The correct answer is the second one. Let $s = \left(x - \frac{\pi}{2}\right) + y$, which is small when $(x,y)$ is close to $\left(\frac{\pi}{2}, 0\right)$. We have:
+    \[
+        f(x,y) = \frac{1}{\sin\left(\frac{\pi}{2} + s\right)} = \frac{1}{\cos s} = \frac{1}{1 - \left(\frac{s^2}{2} - \frac{s^4}{24} + \cdots\right)}
+    \]
+    With the expansion $\frac{1}{1-v} = 1 + v + v^2 + \cdots$, and by keeping only the terms of degree at most $4$, we find:
+    \[
+        f(x,y) = 1 + \left(\frac{s^2}{2} - \frac{s^4}{24}\right) + \left(\frac{s^2}{2}\right)^2 + \cdots = 1 + \frac{s^2}{2} + \frac{5}{24}s^4 + \cdots
+    \]
+    The term $\left(x - \frac{\pi}{2}\right)^2 y^2$ only appears in $s^4$, with the coefficient $\binom{4}{2} = 6$. Therefore, its coefficient in the Taylor polynomial is $6 \cdot \frac{5}{24} = \frac{5}{4}$.
+\end{exercise}

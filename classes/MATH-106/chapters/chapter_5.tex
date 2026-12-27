@@ -256,3 +256,223 @@ In the previous example, $g$ reaches its minimum at $(0,0)$, which is not on the
 \begin{theorem}
     A harmonic function on a compact domain reaches its maximum and its minimum on the boundary of the domain.
 \end{theorem}
+
+\section{Local Extrema}
+\begin{definition}[Stationary Point]
+    Let $f: E \to \R$ with $E \subset \Rn$ open. A point $\bar{a} \in E$ is a stationary point of $f$ if:
+    \[
+        \nabla f(\bar{a}) = \left(\frac{\partial f}{\partial x_1}(\bar{a}), \ldots, \frac{\partial f}{\partial x_n}(\bar{a})\right) = \bar{0}
+    \]
+\end{definition}
+
+\begin{definition}[Local Maximum and Local Minimum]
+    A function $f: E \to \R$ has a local maximum (resp. local minimum) at $\bar{a} \in E$ if there exists $\delta > 0$ such that $f(\bar{x}) \leq f(\bar{a})$ (resp. $f(\bar{x}) \geq f(\bar{a})$) for all $\bar{x} \in E \cap B(\bar{a}, \delta)$. A local extremum is a local maximum or a local minimum.
+\end{definition}
+
+\begin{eg}
+    Let $f(x,y) = x^2 + y^2$. We have $\nabla f(x,y) = (2x, 2y)$, thus $(0,0)$ is the only stationary point of $f$. Since $f(x,y) \geq 0 = f(0,0)$ for all $(x,y) \in \R^2$, it is a local minimum. \\
+    Let $g(x,y) = x^2$. We have $\nabla g(x,y) = (2x, 0)$, thus all the points $(0,b)$ with $b \in \R$ are stationary points. Since $g(x,y) \geq 0 = g(0,b)$ for all $(x,y) \in \R^2$, they are all local minima.
+\end{eg}
+
+\begin{theorem}
+    Let $f: E \to \R$ with $E \subset \Rn$ open be a function that has a local extremum at $\bar{a} \in E$ and such that $\frac{\partial f}{\partial x_i}(\bar{a})$ exists for all $i = 1, \ldots, n$. Then $\nabla f(\bar{a}) = \bar{0}$.
+\end{theorem}
+\begin{proof}
+    Let $g_i(x) = f(a_1, \ldots, a_{i-1}, x, a_{i+1}, \ldots, a_n)$. Since $\frac{\partial f}{\partial x_i}(\bar{a})$ exists, $g_i$ is differentiable at $a_i$. Moreover, $g_i$ has a local extremum at $a_i$. By the results on functions of one variable, we have $g_i'(a_i) = \frac{\partial f}{\partial x_i}(\bar{a}) = 0$. Since this holds for all $i$, we have $\nabla f(\bar{a}) = \bar{0}$.
+\end{proof}
+The converse is false: a stationary point is not always a local extremum.
+
+\begin{definition}[Saddle Point]
+    A stationary point of $f$ that is not a local extremum is called a saddle point of $f$.
+\end{definition}
+
+\begin{eg}
+    Let $f(x,y) = x^2 - y^2$. We have $\nabla f(x,y) = (2x, -2y)$, thus $(0,0)$ is a stationary point. However, for all $t \neq 0$, we have:
+    \[
+        f(t,0) = t^2 > 0 = f(0,0) \quad \text{and} \quad f(0,t) = -t^2 < 0 = f(0,0)
+    \]
+    Since we can take $t$ as small as we want, $(0,0)$ is not a local extremum. Therefore, it is a saddle point. Graphically, we have:
+    \begin{center}
+        \begin{tikzpicture}
+            \begin{axis}[
+                axis lines=box,
+                view={35}{30},
+                xlabel={$x$},
+                ylabel={$y$},
+                zlabel={$z$},
+                xmin=-2, xmax=2,
+                ymin=-2, ymax=2,
+                zmin=-4,  zmax=4,
+                xtick={-2,0,2},
+                ytick={-2,0,2},
+                ztick={-4,0,4},
+                enlargelimits=false,
+            ]
+                \addplot3[
+                    surf,
+                    z buffer=sort,
+                    domain=-2:2,
+                    y domain=-2:2,
+                    samples=25,
+                    samples y=25,
+                    shader=interp,
+                    opacity=0.8,
+                    colormap={onlyprimary}{
+                        color=(primary)
+                        color=(secondary)
+                    },
+                ]
+                ({x}, {y}, {x^2 - y^2});
+                \addplot3[thick, domain=-2:2, samples=30, samples y=0] ({x}, {0}, {x^2});
+                \addplot3[thick, domain=-2:2, samples=30, samples y=0] ({0}, {x}, {-x^2});
+                \addplot3[only marks, mark=*, mark size=2pt] coordinates {(0,0,0)};
+            \end{axis}
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+Remark that even if $f$ has a local minimum at $\bar{a}$ along every line passing through $\bar{a}$, we cannot conclude that $f$ has a local minimum at $\bar{a}$.
+
+\begin{eg}
+    Consider the function $f(x,y) = (y - x^2)(y - 2x^2) = 2x^4 - 3x^2 y + y^2$. We have:
+    \[
+        \nabla f(x,y) = (8x^3 - 6xy, -3x^2 + 2y) \Implies \nabla f(0,0) = \bar{0}
+    \]
+    Let's study $f$ along the lines passing through $(0,0)$. For $y = tx$ with $t \neq 0$, let:
+    \[
+        h(x) = f(x,tx) = 2x^4 - 3tx^3 + t^2 x^2
+    \]
+    We have $h'(x) = 8x^3 - 9tx^2 + 2t^2 x$ and $h''(x) = 24x^2 - 18tx + 2t^2$. Thus, $h'(0) = 0$ and $h''(0) = 2t^2 > 0$, so $h$ has a local minimum at $0$. For the two other lines, $f(x,0) = 2x^4$ and $f(0,y) = y^2$ also have a minimum at $0$. Therefore, $f$ has a local minimum at $(0,0)$ along every line. \\
+    However, along the parabola $y = \frac{3}{2}x^2$, for $x \neq 0$, we have:
+    \[
+        f\left(x, \frac{3}{2}x^2\right) = \left(\frac{3}{2}x^2 - x^2\right)\left(\frac{3}{2}x^2 - 2x^2\right) = -\frac{1}{4}x^4 < 0 = f(0,0)
+    \]
+    There are points as close as we want to $(0,0)$ where $f(x,y) < f(0,0)$. Hence, $(0,0)$ is not a local minimum of $f$, but a saddle point. Graphically, $f$ is negative between the two parabolas and positive outside:
+    \begin{center}
+        \begin{tikzpicture}[scale=1.3]
+            \fill[secondary, opacity=0.3, domain=-1.2:1.2, samples=40] plot (\x, {2*\x*\x}) -- plot[domain=1.2:-1.2] (\x, {\x*\x}) -- cycle;
+            \draw[->] (-2, 0) -- (2, 0) node[right] {$x$};
+            \draw[->] (0, -0.6) -- (0, 3.2) node[above] {$y$};
+            \draw[thick, primary, domain=-1.2:1.2, samples=40] plot (\x, {2*\x*\x}) node[above] {$y = 2x^2$};
+            \draw[thick, primary, domain=-1.2:1.2, samples=40] plot (\x, {\x*\x}) node[right] {$y = x^2$};
+            \draw[dashed, secondary, domain=-1.2:1.2, samples=40] plot (\x, {1.5*\x*\x});
+            \node at (0.35, 1.9) {$+$};
+            \node at (1.3, 0.5) {$+$};
+            \node[secondary] at (1.45, 2.2) {$-$};
+        \end{tikzpicture}
+    \end{center}
+\end{eg}
+
+\begin{definition}[Critical Point]
+    A point $\bar{a} \in E$ is a critical point of $f: E \to \R$ if $\bar{a}$ is a stationary point of $f$, or if at least one of the partial derivatives of $f$ does not exist at $\bar{a}$.
+\end{definition}
+By the previous theorem, if $E$ is open and $f$ has a local extremum at $\bar{a} \in E$, then $\bar{a}$ is a critical point of $f$.
+
+\subsection{Nature of a Stationary Point}
+% TODO: proof completed from an outline, check - w9c2, slides 237-238
+\begin{theorem}
+    Let $f: E \to \R$ with $E \subset \Rn$ open be a function of class $C^2$, let $\bar{a} \in E$ be a stationary point of $f$, and let $\lambda_1, \ldots, \lambda_n$ be the eigenvalues of $\text{Hess}_f(\bar{a})$. Then:
+    \begin{citemize}
+        \item If $\lambda_i > 0$ for all $i$, then $f$ has a local minimum at $\bar{a}$.
+        \item If $\lambda_i < 0$ for all $i$, then $f$ has a local maximum at $\bar{a}$.
+        \item If there exist $\lambda_i > 0$ and $\lambda_j < 0$, then $\bar{a}$ is a saddle point.
+    \end{citemize}
+\end{theorem}
+\begin{proof}
+    Since $f$ is of class $C^2$, the matrix $\text{Hess}_f(\bar{a})$ is symmetric by Schwarz's Theorem. Thus, by the Spectral Theorem, there exists an orthogonal matrix $O$ such that:
+    \[
+        \text{Hess}_f(\bar{a}) = ODO^T \quad \text{with} \quad D = \begin{bmatrix}
+            \lambda_1 & \ldots & 0 \\
+            \vdots & \ddots & \vdots \\
+            0 & \ldots & \lambda_n
+        \end{bmatrix}
+    \]
+    Let's consider the change of variables $\bar{y} = O^T(\bar{x} - \bar{a})$. Since $O$ is orthogonal, we have $\|\bar{y}\| = \|\bar{x} - \bar{a}\|$. By Taylor's Formula of order $2$, with $\nabla f(\bar{a}) = \bar{0}$, we have:
+    \begin{align*}
+        f(\bar{x}) - f(\bar{a}) &= \frac{1}{2}(\bar{x} - \bar{a})^T \, \text{Hess}_f(\bar{a}) \, (\bar{x} - \bar{a}) + \|\bar{x} - \bar{a}\|^2 \epsilon(\bar{x}) \\
+        &= \frac{1}{2}\bar{y}^T D \bar{y} + \|\bar{y}\|^2 \epsilon(\bar{x}) = \frac{1}{2}\left(\lambda_1 y_1^2 + \cdots + \lambda_n y_n^2\right) + \|\bar{y}\|^2 \epsilon(\bar{x})
+    \end{align*}
+    with $\lim_{\bar{x} \to \bar{a}} \epsilon(\bar{x}) = 0$. Let's now consider the three cases. \\
+    Case 1: If all the $\lambda_i$ are positive, let $\lambda > 0$ be the smallest one. We have:
+    \[
+        f(\bar{x}) - f(\bar{a}) \geq \|\bar{y}\|^2 \left(\frac{\lambda}{2} + \epsilon(\bar{x})\right)
+    \]
+    Since $\epsilon(\bar{x}) \to 0$, the expression in the parentheses is positive in a neighborhood of $\bar{a}$. Thus, $f(\bar{x}) \geq f(\bar{a})$ in this neighborhood, and $f$ has a local minimum at $\bar{a}$. \\
+    Case 2: If all the $\lambda_i$ are negative, we apply the first case to $-f$. \\
+    Case 3: If $\lambda_i > 0$ and $\lambda_j < 0$, we have $f(\bar{x}) - f(\bar{a}) = \|\bar{y}\|^2 \left(\frac{\lambda_i}{2} + \epsilon(\bar{x})\right) > 0$ when only $y_i$ is nonzero and small, and $f(\bar{x}) - f(\bar{a}) = \|\bar{y}\|^2 \left(\frac{\lambda_j}{2} + \epsilon(\bar{x})\right) < 0$ when only $y_j$ is nonzero and small. Thus, $f$ has no local extremum at $\bar{a}$, and $\bar{a}$ is a saddle point.
+\end{proof}
+For functions of two variables, we do not need to compute the eigenvalues.
+
+\begin{theorem}
+    Let $f: E \to \R$ with $E \subset \R^2$ open be a function of class $C^2$, and let $\bar{a} \in E$ be a stationary point of $f$ with $\text{Hess}_f(\bar{a}) = \begin{bmatrix} r & s \\ s & t \end{bmatrix}$. Then:
+    \begin{citemize}
+        \item $\lambda_1 > 0$ and $\lambda_2 > 0$ if and only if $\det \text{Hess}_f(\bar{a}) > 0$ and $r > 0$. In this case, $f$ has a local minimum at $\bar{a}$.
+        \item $\lambda_1 < 0$ and $\lambda_2 < 0$ if and only if $\det \text{Hess}_f(\bar{a}) > 0$ and $r < 0$. In this case, $f$ has a local maximum at $\bar{a}$.
+        \item $\lambda_1$ and $\lambda_2$ have opposite signs if and only if $\det \text{Hess}_f(\bar{a}) < 0$. In this case, $\bar{a}$ is a saddle point.
+    \end{citemize}
+\end{theorem}
+\begin{proof}
+    We have $\text{Hess}_f(\bar{a}) = ODO^{-1}$ where $D$ is the diagonal matrix with the entries $\lambda_1$ and $\lambda_2$. Since the determinant and the trace of a matrix do not change by conjugation, we have:
+    \begin{align*}
+        \det \text{Hess}_f(\bar{a}) &= rt - s^2 = \det(D) = \lambda_1 \lambda_2 \\
+        \text{Tr} \, \text{Hess}_f(\bar{a}) &= r + t = \text{Tr}(D) = \lambda_1 + \lambda_2
+    \end{align*}
+    Let's start with the third statement. We have $\det \text{Hess}_f(\bar{a}) < 0$ if and only if $\lambda_1 \lambda_2 < 0$, which means that $\lambda_1$ and $\lambda_2$ have opposite signs. \\
+    Let's now prove the first statement. \\
+    ($\Rightarrow$) Suppose that $\lambda_1 > 0$ and $\lambda_2 > 0$. Then $\det \text{Hess}_f(\bar{a}) = \lambda_1 \lambda_2 > 0$. Moreover, $rt = \lambda_1 \lambda_2 + s^2 > 0$, thus $r$ and $t$ have the same sign. Since $r + t = \lambda_1 + \lambda_2 > 0$, they are both positive. In particular, $r > 0$. \\
+    ($\Leftarrow$) Suppose that $\det \text{Hess}_f(\bar{a}) > 0$ and $r > 0$. Then $\lambda_1 \lambda_2 > 0$, thus $\lambda_1$ and $\lambda_2$ have the same sign. Moreover, $rt > s^2 \geq 0$ and $r > 0$, thus $t > 0$. Since $\lambda_1 + \lambda_2 = r + t > 0$, we have $\lambda_1 > 0$ and $\lambda_2 > 0$. \\
+    The second statement is proved in the same way, by exchanging the signs of $r$, $t$, $\lambda_1$ and $\lambda_2$. In each case, the nature of $\bar{a}$ is given by the previous theorem.
+\end{proof}
+If $\det \text{Hess}_f(\bar{a}) = 0$, we cannot conclude with this theorem. For example, the functions $x^2$, $x^2 + y^4$ and $x^2 - y^4$ all have the same Hessian matrix $\begin{bmatrix} 2 & 0 \\ 0 & 0 \end{bmatrix}$ at $(0,0)$. However, $(0,0)$ is a local minimum of the first two functions, but a saddle point of the third one.
+
+\begin{eg}
+    Let $f(x,y) = y^3 + 3y^2 - 4xy + x^2$. Let's find the critical points of $f$ and their nature. Since $f$ is of class $C^{\infty}$ on $\R^2$, its critical points are its stationary points. We have:
+    \[
+        \nabla f(x,y) = (2x - 4y, 3y^2 + 6y - 4x) = (0,0) \Iff \begin{cases}
+            x = 2y \\
+            3y^2 + 6y - 8y = 0
+        \end{cases}
+    \]
+    The second equation is $y(3y - 2) = 0$, thus $y = 0$ or $y = \frac{2}{3}$. There are two stationary points: $(0,0)$ and $\left(\frac{4}{3}, \frac{2}{3}\right)$. The Hessian matrix of $f$ is:
+    \[
+        \text{Hess}_f(x,y) = \begin{bmatrix}
+            2 & -4 \\
+            -4 & 6y + 6
+        \end{bmatrix}
+    \]
+    At $(0,0)$, we have:
+    \[
+        \text{Hess}_f(0,0) = \begin{bmatrix}
+            2 & -4 \\
+            -4 & 6
+        \end{bmatrix} \Implies \det \text{Hess}_f(0,0) = 12 - 16 = -4 < 0
+    \]
+    Therefore, $(0,0)$ is a saddle point. At $\left(\frac{4}{3}, \frac{2}{3}\right)$, we have:
+    \[
+        \text{Hess}_f\left(\frac{4}{3}, \frac{2}{3}\right) = \begin{bmatrix}
+            2 & -4 \\
+            -4 & 10
+        \end{bmatrix} \Implies \det \text{Hess}_f\left(\frac{4}{3}, \frac{2}{3}\right) = 20 - 16 = 4 > 0
+    \]
+    Since $r = 2 > 0$, $f$ has a local minimum at $\left(\frac{4}{3}, \frac{2}{3}\right)$.
+\end{eg}
+
+\begin{definition}[Leading Principal Minors]
+    Let $f: E \to \R$ with $E \subset \R^3$ open be a function of class $C^2$ and $\bar{a} \in E$. The leading principal minors of $\text{Hess}_f(\bar{a})$ are:
+    \[
+        \Delta_1 = \frac{\partial^2 f}{\partial x_1^2}(\bar{a}), \quad \Delta_2 = \det \begin{bmatrix}
+            \frac{\partial^2 f}{\partial x_1^2}(\bar{a}) & \frac{\partial^2 f}{\partial x_2 \partial x_1}(\bar{a}) \\[0.2cm]
+            \frac{\partial^2 f}{\partial x_1 \partial x_2}(\bar{a}) & \frac{\partial^2 f}{\partial x_2^2}(\bar{a})
+        \end{bmatrix} \quad \text{and} \quad \Delta_3 = \det \text{Hess}_f(\bar{a})
+    \]
+\end{definition}
+
+% TODO: proof not given - w9c2, slide 242
+\begin{theorem}[Sylvester's Criterion]
+    Let $f: E \to \R$ with $E \subset \R^3$ open be a function of class $C^2$, and let $\bar{a} \in E$ be a stationary point of $f$. Then:
+    \begin{citemize}
+        \item $\Delta_1 > 0$, $\Delta_2 > 0$ and $\Delta_3 > 0$ if and only if all the eigenvalues of $\text{Hess}_f(\bar{a})$ are positive. In this case, $f$ has a local minimum at $\bar{a}$.
+        \item $\Delta_1 < 0$, $\Delta_2 > 0$ and $\Delta_3 < 0$ if and only if all the eigenvalues of $\text{Hess}_f(\bar{a})$ are negative. In this case, $f$ has a local maximum at $\bar{a}$.
+        \item Otherwise, if $\Delta_3 \neq 0$, there exist $\lambda_i > 0$ and $\lambda_j < 0$. In this case, $\bar{a}$ is a saddle point.
+    \end{citemize}
+\end{theorem}
+If $\Delta_3 = 0$, we cannot conclude with this theorem.
